@@ -135,8 +135,13 @@
 
 | Тип элемента | Единый источник | Как подключить |
 |---|---|---|
+| **Личное оформление / цветовая тема** | `blog/appearance.py`, `appearance-bootstrap.js`, `appearance.js`, `appearance-settings.css`; [контракт](appearance-system.md) | Выбор в `/settings/?tab=appearance`, хранение в аккаунте, общий POST с CSRF. Следующее оформление — запись реестра и CSS, существующие компоненты не клонируются. |
 | Форма создания/редактирования (модалка + страница) | [`partials/_modal_form.html`](../blog/templates/blog/partials/_modal_form.html) | `{% include %}` + вьюха через `views.modal_form_response` |
+| План FaP / связь с Google Таблицей | те же modal_form_response, `_modal_form.html`; `_event_sheet_import.html`, `_sheet_help.html` | multipart-файл либо URL; справка «?» через нативный tooltip. Не создавать отдельный механизм модалок. Сетевой обмен всегда вне транзакции БД. |
 | Модалка/bottom-sheet (открытие форм по AJAX) | `base.html` (`#modal-backdrop`, `loadModal`) | ссылка с `data-modal data-modal-title="…"` |
+| Личный QR / карточка сканирования | те же `#modal-backdrop`, `openModal`/`loadModal`; `_personal_qr.html`, `_qr_scan_result.html` | Личный QR — только изображение; карточку сканера с таблицей, галочками, последней отметкой и записью на смену заполняет `qr-scanner.js`. Нового механизма модалок нет; размер стандартной формы мероприятия сохранён. |
+| Выдача в таблице позиции | та же `responsive-table` в `event_detail.html`, `misc.js` → `initPositionHandouts` | `[data-handout-kind]` + серверный `data-handout-url`; обед отдельный на смену, жетон синхронизирован по человеку/мероприятию во всех строках. Общая бизнес-логика с QR — `services/handouts.py`. |
+| Загрузка старой базы / история приглашения | `legacy_base_upload.html` + общие `_modal_form`, `responsive-table`, `data-datepicker`; `_role_invitation_detail.html` через `modal_form_response` | Предпросмотр загрузки — обычная страница, даты через общий календарь. «Открыть» приглашение — существующая общая модалка с профилями и временем. Никакого второго механизма модалок или инлайнового JS. |
 | Быстрое создание справочника из формы | `base.html` (`#quick-add-backdrop`) + `quick_create_*` вьюхи | вложенная модалка над формой меро |
 | Одиночный календарь / выбор даты | `base.html` → `initDatepickers` (`data-datepicker`) | поле с `data-datepicker`, стили `.cal/.cal-grid` из `nexus.css` |
 | Утилиты дат (локализация, ISO, формат) — **единый источник** | `base.html` (`<head>`) → `window.CalendarUtils` | `CalendarUtils.MONTHS/DOW/parseISO/toISO/fmt/sameDay` — любой календарь берёт даты отсюда, свои копии не заводим |
