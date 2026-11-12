@@ -35,6 +35,7 @@
 |---|---|
 | [reports.md](reports.md) · [reports_template.md](reports_template.md) | Отчётность и шаблоны отчётов. |
 | [legacy-migration.md](legacy-migration.md) | Миграция с легаси-системы. |
+| [fap-parser.md](fap-parser.md) | Парсер ФиП («Смены»): ожидаемый формат, алгоритм чтения, что куда пишется в БД, расхождение с моделью «функция со сменами» и план исправления. |
 | [implementation-plan.md](implementation-plan.md) | План реализации по этапам. |
 | [brandbook_main/](brandbook_main/) | Исходное оформление Nexus и UI-компоненты. |
 | [brandbook_minecraft/](brandbook_minecraft/) | Брендбук и HTML-примеры оформления Minecraft. |
