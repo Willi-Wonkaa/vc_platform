@@ -90,3 +90,17 @@ python manage.py process_notifications   # разовый проход дисп�
 
 Локально бот по-прежнему на long polling: `python manage.py run_bot` (или `runall`).
 Webhook там не нужен — `.env` с `DEBUG=True` и `WEBAPP_URL=http://127.0.0.1:8000`.
+
+## Доступ через VPN / из-за рубежа: Cloudflare Worker перед сайтом (2026-11-13)
+
+Диагностика (tcpdump на сервере): с части зарубежных адресов (VPN-выходы в дата-центрах
+Европы, напр. Scaleway) SYN доходит до сервера, сервер отвечает SYN-ACK, но ответ теряется
+по дороге — режет обратный путь от российского хостинга. С сервера это не лечится
+(та же причина, что и блокировка api.telegram.org для бота).
+
+Решение — публичный адрес через Cloudflare: `deploy/linux/site-worker.js` (Worker-прокси
+на workers.dev). Клиент говорит с Cloudflare, Cloudflare — с origin. Django уже готов
+(`USE_X_FORWARDED_HOST=True`, публичный хост — из `X-Forwarded-Host`); в `.env` сервера:
+`ALLOWED_HOSTS=…,<worker>.workers.dev`, `CSRF_TRUSTED_ORIGINS=…,https://<worker>.workers.dev`,
+затем `systemctl restart vc-platform`. Для входа через Telegram-виджет на новом адресе —
+`/setdomain` у @BotFather. Тест — `blog/tests/test_behind_cloudflare.py`.
