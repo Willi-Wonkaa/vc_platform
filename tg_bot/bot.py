@@ -17,21 +17,23 @@ logger = get_bot_logger(__name__)
 def create_bot() -> Bot:
     if not settings.TG_BOT_TOKEN:
         raise RuntimeError('TG_BOT_TOKEN не задан в .env')
-    # TG_PROXY — когда хостер блокирует api.telegram.org (прод: локальный Xray,
-    # socks5://127.0.0.1:10808). Пусто — бот ходит напрямую.
-    # timeout=10: через туннель соединение иногда «залипает»; aiogram ждёт ответа
-    # long-poll не дольше timeout+polling_timeout, так что зависание лечится за ~20 с.
+    # Хостер блокирует api.telegram.org, поэтому на проде бот ходит в обход:
+    #   TG_API_URL — прокси на Cloudflare Worker (deploy/linux/telegram-worker.js), основной путь;
+    #   TG_PROXY   — локальный Xray (socks5://127.0.0.1:10808), запасной.
+    # Пусто оба — напрямую. На обходных путях соединение иногда молча «залипает»:
+    #   timeout — aiogram ждёт ответа long-poll не дольше timeout + polling_timeout,
+    #             значит зависание лечится за секунды, а не за минуту с лишним;
+    #   force_close — каждый запрос по свежему соединению: долгоживущее соединение
+    #             промежуточный узел рвёт молча (цена — TLS-рукопожатие, ~0,1–0,3 с).
     session = None
     if settings.TG_API_URL:
-        # Свой адрес Bot API — прокси на Cloudflare Worker (deploy/linux/telegram-worker.js):
-        # сервер ходит к Cloudflare напрямую, без VPN-туннеля.
         from aiogram.client.telegram import TelegramAPIServer
-        session = AiohttpSession(api=TelegramAPIServer.from_base(settings.TG_API_URL.rstrip('/')))
+        session = AiohttpSession(
+            api=TelegramAPIServer.from_base(settings.TG_API_URL.rstrip('/')), timeout=5,
+        )
     elif settings.TG_PROXY:
         session = AiohttpSession(proxy=settings.TG_PROXY, timeout=10)
-        # VPN-узел молча рвёт TCP-соединения, живущие несколько минут, — бот на
-        # 10–60 с переставал отвечать. Без keep-alive каждый запрос идёт по свежему
-        # соединению (+~0,3 с на TLS), и рвать долгоживущее нечего.
+    if session is not None:
         session._connector_init['force_close'] = True
     return Bot(
         token=settings.TG_BOT_TOKEN,

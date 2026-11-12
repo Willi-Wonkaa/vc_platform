@@ -41,3 +41,11 @@ class BotProxyTests(SimpleTestCase):
         url = bot.session.api.api_url(token='123456:TEST', method='getMe')
         async_to_sync(bot.session.close)()
         self.assertEqual(url, 'https://tg.example.workers.dev/bot123456:TEST/getMe')
+
+    @override_settings(TG_BOT_TOKEN='123456:TEST', TG_PROXY='', TG_API_URL='https://tg.example.workers.dev')
+    def test_worker_session_recovers_from_stuck_connection_quickly(self):
+        bot = create_bot()
+        timeout, init = bot.session.timeout, bot.session._connector_init
+        async_to_sync(bot.session.close)()
+        self.assertLessEqual(timeout, 10)
+        self.assertTrue(init.get('force_close'))
