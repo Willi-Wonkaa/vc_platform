@@ -37,13 +37,13 @@ fi
 .venv/bin/python manage.py collectstatic --noinput -v 0
 .venv/bin/python manage.py check --deploy --fail-level ERROR
 
-install -m 644 deploy/linux/vc-platform.service /etc/systemd/system/vc-platform.service
+install -m 644 deploy/linux/vc-platform.service deploy/linux/vc-bot.service /etc/systemd/system/
 install -m 644 deploy/linux/nginx-vc-platform.conf /etc/nginx/sites-available/vc-platform
 ln -sf /etc/nginx/sites-available/vc-platform /etc/nginx/sites-enabled/vc-platform
 rm -f /etc/nginx/sites-enabled/default
 systemctl daemon-reload
-systemctl enable -q vc-platform nginx
-systemctl restart vc-platform
+systemctl enable -q vc-platform vc-bot nginx
+systemctl restart vc-platform vc-bot
 nginx -t -q && systemctl reload nginx
 
 for i in $(seq 1 30); do

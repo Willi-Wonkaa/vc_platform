@@ -1,0 +1,18 @@
+# systemd-юнит Telegram-бота (long polling + notifier). Отдельно от сайта: если
+# api.telegram.org недоступен, бот падает и перезапускается сам, сайт не трогается.
+[Unit]
+Description=VC platform telegram bot (runall --no-web)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/vc_platform
+Environment=PYTHONUNBUFFERED=1 PYTHONUTF8=1
+ExecStart=/opt/vc_platform/.venv/bin/python manage.py runall --no-web
+Restart=always
+RestartSec=30
+KillMode=mixed
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
