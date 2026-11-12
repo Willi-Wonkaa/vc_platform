@@ -2,7 +2,7 @@
 # api.telegram.org недоступен, бот падает и перезапускается сам, сайт не трогается.
 [Unit]
 Description=VC platform telegram bot (runall --no-web)
-After=network-online.target
+After=network-online.target xray.service
 Wants=network-online.target
 
 [Service]
