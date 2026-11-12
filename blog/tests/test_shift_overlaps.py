@@ -85,3 +85,20 @@ class TeamLeadSeesOverlapTests(TestCase):
         self.client.force_login(manager)
         from django.urls import reverse
         self.assertContains(self.client.get(reverse('event_detail', args=[finish.pk])), 'Также подал(а) на это время')
+
+
+class TeamLeadSeesOtherApplicationsTests(TestCase):
+    def test_team_lead_sees_volunteer_other_positions(self):
+        from django.urls import reverse
+        mine, other = f.make_event(title='Выдача пакетов'), f.make_event(title='Пункт освежения')
+        s1, s2 = f.make_shift(mine), f.make_shift(other, days_from_now=4)
+        tl = f.make_team_leader()
+        f.assign_team_leader(mine, tl)
+        volunteer = f.make_user()
+        f.make_application(mine, user=volunteer, status='new', shifts=[s1])
+        f.make_application(other, user=volunteer, status='approved', shifts=[s2])
+        self.client.force_login(tl)
+        page = self.client.get(reverse('profile_detail', args=[volunteer.pk])).content.decode()
+        self.assertIn('Заявки на смены', page)
+        self.assertIn('Пункт освежения', page)
+        self.assertIn('принят(а)', page)

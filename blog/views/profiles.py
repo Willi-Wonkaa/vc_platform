@@ -165,6 +165,10 @@ def profile_detail(request, user_id):
             active_rows.append(app)
         context['active_applications'] = active_rows
         context['show_active_applications'] = True
+        if not is_owner:
+            # Менеджер/тим-лидер: куда ещё человек подавался — функции, смены, статусы.
+            from blog.services.applications import active_application_rows
+            context['application_rows'] = active_application_rows(target)
 
     if is_owner:
         from blog.services.volunteer_wishes import can_manage_wishes

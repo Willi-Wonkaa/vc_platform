@@ -368,3 +368,30 @@ def event_closing_checklist(event: Event) -> dict:
         'no_unmarked_attendance': no_unmarked_attendance,
         'no_open_entries': no_open_entries,
     }
+
+
+def active_application_rows(user) -> list:
+    """Активные заявки человека на будущие смены для профиля (менеджер/тим-лидер видят,
+    куда ещё он подавался, 2026-11-13): «Мероприятие · Функция», смены с временем и
+    статусом решения по каждой."""
+    from blog.services.shift_overlaps import STATUS_LABELS
+    rows = []
+    apps = (dc.applications_qs().filter(user=user).exclude(status='cancelled')
+            .select_related('event__event_group').prefetch_related('selected_shifts', 'shift_decisions')
+            .order_by('-created_at'))
+    for app in apps:
+        if app.event.compute_status() in ('passed', 'finished'):
+            continue
+        decisions = {d.shift_id: d for d in app.shift_decisions.all()}
+        group = app.event.event_group.title if app.event.event_group_id else ''
+        shifts = []
+        for shift in application_shift_list(app):
+            decision = decisions.get(shift.id)
+            status = decision.status if decision else 'new'
+            start, end = timezone.localtime(shift.start_time), timezone.localtime(shift.end_time)
+            shifts.append({'label': f'{shift.day:%d.%m} {start:%H:%M}–{end:%H:%M}', 'status': status,
+                           'status_label': STATUS_LABELS.get(status, status),
+                           'auto': bool(decision and decision.auto_reserved_by_id)})
+        rows.append({'event': app.event, 'title': f'{group} · {app.event.title}' if group and group != app.event.title else app.event.title,
+                     'shifts': shifts})
+    return rows

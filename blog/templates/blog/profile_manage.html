@@ -70,6 +70,26 @@
     <div class="stat-tile"><div class="value">{{ target.external_experiences.count }}</div><div class="label">Внешние мероприятия</div></div>
 </div>
 
+{% comment %}Заявки на смены (2026-11-13): менеджер и тим-лидер видят, на какие ещё функции
+и смены человек подавался, со статусами — в том числе пересекающиеся по времени.{% endcomment %}
+{% if has_extended_access and application_rows is not None %}
+<div class="card">
+    <h3>📨 Заявки на смены</h3>
+    {% for row in application_rows %}
+        <div class="profile-app-row">
+            <a href="{% url 'event_detail' row.event.pk %}"><b>{{ row.title }}</b></a>
+            <ul class="profile-app-shifts">
+            {% for s in row.shifts %}
+                <li>{{ s.label }} — <span class="pill {% if s.status == 'approved' %}success{% elif s.status == 'rejected' %}neutral{% else %}warning{% endif %}"><span class="dot"></span>{{ s.status_label }}</span>{% if s.auto %} <span class="landing-muted">(авто: одобрен(а) на другую смену в это время)</span>{% endif %}</li>
+            {% endfor %}
+            </ul>
+        </div>
+    {% empty %}
+        <p class="landing-muted">Активных заявок нет.</p>
+    {% endfor %}
+</div>
+{% endif %}
+
 {% comment %}Блок «Инфо»: ФИО, контакты И чарн (объединены, отдельного блока «Внутреннее» нет).{% endcomment %}
 {% if has_extended_access %}
 <div class="card">
