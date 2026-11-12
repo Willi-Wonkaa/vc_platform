@@ -16,6 +16,7 @@ logger = get_bot_logger(__name__)
 
 POLL_INTERVAL_SECONDS = 5
 FEEDBACK_DELAY_HOURS = 3.0
+REMINDERS_INTERVAL_SECONDS = 60
 
 
 async def _process_outbox_batch(bot: Bot):
@@ -82,10 +83,24 @@ async def _process_button_removals(bot: Bot):
         await sync_to_async(services.delete_button_removal)(item.id)
 
 
+async def _process_shift_reminders():
+    """Напоминания о сменах (накануне, за 3 ч, за 30 мин с QR) — ставятся в bot_outbox
+    и уходят обычной доставкой; правила — blog/services/shift_reminders.py."""
+    from blog.services.shift_reminders import enqueue_due_shift_reminders
+    count = await sync_to_async(enqueue_due_shift_reminders)()
+    if count:
+        logger.info('Напоминаний о сменах поставлено в очередь: %s', count)
+
+
 async def run_notifier_loop(bot: Bot):
     logger.info('Диспетчер уведомлений запущен.')
+    loop = asyncio.get_running_loop()
+    next_reminders_at = 0.0
     while True:
         try:
+            if loop.time() >= next_reminders_at:
+                next_reminders_at = loop.time() + REMINDERS_INTERVAL_SECONDS
+                await _process_shift_reminders()
             await _process_outbox_batch(bot)
             await _process_feedback_requests(bot)
             await _process_button_removals(bot)

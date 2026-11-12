@@ -14,7 +14,7 @@
         {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
 
         {% for field in form %}
-        {% if field.name != 'password' and field.name != 'password2' %}
+        {% if field.name != 'password' and field.name != 'password2' and field.name != 'pd_consent' %}
         <div class="field">
             {{ field.label_tag }}
             {% if field.name != 'middle_name' %}<span style="color:var(--danger, #d33);">*</span>{% endif %}
@@ -38,6 +38,15 @@
             {{ form.password2.label_tag }}<span style="color:var(--danger, #d33);">*</span>
             {{ form.password2 }}
             {% if form.password2.errors %}<div class="field-error">{{ form.password2.errors|striptags }}</div>{% endif %}
+        </div>
+
+        <div class="field">
+            <label style="display:flex; gap:8px; align-items:flex-start; font-weight:normal;">
+                <input type="checkbox" name="pd_consent" required {% if form.pd_consent.value %}checked{% endif %} style="margin-top:3px;">
+                <span>Регистрируясь, вы соглашаетесь с
+                    <a href="{{ pd_policy_url }}" target="_blank" rel="noopener">политикой обработки персональных данных</a><span style="color:var(--danger, #d33);">*</span></span>
+            </label>
+            {% if form.pd_consent.errors %}<div class="field-error">{{ form.pd_consent.errors|striptags }}</div>{% endif %}
         </div>
 
         <button type="submit" class="btn" style="width:100%; justify-content:center; margin-top:6px;">Зарегистрироваться</button>

@@ -60,6 +60,7 @@ def register_view(request):
         return redirect(_safe_next(request))
 
     from blog.services.applications import find_matching_user
+    from blog.services.consents import record_pd_consent
     import uuid as uuid_lib
 
     form = RegisterForm(request.POST or None)
@@ -78,6 +79,7 @@ def register_view(request):
         user.set_password(data['password'])
         user.web_credentials_set_at = timezone.now()
         user.save()
+        record_pd_consent(user, 'web_register')
         logger.info('Веб-регистрация: создан user=%s login=%s matched_existing=%s', user.id, user.login, existing.id if existing else None)
 
         auth_login(request, user, backend='blog.auth_backends.WebLoginBackend')
@@ -92,7 +94,10 @@ def register_view(request):
         messages.success(request, 'Регистрация завершена. Добро пожаловать!')
         return redirect(_safe_next(request))
 
-    return render(request, 'blog/register.html', {'form': form, 'next': request.GET.get('next', '')})
+    from blog.services.consents import PD_POLICY_URL
+    return render(request, 'blog/register.html', {
+        'form': form, 'next': request.GET.get('next', ''), 'pd_policy_url': PD_POLICY_URL,
+    })
 
 @csrf_exempt
 def telegram_login_callback(request):

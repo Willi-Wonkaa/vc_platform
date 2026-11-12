@@ -13,7 +13,7 @@ router = Router(name='web_access')
 
 
 @router.message(Command('webaccess'))
-@router.message(F.text == '🔐 Доступ к сайту')
+@router.message(F.text == kb.WEB_ACCESS_BUTTON)
 async def cmd_webaccess(message: Message, state: FSMContext):
     await state.set_state(WebCredentials.waiting_login)
     await message.answer(

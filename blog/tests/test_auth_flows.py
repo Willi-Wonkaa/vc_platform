@@ -167,6 +167,7 @@ class RegisterViewTests(TestCase):
             'telegram_username': 'newbie', 'phone': '+79990001122',
             'birthday': '2000-01-01', 'login': 'newbie_login',
             'password': 'SecurePass123', 'password2': 'SecurePass123',
+            'pd_consent': 'on',  # обязательное согласие на обработку ПД
         })
         self.assertEqual(r.status_code, 302)
         from blog.models import User

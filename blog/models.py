@@ -1991,3 +1991,49 @@ class AchievementStat(models.Model):
         db_table = 'achievement_stats'
         verbose_name = 'Статистика достижения'
         verbose_name_plural = 'Статистика достижений'
+
+
+class ShiftReminder(models.Model):
+    """Отметка «напоминание о смене уже поставлено в очередь» — защита от дублей.
+    kind: evening (накануне в 20:00), morning (за 3 часа), qr (за 30 минут, с QR).
+    Логика — blog/services/shift_reminders.py."""
+    KIND_CHOICES = [
+        ('evening', 'Накануне вечером'),
+        ('morning', 'За 3 часа'),
+        ('qr', 'За 30 минут (QR)'),
+    ]
+
+    id = models.AutoField(primary_key=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='shift_reminders')
+    shift = models.ForeignKey(EventShift, on_delete=models.CASCADE, related_name='reminders')
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES)
+    sent = models.BooleanField(default=True, help_text='False — пропущено как устаревшее')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'shift_reminders'
+        unique_together = ('user', 'shift', 'kind')
+        verbose_name = 'Напоминание о смене'
+        verbose_name_plural = 'Напоминания о сменах'
+
+
+class UserConsent(models.Model):
+    """Согласие пользователя на обработку персональных данных (отдельная таблица,
+    связь по id пользователя). source — где дано: web_register (галочка при
+    регистрации на сайте) или bot_start (уведомление в /start бота)."""
+    SOURCE_CHOICES = [
+        ('web_register', 'Регистрация на сайте'),
+        ('bot_start', 'Старт Telegram-бота'),
+    ]
+
+    id = models.AutoField(primary_key=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='consents')
+    source = models.CharField(max_length=20, choices=SOURCE_CHOICES)
+    document_url = models.URLField(max_length=500)
+    accepted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'user_consents'
+        unique_together = ('user', 'source', 'document_url')
+        verbose_name = 'Согласие на обработку ПД'
+        verbose_name_plural = 'Согласия на обработку ПД'

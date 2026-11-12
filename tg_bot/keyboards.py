@@ -26,15 +26,22 @@ WISHES_BUTTON = '🙋 Желающие'
 # Reply-клавиатуры (основное меню)
 # ---------------------------------------------------------------------------
 
+HELP_BUTTON = 'ℹ️ Помощь'
+LOGIN_BUTTON = '🔑 Войти'
+WEB_ACCESS_BUTTON = '🔐 Доступ к сайту'
+
+
 def guest_menu() -> ReplyKeyboardMarkup:
     builder = ReplyKeyboardBuilder()
     builder.button(text='📅 Мероприятия')
     builder.button(text='📱 QR код')
     builder.button(text='📝 Зарегистрироваться')
+    builder.button(text=LOGIN_BUTTON)
     # Подписку на новые мероприятия можно включать/выключать и гостю — уведомления
     # приходят всем активным подписчикам независимо от завершённости регистрации.
     builder.button(text='🔔 Подписка')
     builder.button(text='🔐 Авторизоваться на сайте')
+    builder.button(text=HELP_BUTTON)
     _add_webapp_button(builder)
     builder.adjust(2)
     return builder.as_markup(resize_keyboard=True)
@@ -48,6 +55,7 @@ def main_menu(is_team_leader: bool = False, is_manager: bool = False) -> ReplyKe
     builder.button(text='📊 Статистика')
     builder.button(text='🔔 Подписка')
     builder.button(text='🌐 Перейти на сайт')
+    builder.button(text=WEB_ACCESS_BUTTON)
     if is_team_leader:
         builder.button(text='👥 Мои мероприятия (ТЛ)')
     if is_manager:
@@ -61,6 +69,7 @@ def main_menu(is_team_leader: bool = False, is_manager: bool = False) -> ReplyKe
         # Табличка желающих: ТЛ и менеджеры записывают тех, кто заранее попросился
         # на будущий забег (documentation/volunteer-wishes.md).
         builder.button(text=WISHES_BUTTON)
+    builder.button(text=HELP_BUTTON)
     _add_webapp_button(builder)
     builder.adjust(2)
     return builder.as_markup(resize_keyboard=True)

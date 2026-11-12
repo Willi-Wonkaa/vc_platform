@@ -1,0 +1,39 @@
+"""Доступ к данным: напоминания о сменах (`ShiftReminder`) и согласия на обработку
+ПД (`UserConsent`). Правила (когда и кому слать, текст) — blog/services/shift_reminders.py
+и blog/services/consents.py."""
+from blog.models import ApplicationShiftDecision, ShiftReminder, UserConsent
+
+from ._base import logger, actor
+
+
+def approved_shift_decisions_starting_between(start_from, start_to):
+    """Одобренные решения по сменам, которые начинаются в (start_from, start_to],
+    с пользователем, сменой и позицией — для рассылки напоминаний."""
+    return list(
+        ApplicationShiftDecision.objects
+        .filter(status='approved', application__user__isnull=False,
+                shift__start_time__gt=start_from, shift__start_time__lte=start_to)
+        .select_related('application__user', 'shift__event', 'shift__location')
+    )
+
+
+def shift_reminder_kinds(user, shift) -> set:
+    return set(ShiftReminder.objects.filter(user=user, shift=shift).values_list('kind', flat=True))
+
+
+def create_shift_reminder(user, shift, kind: str, sent: bool = True) -> ShiftReminder:
+    reminder, created = ShiftReminder.objects.get_or_create(
+        user=user, shift=shift, kind=kind, defaults={'sent': sent},
+    )
+    if created:
+        logger.info('INSERT shift_reminders: %s shift=%s kind=%s sent=%s', actor(user), shift.id, kind, sent)
+    return reminder
+
+
+def create_user_consent(user, source: str, document_url: str) -> UserConsent:
+    consent, created = UserConsent.objects.get_or_create(
+        user=user, source=source, document_url=document_url,
+    )
+    if created:
+        logger.info('INSERT user_consents: %s source=%s', actor(user), source)
+    return consent

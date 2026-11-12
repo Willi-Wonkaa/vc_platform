@@ -25,6 +25,7 @@
 | [`requirements.py`](requirements.py) | Требования меро, их привязка, исключения по пользователям. |
 | [`reference.py`](reference.py) | Фидбек, комментарии, история чарна, сезоны, константы. |
 | [`achievements.py`](achievements.py) | Система достижений: справочник, выданные, агрегат-кэш держателей. |
+| [`reminders.py`](reminders.py) | Напоминания о сменах (`ShiftReminder`: одобренные решения по стартующим сменам, отметки «отправлено/пропущено») и согласия на обработку ПД (`UserConsent`). Правила — `blog/services/shift_reminders.py`, `blog/services/consents.py`. |
 | [`querysets.py`](querysets.py) | Ленивые `*_qs()` для отчётов + скаляры (`get_current_season`). |
 | [`__init__.py`](__init__.py) | Фасад: реэкспорт всего публичного `__all__`. |
 

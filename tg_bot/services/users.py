@@ -206,3 +206,11 @@ def user_stats(user_id: int) -> dict:
         'blacklisted': user.status == 'blacklisted',
         'potential_hours': potential_hours,
     }
+
+
+def record_bot_pd_consent(user):
+    """/start показывает уведомление о согласии на обработку ПД — фиксируем его
+    (идемпотентно, таблица user_consents)."""
+    close_old_connections()
+    from blog.services.consents import record_pd_consent
+    record_pd_consent(user, 'bot_start')

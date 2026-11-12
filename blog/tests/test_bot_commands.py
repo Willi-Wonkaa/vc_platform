@@ -134,3 +134,23 @@ class HelpTextTests(TestCase):
         text = commands.help_text_for(f.make_user(registration_status='guest', phone=None))
         self.assertIn('/register', text)
         self.assertNotIn('/wish', text)
+
+
+class BotProfileTextTests(SimpleTestCase):
+    def test_descriptions_fit_telegram_limits_and_mention_consent(self):
+        self.assertLessEqual(len(commands.BOT_DESCRIPTION), 512)
+        self.assertLessEqual(len(commands.BOT_SHORT_DESCRIPTION), 120)
+        self.assertIn('персональных данных', commands.BOT_DESCRIPTION)
+
+
+class MenuButtonsHaveHandlersTests(SimpleTestCase):
+    def test_every_reply_button_is_handled(self):
+        from tg_bot import keyboards as kb
+        source = ''.join(p.read_text(encoding='utf-8') for p in HANDLERS.glob('*.py'))
+        buttons = [b.text for row in kb.main_menu(True, True).keyboard + kb.guest_menu().keyboard
+                   for b in row if not b.web_app]
+        consts = {v: k for k, v in vars(kb).items() if isinstance(v, str) and k.isupper()}
+        for text in buttons:
+            ref = f"kb.{consts[text]}" if text in consts else None
+            self.assertTrue(f"'{text}'" in source or (ref and ref in source) or text.lower() in source.lower(),
+                            f'Кнопка «{text}» без хендлера')

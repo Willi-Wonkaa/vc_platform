@@ -52,9 +52,30 @@ def _bot_commands(items):
     return [BotCommand(command=name, description=description) for name, description in items]
 
 
+# Профиль бота в Telegram: description — экран до нажатия «Старт» (до 512 символов),
+# short_description — в профиле бота и при пересылке ссылки (до 120 символов).
+BOT_DESCRIPTION = (
+    'Бот волонтёров бегового сообщества 🏃\n\n'
+    '• Открытые забеги и мероприятия — заявка в пару нажатий\n'
+    '• Мои заявки, смены, часы и статистика\n'
+    '• Напоминания накануне и в день смены\n'
+    '• Личный QR-код для быстрой отметки в штабе\n'
+    '• Вход на сайт сообщества\n\n'
+    'Нажми «Старт», чтобы начать. Продолжая общение с ботом, вы соглашаетесь '
+    'на обработку персональных данных: https://disk.360.yandex.ru/i/JjXluF8uSMht0w'
+)
+BOT_SHORT_DESCRIPTION = 'Волонтёрство на забегах: заявки на смены, напоминания, QR для отметки и статистика часов.'
+
+
 async def set_default_commands(bot):
-    """Меню по умолчанию (до /start роль неизвестна) — команды гостя."""
+    """Меню по умолчанию (до /start роль неизвестна) — команды гостя — и описание бота.
+    Ошибка описания (лимиты Telegram на частоту) не мешает запуску."""
     await bot.set_my_commands(_bot_commands(commands_for(is_guest=True)))
+    try:
+        await bot.set_my_description(BOT_DESCRIPTION)
+        await bot.set_my_short_description(BOT_SHORT_DESCRIPTION)
+    except Exception:
+        logger.warning('Не удалось обновить описание бота', exc_info=True)
 
 
 async def refresh_chat_commands(bot, chat_id, user):

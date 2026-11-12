@@ -36,6 +36,11 @@ class RegisterForm(forms.Form):
     login = forms.CharField(label='Логин', max_length=50)
     password = forms.CharField(label='Пароль', widget=forms.PasswordInput)
     password2 = forms.CharField(label='Повторите пароль', widget=forms.PasswordInput)
+    # Обязательное согласие на обработку ПД; ссылка на документ — в шаблоне register.html.
+    pd_consent = forms.BooleanField(
+        required=True, label='Согласие на обработку персональных данных',
+        error_messages={'required': 'Без согласия на обработку персональных данных регистрация невозможна.'},
+    )
 
     def clean_telegram_username(self):
         value = (self.cleaned_data.get('telegram_username') or '').strip()

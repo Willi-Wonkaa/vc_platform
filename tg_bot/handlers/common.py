@@ -87,6 +87,8 @@ async def cmd_start(message: Message, state: FSMContext, command: CommandObject 
         return
 
     await refresh_chat_commands(message.bot, message.chat.id, user)
+    # Приветствие ниже содержит уведомление о согласии на обработку ПД.
+    await sync_to_async(services.record_bot_pd_consent)(user)
     if not created and not await sync_to_async(services.is_guest)(user):
         is_tl, is_mgr = await _menu_for(user)
         role = await sync_to_async(services.user_role_label)(user)
@@ -114,6 +116,7 @@ async def cmd_weblogin(message: Message, state: FSMContext):
 
 
 @router.message(Command('help'))
+@router.message(F.text == kb.HELP_BUTTON)
 async def cmd_help(message: Message):
     user, _ = await sync_to_async(services.get_or_create_user)(
         message.from_user.id, message.from_user.username
@@ -145,6 +148,7 @@ async def cb_register(callback: CallbackQuery, state: FSMContext):
 
 
 @router.message(Command('login'))
+@router.message(F.text == kb.LOGIN_BUTTON)
 @router.callback_query(F.data == 'tg_login')
 async def cmd_or_cb_tg_login(event, state: FSMContext):
     """«Вход через Telegram» — узнавание гостя по прошлым заявкам (bot-update.md §2.1.B,

@@ -5,7 +5,7 @@
 """
 from .qr_attendance import qr_png_for_telegram  # noqa: F401
 from .users import (  # noqa: F401
-    get_or_create_user, get_user, is_guest, complete_registration,
+    get_or_create_user, record_bot_pd_consent, get_user, is_guest, complete_registration,
     update_profile, toggle_subscription, toggle_application_notifications, recognize_by_telegram,
     confirm_recognized_account, user_role_label, user_is_team_leader, user_is_manager,
     LOGIN_RE, validate_login, set_web_credentials, user_stats,

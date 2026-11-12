@@ -67,6 +67,10 @@ from .auth_tokens import (  # noqa: F401
     invalidate_user_verify_tokens, create_verify_token, get_verify_token,
     get_user_by_telegram_id_excluding, logout_user_web_sessions,
 )
+from .reminders import (  # noqa: F401
+    approved_shift_decisions_starting_between, shift_reminder_kinds,
+    create_shift_reminder, create_user_consent,
+)
 from .bot_queue import (  # noqa: F401
     create_outbox, fetch_pending_outbox, mark_outbox_sent, get_outbox, save_outbox,
     create_button_removal, fetch_due_button_removals, delete_button_removal,
@@ -255,6 +259,8 @@ __all__ = [
     'invalidate_user_auth_tokens', 'create_auth_token', 'get_auth_token',
     'invalidate_user_verify_tokens', 'create_verify_token', 'get_verify_token',
     'get_user_by_telegram_id_excluding', 'logout_user_web_sessions',
+    'approved_shift_decisions_starting_between', 'shift_reminder_kinds',
+    'create_shift_reminder', 'create_user_consent',
     'create_outbox', 'fetch_pending_outbox', 'mark_outbox_sent', 'get_outbox', 'save_outbox',
     'create_button_removal', 'fetch_due_button_removals', 'delete_button_removal',
     'touch_web_session', 'get_web_session', 'get_or_create_web_session', 'create_web_page_view',
