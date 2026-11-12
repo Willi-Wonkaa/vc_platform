@@ -1,4 +1,5 @@
 """Клавиатуры бота. Меню перестраивается по фактическим правам (tg-bot.md §2)."""
+from blog.services.formatting import fmt_time
 from aiogram.types import (
     ReplyKeyboardMarkup, KeyboardButton, ReplyKeyboardRemove,
     InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo,
@@ -173,7 +174,8 @@ def shift_selection_keyboard(event_id: int, shifts, selected_ids: set, editing: 
     if not editing:
         builder.button(text='✅ Выбрать все смены', callback_data=f'shift_all:{event_id}')
     for shift in shifts:
-        label = f"{shift.day.strftime('%d.%m')} · {shift.start_time.strftime('%H:%M')}–{shift.end_time.strftime('%H:%M')}"
+        # Время — по Москве (fmt_time): из БД оно в UTC, раньше «смена в 4 утра».
+        label = f"{shift.day.strftime('%d.%m')} · {fmt_time(shift.start_time)}–{fmt_time(shift.end_time)}"
         if shift.id in selected_ids:
             label = f'✅ {label}'
         builder.button(text=label, callback_data=f'shift_pick:{event_id}:{shift.id}')

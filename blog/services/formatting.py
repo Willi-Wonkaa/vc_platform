@@ -43,3 +43,11 @@ def fmt_dt(value, with_time: bool = True) -> str:
     has_time = hasattr(value, 'hour')
     fmt = '%d.%m.%Y %H:%M' if (with_time and has_time) else '%d.%m.%Y'
     return _local(value).strftime(fmt)
+
+
+def fmt_time(value) -> str:
+    """Время `HH:MM` по Москве (TIME_ZONE): aware-datetime из БД хранится в UTC, и
+    прямой strftime показал бы смену 07:15 как 04:15. Пусто/None → «—»."""
+    if not value:
+        return DASH
+    return _local(value).strftime('%H:%M')
