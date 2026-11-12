@@ -11,12 +11,28 @@ from blog.models import User
 from ._base import logger, actor
 
 
+def clean_telegram_username(value) -> str:
+    value = (value or '').strip()
+    if 't.me/' in value.casefold():
+        value = value[value.casefold().rindex('t.me/') + 5:]
+    return value.strip('/').lstrip('@').strip()
+
+
+def user_history_size(user) -> int:
+    """Сколько истории у аккаунта: участия + заявки (кого считать основным при слиянии)."""
+    from blog.models import Participation, Application
+    return Participation.objects.filter(user=user).count() + Application.objects.filter(user=user).count()
+
+
 def users_by_telegram_username(username: str, exclude_user_id=None):
     """Аккаунты с таким Telegram-username (без учёта регистра и «@»)."""
-    username = (username or '').strip().lstrip('@')
+    username = clean_telegram_username(username)
     if not username:
         return []
-    qs = User.objects.filter(telegram_username__iexact=username)
+    from django.db.models import Q
+    # В базе встречается «@ник» и ссылка t.me/ник (импорт старых баз).
+    qs = User.objects.filter(Q(telegram_username__iexact=username) | Q(telegram_username__iexact='@' + username)
+                             | Q(telegram_username__iendswith='t.me/' + username))
     if exclude_user_id is not None:
         qs = qs.exclude(pk=exclude_user_id)
     return list(qs)
@@ -55,6 +71,9 @@ def merge_user_into(source, target, values: dict, operator=None):
     login = values.pop('login', None)
     if login:
         User.objects.filter(pk=source_id).update(login=None)  # освободить уникальный логин
+    if 'telegram_id' in values:
+        # Освободить уникальный telegram_id источника до записи его в цель.
+        User.objects.filter(pk=source_id).update(telegram_id=f'merged:{source_id}')
     _move_relations(source, target)
     for key, value in values.items():
         setattr(target, key, value)

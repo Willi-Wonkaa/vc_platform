@@ -4,6 +4,7 @@
 dc=data_controller, logger, декораторы). Здесь только вьюхи этого домена.
 """
 from ._common import *  # noqa: F401,F403
+from blog.services.account_merge import get_or_create_telegram_user
 
 
 def _post_tg_login_redirect(request, user):
@@ -66,6 +67,15 @@ def register_view(request):
     form = RegisterForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         data = form.cleaned_data
+        # Telegram-username уже есть в базе — это тот же человек (решение 2026-11-13):
+        # второй аккаунт не создаём, ведём в бота — он узнает человека и пришлёт вход.
+        if dc.users_by_telegram_username(data['telegram_username']):
+            bot = (settings.TG_BOT_USERNAME or '').lstrip('@')
+            logger.info('Веб-регистрация остановлена: username уже в базе, отправлен в бота')
+            return render(request, 'blog/account_link.html', {
+                'bot_username': bot, 'known_account': True,
+                'weblogin_url': f'https://t.me/{bot}?start=weblogin' if bot else '',
+            })
         existing = find_matching_user(
             telegram_username=data['telegram_username'], phone=data['phone'],
             first_name=data['first_name'], last_name=data['last_name'],
@@ -113,7 +123,7 @@ def telegram_login_callback(request):
         messages.error(request, 'Не удалось подтвердить вход через Telegram. Попробуйте ещё раз.')
         return redirect('login')
 
-    user, created = dc.get_or_create_user_by_telegram_id(
+    user, created = get_or_create_telegram_user(
         payload['id'], payload.get('username'),
         first_name=payload.get('first_name'), last_name=payload.get('last_name'),
     )
@@ -208,7 +218,7 @@ def webapp_auth(request):
         return JsonResponse({'error': 'Не удалось подтвердить данные Telegram.'}, status=400)
 
     tg_user = payload['user']
-    user, created = dc.get_or_create_user_by_telegram_id(
+    user, created = get_or_create_telegram_user(
         tg_user['id'], tg_user.get('username'),
         first_name=tg_user.get('first_name'), last_name=tg_user.get('last_name'),
     )

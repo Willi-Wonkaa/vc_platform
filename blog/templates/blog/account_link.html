@@ -2,6 +2,24 @@
 {% block title %}Подтвердите личность{% endblock %}
 {% block content %}
 <div class="card account-link">
+{% if known_account %}
+    <p class="landing-kicker">Вы уже есть в нашей базе</p>
+    <h1>Войдите через Telegram-бота</h1>
+    <p class="landing-lead">
+        Этот Telegram уже привязан к профилю волонтёра — с историей мероприятий, часами и
+        достижениями. Чтобы не заводить второй аккаунт, войдите в свой: бот узнает вас по
+        Telegram и пришлёт ссылку для входа на сайт.
+    </p>
+    <ol class="account-link-steps">
+        <li>Нажмите «Войти через бота»{% if bot_username %} — откроется @{{ bot_username }}{% endif %}.</li>
+        <li>Нажмите «Старт» — бот пришлёт ссылку входа.</li>
+        <li>Откройте ссылку — вы на сайте в своём профиле. Логин и пароль для сайта можно задать в боте: /webaccess.</li>
+    </ol>
+    <div class="landing-actions">
+        {% if weblogin_url %}<a href="{{ weblogin_url }}" class="btn" target="_blank" rel="noopener">Войти через бота</a>{% endif %}
+        <a href="{% url 'register' %}" class="btn secondary">Это не мой Telegram</a>
+    </div>
+{% else %}
     <p class="landing-kicker">Почти готово</p>
     <h1>Похоже, вы уже волонтёрили с нами</h1>
     <p class="landing-lead">
@@ -23,5 +41,6 @@
         <a href="{% url 'dashboard' %}" class="btn secondary">Позже</a>
     </div>
     <p class="landing-muted account-link-note">Ссылка в бота действует 5 минут. Подтвердить можно и позже: «Профиль → Редактировать → Подтвердить телеграм».</p>
+{% endif %}
 </div>
 {% endblock %}

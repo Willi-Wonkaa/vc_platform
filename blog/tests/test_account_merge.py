@@ -14,7 +14,9 @@ from . import factories as f
 
 
 def register(client, **extra):
-    data = dict(last_name='Петрова', first_name='Анна', telegram_username='anna_run',
+    # Username в форме — с опечаткой: совпадение со старым профилем по телефону. Полное
+    # совпадение username отправляет сразу в бота (test_telegram_username_merge).
+    data = dict(last_name='Петрова', first_name='Анна', telegram_username='anna_typo',
                 phone='+7 900 123-45-67', birthday='2001-02-03', login='anna_web',
                 password='Str0ng!pass', password2='Str0ng!pass', pd_consent='on')
     data.update(extra)
@@ -24,7 +26,7 @@ def register(client, **extra):
 @override_settings(TG_BOT_USERNAME='runc_vc_bot')
 class RegistrationOffersTelegramConfirmationTests(TestCase):
     def test_known_telegram_username_leads_to_confirmation_page(self):
-        f.make_user(telegram_id='777001', telegram_username='Anna_Run', first_name='Анна', last_name='Петрова')
+        f.make_user(telegram_id='777001', telegram_username='Anna_Run', first_name='Анна', last_name='Петрова', phone='+79001234567')
         response = register(self.client)
         self.assertRedirects(response, reverse('account_link'), fetch_redirect_response=False)
         page = self.client.get(reverse('account_link')).content.decode()
@@ -38,7 +40,7 @@ class RegistrationOffersTelegramConfirmationTests(TestCase):
 class MergeOnTelegramConfirmationTests(TestCase):
     def setUp(self):
         self.old = f.make_user(telegram_id='777001', telegram_username='anna_run', first_name='Анна',
-                               last_name='Петрова', phone='+79000000000')
+                               last_name='Петрова', phone='+79001234567')
         event = f.make_event()
         self.shift = f.make_shift(event)
         f.make_participation(self.old, self.shift, hours=5)
@@ -80,7 +82,7 @@ class MergeOnTelegramConfirmationTests(TestCase):
 
     def test_ambiguous_username_is_not_merged(self):
         User.objects.filter(pk=self.old.pk).update(telegram_id='import:abc')
-        f.make_user(telegram_id='import:def', telegram_username='ANNA_RUN')
+        f.make_user(telegram_id='777002', telegram_username='ANNA_RUN')  # тот же ник у другого реального Telegram
         user, error = self.confirm(telegram_id='555123')
         self.assertNotEqual(error, 'merged')
         self.assertTrue(User.objects.filter(pk=self.new.pk).exists())

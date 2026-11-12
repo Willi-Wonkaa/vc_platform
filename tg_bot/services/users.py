@@ -16,7 +16,9 @@ def get_or_create_user(telegram_id: int, telegram_username: str = None,
     Имя/фамилия из Telegram (если переданы) заполняют пустые поля профиля и участвуют
     в синхронизации с ранее поданными заявками (телефон и т.п.)."""
     close_old_connections()
-    user, created = dc.get_or_create_user_by_telegram_id(
+    # Один Telegram-username — один человек: сначала сводим с аккаунтом из базы.
+    from blog.services.account_merge import get_or_create_telegram_user
+    user, created = get_or_create_telegram_user(
         telegram_id, telegram_username, first_name=first_name, last_name=last_name
     )
     if created:

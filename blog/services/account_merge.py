@@ -57,3 +57,51 @@ def merge_accounts(source, target, telegram_id, telegram_username=None):
     recalc_user_aggregates(target)
     logger.info('Аккаунты объединены по подтверждению Telegram: web user=%s → user=%s', source.pk, target.pk)
     return target
+
+
+
+# --- Вход из Telegram: один username — один человек (решение 2026-11-13) ---------------
+def _has_real_telegram(user) -> bool:
+    return str(user.telegram_id or '').lstrip('-').isdigit()
+
+
+@transaction.atomic
+def resolve_telegram_login(telegram_id, telegram_username):
+    """Пришёл из Telegram (бот / вход через Telegram на сайте) — Telegram подтверждает
+    владение username. Все аккаунты с этим username без своего реального Telegram (импорт
+    старых баз, веб-регистрация) и гостевой аккаунт этого telegram_id сводятся в один —
+    тот, где больше истории; он получает реальный telegram_id. Аккаунт с ДРУГИМ реальным
+    Telegram не трогаем: username мог перейти к другому человеку."""
+    telegram_id = str(telegram_id)
+    username = dc.clean_telegram_username(telegram_username)
+    if not username:
+        return None
+    current = dc.get_user_by_telegram_id(telegram_id)
+    others = [u for u in dc.users_by_telegram_username(username, exclude_user_id=current.pk if current else None)
+              if not _has_real_telegram(u)]
+    if not others:
+        return current
+    pool = others + ([current] if current else [])
+    target = max(pool, key=lambda u: (dc.user_history_size(u), -u.pk))
+    for source in pool:
+        if source.pk == target.pk:
+            continue
+        values = {}
+        if source.login and not target.login:
+            values.update(login=source.login, password=source.password, web_credentials_set_at=source.web_credentials_set_at)
+        if source.telegram_id == telegram_id:
+            values['telegram_id'] = telegram_id
+        target = dc.merge_user_into(source, target, values)
+    if target.telegram_id != telegram_id or not target.telegram_verified:
+        dc.update_user_fields(target, telegram_id=telegram_id, telegram_verified=True)
+    from blog.services.stats import recalc_user_aggregates
+    recalc_user_aggregates(target)
+    logger.info('Вход из Telegram: аккаунты с username=%s сведены в user=%s (было %s)', username, target.pk, len(pool))
+    return target
+
+
+def get_or_create_telegram_user(telegram_id, telegram_username=None, first_name=None, last_name=None):
+    """Единая точка входа из Telegram: сначала свести аккаунты по username, затем
+    обычное «первое касание» (создать гостя, если никого нет)."""
+    resolve_telegram_login(telegram_id, telegram_username)
+    return dc.get_or_create_user_by_telegram_id(telegram_id, telegram_username, first_name=first_name, last_name=last_name)
