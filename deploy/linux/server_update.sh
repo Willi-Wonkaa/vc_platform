@@ -38,7 +38,8 @@ fi
 .venv/bin/python manage.py check --deploy --fail-level ERROR
 
 install -m 644 deploy/linux/vc-platform.service deploy/linux/vc-bot.service /etc/systemd/system/
-install -m 644 deploy/linux/nginx-vc-platform.conf /etc/nginx/sites-available/vc-platform
+# Конфиг nginx кладём только при первой установке: certbot --nginx дописывает в него HTTPS.
+[ -f /etc/nginx/sites-available/vc-platform ] || install -m 644 deploy/linux/nginx-vc-platform.conf /etc/nginx/sites-available/vc-platform
 ln -sf /etc/nginx/sites-available/vc-platform /etc/nginx/sites-enabled/vc-platform
 rm -f /etc/nginx/sites-enabled/default
 systemctl daemon-reload
