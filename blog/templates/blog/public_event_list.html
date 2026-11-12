@@ -1,20 +1,55 @@
 {% extends 'blog/base.html' %}
-{% block title %}Актуальные мероприятия{% endblock %}
+{% block title %}{% if landing %}Волонтёры бегового сообщества{% else %}Актуальные мероприятия{% endif %}{% endblock %}
 {% block content %}
+{% if landing %}
+<section class="guest-landing">
+    <div class="card landing-hero">
+        <p class="landing-kicker">Беговое сообщество</p>
+        <h1>Помогай на забегах — мы возьмём на себя всё остальное</h1>
+        <p class="landing-lead">
+            Выбирай смены на стартах и финишах, получай напоминания накануне и в день забега,
+            отмечайся в штабе по личному QR. Часы, достижения и благодарственные письма копятся в профиле.
+        </p>
+        <div class="landing-actions">
+            {% if bot_url %}<a href="{{ bot_url }}" class="btn" target="_blank" rel="noopener">Открыть бота в Telegram</a>{% endif %}
+            <a href="{% url 'login' %}" class="btn secondary">Войти</a>
+            <a href="{% url 'register' %}" class="btn secondary">Регистрация</a>
+        </div>
+    </div>
+
+    <div class="landing-steps">
+        <div class="landing-step">
+            <span class="landing-step-num">1</span>
+            <h3>Выбери забег</h3>
+            <p>Открытые наборы видны ниже и в боте. Заявка — на одну или несколько смен сразу.</p>
+        </div>
+        <div class="landing-step">
+            <span class="landing-step-num">2</span>
+            <h3>Приходи на смену</h3>
+            <p>Бот напомнит накануне вечером и за 3 часа, а за 30 минут пришлёт подсказку с QR для штаба.</p>
+        </div>
+        <div class="landing-step">
+            <span class="landing-step-num">3</span>
+            <h3>Копи вклад</h3>
+            <p>Часы считаются по отметке в штабе, а в профиле — статистика, достижения и письма.</p>
+        </div>
+    </div>
+
+    <h2 class="landing-section-title">Ближайшие мероприятия</h2>
+</section>
+{% else %}
 <div class="page-header">
     <h1>Актуальные мероприятия</h1>
 </div>
-
-<p style="color:var(--text-secondary);">
-    Идущие и предстоящие мероприятия волонтёрского центра. Чтобы подать заявку, войдите в аккаунт.
-</p>
+<p class="landing-muted">Идущие и предстоящие мероприятия бегового сообщества. Чтобы подать заявку, войдите в аккаунт.</p>
+{% endif %}
 
 {% for event in events %}
-<div class="card">
-    <h3 style="margin-top:0;">
+<div class="card landing-event">
+    <h3>
         <a href="{% url 'public_event_detail' event.public_token %}">{{ event.title }}</a>
     </h3>
-    <p style="color:var(--text-secondary); font-size:0.9rem;">
+    <p class="landing-muted">
         {% if event.first_day %}
             📆 {{ event.first_day }}{% if event.last_day and event.last_day != event.first_day %} — {{ event.last_day }}{% endif %}
         {% endif %}
@@ -24,6 +59,12 @@
     <a href="{% url 'public_event_detail' event.public_token %}" class="btn secondary">Подробнее</a>
 </div>
 {% empty %}
-<div class="card"><p style="margin:0;">Сейчас нет активных мероприятий.</p></div>
+<div class="card landing-empty">
+    <h3>Сейчас нет открытых наборов</h3>
+    <p class="landing-muted">
+        Новые забеги появляются регулярно.{% if bot_url %} Подпишись на анонсы в боте — пришлём набор первым, и заявку можно будет подать прямо из сообщения.{% endif %}
+    </p>
+    {% if bot_url %}<a href="{{ bot_url }}" class="btn secondary" target="_blank" rel="noopener">Подписаться на анонсы</a>{% endif %}
+</div>
 {% endfor %}
 {% endblock %}

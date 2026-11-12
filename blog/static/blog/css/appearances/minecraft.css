@@ -295,3 +295,12 @@
   .mc-cloud--far { left:5%; }
 }
 @media print { .mc-clouds,.mc-table-bird,.mc-table-vines { display:none; } }
+
+/* Гость: бокового меню нет, поэтому декор, привязанный к его краю (--sidebar-width),
+   висел посреди страницы. Дерево — у левого края окна, фонарь (он «подвешен» к меню)
+   не показываем, бабочка — над полем слева. */
+:root[data-appearance="minecraft"] body.is-guest .mc-hanging-lantern { display:none; }
+:root[data-appearance="minecraft"] body.is-guest .mc-foreground { left:-12px; }
+:root[data-appearance="minecraft"] body.is-guest .mc-ambient { left:calc(var(--mc-gutter) + 20px); top:14vh; }
+:root[data-appearance="minecraft"] .landing-step { border-radius:2px; border:3px ridge var(--mc-rim-hi); }
+:root[data-appearance="minecraft"] .landing-step-num { border-radius:2px; }

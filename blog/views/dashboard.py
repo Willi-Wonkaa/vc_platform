@@ -13,10 +13,14 @@ def dashboard(request):
     # Гость (без входа) НЕ редиректится на логин — видит публичный список открытых
     # мероприятий с плашкой «авторизуйтесь» и статусом «Гость» (см. base.html).
     if not request.user.is_authenticated:
+        from django.conf import settings
         return render(request, 'blog/public_event_list.html', {
             'events': _published_active_events(),
             'is_public': True,
             'show_guest_banner': True,
+            # Главная гостя — лендинг: что это, как попасть, ближайшие наборы.
+            'landing': True,
+            'bot_url': f'https://t.me/{settings.TG_BOT_USERNAME}' if settings.TG_BOT_USERNAME else '',
         })
 
     user = request.user

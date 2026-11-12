@@ -270,6 +270,29 @@ main { max-width: 1100px; margin: 0 auto; padding: 1.75rem 1.5rem; }
 }
 .guest-banner-spacer { height: 3.5rem; }
 
+/* Главная гостя — лендинг (public_event_list.html с landing=True). */
+.landing-muted { color: var(--text-secondary); }
+.landing-hero { padding: 2.25rem 2rem; }
+.landing-hero h1 { margin: 0 0 0.75rem; font-size: clamp(1.6rem, 3.4vw, 2.4rem); line-height: 1.15; max-width: 22ch; }
+.landing-kicker { margin: 0 0 0.5rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.landing-lead { margin: 0 0 1.5rem; max-width: 62ch; font-size: 1.05rem; line-height: 1.55; color: var(--text-secondary); }
+.landing-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.landing-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1rem 0 0.5rem; }
+.landing-step { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius, 12px); padding: 1.25rem; }
+.landing-step h3 { margin: 0.6rem 0 0.35rem; font-size: 1.05rem; }
+.landing-step p { margin: 0; color: var(--text-secondary); line-height: 1.5; }
+.landing-step-num { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+.landing-section-title { margin: 1.75rem 0 0.75rem; font-size: 1.3rem; }
+.landing-event h3 { margin-top: 0; }
+.landing-empty { text-align: center; padding: 2rem 1.5rem; }
+.landing-empty h3 { margin: 0 0 0.4rem; }
+.landing-empty p { margin: 0 auto 1rem; max-width: 52ch; }
+@media (max-width: 720px) {
+  .landing-hero { padding: 1.5rem 1.1rem; }
+  .landing-steps { grid-template-columns: 1fr; }
+  .landing-actions .btn { flex: 1 1 100%; justify-content: center; }
+}
+
 /* Мобайл: сайдбар скрыт, вместо него нижний таб-бар */
 .bottom-tabbar { display: none; }
 
