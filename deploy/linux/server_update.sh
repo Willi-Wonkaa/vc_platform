@@ -47,7 +47,7 @@ systemctl restart vc-platform
 nginx -t -q && systemctl reload nginx
 
 for i in $(seq 1 30); do
-  if curl -fsS -o /dev/null -H 'Host: localhost' http://127.0.0.1:8000/healthz/; then
+  if curl -fs -o /dev/null -H 'Host: localhost' http://127.0.0.1:8000/healthz/; then
     echo "Деплой $(git rev-parse --short HEAD) успешен"; exit 0
   fi
   sleep 2
