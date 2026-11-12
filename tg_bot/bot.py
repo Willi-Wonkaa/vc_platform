@@ -19,7 +19,9 @@ def create_bot() -> Bot:
         raise RuntimeError('TG_BOT_TOKEN не задан в .env')
     # TG_PROXY — когда хостер блокирует api.telegram.org (прод: локальный Xray,
     # socks5://127.0.0.1:10808). Пусто — бот ходит напрямую.
-    session = AiohttpSession(proxy=settings.TG_PROXY) if settings.TG_PROXY else None
+    # timeout=10: через туннель соединение иногда «залипает»; aiogram ждёт ответа
+    # long-poll не дольше timeout+polling_timeout, так что зависание лечится за ~20 с.
+    session = AiohttpSession(proxy=settings.TG_PROXY, timeout=10) if settings.TG_PROXY else None
     return Bot(
         token=settings.TG_BOT_TOKEN,
         session=session,
