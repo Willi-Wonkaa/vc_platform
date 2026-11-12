@@ -111,11 +111,13 @@ def users_picker_data(request):
     if not show_all:
         qs = qs[:limit]
 
-    users = qs.values('id', 'first_name', 'last_name')
+    from blog.services.user_table import picker_label
+    users = qs.values('id', 'first_name', 'last_name', 'phone', 'telegram_username')
     data = [
         {
             'id': u['id'],
-            'label': f"{u['last_name'] or ''} {u['first_name'] or ''}".strip() or f"#{u['id']}",
+            # «Киркоров И. 67-67, kl-kl» — различать тёзок (решение 2026-11-13).
+            'label': picker_label(u),
             'is_team_lead': u['id'] in tl_ids,
             'is_manager': u['id'] in mgr_ids,
         }

@@ -338,3 +338,11 @@ def unnotified_reserve_decisions(shift):
 def mark_reserve_notified(decision, when, operator=None):
     ApplicationShiftDecision.objects.filter(pk=decision.pk).update(reserve_notified_at=when)
     logger.info('UPDATE application_shift_decisions: decision=%s reserve_notified by=%s', decision.pk, actor(operator))
+
+
+def remove_application_shift(application, shift, operator=None):
+    """Убрать смену из заявки (частичная отмена волонтёром): выбор смены и решение по ней."""
+    application.selected_shifts.remove(shift)
+    ApplicationShiftDecision.objects.filter(application=application, shift=shift).delete()
+    logger.info('UPDATE applications: application=%s removed shift=%s by=%s', application.pk, shift.pk,
+                actor(operator) if operator else actor(application.user))

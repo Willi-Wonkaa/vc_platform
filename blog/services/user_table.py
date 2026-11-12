@@ -18,19 +18,49 @@ def normalize_query(query):
     return ' '.join(str(query or '').split())[:255]
 
 
+def _phone_pattern(digits):
+    """Цифры номера в любом оформлении (+7 (900) 123-45-67): между цифрами — что угодно."""
+    if len(digits) == 11 and digits[0] in '78':
+        digits = digits[1:]
+    return r'\D*'.join(digits)
+
+
 def search_users(users, query):
     """Единый серверный поиск людей (список пользователей, выбор людей в формах):
-    все слова в любом порядке по ФИО и Telegram, без регистра, ё/е, без @.
+    все слова в любом порядке по ФИО и Telegram, без регистра, ё/е, без @; цифры —
+    по телефону (запрос целиком из цифр/+-() — один номер: «8 900 123-67-67», «6767»).
 
     SQLite LOWER/LIKE does not fold Cyrillic. Django's SQLite REGEXP uses Python's
     Unicode-aware re; PostgreSQL supports the same escaped, case-insensitive pattern."""
-    for token in normalize_query(query).casefold().replace('ё', 'е').replace('@', '').split():
+    query = normalize_query(query)
+    if query and re.fullmatch(r'[\d\s+()\-]+', query) and len(re.sub(r'\D', '', query)) >= 3:
+        return users.filter(phone__iregex=_phone_pattern(re.sub(r'\D', '', query)))
+    for token in query.casefold().replace('ё', 'е').replace('@', '').split():
         pattern = ''.join('[её]' if char == 'е' else re.escape(char) for char in token)
         condition = Q()
         for field in SEARCH_FIELDS:
             condition |= Q(**{field + '__iregex': pattern})
+        if token.isdigit() and len(token) >= 3:
+            condition |= Q(phone__iregex=_phone_pattern(token))
         users = users.filter(condition)
     return users
+
+
+def picker_label(user):
+    """Подпись в выборе людей: «Киркоров И. 67-67, kl-kl» — фамилия, инициал, последние
+    4 цифры телефона, первые и последние 2 символа Telegram (различать тёзок, не
+    раскрывая контакты целиком). Принимает пользователя или dict из .values()."""
+    get = (lambda k: user.get(k)) if isinstance(user, dict) else (lambda k: getattr(user, k, None))
+    last, first = (get('last_name') or '').strip(), (get('first_name') or '').strip()
+    name = ' '.join(part for part in (last, f'{first[0]}.' if first else '') if part) or f"#{get('id')}"
+    extra = []
+    digits = re.sub(r'\D', '', get('phone') or '')
+    if len(digits) >= 4:
+        extra.append(f'{digits[-4:-2]}-{digits[-2:]}')
+    tg = (get('telegram_username') or '').strip().lstrip('@')
+    if tg:
+        extra.append(f'{tg[:2]}-{tg[-2:]}' if len(tg) >= 4 else tg)
+    return f"{name} {', '.join(extra)}".strip() if extra else name
 
 
 def user_table_context(*, full=False, page_number=None, owner_id, query='', role=''):

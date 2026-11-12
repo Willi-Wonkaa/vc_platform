@@ -19,7 +19,7 @@ from .events import (  # noqa: F401
 )
 from .applications import (  # noqa: F401
     apply_to_event, my_active_applications, get_own_application, application_cancel_eligibility,
-    cancel_own_application, edit_own_application, submit_feedback, event_pending_applications,
+    cancel_own_application, own_application_shift_choices, edit_own_application, submit_feedback, event_pending_applications,
     process_application_decision, process_application_shift_decision, application_shifts_for_decision, process_all_applications,
     event_ready_for_attendance, mark_all_attended, attendance_web_link, all_applications,
     notify_manager_processed_application,

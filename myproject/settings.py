@@ -144,6 +144,16 @@ else:
         }
     }
 
+# Отдельная БД архива удалённых аккаунтов (2026-11-13): удалённый тех. админом аккаунт
+# со всеми данными хранится здесь 30 дней (blog/services/account_archive.py). В неё
+# мигрирует только AccountArchive — см. blog/db_routers.py; `migrate --database=archive`.
+DATABASES['archive'] = {
+    'ENGINE': 'django.db.backends.sqlite3',
+    'NAME': env('ARCHIVE_DB_PATH', default=str(BASE_DIR / 'archive.sqlite3')),
+    'OPTIONS': {'timeout': 20},
+}
+DATABASE_ROUTERS = ['blog.db_routers.ArchiveRouter']
+
 
 AUTH_USER_MODEL = 'blog.User'
 

@@ -327,3 +327,13 @@ MENU_BUTTONS = {
     '📝 Мои заявки', '📊 Статистика', '🌐 Перейти на сайт', '👥 Мои мероприятия (ТЛ)', '⚙️ Управление',
     '📢 Опубликовать меро', '📨 Сделать рассылку', '🔔 Заявки: уведомления', WISHES_BUTTON, '🖥 Личный кабинет',
 }
+
+
+def cancel_shift_choice(application_id: int, choices) -> InlineKeyboardMarkup:
+    """Отказ от одной смены заявки или от всей заявки (2026-11-13)."""
+    builder = InlineKeyboardBuilder()
+    for shift_id, label in choices:
+        builder.button(text=f'Отказаться: {label}', callback_data=f'cancel_shift:{application_id}:{shift_id}')
+    builder.button(text='❌ Отменить всю заявку', callback_data=f'cancel_shift:{application_id}:all')
+    builder.adjust(1)
+    return builder.as_markup()

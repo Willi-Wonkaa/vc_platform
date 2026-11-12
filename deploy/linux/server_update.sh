@@ -34,6 +34,7 @@ fi
 .venv/bin/python -m pip install -q -r requirements.txt
 
 .venv/bin/python manage.py migrate --noinput
+.venv/bin/python manage.py migrate --database=archive --noinput  # архив удалённых аккаунтов
 .venv/bin/python manage.py collectstatic --noinput -v 0
 .venv/bin/python manage.py check --deploy --fail-level ERROR
 

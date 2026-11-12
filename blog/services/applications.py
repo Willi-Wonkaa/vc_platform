@@ -168,7 +168,7 @@ def application_earliest_shift(application: Application):
     return min(starts) if starts else None
 
 
-def can_cancel_application(application: Application) -> tuple:
+def can_cancel_application(application: Application, shifts=None) -> tuple:
     """Можно ли отменить заявку самим волонтёром (db.md/tg-bot.md): только пока статус
     активен (`new`/`approved`) и до ближайшей смены осталось больше `const.late_cancel_hours`.
 
@@ -180,7 +180,8 @@ def can_cancel_application(application: Application) -> tuple:
     if application.status not in ('new', 'approved'):
         return False, 'inactive', late_cancel_hours
 
-    earliest_start = application_earliest_shift(application)
+    earliest_start = (min(s.start_time for s in shifts) if shifts
+                      else application_earliest_shift(application))
     too_late = bool(
         earliest_start and earliest_start - timezone.now() < datetime.timedelta(hours=late_cancel_hours)
     )
@@ -189,12 +190,41 @@ def can_cancel_application(application: Application) -> tuple:
     return True, None, late_cancel_hours
 
 
+def application_shift_list(application: Application) -> list:
+    """Смены заявки по дате (выбранные; без выбора — все смены меро)."""
+    return sorted(application.selected_shifts.all() or application.event.shifts.all(), key=lambda s: s.start_time)
+
+
 @transaction.atomic
-def cancel_application(application: Application, reason: str) -> Application:
+def cancel_application(application: Application, reason: str, shifts=None) -> Application:
     """Отмена заявки самим волонтёром — причина обязательна. Вызывающий обязан
-    предварительно проверить `can_cancel_application`. Событие попадает в ленту
-    изменений заявок мероприятия (ApplicationChangeLog), чтобы тим-лидер увидел
-    отказ на странице меро."""
+    предварительно проверить `can_cancel_application`. `shifts` — от каких смен
+    отказывается (по умолчанию от всех): отказ от части смен оставляет заявку на
+    остальные (решение 2026-11-13). Событие попадает в ленту изменений заявок
+    мероприятия (ApplicationChangeLog), чтобы тим-лидер увидел отказ."""
+    name = f'{application.first_name} {application.last_name or ""}'.strip()
+    all_shifts = application_shift_list(application)
+    chosen = [s for s in all_shifts if shifts is None or s.pk in {x.pk for x in shifts}]
+    if chosen and len(chosen) < len(all_shifts):
+        if not application.selected_shifts.exists():
+            application.selected_shifts.set(all_shifts)  # заявка «на все смены» → явный выбор
+        for shift in chosen:
+            dc.remove_application_shift(application, shift)
+            if application.user_id:
+                dc.delete_participations(application.user, shift)
+        _recompute_application_status(application)
+        if application.user_id:
+            from blog.services.stats import recalc_user_aggregates
+            recalc_user_aggregates(application.user)
+        days = ', '.join(s.day.strftime('%d.%m') for s in chosen)
+        logger.info('Волонтёр отказался от части смен: application=%s shifts=%s by=%s',
+                    application.id, [s.pk for s in chosen], actor(application.user) if application.user_id else 'user=?')
+        dc.create_application_change_log(
+            application.event, application, 'withdrawn',
+            f'{name} отказался(-ась) от смены {days} (остальные смены заявки в силе). Причина: {reason}',
+        )
+        return application
+
     application.status = 'cancelled'
     application.cancelled_at = timezone.now()
     application.cancel_reason = reason
@@ -204,8 +234,6 @@ def cancel_application(application: Application, reason: str) -> Application:
         application.id, application.event_id,
         actor(application.user) if application.user_id else 'user=?',
     )
-
-    name = f'{application.first_name} {application.last_name or ""}'.strip()
     dc.create_application_change_log(
         application.event, application, 'withdrawn',
         f'{name} отказался(-ась) от участия. Причина: {reason}',

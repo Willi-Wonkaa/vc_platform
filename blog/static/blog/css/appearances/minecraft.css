@@ -304,3 +304,9 @@
 :root[data-appearance="minecraft"] body.is-guest .mc-ambient { left:calc(var(--mc-gutter) + 20px); top:14vh; }
 :root[data-appearance="minecraft"] .landing-step { border-radius:2px; border:3px ridge var(--mc-rim-hi); }
 :root[data-appearance="minecraft"] .landing-step-num { border-radius:2px; }
+
+/* Таблица набора: ничего не «подпрыгивает» при наведении и прокрутке (кнопки и строки). */
+:root[data-appearance="minecraft"] .recruit-table :is(.btn,.decide-btn,.att-btn):hover { transform: none; }
+:root[data-appearance="minecraft"] .recruit-table tbody tr { transition: none; }
+:root[data-appearance="minecraft"] .decide-btn { border-radius: 2px; box-shadow: inset 0 -2px #0003; }
+:root[data-appearance="minecraft"] .recruit-row.row-new td { background: var(--accent-soft); }

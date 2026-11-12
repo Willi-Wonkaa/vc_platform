@@ -6,6 +6,13 @@
     <form method="post" data-modal-form onsubmit="return confirm('Вы уверены, что хотите отказаться от участия? Это действие нельзя отменить.');">
         {% csrf_token %}
         {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        {% if form.shifts %}
+        <div class="field">
+            {{ form.shifts.label_tag }}
+            <div class="profile-contact-options">{% for option in form.shifts %}<label class="profile-contact-option">{{ option.tag }} <span>{{ option.choice_label }}</span></label>{% endfor %}</div>
+            <div class="field-hint">Снимите галочку со смен, на которые всё-таки придёте — они останутся в заявке.</div>
+        </div>
+        {% endif %}
         <div class="field">
             {{ form.reason.label_tag }}
             {{ form.reason }}

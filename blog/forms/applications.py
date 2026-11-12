@@ -102,6 +102,25 @@ class ApplicationCancelForm(forms.Form):
         label='Подскажите, пожалуйста, почему вы отказываетесь от участия — нам это поможет',
         widget=forms.Textarea(attrs={'rows': 3, 'placeholder': 'Например: изменились планы, не подхожу по времени и т.п.'}),
     )
+    # От каких смен отказаться (если в заявке их несколько): остальные остаются в силе.
+    shifts = forms.MultipleChoiceField(label='От каких смен отказываетесь', required=False,
+                                       widget=forms.CheckboxSelectMultiple)
+
+    def __init__(self, *args, shifts=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        from django.utils import timezone as _tz
+        self.shift_objects = list(shifts or [])
+        self.fields['shifts'].choices = [
+            (str(s.pk), f'{s.day:%d.%m.%Y} · {_tz.localtime(s.start_time):%H:%M}–{_tz.localtime(s.end_time):%H:%M}')
+            for s in self.shift_objects]
+        self.fields['shifts'].initial = [str(s.pk) for s in self.shift_objects]
+        if len(self.shift_objects) < 2:
+            self.fields.pop('shifts')
+
+    def selected_shifts(self):
+        """Выбранные смены; ничего не выбрано или поля нет — отказ от всех."""
+        ids = set(self.cleaned_data.get('shifts') or [])
+        return [s for s in self.shift_objects if str(s.pk) in ids] or None
 
 class ExcelImportForm(forms.Form):
     excel_file = forms.FileField(label='Excel файл', help_text='Загрузите файл .xlsx')

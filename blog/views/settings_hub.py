@@ -523,3 +523,49 @@ def requirement_exception_remove(request, exception_id):
         messages.success(request, f'{name}: отметка о несоответствии требованию «{title}» снята.')
         return redirect('requirement_list')
     return redirect('requirement_list')
+
+
+@tech_admin_required
+def account_merge_admin(request):
+    """Настройки → «Объединить аккаунты» (тех. админ): выбор двух аккаунтов →
+    предпросмотр (кто останется, итоговые данные) → подтверждение примером → слияние."""
+    from blog.services.account_merge import admin_merge_accounts, merge_preview
+    context = {}
+    if request.method == 'POST':
+        first = dc.get_user_by_id(request.POST.get('first') or 0)
+        second = dc.get_user_by_id(request.POST.get('second') or 0)
+        if not first or not second or first.pk == second.pk:
+            messages.error(request, 'Выберите два разных аккаунта.')
+            return redirect('account_merge_admin')
+        if request.POST.get('action') == 'merge':
+            if not _check_captcha(request, 'captcha_account_merge', request.POST.get('captcha_answer')):
+                messages.error(request, 'Неверный ответ на пример — объединение отменено.')
+                return redirect('account_merge_admin')
+            target = admin_merge_accounts(request.user, first, second)
+            messages.success(request, f'Аккаунты объединены: остался «{target.full_name}».')
+            return redirect('profile_detail', user_id=target.pk)
+        context = {'preview': merge_preview(first, second), 'first': first, 'second': second,
+                   'captcha_question': _new_captcha(request, 'captcha_account_merge')}
+    return render(request, 'blog/account_merge_admin.html', context)
+
+
+@tech_admin_required
+def account_archive(request):
+    """Настройки → «Удалённые аккаунты» (тех. админ): архив на 30 дней, «Восстановить»."""
+    from blog.services import account_archive as archive
+    archive.purge_expired()
+    return render(request, 'blog/account_archive.html', {'items': archive.archived_accounts(),
+                                                          'ttl_days': archive.ARCHIVE_TTL.days})
+
+
+@tech_admin_required
+@require_POST
+def account_archive_restore(request, archive_id):
+    from blog.services.account_archive import restore_account
+    try:
+        user = restore_account(request.user, archive_id)
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+        return redirect('account_archive')
+    messages.success(request, f'Аккаунт «{user.full_name}» восстановлен со всеми данными.')
+    return redirect('profile_detail', user_id=user.pk)

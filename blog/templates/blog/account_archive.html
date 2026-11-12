@@ -1,0 +1,37 @@
+{% extends 'blog/base.html' %}
+{% block title %}Удалённые аккаунты{% endblock %}
+{% block content %}
+<div class="page-header"><div><a href="{% url 'settings' %}">Настройки</a><h1>Удалённые аккаунты</h1></div></div>
+<p class="landing-muted">
+    Удалённые аккаунты хранятся здесь {{ ttl_days }} дней в отдельной базе: их нет нигде в системе, но все данные
+    (участия, часы, роли, достижения, комментарии) сохранены. «Восстановить» возвращает аккаунт целиком.
+    По истечении срока он удаляется навсегда. Раздел видит только технический администратор.
+</p>
+{% if items %}
+<div class="card recruit-scroll">
+    <table class="responsive-table">
+        <thead><tr><th>Аккаунт</th><th>Telegram</th><th>Телефон</th><th>Удалил</th><th>Причина</th><th>Когда</th><th>Удалится навсегда</th><th></th></tr></thead>
+        <tbody>
+        {% for item in items %}
+            <tr>
+                <td data-label="Аккаунт"><b>{{ item.full_name|default:"—" }}</b> <span class="landing-muted">#{{ item.user_id }} · записей: {{ item.objects_count }}</span></td>
+                <td data-label="Telegram">{{ item.telegram_username|default:"—" }}</td>
+                <td data-label="Телефон" class="mono">{{ item.phone|default:"—" }}</td>
+                <td data-label="Удалил">{{ item.deleted_by_name|default:"—" }}</td>
+                <td data-label="Причина">{{ item.reason|default:"—" }}</td>
+                <td data-label="Когда">{{ item.deleted_at|date:"d.m.Y H:i" }}</td>
+                <td data-label="Удалится">{{ item.purge_at|date:"d.m.Y" }} ({{ item.purge_at|timeuntil }})</td>
+                <td>
+                    <form method="post" action="{% url 'account_archive_restore' item.pk %}" data-confirm="Восстановить аккаунт «{{ item.full_name }}» со всеми данными?">
+                        {% csrf_token %}<button type="submit" class="btn">Восстановить</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card landing-empty"><h3>Архив пуст</h3><p class="landing-muted">Здесь появятся аккаунты, удалённые за последние {{ ttl_days }} дней.</p></div>
+{% endif %}
+{% endblock %}

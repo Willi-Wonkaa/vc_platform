@@ -538,20 +538,20 @@ def profile_admin_delete(request, user_id):
             return modal_form_response(request, None, None, success_redirect=reverse('profile_detail', args=[target.id]))
 
         full_name = target.full_name
-        logger.info(
-            'Профиль удалён тех.админом: user=%s name=%r by=%s reason=%r',
-            target.id, full_name, actor(request.user), reason,
-        )
-        target.delete()
-        messages.success(request, f'Профиль «{full_name}» удалён.')
+        # Не безвозвратно: аккаунт со всеми данными уходит в архив на 30 дней
+        # (отдельная БД), вернуть — «Настройки → Удалённые аккаунты» (2026-11-13).
+        from blog.services.account_archive import archive_account
+        archive_account(request.user, target, reason)
+        messages.success(request, f'Профиль «{full_name}» удалён в архив на 30 дней. Вернуть: Настройки → Удалённые аккаунты.')
         return modal_form_response(request, None, None, success_redirect=reverse('user_list'))
 
     return render_captcha_modal(
         request,
         session_key=session_key,
         action_url=reverse('profile_admin_delete', args=[target.id]),
-        confirm_text=f'Удалить профиль «{target.full_name}» безвозвратно? Все его заявки, '
-                      f'участия и комментарии будут удалены вместе с ним.',
+        confirm_text=f'Удалить профиль «{target.full_name}»? Он со всеми участиями, ролями и '
+                      f'комментариями исчезнет из системы и 30 дней пролежит в архиве '
+                      f'(Настройки → Удалённые аккаунты), где его можно восстановить.',
         submit_label='Удалить профиль',
         title=f'Удаление профиля: {target.full_name}',
         reason_field=True,
