@@ -33,10 +33,14 @@ def open_events(limit: int = 7, user_id: int = None) -> list:
     for event in events:
         days = sorted(s.day for s in event.shifts.all())
         first_day = next((d for d in days if d >= today), days[0] if days else None)
+        # Все будущие дни с открытым набором: видно, что можно записаться и на 15.11.
+        open_days = sorted({s.day for s in event.shifts.all() if s.recruit_status == 'open' and s.day >= today})
         my_app = my_apps.get(event.id)
+        group = event.event_group.title if event.event_group_id else ''
         result.append({
             'id': event.id,
-            'title': event.title,
+            'title': f'{group} · {event.title}' if group and group != event.title else event.title,
+            'days': open_days,
             'description': (event.description or '')[:200],
             'location': event.location.name if event.location else None,
             'first_day': first_day,

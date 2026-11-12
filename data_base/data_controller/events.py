@@ -134,7 +134,7 @@ def get_open_events(limit: Optional[int] = None) -> List[Event]:
             event_status__in=['upcoming', 'ongoing'],
             published_at__isnull=False,
         )
-        .select_related('location')
+        .select_related('location', 'event_group')
         .prefetch_related('shifts')
         .distinct()
         .order_by('created_at')

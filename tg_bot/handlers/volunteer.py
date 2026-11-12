@@ -37,7 +37,10 @@ async def _send_events(message: Message, from_user_id: int = None):
         lines = [f"«{e['title']}»"]
         if e['location']:
             lines.append(f"📍 {e['location']}")
-        if e['first_day']:
+        if e.get('days'):
+            label = 'Дни' if len(e['days']) > 1 else 'День'
+            lines.append(f"📆 {label}: " + ', '.join(d.strftime('%d.%m') for d in e['days']) + ' — набор открыт')
+        elif e['first_day']:
             lines.append(f"📆 Ближайший день: {e['first_day'].strftime('%d.%m.%Y')}")
         if e['description']:
             lines.append(e['description'])
