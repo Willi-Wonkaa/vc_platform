@@ -70,7 +70,7 @@
 
 {% comment %}Мини-дашборд менеджера — сводка по позиции вверху страницы: ID (виден
 только менеджеру), тим-лидеры, ответственный менеджер (+смена), общий % набора и по дням.{% endcomment %}
-{% if can_manage_applications %}
+{% if can_view_applications %}
 <div class="card event-dashboard">
     <div class="event-dash-grid">
         <div class="event-dash-cell">
@@ -219,7 +219,7 @@
         <thead>
             <tr>
                 <th data-sort-key="date">Дата</th><th data-sort-key="start">Начало</th><th data-sort-key="end">Окончание</th><th data-sort-key="location">Локация</th>
-                {% if can_manage_applications %}<th data-sort-key="needed" class="num">Нужно волонтёров</th>{% endif %}
+                {% if can_view_applications %}<th data-sort-key="needed" class="num">Нужно волонтёров</th>{% endif %}
                 <th data-sort-key="recruit">Набор</th>
                 {% if is_manager and event.event_status != 'finished' %}<th></th>{% endif %}
             </tr>
@@ -232,7 +232,7 @@
                 <td data-label="Начало" class="mono" data-sort-value="{{ shift.start_time|date:'U' }}">{% if shift.time_unknown %}не указано{% else %}{{ shift.start_time|time:"H:i" }}{% endif %}{% if shift.date_unknown %}<span class="qr-shift-meta">Дата условная: 01.01.2026</span>{% endif %}{% if shift.legacy_source %}<span class="qr-shift-meta">{{ shift.legacy_source.source_header|linebreaksbr }}</span>{% endif %}</td>
                 <td data-label="Окончание" class="mono" data-sort-value="{{ shift.end_time|date:'U' }}">{% if shift.time_unknown %}не указано{% else %}{{ shift.end_time|time:"H:i" }}{% endif %}</td>
                 <td data-label="Локация" data-sort-value="{{ shift.location.name }}">{{ shift.location.name|default:"—" }}</td>
-                {% if can_manage_applications %}
+                {% if can_view_applications %}
                 <td data-label="Нужно волонтёров" class="num mono" data-sort-value="{{ shift.volunteer_needed }}">{{ shift.volunteer_needed }}</td>
                 {% endif %}
                 <td data-label="Набор" data-sort-value="{{ shift.recruit_status }}">
@@ -313,7 +313,7 @@
 </div>
 {% endif %}
 
-{% if can_manage_applications %}
+{% if can_view_applications %}
 <div class="card" id="applications" style="padding:0; overflow:hidden;">
     <div style="padding:20px 20px 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <h3 style="padding:0; margin:0;">Набор: {{ approved_count }} из {{ needed }} (осталось {{ remaining }})</h3>

@@ -134,7 +134,10 @@ def event_function_create(request, group_id):
 def event_group_detail(request, group_id):
     """Прежний список позиций и смен, ограниченный выбранным мероприятием."""
     group = get_object_or_404(dc.event_groups_qs(), pk=group_id)
-    manager_view = has_manager_access(request.user)
+    # Сводка (тим-лидеры, набор) — менеджеру и тим-лидерам функций мероприятия; кнопки
+    # управления в шаблоне по-прежнему только у менеджера (is_manager).
+    from blog.services.roles import is_team_lead_in_event_group
+    manager_view = has_manager_access(request.user) or is_team_lead_in_event_group(request.user, group.pk)
     # Волонтёр по умолчанию видит только непрошедшие меро: галка «Скрыть прошедшие»
     # предустановлена. Менеджеру — как раньше (показываем всё, галка снята). Явный
     # GET-параметр (переход по ссылке с фильтром) перекрывает дефолт в обе стороны.
@@ -285,6 +288,9 @@ def event_detail(request, event_id):
     perks = dc.event_perks_qs().filter(event_map__event=event).order_by('name')
     requirements = dc.requirements_qs().filter(event_map__event=event).order_by('title')
     can_manage_applications = can_process_applications(request.user, event.id)
+    # Тим-лидеры других функций мероприятия видят набор только для просмотра.
+    from blog.services.roles import can_view_event_staff_data
+    can_view_applications = can_view_event_staff_data(request.user, event)
     # Мероприятие завершено — заявки/явку менять больше нельзя нигде (ни в вебе, ни
     # через клики по таблице); данные показываются только для просмотра.
     is_finished = event.event_status == 'finished'
@@ -311,6 +317,7 @@ def event_detail(request, event_id):
             reverse('public_event_detail', args=[event.public_token])
         ),
         'can_manage_applications': can_manage_applications,
+        'can_view_applications': can_view_applications,
         'can_edit_applications': can_manage_applications and not is_finished,
         'is_finished': is_finished,
         'is_manager': has_manager_access(request.user),
@@ -330,10 +337,10 @@ def event_detail(request, event_id):
     if context['is_manager'] and event.event_status != 'finished':
         context['closing_checklist'] = event_closing_checklist(event)
 
-    if can_manage_applications:
+    if can_view_applications:
         from blog.services.applications import ensure_shift_decisions
         from blog.services import shift_roles
-        if not is_finished:
+        if can_manage_applications and not is_finished:
             shift_roles.sync_team_leads(event, request.user)
         context['role_options'] = shift_roles.role_options(event, shifts)
 

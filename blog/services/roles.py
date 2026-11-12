@@ -58,6 +58,20 @@ def can_process_applications(user: User, event_id: int) -> bool:
     return has_manager_access(user) or is_team_leader_of_event(user, event_id)
 
 
+def is_team_lead_in_event_group(user: User, event_group_id) -> bool:
+    """Тим-лидер хотя бы одной функции этого мероприятия (верхнего уровня)."""
+    if not user or not user.is_authenticated or not event_group_id:
+        return False
+    return dc.event_staff_qs().filter(event__event_group_id=event_group_id, user=user, staff_role='team_lead').exists()
+
+
+def can_view_event_staff_data(user: User, event) -> bool:
+    """Видеть набор, людей в сменах и тим-лидеров функции (только просмотр): менеджер,
+    тим-лидер этой функции и тим-лидеры других функций того же мероприятия
+    (решение 2026-11-13). Менять — только can_process_applications."""
+    return can_process_applications(user, event.id) or is_team_lead_in_event_group(user, event.event_group_id)
+
+
 def can_manage_event(user: User) -> bool:
     """CRUD мероприятий, назначение персонала — менеджер (и тех.админ)."""
     return has_manager_access(user)
