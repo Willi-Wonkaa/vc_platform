@@ -82,7 +82,10 @@ class EventArchiveViewsTests(TestCase):
     def test_wrong_captcha_keeps_event(self):
         url = reverse('event_group_delete', args=[self.group.pk])
         self.client.get(url, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
-        self.client.post(url, {'captcha_answer': '-1'})
+        # Пример x+y из чисел −10…10: заведомо неверный ответ — правильный + 1
+        # (константа вроде −1 иногда совпадала с правильным, тест падал случайно).
+        wrong = self.client.session[f'captcha_event_group_delete_{self.group.pk}'] + 1
+        self.client.post(url, {'captcha_answer': str(wrong)})
         self.assertTrue(EventGroup.objects.filter(pk=self.group.pk).exists())
 
     def test_delete_moves_to_archive_listed_in_settings(self):
