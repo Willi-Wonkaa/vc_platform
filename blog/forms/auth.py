@@ -25,7 +25,7 @@ class RegisterForm(forms.Form):
     first_name = forms.CharField(label='Имя', max_length=100)
     middle_name = forms.CharField(label='Отчество', max_length=100, required=False)
     telegram_username = forms.CharField(label='Telegram', max_length=100)
-    phone = forms.CharField(label='Номер телефона', max_length=20)
+    phone = RuPhoneField(label='Номер телефона')
     birthday = forms.DateField(
         label='Дата рождения',
         widget=forms.DateInput(

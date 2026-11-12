@@ -80,6 +80,7 @@ from .analytics import (  # noqa: F401
     set_page_view_duration, set_page_view_load_ms, create_button_click,
     create_bot_session_ping, downtimes_since, create_downtime, delete_downtime,
 )
+from .account_merge import users_by_telegram_username, merge_user_into  # noqa: F401
 from .users import (  # noqa: F401
     create_user, get_users,
     get_user_by_telegram_id, get_user_by_id, get_user_by_login, is_login_taken,
@@ -259,6 +260,7 @@ __all__ = [
     'invalidate_user_auth_tokens', 'create_auth_token', 'get_auth_token',
     'invalidate_user_verify_tokens', 'create_verify_token', 'get_verify_token',
     'get_user_by_telegram_id_excluding', 'logout_user_web_sessions',
+    'users_by_telegram_username', 'merge_user_into',
     'approved_shift_decisions_starting_between', 'shift_reminder_kinds',
     'create_shift_reminder', 'create_user_consent',
     'create_outbox', 'fetch_pending_outbox', 'mark_outbox_sent', 'get_outbox', 'save_outbox',

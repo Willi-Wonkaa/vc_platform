@@ -27,7 +27,7 @@ from .quick_create import (  # noqa: F401
 )
 from .auth import (  # noqa: F401
     login_view, register_view, telegram_login_callback, tg_link_login,
-    logout_view, webapp_entry, webapp_auth, verify_telegram_start,
+    logout_view, webapp_entry, webapp_auth, verify_telegram_start, account_link,
 )
 from .profiles import (  # noqa: F401
     profile_edit, complete_profile, profile_detail, profile_achievements, profile_stats, profile_comment_add,

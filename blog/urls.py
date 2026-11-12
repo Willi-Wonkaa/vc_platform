@@ -37,6 +37,7 @@ urlpatterns = [
     path('profile/complete/', views.complete_profile, name='complete_profile'),
     path('profile/edit/', views.profile_edit, name='profile_edit'),
     path('profile/verify-telegram/', views.verify_telegram_start, name='verify_telegram_start'),
+    path('profile/link-account/', views.account_link, name='account_link'),
     path('profile/pgas-certificate/download/', views.pgas_certificate_download, name='pgas_certificate_download'),
     path('profile/pgas-certificate/request-verification/', views.pgas_request_verification, name='pgas_request_verification'),
     path('profile/<int:user_id>/pgas-certificate/issue/', views.pgas_certificate_issue, name='pgas_certificate_issue'),

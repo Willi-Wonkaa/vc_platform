@@ -316,7 +316,14 @@ async def _finish_registration(message: Message, state: FSMContext, phone: str =
 
 @router.message(Registration.waiting_phone, F.contact)
 async def registration_got_contact(message: Message, state: FSMContext):
-    await _finish_registration(message, state, phone=message.contact.phone_number)
+    from django.core.exceptions import ValidationError
+    from blog.services.phones import normalize_ru_phone
+    phone = message.contact.phone_number
+    try:
+        phone = normalize_ru_phone(phone)
+    except ValidationError:
+        pass  # номер из Telegram подтверждён самим Telegram — сохраняем как есть
+    await _finish_registration(message, state, phone=phone)
 
 
 @router.message(Registration.waiting_phone, F.text == 'Пропустить')
@@ -326,8 +333,18 @@ async def registration_skip_phone(message: Message, state: FSMContext):
 
 @router.message(Registration.waiting_phone)
 async def registration_got_phone_text(message: Message, state: FSMContext):
-    phone = (message.text or '').strip()
-    await _finish_registration(message, state, phone=phone or None)
+    from django.core.exceptions import ValidationError
+    from blog.services.phones import normalize_ru_phone
+    try:
+        phone = normalize_ru_phone(message.text)
+    except ValidationError:
+        await message.answer(
+            'Похоже, это не российский мобильный номер. Напиши его так: +7 900 123-45-67 '
+            '— или нажми «Поделиться контактом» / «Пропустить».',
+            reply_markup=kb.phone_request_keyboard(),
+        )
+        return
+    await _finish_registration(message, state, phone=phone)
 
 
 @router.message(Command('appnotify'))
@@ -371,6 +388,12 @@ async def cb_tgverify_yes(callback: CallbackQuery):
         return
 
     text = '✅ Готово! Ваш Telegram подтверждён.'
+    if err == 'merged':
+        hours = f'{float(user.total_hours or 0):g}'
+        text = ('✅ Готово! Мы нашли ваш профиль и объединили его с аккаунтом на сайте: '
+                f'мероприятий — {user.total_event_count}, часов — {hours}.\n\n'
+                'Обновите страницу на сайте — история уже там. Входить можно с логином и '
+                'паролем, которые вы задали при регистрации.')
     if err == 'conflict':
         text += ('\n\n⚠️ Этот Telegram уже привязан к другому аккаунту, поэтому мы только '
                  'отметили подтверждение. Если это ошибка — напишите менеджеру сообщества.')

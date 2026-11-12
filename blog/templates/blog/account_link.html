@@ -1,0 +1,27 @@
+{% extends 'blog/base.html' %}
+{% block title %}Подтвердите личность{% endblock %}
+{% block content %}
+<div class="card account-link">
+    <p class="landing-kicker">Почти готово</p>
+    <h1>Похоже, вы уже волонтёрили с нами</h1>
+    <p class="landing-lead">
+        Ваш Telegram или номер телефона уже есть в нашей базе — вместе с историей мероприятий,
+        часами и достижениями. Подтвердите через бота, что это вы, и мы объединим профили:
+        история появится в этом аккаунте, а входить на сайт можно будет с только что
+        заданным логином и паролем.
+    </p>
+    <ol class="account-link-steps">
+        <li>Нажмите «Подтвердить через Telegram» — откроется бот{% if bot_username %} @{{ bot_username }}{% endif %}.</li>
+        <li>В боте нажмите «Старт», затем «Да, это я».</li>
+        <li>Вернитесь сюда и обновите страницу — профиль уже будет объединён.</li>
+    </ol>
+    <div class="landing-actions">
+        <form method="post" action="{% url 'verify_telegram_start' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn">Подтвердить через Telegram</button>
+        </form>
+        <a href="{% url 'dashboard' %}" class="btn secondary">Позже</a>
+    </div>
+    <p class="landing-muted account-link-note">Ссылка в бота действует 5 минут. Подтвердить можно и позже: «Профиль → Редактировать → Подтвердить телеграм».</p>
+</div>
+{% endblock %}

@@ -58,6 +58,15 @@ def confirm_verify_token(token: str, telegram_id, telegram_username: str = None)
     telegram_id = str(telegram_id)
     error = None
 
+    # Свежая веб-регистрация, а у человека уже есть профиль с историей — объединяем
+    # (blog/services/account_merge.py). Код результата 'merged'.
+    from blog.services.account_merge import find_merge_target, merge_accounts
+    target = find_merge_target(user, telegram_id, telegram_username)
+    if target is not None:
+        obj.used_at = timezone.now()
+        obj.save(update_fields=['used_at'])
+        return merge_accounts(user, target, telegram_id, telegram_username), 'merged'
+
     updates = ['telegram_verified']
     user.telegram_verified = True
 

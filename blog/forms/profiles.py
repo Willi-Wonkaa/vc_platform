@@ -16,7 +16,7 @@ class QuickVolunteerForm(forms.Form):
     телефон. Новый пользователь сразу попадает в пул выбора волонтёров."""
     first_name = forms.CharField(label='Имя', max_length=100)
     last_name = forms.CharField(label='Фамилия', max_length=100)
-    phone = forms.CharField(label='Телефон', max_length=20, required=False)
+    phone = RuPhoneField(label='Телефон', required=False)
     telegram_username = forms.CharField(label='Telegram', max_length=100, required=False)
 
     def clean(self):
@@ -43,6 +43,7 @@ class ProfileForm(forms.ModelForm):
     first_name = forms.CharField(label='Имя', max_length=100, required=True)
     last_name = forms.CharField(label='Фамилия', max_length=100, required=False)
     middle_name = forms.CharField(label='Отчество', max_length=100, required=False)
+    phone = RuPhoneField(label='Номер телефона', required=True)
     preferred_contact_methods = forms.MultipleChoiceField(
         label='Наиболее удобный способ связи', choices=User.CONTACT_METHOD_CHOICES,
         widget=forms.CheckboxSelectMultiple, required=True,

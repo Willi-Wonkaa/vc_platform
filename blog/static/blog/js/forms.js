@@ -347,3 +347,45 @@
     // Переиспользует .cal/.cal-grid стили из nexus.css (общие с Date Range Picker)
     // и утилиты дат из window.CalendarUtils.
     // ======================================================================
+
+    // ======================================================================
+    // Маска телефона РФ: поле с data-phone-mask (RuPhoneField) само приводится к
+    // привычному виду «+7 (900) 123-45-67» по мере ввода. 8… и 7… превращаются в +7,
+    // лишние цифры отбрасываются. Проверку «мобильный ли номер» делает сервер.
+    // ======================================================================
+    function formatRuPhone(value) {
+        var digits = String(value || '').replace(/\D/g, '');
+        if (!digits) return '';
+        if (digits.charAt(0) === '8' || digits.charAt(0) === '7') digits = digits.slice(1);
+        digits = digits.slice(0, 10);
+        var out = '+7';
+        if (digits.length) out += ' (' + digits.slice(0, 3);
+        if (digits.length >= 3) out += ')';
+        if (digits.length > 3) out += ' ' + digits.slice(3, 6);
+        if (digits.length > 6) out += '-' + digits.slice(6, 8);
+        if (digits.length > 8) out += '-' + digits.slice(8, 10);
+        return out;
+    }
+
+    function initPhoneMasks(root) {
+        (root || document).querySelectorAll('input[data-phone-mask]').forEach(function (input) {
+            if (input.dataset.phoneMaskInit) return;
+            input.dataset.phoneMaskInit = '1';
+            if (input.value) input.value = formatRuPhone(input.value);
+            input.addEventListener('input', function (event) {
+                // Стирание разделителя не должно «залипать»: при удалении даём полю
+                // остаться как есть, пока пользователь не введёт цифру.
+                if (event.inputType && event.inputType.indexOf('delete') === 0) return;
+                input.value = formatRuPhone(input.value);
+            });
+            input.addEventListener('focus', function () {
+                if (!input.value) input.value = '+7 (';
+            });
+            input.addEventListener('blur', function () {
+                if (input.value.replace(/\D/g, '') === '7') input.value = '';
+                else input.value = formatRuPhone(input.value);
+            });
+        });
+    }
+    window.initPhoneMasks = initPhoneMasks;
+    initPhoneMasks(document);

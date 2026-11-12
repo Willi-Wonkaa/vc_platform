@@ -84,13 +84,10 @@ def register_view(request):
 
         auth_login(request, user, backend='blog.auth_backends.WebLoginBackend')
         if existing:
-            from django.conf import settings
-            messages.warning(
-                request,
-                'Мы нашли похожий профиль в системе (по ФИО/Telegram/телефону). '
-                'Чтобы объединить историю мероприятий с этим аккаунтом, подтвердите себя '
-                f'через Telegram-бота: https://t.me/{settings.TG_BOT_USERNAME}',
-            )
+            # Похоже, человек уже есть в базе (бот/импорт) — предлагаем подтвердить
+            # личность через Telegram и объединить историю (services/account_merge.py).
+            messages.success(request, 'Регистрация завершена.')
+            return redirect('account_link')
         messages.success(request, 'Регистрация завершена. Добро пожаловать!')
         return redirect(_safe_next(request))
 
@@ -128,6 +125,15 @@ def telegram_login_callback(request):
     auth_login(request, user, backend='blog.auth_backends.TelegramWebAppBackend')
     logger.info('Веб-вход через Telegram Login Widget: user=%s created=%s', user.id, created)
     return redirect(_post_tg_login_redirect(request, user))
+
+@login_required
+def account_link(request):
+    """После веб-регистрации нашлось совпадение с профилем из бота/базы: объясняем и
+    ведём в бота подтвердить личность — там аккаунты объединятся."""
+    return render(request, 'blog/account_link.html', {
+        'bot_username': (settings.TG_BOT_USERNAME or '').lstrip('@'),
+    })
+
 
 @login_required
 @require_POST
