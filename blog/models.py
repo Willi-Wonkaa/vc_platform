@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
 from django.utils import timezone
-from blog.appearance import APPEARANCE_CHOICES, COLOR_THEME_CHOICES
+from blog.appearance import APPEARANCE_CHOICES, COLOR_THEME_CHOICES, DEFAULT_APPEARANCE
 
 
 CONTACT_METHOD_CHOICES = [
@@ -132,7 +132,7 @@ class User(AbstractBaseUser):
     # При false карточка новой заявки не приходит, но заявка остаётся видна в разделах меро/«Все заявки».
     notify_applications = models.BooleanField(default=True)
 
-    appearance = models.CharField(max_length=32, choices=APPEARANCE_CHOICES, default='nexus')
+    appearance = models.CharField(max_length=32, choices=APPEARANCE_CHOICES, default=DEFAULT_APPEARANCE)
     color_theme = models.CharField(max_length=10, choices=COLOR_THEME_CHOICES, default='system')
 
     # Флаг «Telegram подтверждён»: пользователь из личного кабинета нажал «Подтвердить

@@ -26,27 +26,31 @@ class AppearanceTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'class="btn secondary appearance-launcher"')
         self.assertNotContains(response, 'name="appearance"')
-        self.assertContains(response, 'data-appearance="nexus"')
+        self.assertContains(response, 'data-appearance="minecraft"')
+
+    def test_guest_pages_use_minecraft_out_of_the_box(self):
+        response = Client().get(reverse('login'))
+        self.assertContains(response, 'data-appearance="minecraft"')
 
     def test_selection_persists_for_account_and_other_device(self):
-        response = self.client.post(self.url, {'appearance': 'minecraft', 'color_theme': 'dark'})
+        response = self.client.post(self.url, {'appearance': 'nexus', 'color_theme': 'dark'})
         self.assertRedirects(response, reverse('settings') + '?appearance=open')
         self.user.refresh_from_db()
         self.other.refresh_from_db()
-        self.assertEqual((self.user.appearance, self.user.color_theme), ('minecraft', 'dark'))
-        self.assertEqual(self.other.appearance, 'nexus')
+        self.assertEqual((self.user.appearance, self.user.color_theme), ('nexus', 'dark'))
+        self.assertEqual(self.other.appearance, 'minecraft')
         device = Client()
         device.force_login(self.user)
         page = device.get(reverse('settings'))
-        self.assertContains(page, 'data-appearance="minecraft"')
+        self.assertContains(page, 'data-appearance="nexus"')
         self.assertContains(page, 'data-theme="dark"')
-        self.assertContains(page, '/blog/css/appearances/minecraft.')
+        self.assertNotContains(page, '/blog/css/appearances/minecraft.')
 
     def test_rejects_invalid_selection_without_partial_write(self):
-        response = self.client.post(self.url, {'appearance': 'minecraft', 'color_theme': 'invalid'})
+        response = self.client.post(self.url, {'appearance': 'nexus', 'color_theme': 'invalid'})
         self.assertEqual(response.status_code, 400)
         self.user.refresh_from_db()
-        self.assertEqual(self.user.appearance, 'nexus')
+        self.assertEqual(self.user.appearance, 'minecraft')
         response = self.client.post(self.url, {'appearance': '../../evil', 'color_theme': 'light'})
         self.assertEqual(response.status_code, 400)
 

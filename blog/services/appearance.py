@@ -4,7 +4,9 @@ import hashlib
 from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
 
-from blog.appearance import APPEARANCES, APPEARANCE_CHOICES, COLOR_THEME_CHOICES, get_appearance
+from blog.appearance import (
+    APPEARANCES, APPEARANCE_CHOICES, COLOR_THEME_CHOICES, DEFAULT_APPEARANCE, get_appearance,
+)
 from data_base import data_controller as dc
 
 
@@ -23,9 +25,9 @@ def update_appearance(user, data):
 
 
 def appearance_context(user):
-    """Гость всегда в Nexus; сохранённый выбор аккаунта важнее браузерного кэша."""
+    """Гость — в оформлении по умолчанию; сохранённый выбор аккаунта важнее браузерного кэша."""
     authenticated = bool(user and user.is_authenticated)
-    selected = get_appearance(user.appearance if authenticated else 'nexus')
+    selected = get_appearance(user.appearance if authenticated else DEFAULT_APPEARANCE)
     context = {
         'active_appearance': selected,
         'appearance_options': APPEARANCES,
@@ -36,7 +38,7 @@ def appearance_context(user):
         context.update(_minecraft_assets())
         # Случайное распределение без смены лица при переходах и переключении темы.
         avatars = ('boy', 'bunny', 'cat', 'dog', 'dolphin', 'fox', 'girl', 'old-man', 'old-woman', 'parrot')
-        index = int.from_bytes(hashlib.sha256(f'minecraft-avatar-v1:{user.pk}'.encode()).digest()[:4], 'big') % len(avatars)
+        index = int.from_bytes(hashlib.sha256(f'minecraft-avatar-v1:{user.pk if authenticated else 0}'.encode()).digest()[:4], 'big') % len(avatars)
         context['minecraft_avatar_asset'] = f'blog/appearances/minecraft/avatars/{avatars[index]}-avatar.png'
     return context
 
