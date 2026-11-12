@@ -21,7 +21,13 @@ def create_bot() -> Bot:
     # socks5://127.0.0.1:10808). Пусто — бот ходит напрямую.
     # timeout=10: через туннель соединение иногда «залипает»; aiogram ждёт ответа
     # long-poll не дольше timeout+polling_timeout, так что зависание лечится за ~20 с.
-    session = AiohttpSession(proxy=settings.TG_PROXY, timeout=10) if settings.TG_PROXY else None
+    session = None
+    if settings.TG_PROXY:
+        session = AiohttpSession(proxy=settings.TG_PROXY, timeout=10)
+        # VPN-узел молча рвёт TCP-соединения, живущие несколько минут, — бот на
+        # 10–60 с переставал отвечать. Без keep-alive каждый запрос идёт по свежему
+        # соединению (+~0,3 с на TLS), и рвать долгоживущее нечего.
+        session._connector_init['force_close'] = True
     return Bot(
         token=settings.TG_BOT_TOKEN,
         session=session,

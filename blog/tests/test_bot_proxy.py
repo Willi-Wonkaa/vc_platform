@@ -25,3 +25,12 @@ class BotProxyTests(SimpleTestCase):
         timeout = bot.session.timeout
         async_to_sync(bot.session.close)()
         self.assertLessEqual(timeout, 15)
+
+    @override_settings(TG_BOT_TOKEN='123456:TEST', TG_PROXY='socks5://127.0.0.1:10808')
+    def test_proxy_connections_are_not_kept_alive(self):
+        """VPN-узел молча рвёт соединения, живущие несколько минут; бот не должен
+        держать одно соединение — каждый запрос идёт по свежему."""
+        bot = create_bot()
+        init = bot.session._connector_init
+        async_to_sync(bot.session.close)()
+        self.assertTrue(init.get('force_close'))
