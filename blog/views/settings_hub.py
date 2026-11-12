@@ -547,3 +547,25 @@ def account_merge_admin(request):
         context = {'preview': merge_preview(first, second), 'first': first, 'second': second,
                    'captcha_question': _new_captcha(request, 'captcha_account_merge')}
     return render(request, 'blog/account_merge_admin.html', context)
+
+
+@tech_admin_required
+def account_archive(request):
+    """Настройки → «Удалённые аккаунты» (тех. админ): архив на 30 дней, «Восстановить»."""
+    from blog.services import account_archive as archive
+    archive.purge_expired()
+    return render(request, 'blog/account_archive.html', {'items': archive.archived_accounts(),
+                                                          'ttl_days': archive.ARCHIVE_TTL.days})
+
+
+@tech_admin_required
+@require_POST
+def account_archive_restore(request, archive_id):
+    from blog.services.account_archive import restore_account
+    try:
+        user = restore_account(request.user, archive_id)
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+        return redirect('account_archive')
+    messages.success(request, f'Аккаунт «{user.full_name}» восстановлен со всеми данными.')
+    return redirect('profile_detail', user_id=user.pk)

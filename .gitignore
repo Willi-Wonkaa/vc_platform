@@ -229,3 +229,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Архив удалённых аккаунтов (отдельная БД, blog/db_routers.py)
+archive.sqlite3
+archive.sqlite3-*

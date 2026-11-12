@@ -73,7 +73,7 @@ from .organizations import (  # noqa: F401
     organizer_create, organizer_edit, organizer_detail,
 )
 from .settings_hub import (  # noqa: F401
-    const_edit, settings_view, account_merge_admin, requirement_list, requirement_create,
+    const_edit, settings_view, account_merge_admin, account_archive, account_archive_restore, requirement_list, requirement_create,
     requirement_edit, requirement_delete, category_list, category_create,
     category_edit, category_delete, position_template_create, position_template_edit, position_template_delete,
     perk_list, perk_create, perk_edit, perk_delete,

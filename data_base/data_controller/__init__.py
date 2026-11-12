@@ -86,6 +86,10 @@ from .event_groups import (  # noqa: F401
 )
 from .applications import unnotified_reserve_decisions, mark_reserve_notified, remove_application_shift  # noqa: F401
 from .events import publish_events, open_shifts_recruitment  # noqa: F401
+from .account_archive import (  # noqa: F401
+    archive_and_delete_user, archived_accounts_qs, get_archived_account,
+    restore_archived_user, delete_expired_archives,
+)
 from .account_merge import users_by_telegram_username, merge_user_into, clean_telegram_username, user_history_size  # noqa: F401
 from .users import (  # noqa: F401
     create_user, get_users,
@@ -266,7 +270,9 @@ __all__ = [
     'invalidate_user_auth_tokens', 'create_auth_token', 'get_auth_token',
     'invalidate_user_verify_tokens', 'create_verify_token', 'get_verify_token',
     'get_user_by_telegram_id_excluding', 'logout_user_web_sessions',
-    'users_by_telegram_username', 'merge_user_into', 'clean_telegram_username', 'user_history_size',
+    'users_by_telegram_username', 'merge_user_into',
+    'archive_and_delete_user', 'archived_accounts_qs', 'get_archived_account',
+    'restore_archived_user', 'delete_expired_archives', 'clean_telegram_username', 'user_history_size',
     'unnotified_reserve_decisions', 'mark_reserve_notified', 'remove_application_shift',
     'publish_events', 'open_shifts_recruitment',
     'archived_event_groups_qs', 'get_archived_event_group', 'set_event_group_archived',

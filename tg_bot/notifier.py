@@ -95,6 +95,11 @@ async def _process_shift_reminders():
     purged = await sync_to_async(purge_expired)()
     if purged:
         logger.info('Удалено из архива мероприятий (истёк срок): %s', purged)
+    # Удалённые аккаунты (отдельная БД archive) — окончательно через 30 дней.
+    from blog.services.account_archive import purge_expired as purge_accounts
+    accounts = await sync_to_async(purge_accounts)()
+    if accounts:
+        logger.info('Удалено из архива аккаунтов (истёк срок): %s', accounts)
 
 
 async def run_notifier_loop(bot: Bot):

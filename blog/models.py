@@ -2063,3 +2063,28 @@ class UserConsent(models.Model):
         unique_together = ('user', 'source', 'document_url')
         verbose_name = 'Согласие на обработку ПД'
         verbose_name_plural = 'Согласия на обработку ПД'
+
+
+class AccountArchive(models.Model):
+    """Удалённый тех. админом аккаунт — хранится 30 дней в ОТДЕЛЬНОЙ БД `archive`
+    (blog/db_routers.py), в основной базе его уже нет. payload — сериализованные записи
+    аккаунта и всего, что удаляется вместе с ним; relinks — записи, у которых ссылка на
+    него обнулилась (заявки и т. п.), чтобы вернуть связь при восстановлении."""
+    user_id = models.IntegerField(db_index=True)
+    full_name = models.CharField(max_length=255, blank=True)
+    telegram_username = models.CharField(max_length=100, blank=True)
+    phone = models.CharField(max_length=20, blank=True)
+    reason = models.TextField(blank=True)
+    deleted_by_id = models.IntegerField(null=True, blank=True)
+    deleted_by_name = models.CharField(max_length=255, blank=True)
+    deleted_at = models.DateTimeField(auto_now_add=True)
+    purge_at = models.DateTimeField(db_index=True)
+    payload = models.TextField()
+    relinks = models.JSONField(default=list)
+    objects_count = models.IntegerField(default=0)
+
+    class Meta:
+        db_table = 'account_archive'
+        ordering = ['-deleted_at']
+        verbose_name = 'Удалённый аккаунт (архив)'
+        verbose_name_plural = 'Удалённые аккаунты (архив)'

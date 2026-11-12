@@ -138,6 +138,7 @@ class TechAdminProfileManagementTests(TestCase):
     удалять ЧУЖОЙ профиль целиком (не бизнес-роль менеджера/ТЛ, см. decorators.
     tech_admin_required). Менеджер без этого telegram_id доступа к этим действиям
     иметь не должен — частый повод для путаницы «менеджер = вход» здесь не работает."""
+    databases = {'default', 'archive'}  # удаление профиля = архив в отдельной БД
 
     def setUp(self):
         self.admin = f.make_manager(telegram_id='999')
