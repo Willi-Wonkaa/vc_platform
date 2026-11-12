@@ -870,3 +870,47 @@ def event_shift_delete(request, event_id, shift_id):
         shift.delete()
         messages.success(request, 'Смена мероприятия удалена.')
     return redirect('event_detail', event_id=event.id)
+
+
+@manager_required
+def event_group_delete(request, group_id):
+    """«Удалить мероприятие»: подтверждение примером → архив на сутки (event_archive)."""
+    from blog.services import event_archive
+    group = get_object_or_404(dc.event_groups_qs(), pk=group_id)
+    session_key = f'captcha_event_group_delete_{group.pk}'
+    if request.method == 'POST':
+        if not _check_captcha(request, session_key, request.POST.get('captcha_answer')):
+            messages.error(request, 'Неверный ответ на пример — удаление отменено.')
+            return modal_form_response(request, None, None, success_redirect=reverse('event_group_detail', args=[group.pk]))
+        event_archive.archive_event_group(request.user, group)
+        messages.success(request, f'Мероприятие «{group.title}» перемещено в архив. Его можно вернуть в течение суток: Настройки → Архив мероприятий.')
+        return modal_form_response(request, None, None, success_redirect=reverse('event_list'))
+    return render_captcha_modal(
+        request, session_key=session_key,
+        action_url=reverse('event_group_delete', args=[group.pk]),
+        confirm_text=(f'Удалить мероприятие «{group.title}»? Оно сразу пропадёт из списков, бота и рассылок '
+                      'и сутки пролежит в архиве (Настройки → Архив мероприятий), где его можно вернуть. '
+                      'Через сутки оно удалится окончательно вместе со сменами, заявками и явкой.'),
+        submit_label='Удалить в архив', title=f'Удаление: {group.title}',
+    )
+
+
+@manager_required
+def event_archive(request):
+    """Настройки → Архив мероприятий: удалённые за последние сутки, кнопка «Вернуть»."""
+    from blog.services import event_archive as archive
+    archive.purge_expired()
+    return render(request, 'blog/event_archive.html', {'items': archive.archived_groups(), 'ttl_hours': int(archive.ARCHIVE_TTL.total_seconds() // 3600)})
+
+
+@manager_required
+@require_POST
+def event_archive_restore(request, group_id):
+    from blog.services import event_archive
+    group = dc.get_archived_event_group(group_id)
+    if group is None:
+        messages.error(request, 'Мероприятия нет в архиве — возможно, его уже вернули или срок хранения истёк.')
+    else:
+        event_archive.restore_event_group(request.user, group)
+        messages.success(request, f'Мероприятие «{group.title}» возвращено.')
+    return redirect('event_archive')

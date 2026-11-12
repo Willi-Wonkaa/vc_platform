@@ -90,6 +90,11 @@ async def _process_shift_reminders():
     count = await sync_to_async(enqueue_due_shift_reminders)()
     if count:
         logger.info('Напоминаний о сменах поставлено в очередь: %s', count)
+    # Там же раз в минуту — окончательное удаление мероприятий, пролежавших в архиве сутки.
+    from blog.services.event_archive import purge_expired
+    purged = await sync_to_async(purge_expired)()
+    if purged:
+        logger.info('Удалено из архива мероприятий (истёк срок): %s', purged)
 
 
 async def run_notifier_loop(bot: Bot):

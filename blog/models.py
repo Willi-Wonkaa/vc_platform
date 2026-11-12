@@ -578,14 +578,34 @@ class RoleInvitationUse(models.Model):
         constraints = [models.UniqueConstraint(fields=['invitation', 'user'], name='unique_role_invitation_user')]
 
 
+class ActiveEventGroupManager(models.Manager):
+    """Мероприятия вне архива: архивное (удалённое менеджером, ждёт сутки до окончательного
+    удаления) не видно нигде, кроме страницы архива (`EventGroup.all_objects`)."""
+    def get_queryset(self):
+        return super().get_queryset().filter(archived_at__isnull=True)
+
+
+class ActiveEventManager(models.Manager):
+    """Позиции/функции мероприятий вне архива (`Event.all_objects` — все)."""
+    def get_queryset(self):
+        return super().get_queryset().filter(
+            models.Q(event_group__isnull=True) | models.Q(event_group__archived_at__isnull=True))
+
+
 class EventGroup(models.Model):
     """Мероприятие верхнего уровня: объединяет позиции, не меняя их заявки и смены."""
     title = models.CharField(max_length=255)
+    # Удаление менеджером = архив на сутки (blog/services/event_archive.py), потом purge.
+    archived_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    archived_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='archived_event_groups')
     # Ссылка Добро.ру — на мероприятии (решение 2026-11-11): все смены всех позиций
     # мероприятия учитываются по ней; при сохранении копируется в позиции.
     dobro_ru_link = models.URLField(blank=True, null=True)
     managers = models.ManyToManyField(User, blank=True, related_name='managed_event_groups')
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = ActiveEventGroupManager()
+    all_objects = models.Manager()
 
     class Meta:
         db_table = 'event_groups'
@@ -666,6 +686,9 @@ class Event(models.Model):
     internal_comment = models.TextField(blank=True, null=True)
 
     letter = models.ForeignKey(ThankYouLetterTemplate, on_delete=models.SET_NULL, null=True, blank=True, related_name='events')
+
+    objects = ActiveEventManager()
+    all_objects = models.Manager()
 
     class Meta:
         db_table = 'events'

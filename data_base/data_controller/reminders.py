@@ -13,6 +13,7 @@ def approved_shift_decisions_starting_between(start_from, start_to):
         ApplicationShiftDecision.objects
         .filter(status='approved', application__user__isnull=False,
                 shift__start_time__gt=start_from, shift__start_time__lte=start_to)
+        .exclude(shift__event__event_group__archived_at__isnull=False)  # удалённое в архив — без напоминаний
         .select_related('application__user', 'shift__event', 'shift__location')
     )
 
