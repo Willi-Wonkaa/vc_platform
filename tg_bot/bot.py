@@ -22,7 +22,12 @@ def create_bot() -> Bot:
     # timeout=10: через туннель соединение иногда «залипает»; aiogram ждёт ответа
     # long-poll не дольше timeout+polling_timeout, так что зависание лечится за ~20 с.
     session = None
-    if settings.TG_PROXY:
+    if settings.TG_API_URL:
+        # Свой адрес Bot API — прокси на Cloudflare Worker (deploy/linux/telegram-worker.js):
+        # сервер ходит к Cloudflare напрямую, без VPN-туннеля.
+        from aiogram.client.telegram import TelegramAPIServer
+        session = AiohttpSession(api=TelegramAPIServer.from_base(settings.TG_API_URL.rstrip('/')))
+    elif settings.TG_PROXY:
         session = AiohttpSession(proxy=settings.TG_PROXY, timeout=10)
         # VPN-узел молча рвёт TCP-соединения, живущие несколько минут, — бот на
         # 10–60 с переставал отвечать. Без keep-alive каждый запрос идёт по свежему
