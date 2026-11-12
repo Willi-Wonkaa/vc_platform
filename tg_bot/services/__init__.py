@@ -18,7 +18,7 @@ from .events import (  # noqa: F401
     unpublished_events, publish_event_from_bot, broadcastable_events, broadcast_event_from_bot,
 )
 from .applications import (  # noqa: F401
-    apply_to_event, my_active_applications, get_own_application, application_cancel_eligibility,
+    apply_to_event, my_active_applications, my_shift_choices, get_own_application, application_cancel_eligibility,
     cancel_own_application, own_application_shift_choices, edit_own_application, submit_feedback, event_pending_applications,
     process_application_decision, process_application_shift_decision, application_shifts_for_decision, process_all_applications,
     event_ready_for_attendance, mark_all_attended, attendance_web_link, all_applications,

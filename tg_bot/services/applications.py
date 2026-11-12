@@ -64,35 +64,44 @@ def apply_to_event(user_id: int, event_id: int, shift_ids: list = None):
     )
     return application, None
 
+SHIFT_STATUS_LABELS = {'new': 'на рассмотрении', 'approved': 'принята', 'rejected': 'в резерве'}
+
+
 def my_active_applications(user_id: int) -> list:
-    """Только активные заявки волонтёра на ещё актуальные меро (new/approved,
-    tg-bot.md §4.4, bot-update.md §2.2.E) — заявки на уже прошедшие мероприятия сюда
-    не попадают (фильтр внутри `get_user_active_applications`). `shifts_summary` —
-    какие смены заявки уже решены (✅/❌ по каждой), `post_link` — пост меро, если есть."""
+    """Активные заявки волонтёра на ещё актуальные меро (new/approved) для /myapps
+    (решение 2026-11-13): название «Мероприятие · Функция», по каждой смене — дата,
+    время по МСК и статус «на рассмотрении / принята / в резерве»."""
+    from blog.services.applications import application_shift_list
+    from blog.services.formatting import fmt_time
     close_old_connections()
-    apps = dc.get_user_active_applications(user_id)
     result = []
-    for a in apps:
-        shifts = list(a.selected_shifts.all())
-        shifts_summary = None
-        if shifts:
-            decisions = {d.shift_id: d.status for d in a.shift_decisions.all()}
-            parts = []
-            for s in sorted(shifts, key=lambda s: s.day):
-                status = decisions.get(s.id, 'new')
-                icon = '✅' if status == 'approved' else ('❌' if status == 'rejected' else '⬜')
-                parts.append(f'{icon} {s.day.strftime("%d.%m")}')
-            shifts_summary = ' · '.join(parts)
+    for a in dc.get_user_active_applications(user_id):
+        decisions = {d.shift_id: d.status for d in a.shift_decisions.all()}
+        group = a.event.event_group.title if a.event.event_group_id else ''
+        shifts = [{
+            'id': s.id,
+            'label': f'{s.day:%d.%m} {fmt_time(s.start_time)}–{fmt_time(s.end_time)}',
+            'status': SHIFT_STATUS_LABELS.get(decisions.get(s.id, 'new'), 'на рассмотрении'),
+        } for s in application_shift_list(a)]
         result.append({
             'id': a.id,
-            'event_title': a.event.title,
+            'event_title': f'{group} · {a.event.title}' if group and group != a.event.title else a.event.title,
             'status': a.status,
             'status_display': a.get_status_display(),
             'created_at': a.created_at,
-            'shifts_summary': shifts_summary,
+            'shifts': shifts,
             'post_link': a.event.post_in_chanel_link or None,
         })
     return result
+
+
+def my_shift_choices(user_id: int) -> list:
+    """Смены всех активных заявок — выбор «что редактировать» в /myapps.
+    [{application_id, shift_id, label}]"""
+    return [{'application_id': a['id'], 'shift_id': s['id'], 'label': f"{a['event_title']} · {s['label']}",
+             'status': s['status']}
+            for a in my_active_applications(user_id) for s in a['shifts']]
+
 
 def get_own_application(user_id: int, application_id: int):
     """Заявка пользователя по id, только если она принадлежит ему — используется в

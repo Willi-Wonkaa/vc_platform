@@ -354,9 +354,11 @@ async def application_cancel_got_reason(message: Message, state: FSMContext):
         await message.answer('⚠️ Не удалось отменить заявку — возможно, она уже неактивна.')
         return
     if shift_ids and application.status != 'cancelled':
-        await message.answer(f'❌ Ты отказался(ась) от смены на «{application.event.title}». Остальные смены заявки в силе — /myapps.')
+        await message.answer(f'❌ Заявка на смену «{application.event.title}» отменена. '
+                             'Будем рады видеть тебя на других наших мероприятиях! Остальные смены — /myapps.')
     else:
-        await message.answer(f'❌ Заявка на «{application.event.title}» отменена.')
+        await message.answer(f'❌ Заявка на «{application.event.title}» отменена. '
+                             'Будем рады видеть тебя на других наших мероприятиях — /events.')
 
 
 @router.message(Command('myapps'))
@@ -375,22 +377,77 @@ async def cmd_myapps(message: Message):
         )
         return
 
-    lines = ['📝 Твои заявки:\n']
-    for a in apps:
-        status_line = a['status_display']
-        if a.get('shifts_summary'):
-            status_line += f"\n   Смены: {a['shifts_summary']}"
-        if a.get('post_link'):
-            status_line += f"\n   🔗 {a['post_link']}"
-        lines.append(f"• «{a['event_title']}» — 📆 {a['created_at'].strftime('%d.%m.%Y')} — {status_line}\n")
-    await message.answer('\n'.join(lines))
+    await answer_with_expiring_keyboard(message, myapps_text(apps), kb.myapps_edit_button())
 
-    # Кнопки редактирования — отдельным маленьким сообщением на каждую заявку (общий
-    # текст уже отправлен одним блоком выше, здесь только действия).
+
+def myapps_text(apps) -> str:
+    """/myapps одним сообщением: заявка → смены с датой, временем и статусом."""
+    lines = ['📝 Твои заявки:']
     for a in apps:
-        await answer_with_expiring_keyboard(
-            message, f"«{a['event_title']}»", kb.myapp_actions(a['id']),
-        )
+        lines.append(f"\n«{a['event_title']}»")
+        for s in a['shifts']:
+            lines.append(f"• {s['label']} — {s['status']}")
+        if a.get('post_link'):
+            lines.append(f"🔗 {a['post_link']}")
+    return '\n'.join(lines)
+
+
+@router.callback_query(F.data == 'myapps_edit')
+async def cb_myapps_edit(callback: CallbackQuery, state: FSMContext):
+    await state.clear()
+    user, _ = await sync_to_async(services.get_or_create_user)(callback.from_user.id, callback.from_user.username)
+    choices = await sync_to_async(services.my_shift_choices)(user.id)
+    await callback.answer()
+    if not choices:
+        await callback.message.answer('У тебя нет активных заявок. Загляни в /events.')
+        return
+    await answer_with_expiring_keyboard(callback.message, 'Выбери смену, которую хочешь изменить:',
+                                        kb.my_shift_choice(choices))
+
+
+@router.callback_query(F.data.startswith('myshift:'))
+async def cb_myshift(callback: CallbackQuery):
+    _, application_id, shift_id = callback.data.split(':')
+    user, _ = await sync_to_async(services.get_or_create_user)(callback.from_user.id, callback.from_user.username)
+    choices = await sync_to_async(services.my_shift_choices)(user.id)
+    choice = next((c for c in choices if c['application_id'] == int(application_id) and c['shift_id'] == int(shift_id)), None)
+    await callback.answer()
+    if choice is None:
+        await callback.message.answer('⚠️ Эта смена уже не в твоих активных заявках.')
+        return
+    await answer_with_expiring_keyboard(
+        callback.message, f"Смена: {choice['label']} — {choice['status']}.\nЧто сделать?",
+        kb.my_shift_actions(int(application_id), int(shift_id)))
+
+
+@router.callback_query(F.data.startswith('myshift_cancel:'))
+async def cb_myshift_cancel(callback: CallbackQuery):
+    _, application_id, shift_id = callback.data.split(':')
+    await callback.answer()
+    await answer_with_expiring_keyboard(
+        callback.message, 'Точно отказываешься от этой смены? Остальные смены заявки останутся в силе.',
+        kb.my_shift_cancel_confirm(int(application_id), int(shift_id)))
+
+
+@router.callback_query(F.data.startswith('myshift_confirm:'))
+async def cb_myshift_confirm(callback: CallbackQuery, state: FSMContext):
+    _, application_id, shift_id = callback.data.split(':')
+    user, _ = await sync_to_async(services.get_or_create_user)(callback.from_user.id, callback.from_user.username)
+    can_cancel, reason_code, late_cancel_hours = await sync_to_async(
+        services.application_cancel_eligibility)(user.id, int(application_id))
+    await callback.answer()
+    if not can_cancel:
+        if reason_code == 'too_late':
+            await callback.message.answer(
+                f'⛔ Отказаться можно не позднее чем за {late_cancel_hours:g} ч. до начала — '
+                'напиши, пожалуйста, тим-лидеру или менеджеру напрямую.')
+        else:
+            await callback.message.answer('⚠️ Эта заявка уже неактивна.')
+        return
+    await state.update_data(cancel_application_id=int(application_id), cancel_shift_ids=[int(shift_id)],
+                            cancel_from_myapps=True)
+    await state.set_state(ApplicationCancel.waiting_reason)
+    await callback.message.answer('Подскажи, пожалуйста, почему отказываешься? Нам это поможет.')
 
 
 @router.message(Command('stats'))

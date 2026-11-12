@@ -337,3 +337,36 @@ def cancel_shift_choice(application_id: int, choices) -> InlineKeyboardMarkup:
     builder.button(text='❌ Отменить всю заявку', callback_data=f'cancel_shift:{application_id}:all')
     builder.adjust(1)
     return builder.as_markup()
+
+
+def myapps_edit_button() -> InlineKeyboardMarkup:
+    """Под общим сообщением /myapps — одна кнопка (2026-11-13)."""
+    builder = InlineKeyboardBuilder()
+    builder.button(text='✏️ Редактировать смены', callback_data='myapps_edit')
+    return builder.as_markup()
+
+
+def my_shift_choice(choices) -> InlineKeyboardMarkup:
+    """«Выбери, что редактировать»: по кнопке на каждую смену активных заявок."""
+    builder = InlineKeyboardBuilder()
+    for c in choices:
+        builder.button(text=f"{c['label']} ({c['status']})"[:64],
+                       callback_data=f"myshift:{c['application_id']}:{c['shift_id']}")
+    builder.adjust(1)
+    return builder.as_markup()
+
+
+def my_shift_actions(application_id: int, shift_id: int) -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    builder.button(text='❌ Отказаться от смены', callback_data=f'myshift_cancel:{application_id}:{shift_id}')
+    builder.button(text='⬅️ Назад', callback_data='myapps_edit')
+    builder.adjust(1)
+    return builder.as_markup()
+
+
+def my_shift_cancel_confirm(application_id: int, shift_id: int) -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    builder.button(text='Да, отказаться', callback_data=f'myshift_confirm:{application_id}:{shift_id}')
+    builder.button(text='Нет, остаюсь', callback_data='myapps_edit')
+    builder.adjust(2)
+    return builder.as_markup()
