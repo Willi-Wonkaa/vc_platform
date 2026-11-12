@@ -119,6 +119,16 @@ def process_shift_decision(application: Application, shift, new_status: str, pro
     агрегат для сводных списков (см. _recompute_application_status)."""
     ensure_shift_decisions(application)
     decision, _ = dc.set_shift_decision(application, shift, new_status, assigned_by=processed_by)
+    # Пересечения по времени (services/shift_overlaps.py): одобрили — пересекающиеся
+    # заявки человека в резерв; сняли — вернуть то, что ушло в резерв из-за этой смены.
+    # Ручное решение тим-лидера снимает метку «авто-резерв» с самого решения.
+    from blog.services import shift_overlaps
+    if decision.auto_reserved_by_id:
+        dc.update_shift_decision_fields(decision, auto_reserved_by=None)
+    if new_status == 'approved':
+        shift_overlaps.reserve_overlapping_on_approve(decision, processed_by)
+    else:
+        shift_overlaps.release_auto_reserved(decision, processed_by)
     logger.info(
         'Заявка обработана по смене: application=%s shift=%s status=%s by=%s subject=%s',
         application.id, shift.id, new_status, actor(processed_by),
@@ -205,6 +215,10 @@ def cancel_application(application: Application, reason: str, shifts=None) -> Ap
     name = f'{application.first_name} {application.last_name or ""}'.strip()
     all_shifts = application_shift_list(application)
     chosen = [s for s in all_shifts if shifts is None or s.pk in {x.pk for x in shifts}]
+    # Пересечения: от чего отказался — освобождает заявки, ушедшие из-за этого в резерв.
+    from blog.services import shift_overlaps
+    for decision in dc.application_shift_decisions_qs().filter(application=application, shift__in=chosen):
+        shift_overlaps.release_auto_reserved(decision)
     if chosen and len(chosen) < len(all_shifts):
         if not application.selected_shifts.exists():
             application.selected_shifts.set(all_shifts)  # заявка «на все смены» → явный выбор

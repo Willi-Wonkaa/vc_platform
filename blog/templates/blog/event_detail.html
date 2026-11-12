@@ -407,6 +407,8 @@
                         {% if application.user_id %}<a href="{% url 'profile_detail' application.user_id %}">{{ application.first_name }}{% if application.last_name %} {{ application.last_name }}{% endif %}{% if application.middle_name %} {{ application.middle_name }}{% endif %}</a>{% else %}{{ application.first_name }}{% if application.last_name %} {{ application.last_name }}{% endif %}{% endif %}
                     </span>
                     {% if application.auto_reject_reason %}<span class="pill danger" title="{{ application.auto_reject_reason }}">⚠️ авто</span>{% endif %}
+                    {% if row.overlap_note %}<div class="overlap-note" title="{{ row.overlap_note }}">⚠ {{ row.overlap_note }}</div>{% endif %}
+                    {% if row.decision.auto_reserved_by_id %}<div class="overlap-note">В резерве автоматически: одобрен(а) на другую смену в это время</div>{% endif %}
                 </td>
                 <td data-label="Решение" class="decide-col">
                     {% comment %}После клика форма блокирует кнопку (data-disable-on-submit) — нельзя

@@ -404,6 +404,11 @@ def event_detail(request, event_id):
                 elif decision.status == 'new':
                     shift_pending += 1
             rows.sort(key=_row_sort_key)
+            # Пометка тим-лидеру: у человека есть заявки на это же время в других функциях.
+            from blog.services.shift_overlaps import overlap_notes
+            notes = overlap_notes([r['decision'] for r in rows if r['decision'].application.user_id])
+            for r in rows:
+                r['overlap_note'] = notes.get(r['decision'].pk, '')
             approved_total += shift_approved
             # Процент набора смены (для мини-дашборда): если нужно 0 волонтёров —
             # считаем смену укомплектованной (100%), иначе approved/needed — БЕЗ потолка

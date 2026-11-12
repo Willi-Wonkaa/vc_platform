@@ -1071,6 +1071,10 @@ class ApplicationShiftDecision(models.Model):
     # Когда тим-лидер/менеджер сообщил человеку о листе ожидания (кнопка «Сообщить резерву»);
     # автоматически о резерве не пишем (решение 2026-11-13).
     reserve_notified_at = models.DateTimeField(blank=True, null=True)
+    # Ушла в резерв автоматически, потому что человека одобрили на пересекающуюся по
+    # времени смену (services/shift_overlaps.py); ручной резерв тим-лидера — без него.
+    auto_reserved_by = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True,
+                                         related_name='auto_reserved')
     role = models.CharField(max_length=255, blank=True, default='')
 
     class Meta:

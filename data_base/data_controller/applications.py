@@ -346,3 +346,38 @@ def remove_application_shift(application, shift, operator=None):
     ApplicationShiftDecision.objects.filter(application=application, shift=shift).delete()
     logger.info('UPDATE applications: application=%s removed shift=%s by=%s', application.pk, shift.pk,
                 actor(operator) if operator else actor(application.user))
+
+
+# --- Пересекающиеся смены одного человека (services/shift_overlaps.py) ---
+def user_overlapping_decisions(user_id, start, end, exclude_decision_id=None):
+    """Активные решения человека (заявка не отменена) на смены, пересекающиеся с [start, end)."""
+    qs = (ApplicationShiftDecision.objects
+          .filter(application__user_id=user_id, shift__start_time__lt=end, shift__end_time__gt=start)
+          .exclude(application__status='cancelled')
+          .select_related('shift__event__event_group', 'application'))
+    if exclude_decision_id:
+        qs = qs.exclude(pk=exclude_decision_id)
+    return list(qs.order_by('shift__start_time'))
+
+
+def set_auto_reserved(decision, by_decision, operator=None):
+    ApplicationShiftDecision.objects.filter(pk=decision.pk).update(status='rejected', auto_reserved_by=by_decision)
+    logger.info('UPDATE application_shift_decisions: decision=%s auto-reserve (пересечение с decision=%s) by=%s',
+                decision.pk, by_decision.pk, actor(operator))
+
+
+def release_auto_reserved_by(decision, operator=None) -> int:
+    n = ApplicationShiftDecision.objects.filter(auto_reserved_by=decision, status='rejected').update(
+        status='new', auto_reserved_by=None)
+    if n:
+        logger.info('UPDATE application_shift_decisions: %s вернулись из авто-резерва (decision=%s) by=%s',
+                    n, decision.pk, actor(operator))
+    return n
+
+
+def update_shift_decision_fields(decision, **fields):
+    ApplicationShiftDecision.objects.filter(pk=decision.pk).update(**fields)
+    for key, value in fields.items():
+        setattr(decision, key, value)
+    logger.info('UPDATE application_shift_decisions: decision=%s %s', decision.pk, sorted(fields))
+    return decision

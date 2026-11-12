@@ -2084,3 +2084,6 @@ a.fn-tag:hover { filter: brightness(1.1); }
 .recruit-table .role-input { width: 120px; font-size: .78rem; padding: 3px 4px; }
 .recruit-table .att-btn { padding: 3px 7px; font-size: 11px; }
 .recruit-table .hours-input { width: 58px; text-align: right; padding: 3px 5px; }
+
+/* Пометка тим-лидеру: у человека есть заявки на это же время в других функциях. */
+.overlap-note { font-size: 0.72rem; line-height: 1.3; color: var(--warning-text, #9a6a00); margin-top: 2px; max-width: 260px; white-space: normal; }

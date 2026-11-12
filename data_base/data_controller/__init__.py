@@ -84,7 +84,10 @@ from .event_groups import (  # noqa: F401
     archived_event_groups_qs, get_archived_event_group, set_event_group_archived,
     archived_group_participant_ids, delete_event_group_completely,
 )
-from .applications import unnotified_reserve_decisions, mark_reserve_notified, remove_application_shift  # noqa: F401
+from .applications import (  # noqa: F401
+    unnotified_reserve_decisions, mark_reserve_notified, remove_application_shift,
+    user_overlapping_decisions, set_auto_reserved, release_auto_reserved_by, update_shift_decision_fields,
+)
 from .events import publish_events, open_shifts_recruitment  # noqa: F401
 from .account_archive import (  # noqa: F401
     archive_and_delete_user, archived_accounts_qs, get_archived_account,
@@ -274,6 +277,7 @@ __all__ = [
     'archive_and_delete_user', 'archived_accounts_qs', 'get_archived_account',
     'restore_archived_user', 'delete_expired_archives', 'clean_telegram_username', 'user_history_size',
     'unnotified_reserve_decisions', 'mark_reserve_notified', 'remove_application_shift',
+    'user_overlapping_decisions', 'set_auto_reserved', 'release_auto_reserved_by', 'update_shift_decision_fields',
     'publish_events', 'open_shifts_recruitment',
     'archived_event_groups_qs', 'get_archived_event_group', 'set_event_group_archived',
     'archived_group_participant_ids', 'delete_event_group_completely',
