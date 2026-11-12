@@ -5,7 +5,7 @@
 """
 from .qr_attendance import qr_png_for_telegram  # noqa: F401
 from .users import (  # noqa: F401
-    get_or_create_user, record_bot_pd_consent, get_user, is_guest, complete_registration,
+    get_or_create_user, record_bot_pd_consent, get_user_by_telegram, get_user, is_guest, complete_registration,
     update_profile, toggle_subscription, toggle_application_notifications, recognize_by_telegram,
     confirm_recognized_account, user_role_label, user_is_team_leader, user_is_manager,
     LOGIN_RE, validate_login, set_web_credentials, user_stats,
@@ -14,6 +14,7 @@ from .web_auth import (  # noqa: F401
     issue_web_login_link, verify_token_requester, confirm_telegram_verification, reject_telegram_verification,
 )
 from .events import (  # noqa: F401
+    open_event_groups, function_card, overlap_warning,
     open_events, event_open_shifts, team_leader_events, active_events_with_organizers,
     unpublished_events, publish_event_from_bot, broadcastable_events, broadcast_event_from_bot,
 )

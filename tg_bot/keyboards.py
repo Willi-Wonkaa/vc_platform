@@ -370,3 +370,12 @@ def my_shift_cancel_confirm(application_id: int, shift_id: int) -> InlineKeyboar
     builder.button(text='Нет, остаюсь', callback_data='myapps_edit')
     builder.adjust(2)
     return builder.as_markup()
+
+
+def function_buttons(functions) -> InlineKeyboardMarkup:
+    """/events: по кнопке на каждую функцию мероприятия → карточка функции."""
+    builder = InlineKeyboardBuilder()
+    for fn in functions:
+        builder.button(text=fn['title'][:64], callback_data=f"fn:{fn['id']}")
+    builder.adjust(1)
+    return builder.as_markup()

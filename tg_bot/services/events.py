@@ -142,3 +142,61 @@ def broadcast_event_from_bot(user_id: int, event_id: int):
         event.id, sent, was_sent_before, actor(user),
     )
     return sent, was_sent_before, None
+
+
+def open_event_groups(user_id: int = None) -> list:
+    """/events (2026-11-13): мероприятия с открытым набором и их функции.
+    [{'title', 'functions': [{'id', 'title', 'days': [date…], 'applied': bool}]}] —
+    функции без мероприятия верхнего уровня идут отдельными «мероприятиями»."""
+    from collections import OrderedDict
+    items = open_events(limit=1000, user_id=user_id)
+    events = {e.id: e for e in dc.get_open_events()}
+    groups = OrderedDict()
+    for item in items:
+        event = events.get(item['id'])
+        if event is None:
+            continue
+        key = event.event_group_id or f'single-{event.id}'
+        title = event.event_group.title if event.event_group_id else event.title
+        group = groups.setdefault(key, {'title': title, 'functions': []})
+        group['functions'].append({'id': event.id, 'title': event.title, 'days': item['days'] or [],
+                                   'applied': bool(item['my_application_id'])})
+    return list(groups.values())
+
+
+def function_card(user_id: int, event_id: int):
+    """Карточка функции: мероприятие, место, описание, смены с временем и потребностью."""
+    from blog.services.formatting import fmt_time
+    close_old_connections()
+    event = dc.get_event_by_id(event_id)
+    if not event:
+        return None
+    today = timezone.localdate()
+    shifts = [{'label': f'{s.day:%d.%m} {fmt_time(s.start_time)}–{fmt_time(s.end_time)}',
+               'needed': s.volunteer_needed, 'open': s.recruit_status == 'open'}
+              for s in event.shifts.filter(day__gte=today).order_by('day', 'start_time')]
+    my_app = (dc.applications_qs().filter(user_id=user_id, event=event, status__in=['new', 'approved'])
+              .order_by('-pk').first()) if user_id else None
+    return {'id': event.id, 'title': event.title,
+            'group': event.event_group.title if event.event_group_id else '',
+            'location': event.location.name if event.location_id else '',
+            'description': (event.description or '')[:400], 'shifts': shifts,
+            'my_application_id': my_app.id if my_app else None,
+            'my_application_status': my_app.get_status_display() if my_app else None}
+
+
+def overlap_warning(user_id: int, event_id: int) -> str:
+    """Перед подачей: есть ли у человека заявки на это же время в других функциях."""
+    from blog.services.shift_overlaps import user_overlapping_shifts, describe
+    close_old_connections()
+    user = dc.get_user_by_id(user_id)
+    event = dc.get_event_by_id(event_id)
+    if not user or not event:
+        return ''
+    shifts = list(event.shifts.filter(recruit_status='open'))
+    others = [d for d in user_overlapping_shifts(user, shifts) if d.shift.event_id != event.id]
+    if not others:
+        return ''
+    return ('⚠️ У тебя уже есть заявки на это время: ' + '; '.join(describe(d) for d in others) + '.\n'
+            'Подать ещё можно, но работать получится только на одной смене: как только тебя '
+            'возьмут на одну из них, остальные пересекающиеся автоматически уйдут в резерв.')

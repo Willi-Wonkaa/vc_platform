@@ -20,43 +20,62 @@ def get_event_title(event_id: int):
 
 
 async def _send_events(message: Message, from_user_id: int = None):
+    """/events (2026-11-13): по сообщению на мероприятие — функции строками «название —
+    даты», функции кнопками; по кнопке — карточка функции и подача заявки."""
     tg_id = from_user_id or message.from_user.id
-    # user_id в open_events — это внутренний id пользователя (не telegram_id): нужен, чтобы
-    # понять, на какие меро уже подана заявка (тогда вместо «Подать заявку» показываем статус).
     user, _ = await sync_to_async(services.get_or_create_user)(tg_id, message.from_user.username)
-    events = await sync_to_async(services.open_events)(limit=7, user_id=user.id)
-    if not events:
+    groups = await sync_to_async(services.open_event_groups)(user.id)
+    if not groups:
         await message.answer(
-            '📅 Сейчас нет мероприятий с открытым набором.\n'
+            '📅 Сейчас нет смен с открытым набором.\n'
             'Подпишись на уведомления (🔔 Подписка) — сообщу, как только появятся новые.'
         )
         return
+    await message.answer('📅 Открытые смены — выбери функцию, чтобы посмотреть смены и подать заявку:')
+    for group in groups:
+        await answer_with_expiring_keyboard(message, event_group_text(group), kb.function_buttons(group['functions']))
 
-    await message.answer(f'📅 Открытые мероприятия (ближайшие {len(events)}):')
-    for e in events:
-        lines = [f"«{e['title']}»"]
-        if e['location']:
-            lines.append(f"📍 {e['location']}")
-        if e.get('days'):
-            label = 'Дни' if len(e['days']) > 1 else 'День'
-            lines.append(f"📆 {label}: " + ', '.join(d.strftime('%d.%m') for d in e['days']) + ' — набор открыт')
-        elif e['first_day']:
-            lines.append(f"📆 Ближайший день: {e['first_day'].strftime('%d.%m.%Y')}")
-        if e['description']:
-            lines.append(e['description'])
-        # Если на это меро уже есть активная заявка — не предлагаем подать ещё раз,
-        # а показываем её статус и кнопки посмотреть/изменить (db.md правило 7d).
-        if e['my_application_id']:
-            lines.append(f"\nℹ️ Ты уже подал(а) заявку на это мероприятие — статус: {e['my_application_status']}.")
-            can_cancel, _, _ = await sync_to_async(services.application_cancel_eligibility)(
-                user.id, e['my_application_id']
-            )
-            await answer_with_expiring_keyboard(
-                message, '\n'.join(lines),
-                kb.existing_application_actions(e['my_application_id'], can_cancel),
-            )
-        else:
-            await answer_with_expiring_keyboard(message, '\n'.join(lines), kb.apply_button(e['id']))
+
+def event_group_text(group) -> str:
+    lines = [f"🏁 «{group['title']}»", '', 'Функции и даты:']
+    for fn in group['functions']:
+        days = ', '.join(d.strftime('%d.%m') for d in fn['days'])
+        mark = ' ✅ заявка подана' if fn.get('applied') else ''
+        lines.append(f"• {fn['title']} — {days}{mark}" if days else f"• {fn['title']}{mark}")
+    return '\n'.join(lines)
+
+
+def function_card_text(card) -> str:
+    title = f"{card['group']} · {card['title']}" if card['group'] and card['group'] != card['title'] else card['title']
+    lines = [f'«{title}»']
+    if card['location']:
+        lines.append(f"📍 {card['location']}")
+    if card['description']:
+        lines.append(card['description'])
+    lines.append('')
+    lines.append('🗓 Смены:')
+    for s in card['shifts']:
+        lines.append(f"• {s['label']}" + ('' if s['open'] else ' — набор закрыт'))
+    if card['my_application_id']:
+        lines.append(f"\nℹ️ Ты уже подал(а) заявку — статус: {card['my_application_status']}.")
+    return '\n'.join(lines)
+
+
+@router.callback_query(F.data.startswith('fn:'))
+async def cb_function_card(callback: CallbackQuery):
+    event_id = int(callback.data.split(':', 1)[1])
+    user, _ = await sync_to_async(services.get_or_create_user)(callback.from_user.id, callback.from_user.username)
+    card = await sync_to_async(services.function_card)(user.id, event_id)
+    await callback.answer()
+    if card is None:
+        await callback.message.answer(ERROR_TEXTS['not_found'])
+        return
+    if card['my_application_id']:
+        can_cancel, _, _ = await sync_to_async(services.application_cancel_eligibility)(user.id, card['my_application_id'])
+        markup = kb.existing_application_actions(card['my_application_id'], can_cancel)
+    else:
+        markup = kb.apply_button(event_id)
+    await answer_with_expiring_keyboard(callback.message, function_card_text(card), markup)
 
 
 @router.message(Command('events'))
@@ -119,6 +138,11 @@ async def _show_shift_selection(message: Message, state: FSMContext, event_id: i
     await state.set_state(ShiftSelection.choosing)
     title = await sync_to_async(get_event_title)(event_id)
     header = f'✏️ «{title}» — измени смены (уже отмечены твои):' if editing else f'🗓 «{title}» — выбери смены:'
+    if not editing and message.chat:
+        user = await sync_to_async(services.get_user_by_telegram)(message.chat.id)
+        warning = await sync_to_async(services.overlap_warning)(user.id, event_id) if user else ''
+        if warning:
+            header = f'{header}\n\n{warning}'
     await answer_with_expiring_keyboard(
         message, header,
         kb.shift_selection_keyboard(event_id, shifts, selected_ids, editing=editing),

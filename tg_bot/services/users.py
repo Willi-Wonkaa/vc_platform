@@ -213,3 +213,9 @@ def record_bot_pd_consent(user):
     close_old_connections()
     from blog.services.consents import record_pd_consent
     record_pd_consent(user, 'bot_start')
+
+
+def get_user_by_telegram(telegram_id):
+    """Пользователь по telegram_id без создания (None, если в базе нет)."""
+    close_old_connections()
+    return dc.get_user_by_telegram_id(str(telegram_id))
