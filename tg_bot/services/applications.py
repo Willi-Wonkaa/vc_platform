@@ -111,19 +111,31 @@ def application_cancel_eligibility(user_id: int, application_id: int):
         return False, 'not_found', None
     return can_cancel_application(application)
 
-def cancel_own_application(user_id: int, application_id: int, reason: str):
+def own_application_shift_choices(user_id: int, application_id: int) -> list:
+    """[(id смены, «14.11 07:15»)] своей заявки — выбор, от какой смены отказаться."""
+    from blog.services.applications import application_shift_list
+    from blog.services.formatting import fmt_time
+    close_old_connections()
+    application = get_own_application(user_id, application_id)
+    if not application:
+        return []
+    return [(s.id, f'{s.day:%d.%m} {fmt_time(s.start_time)}') for s in application_shift_list(application)]
+
+
+def cancel_own_application(user_id: int, application_id: int, reason: str, shift_ids=None):
     """Отмена своей заявки с обязательной причиной (tg-bot.md §4.3.3). Возвращает
     (application|None, код_ошибки|None). Права/срок повторно проверяются здесь —
     хендлер не должен полагаться только на состояние экрана, вызванное раньше."""
-    from blog.services.applications import can_cancel_application, cancel_application
+    from blog.services.applications import can_cancel_application, cancel_application, application_shift_list
     close_old_connections()
     application = get_own_application(user_id, application_id)
     if not application:
         return None, 'not_found'
-    can_cancel, reason_code, _ = can_cancel_application(application)
+    shifts = [s for s in application_shift_list(application) if s.id in set(shift_ids)] if shift_ids else None
+    can_cancel, reason_code, _ = can_cancel_application(application, shifts)
     if not can_cancel:
         return None, reason_code
-    cancel_application(application, reason)
+    cancel_application(application, reason, shifts=shifts)
     return application, None
 
 def edit_own_application(user_id: int, application_id: int, shift_ids: list):

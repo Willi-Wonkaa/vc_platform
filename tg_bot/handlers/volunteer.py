@@ -301,8 +301,27 @@ async def cb_application_cancel_start(callback: CallbackQuery, state: FSMContext
             await callback.message.answer('⚠️ Эта заявка уже неактивна.')
         return
 
-    await state.update_data(cancel_application_id=application_id)
+    await state.update_data(cancel_application_id=application_id, cancel_shift_ids=None)
+    choices = await sync_to_async(services.own_application_shift_choices)(user.id, application_id)
+    if len(choices) > 1:
+        # Несколько смен — можно отказаться от одной, остальные останутся (2026-11-13).
+        await answer_with_expiring_keyboard(
+            callback.message, 'От какой смены отказываешься? Остальные смены заявки останутся в силе.',
+            kb.cancel_shift_choice(application_id, choices),
+        )
+        return
     await state.set_state(ApplicationCancel.waiting_reason)
+    await callback.message.answer('Напиши, пожалуйста, причину отмены:')
+
+
+@router.callback_query(F.data.startswith('cancel_shift:'))
+async def cb_cancel_shift_choice(callback: CallbackQuery, state: FSMContext):
+    _, application_id, shift = callback.data.split(':')
+    await state.update_data(cancel_application_id=int(application_id),
+                            cancel_shift_ids=None if shift == 'all' else [int(shift)])
+    await state.set_state(ApplicationCancel.waiting_reason)
+    await callback.answer()
+    await callback.message.edit_reply_markup(reply_markup=None)
     await callback.message.answer('Напиши, пожалуйста, причину отмены:')
 
 
@@ -321,8 +340,9 @@ async def application_cancel_got_reason(message: Message, state: FSMContext):
     user, _ = await sync_to_async(services.get_or_create_user)(
         message.from_user.id, message.from_user.username
     )
+    shift_ids = data.get('cancel_shift_ids')
     application, error = await sync_to_async(services.cancel_own_application)(
-        user.id, application_id, reason
+        user.id, application_id, reason, shift_ids=shift_ids
     )
     if error == 'too_late':
         await message.answer(
@@ -333,7 +353,10 @@ async def application_cancel_got_reason(message: Message, state: FSMContext):
     if error:
         await message.answer('⚠️ Не удалось отменить заявку — возможно, она уже неактивна.')
         return
-    await message.answer(f'❌ Заявка на «{application.event.title}» отменена.')
+    if shift_ids and application.status != 'cancelled':
+        await message.answer(f'❌ Ты отказался(ась) от смены на «{application.event.title}». Остальные смены заявки в силе — /myapps.')
+    else:
+        await message.answer(f'❌ Заявка на «{application.event.title}» отменена.')
 
 
 @router.message(Command('myapps'))

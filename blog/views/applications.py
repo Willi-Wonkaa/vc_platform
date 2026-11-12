@@ -230,10 +230,18 @@ def application_cancel(request, application_id):
             )
         return redirect('dashboard')
 
-    form = ApplicationCancelForm(request.POST or None)
+    from blog.services.applications import application_shift_list
+    form = ApplicationCancelForm(request.POST or None, shifts=application_shift_list(application))
     if request.method == 'POST' and form.is_valid():
-        cancel_application(application, form.cleaned_data['reason'])
-        messages.success(request, 'Заявка отменена.')
+        chosen = form.selected_shifts()
+        ok, _, hours = can_cancel_application(application, chosen)
+        if not ok:
+            messages.error(request, f'От этой смены отказаться можно не позднее чем за {hours:g} ч. до её начала — '
+                                    'обратитесь к тим-лидеру или менеджеру напрямую.')
+            return modal_form_response(request, None, None, success_redirect=_referer_or(request))
+        cancel_application(application, form.cleaned_data['reason'], shifts=chosen)
+        partial = chosen and len(chosen) < len(form.shift_objects)
+        messages.success(request, 'Вы отказались от выбранных смен — остальные смены заявки в силе.' if partial else 'Заявка отменена.')
         return modal_form_response(request, None, None, success_redirect=_referer_or(request))
     return modal_form_response(
         request, 'blog/application_cancel_form.html',
