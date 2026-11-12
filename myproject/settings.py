@@ -44,6 +44,8 @@ CSRF_COOKIE_SECURE = env.bool('COOKIE_SECURE', default=_secure_cookies_default)
 SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=False)
 
 TG_BOT_TOKEN = env('TG_BOT_TOKEN', default='')
+# Прокси для запросов бота к Telegram (socks5://… или http://…); пусто — напрямую.
+TG_PROXY = env('TG_PROXY', default='')
 # Username бота без ведущего @ — нужен для Telegram Login Widget и deep-link
 # «войти через бота» (t.me/<username>?start=weblogin) на странице входа.
 TG_BOT_USERNAME = env('TG_BOT_USERNAME', default='')

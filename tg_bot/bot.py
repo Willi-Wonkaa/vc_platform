@@ -1,4 +1,5 @@
 """Точка сборки бота: диспетчер, роутеры (tg-bot.md §9)."""
+from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
@@ -16,8 +17,12 @@ logger = get_bot_logger(__name__)
 def create_bot() -> Bot:
     if not settings.TG_BOT_TOKEN:
         raise RuntimeError('TG_BOT_TOKEN не задан в .env')
+    # TG_PROXY — когда хостер блокирует api.telegram.org (прод: локальный Xray,
+    # socks5://127.0.0.1:10808). Пусто — бот ходит напрямую.
+    session = AiohttpSession(proxy=settings.TG_PROXY) if settings.TG_PROXY else None
     return Bot(
         token=settings.TG_BOT_TOKEN,
+        session=session,
         default=DefaultBotProperties(parse_mode=ParseMode.HTML),
     )
 

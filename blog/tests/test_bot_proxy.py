@@ -1,0 +1,20 @@
+"""Бот ходит в Telegram через прокси из TG_PROXY (хостер блокирует api.telegram.org)."""
+from asgiref.sync import async_to_sync
+from django.test import SimpleTestCase, override_settings
+
+from tg_bot.bot import create_bot
+
+
+class BotProxyTests(SimpleTestCase):
+    def _session_proxy(self, bot):
+        proxy = bot.session.proxy
+        async_to_sync(bot.session.close)()
+        return proxy
+
+    @override_settings(TG_BOT_TOKEN='123456:TEST', TG_PROXY='socks5://127.0.0.1:10808')
+    def test_proxy_from_settings_is_used(self):
+        self.assertEqual(self._session_proxy(create_bot()), 'socks5://127.0.0.1:10808')
+
+    @override_settings(TG_BOT_TOKEN='123456:TEST', TG_PROXY='')
+    def test_without_proxy_bot_connects_directly(self):
+        self.assertIsNone(self._session_proxy(create_bot()))
