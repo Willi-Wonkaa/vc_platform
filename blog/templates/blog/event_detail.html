@@ -376,48 +376,63 @@
             {% endif %}
         </div>
     </div>
-    <table class="responsive-table" data-sortable style="margin-bottom:8px;">
+    {% comment %}Таблица набора смены (2026-11-13): решение ✓/✗ сразу у имени, статус —
+    фоном строки (новая — подсвечена, резерв — серым), часы с краю. Прокручивается только
+    таблица (.recruit-scroll), а не вся карточка — без подвисаний.{% endcomment %}
+    <div class="recruit-scroll">
+    <table class="responsive-table recruit-table" data-sortable>
         <thead><tr>
             <th data-sort-key="name">ФИО</th>
+            <th class="decide-col" title="Принять ✓ или в резерв ✗">Решение</th>
             <th data-sort-key="tg">Telegram</th>
             <th data-sort-key="phone">Телефон</th>
-            <th data-sort-key="status">Статус</th>
             <th data-sort-key="role" title="Роль человека в смене — подсказка для планирования, без ограничений">Роль ⓘ</th>
             <th data-sort-key="attendance">Явка</th>
-            <th data-sort-key="hours" class="num">Часы</th>
             <th data-sort-key="lunch">Обед</th>
             <th data-sort-key="badge" title="Один жетон на человека на всё мероприятие, общий для всех его смен и позиций">Жетон ⓘ</th>
-            <th></th>
+            <th data-sort-key="hours" class="num">Часы</th>
         </tr></thead>
         <tbody>
         {% for row in entry.rows %}
             {% with application=row.decision.application p=row.participation %}
-            {% comment %}Резерв/отклонённые прячем по умолчанию (hidden); показ — кнопкой «показать резерв».{% endcomment %}
-            <tr class="recruit-row"
+            {% comment %}Резерв прячем по умолчанию (hidden); показ — кнопкой «показать резерв».{% endcomment %}
+            <tr class="recruit-row{% if row.decision.status == 'rejected' %} row-reserve{% elif row.decision.status != 'approved' %} row-new{% endif %}"
                 {% if application.user_id %}data-participation-row="{{ p.id }}"{% endif %}
-                {% if row.decision.status == 'rejected' %}data-reserve="{{ entry.shift.id }}" hidden{% endif %}>
+                {% if row.decision.status == 'rejected' %}data-reserve="{{ entry.shift.id }}" hidden{% endif %}
+                {% if row.decision.status == 'rejected' %}title="В резерве"{% elif row.decision.status != 'approved' %}title="Новая заявка — примите или отправьте в резерв"{% endif %}>
                 <td data-label="ФИО" data-sort-value="{{ application.last_name }} {{ application.first_name }}">
                     {% comment %}Имя окрашивается по явке (был — зелёный, не был — красный, уважит. — приглушённый).{% endcomment %}
                     <span class="volunteer-name{% if p %} attendance-{{ p.status }}{% endif %}"
                           {% if application.user_id %}data-name-for="{{ p.id }}"{% endif %}>
                         {% if application.user_id %}<a href="{% url 'profile_detail' application.user_id %}">{{ application.first_name }}{% if application.last_name %} {{ application.last_name }}{% endif %}{% if application.middle_name %} {{ application.middle_name }}{% endif %}</a>{% else %}{{ application.first_name }}{% if application.last_name %} {{ application.last_name }}{% endif %}{% endif %}
                     </span>
+                    {% if application.auto_reject_reason %}<span class="pill danger" title="{{ application.auto_reject_reason }}">⚠️ авто</span>{% endif %}
+                </td>
+                <td data-label="Решение" class="decide-col">
+                    {% comment %}После клика форма блокирует кнопку (data-disable-on-submit) — нельзя
+                    принять/отклонить одну заявку несколько раз.{% endcomment %}
+                    {% if can_edit_applications %}<div class="decide-btns">
+                    {% if row.decision.status != 'approved' %}
+                    <form method="post" action="{% url 'application_shift_process' application.id entry.shift.id %}" class="inline" data-disable-on-submit>
+                        {% csrf_token %}<input type="hidden" name="status" value="approved">
+                        <button type="submit" class="decide-btn approve" title="Принять" aria-label="Принять: {{ application.first_name }}">✓</button>
+                    </form>
+                    {% endif %}
+                    {% if row.decision.status != 'rejected' %}
+                    <form method="post" action="{% url 'application_shift_process' application.id entry.shift.id %}" class="inline" data-disable-on-submit>
+                        {% csrf_token %}<input type="hidden" name="status" value="rejected">
+                        <button type="submit" class="decide-btn reject" title="В резерв" aria-label="В резерв: {{ application.first_name }}">✗</button>
+                    </form>
+                    {% endif %}
+                    </div>{% elif row.decision.status == 'approved' %}<span class="decide-done" title="Одобрена">✓</span>{% else %}—{% endif %}
                 </td>
                 <td data-label="Telegram" data-sort-value="{{ application.telegram_username }}">{{ application.telegram_username|default:"—" }}</td>
                 <td data-label="Телефон" class="mono" data-sort-value="{{ application.phone }}">{{ application.phone|default:"—" }}</td>
-                <td data-label="Статус" data-sort-value="{{ row.decision.status }}">
-                    {% if row.decision.status == 'approved' %}<span class="pill success"><span class="dot"></span>Одобрена</span>
-                    {% elif row.decision.status == 'rejected' %}<span class="pill neutral"><span class="dot"></span>резерв</span>
-                    {% else %}<span class="pill warning"><span class="dot"></span>Новая</span>{% endif %}
-                    {% if application.auto_reject_reason %}
-                    <span class="pill danger" title="{{ application.auto_reject_reason }}" style="margin-left:4px;">⚠️ авто</span>
-                    {% endif %}
-                </td>
                 <td data-label="Роль" data-sort-value="{{ row.decision.role }}">
                     {% if can_edit_applications %}
                     <form method="post" action="{% url 'shift_decision_role' row.decision.pk %}" class="inline" data-role-form>
                         {% csrf_token %}
-                        <select name="role" class="role-input" aria-label="Роль: {{ application.first_name }}">
+                        <select name="role" class="role-input" aria-label="Роль: {{ application.first_name }}" title="{{ row.decision.role }}">
                             <option value="">— роль —</option>
                             {% for name in role_options %}<option value="{{ name }}"{% if name == row.decision.role %} selected{% endif %}>{{ name }}</option>{% endfor %}
                             {% if row.decision.role and row.decision.role not in role_options %}<option value="{{ row.decision.role }}" selected>{{ row.decision.role }}</option>{% endif %}
@@ -425,26 +440,18 @@
                     </form>
                     {% else %}{{ row.decision.role|default:"—" }}{% endif %}
                 </td>
-                {% comment %}Явка тремя кнопками (Был / Не был / Уважит.) — единый стиль с
-                кнопками обработки заявок. Только для одобренной заявки с привязанным профилем
-                (есть Participation). Активная кнопка подсвечена.{% endcomment %}
+                {% comment %}Явка: компактный переключатель «— / Был / Не был / Уваж.». Отметка по QR
+                пишет в ту же Participation — после обновления страницы она здесь.{% endcomment %}
                 <td data-label="Явка" data-sort-value="{% if p %}{{ p.status }}{% endif %}">
                     {% if p %}
                         {% if can_edit_applications %}
                         <div class="attendance-btns" data-attendance-group="{{ p.id }}">
-                            <button type="button" class="att-btn{% if p.status == 'pending' %} active{% endif %}" data-attendance-set="pending" data-participation-id="{{ p.id }}">Не отмечен</button>
+                            <button type="button" class="att-btn{% if p.status == 'pending' %} active{% endif %}" data-attendance-set="pending" data-participation-id="{{ p.id }}" title="Не отмечен">—</button>
                             <button type="button" class="att-btn att-attended{% if p.status == 'attended' %} active{% endif %}" data-attendance-set="attended" data-participation-id="{{ p.id }}">Был</button>
                             <button type="button" class="att-btn att-unexcused{% if p.status == 'absent_unexcused' %} active{% endif %}" data-attendance-set="absent_unexcused" data-participation-id="{{ p.id }}">Не был</button>
-                            <button type="button" class="att-btn att-excused{% if p.status == 'absent_excused' %} active{% endif %}" data-attendance-set="absent_excused" data-participation-id="{{ p.id }}">Уважит.</button>
+                            <button type="button" class="att-btn att-excused{% if p.status == 'absent_excused' %} active{% endif %}" data-attendance-set="absent_excused" data-participation-id="{{ p.id }}" title="Не был по уважительной причине">Уваж.</button>
                         </div>
                         {% else %}{{ p.get_status_display }}{% endif %}
-                    {% else %}—{% endif %}
-                </td>
-                <td data-label="Часы" class="num mono" data-hours-cell data-sort-value="{% if p %}{{ p.hours }}{% endif %}">
-                    {% if p %}
-                        {% if can_edit_applications %}
-                        <input type="number" min="0" step="0.01" value="{{ p.hours|unlocalize }}" data-attendance-hours data-participation-id="{{ p.id }}" style="width:64px; text-align:right; padding:4px 6px;" {% if p.status != 'attended' %}disabled{% endif %}>
-                        {% else %}{{ p.hours }}{% endif %}
                     {% else %}—{% endif %}
                 </td>
                 <td data-label="Обед" data-sort-value="{{ row.meal|yesno:'1,0' }}">
@@ -453,31 +460,21 @@
                 <td data-label="Жетон" data-sort-value="{{ row.badge|yesno:'1,0' }}">
                     {% if p and event.event_group_id %}<input type="checkbox" data-handout-kind="badge" data-handout-url="{% url 'participation_handout' p.pk %}" data-handout-user="{{ p.user_id }}" data-handout-group="{{ event.event_group_id }}" aria-label="Выдан жетон на всё мероприятие: {{ application.first_name }}" title="Общий для всех смен и позиций человека в этом мероприятии" {% if row.badge %}checked{% endif %} {% if not can_edit_applications %}disabled{% endif %}>{% else %}—{% endif %}
                 </td>
-                <td data-label="">
-                    {% comment %}Кнопки обработки заявки: после клика форма блокирует кнопку
-                    (data-disable-on-submit) — нельзя принять/отклонить одну заявку несколько раз.{% endcomment %}
-                    {% if can_edit_applications and row.decision.status != 'approved' %}
-                    <form method="post" action="{% url 'application_shift_process' application.id entry.shift.id %}" class="inline" data-disable-on-submit>
-                        {% csrf_token %}
-                        <input type="hidden" name="status" value="approved">
-                        <button type="submit" class="btn btn-sm">Принять</button>
-                    </form>
-                    {% endif %}
-                    {% if can_edit_applications and row.decision.status != 'rejected' %}
-                    <form method="post" action="{% url 'application_shift_process' application.id entry.shift.id %}" class="inline" data-disable-on-submit>
-                        {% csrf_token %}
-                        <input type="hidden" name="status" value="rejected">
-                        <button type="submit" class="btn danger btn-sm">{% if row.decision.status == 'approved' %}В резерв{% else %}Отклонить{% endif %}</button>
-                    </form>
-                    {% endif %}
+                <td data-label="Часы" class="num mono" data-hours-cell data-sort-value="{% if p %}{{ p.hours }}{% endif %}">
+                    {% if p %}
+                        {% if can_edit_applications %}
+                        <input type="number" min="0" step="0.01" value="{{ p.hours|unlocalize }}" data-attendance-hours data-participation-id="{{ p.id }}" class="hours-input" {% if p.status != 'attended' %}disabled{% endif %}>
+                        {% else %}{{ p.hours }}{% endif %}
+                    {% else %}—{% endif %}
                 </td>
             </tr>
             {% endwith %}
         {% empty %}
-            <tr><td colspan="10">Заявок на эту смену пока нет.</td></tr>
+            <tr><td colspan="9">Заявок на эту смену пока нет.</td></tr>
         {% endfor %}
         </tbody>
     </table>
+    </div>
     {% endfor %}
 </div>
 {% endif %}
