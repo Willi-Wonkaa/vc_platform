@@ -126,15 +126,8 @@ def notify_application_status(application):
         text += _approval_links_suffix(application.event, include_chat=True, include_dobro=True)
         notify_user(application.user, text)
         _stamp_links_sent(application, chat=True, dobro=True)
-        return
-    elif application.status == 'rejected':
-        text = (
-            f'ℹ️ Ваша заявка на «{application.event.title}» переведена в <b>резерв</b>.\n'
-            'Если места освободятся, мы с вами свяжемся.'
-        )
-    else:
-        return
-    notify_user(application.user, text)
+    # Резерв автоматически не сообщаем (звучало как отказ): только по кнопке тим-лидера
+    # «Сообщить резерву» — notify_reserve.
 
 
 def notify_shift_decision_status(application, shift, new_status):
@@ -151,15 +144,7 @@ def notify_shift_decision_status(application, shift, new_status):
         text += _approval_links_suffix(application.event, include_chat=True, include_dobro=True)
         notify_user(application.user, text)
         _stamp_links_sent(application, chat=True, dobro=True)
-        return
-    elif new_status == 'rejected':
-        text = (
-            f'ℹ️ Ваша заявка на «{application.event.title}» (смена {day_label}) переведена в <b>резерв</b>.\n'
-            'Если места освободятся, мы с вами свяжемся.'
-        )
-    else:
-        return
-    notify_user(application.user, text)
+    # Резерв автоматически не сообщаем — см. notify_reserve.
 
 
 def notify_feedback_request(user: User, event):
@@ -285,4 +270,26 @@ def send_pending_approval_links(event):
         notify_user(application.user, text)
         _stamp_links_sent(application, chat=need_chat, dobro=need_dobro)
         sent += 1
+    return sent
+
+
+def notify_reserve(operator, shift) -> int:
+    """«Сообщить резерву» (тим-лидер функции или менеджер): мягкое сообщение каждому из
+    листа ожидания смены, кому ещё не писали. Возвращает число отправленных."""
+    from django.core.exceptions import PermissionDenied
+    from django.utils import timezone
+    from blog.services.roles import can_process_applications
+    if not can_process_applications(operator, shift.event_id):
+        raise PermissionDenied('Сообщать резерву может тим-лидер этой функции или менеджер.')
+    sent = 0
+    for decision in dc.unnotified_reserve_decisions(shift):
+        user = decision.application.user
+        if user and _has_telegram_chat(user):
+            enqueue(user.telegram_id, (
+                f'🙏 Спасибо, что откликнулся(ась) на «{shift.event.title}»!\n\n'
+                f'На смену {shift.day.strftime("%d.%m")} все места уже заняты — ты в листе ожидания. '
+                'Если место освободится, мы сразу напишем. А пока загляни в /events — '
+                'там есть и другие смены с открытым набором.'))
+            sent += 1
+        dc.mark_reserve_notified(decision, timezone.now(), operator)
     return sent

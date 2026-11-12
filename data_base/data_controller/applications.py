@@ -327,3 +327,14 @@ def mark_dobro_ru_logged(participation: Participation, logged_by: Optional[User]
     participation.dobro_ru_logged_by = logged_by
     participation.save(update_fields=['dobro_ru_logged', 'dobro_ru_logged_at', 'dobro_ru_logged_by'])
     return participation
+
+
+def unnotified_reserve_decisions(shift):
+    """Резерв смены (решение «rejected»), кому ещё не сообщали о листе ожидания."""
+    return list(ApplicationShiftDecision.objects.filter(shift=shift, status='rejected', reserve_notified_at__isnull=True)
+                .exclude(application__status='cancelled').select_related('application__user'))
+
+
+def mark_reserve_notified(decision, when, operator=None):
+    ApplicationShiftDecision.objects.filter(pk=decision.pk).update(reserve_notified_at=when)
+    logger.info('UPDATE application_shift_decisions: decision=%s reserve_notified by=%s', decision.pk, actor(operator))

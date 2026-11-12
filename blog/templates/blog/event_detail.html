@@ -347,6 +347,11 @@
                 Показать резерв ({{ entry.reserve_count }})
             </button>
             {% endif %}
+            {% if entry.reserve_count and can_edit_applications %}
+            <form method="post" action="{% url 'shift_reserve_notify' entry.shift.id %}" class="inline" data-confirm="Написать в бот всем из резерва смены {{ entry.shift.day|date:'d.m' }}, кому ещё не писали: «все места заняты, ты в листе ожидания»?">
+                {% csrf_token %}<button type="submit" class="btn secondary btn-sm" title="Автоматически о резерве не пишем — только по вашему решению">Сообщить резерву</button>
+            </form>
+            {% endif %}
             {% comment %}«Можно забирать» — для прошедшей смены подтверждает, что явка/часы актуализированы.{% endcomment %}
             {% if entry.shift.compute_status == 'passed' and can_edit_applications %}
                 {% if entry.shift.attendance_confirmed %}

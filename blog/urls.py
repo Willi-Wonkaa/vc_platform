@@ -103,6 +103,7 @@ urlpatterns = [
     path('applications/pending/', views.pending_applications, name='pending_applications'),
     path('applications/process-all/', views.application_process_all, name='application_process_all'),
     path('applications/<int:application_id>/process/', views.application_process, name='application_process'),
+    path('shifts/<int:shift_id>/reserve-notify/', views.shift_reserve_notify, name='shift_reserve_notify'),
     path('applications/<int:application_id>/shifts/<int:shift_id>/process/', views.application_shift_process, name='application_shift_process'),
     path('applications/shift-decisions/<int:decision_id>/role/', views.shift_decision_role, name='shift_decision_role'),
     path('events/<int:event_id>/shifts/<int:shift_id>/applications/approve-all/', views.shift_applications_approve_all, name='shift_applications_approve_all'),

@@ -1068,6 +1068,9 @@ class ApplicationShiftDecision(models.Model):
     assigned_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='processed_shift_decisions')
     # Роль человека в смене (2026-11-11): подсказка для планирования, без ограничений —
     # ключевое по-прежнему количество людей. Тим-лидеры получают её автоматически.
+    # Когда тим-лидер/менеджер сообщил человеку о листе ожидания (кнопка «Сообщить резерву»);
+    # автоматически о резерве не пишем (решение 2026-11-13).
+    reserve_notified_at = models.DateTimeField(blank=True, null=True)
     role = models.CharField(max_length=255, blank=True, default='')
 
     class Meta:

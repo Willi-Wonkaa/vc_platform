@@ -57,7 +57,7 @@ from .participations import (  # noqa: F401
 )
 from .applications import (  # noqa: F401
     application_create, application_manual_create, application_edit, application_cancel,
-    event_shifts_json, application_process, application_shift_process, shift_decision_role, shift_applications_approve_all,
+    event_shifts_json, application_process, application_shift_process, shift_reserve_notify, shift_decision_role, shift_applications_approve_all,
     application_process_all, import_preview, import_commit, pending_applications,
 )
 from .reports import (  # noqa: F401

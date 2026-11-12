@@ -556,3 +556,18 @@ def pending_applications(request):
         'applications': applications,
         'pending_count': applications.count(),
     })
+
+
+@login_required
+@require_POST
+def shift_reserve_notify(request, shift_id):
+    """«Сообщить резерву»: мягкое сообщение листу ожидания смены — только по решению ТЛ/менеджера."""
+    from blog.services.notifications import notify_reserve
+    shift = get_object_or_404(dc.event_shifts_qs().select_related('event'), pk=shift_id)
+    try:
+        sent = notify_reserve(request.user, shift)
+    except PermissionDenied as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, f'Сообщение о листе ожидания отправлено: {sent}.' if sent else 'Всем из резерва уже сообщали.')
+    return redirect('event_detail', shift.event_id)
