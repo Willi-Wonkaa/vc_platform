@@ -400,21 +400,23 @@ async def cmd_stats(message: Message):
         message.from_user.id, message.from_user.username
     )
     stats = await sync_to_async(services.user_stats)(user.id)
+    await message.answer(stats_text(stats))
 
-    lines = [f"👤 Статус: {stats['role']}", '', '📊 За этот сезон:']
-    lines.append(f"• Часов: {stats['season_hours']}")
-    lines.append(f"• Мероприятий: {stats['season_events']}")
-    if stats['potential_hours']:
-        lines.append(f"⏳ По активным заявкам может добавиться ещё ~{stats['potential_hours']} ч")
 
-    lines.append('\n— За всё время —')
-    lines.append(f"• Часов всего: {stats['total_hours']}")
-    lines.append(f"• Мероприятий всего: {stats['total_events']}")
-
+def stats_text(stats) -> str:
+    """Текст /stats (решение 2026-11-13): без прогноза часов, с активными заявками,
+    достижениями и датой регистрации."""
+    lines = [f"👤 Статус: {stats['role']}", '', '📊 За этот сезон:',
+             f"• Часов: {stats['season_hours']}", f"• Мероприятий: {stats['season_events']}",
+             '', '— За всё время —', f"• Часов всего: {stats['total_hours']}",
+             f"• Мероприятий всего: {stats['total_events']}",
+             f"• Активных заявок: {stats['active_applications']}",
+             f"• Достижений: {stats['achievements']}"]
+    if stats.get('registered_at'):
+        lines.append(f"• С нами с {stats['registered_at']:%d.%m.%Y}")
     if stats['blacklisted']:
         lines.append('\n⛔ Твой аккаунт заблокирован. Напиши менеджеру сообщества.')
-
-    await message.answer('\n'.join(lines))
+    return '\n'.join(lines)
 
 
 @router.message(Command('subscribe'))

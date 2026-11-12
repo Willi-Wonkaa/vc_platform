@@ -188,17 +188,12 @@ def set_web_credentials(user_id: int, login: str, password: str):
 
 def user_stats(user_id: int) -> dict:
     """Моя статистика для /stats (tg-bot.md §4): статус (волонтёр / тим-лидер /
-    менеджер), часы и мероприятия сезона, потенциал по активным заявкам, итог за всё
-    время. Справки и «звёздочки» за часы бот не упоминает (решение 2026-11-11)."""
+    менеджер), часы и мероприятия сезона, активные заявки, достижения, итог за всё
+    время и дата регистрации. Справки и «звёздочки» за часы бот не упоминает (решение 2026-11-11)."""
     close_old_connections()
     user = get_user(user_id)
 
-    potential_hours = 0
-    for app in dc.get_user_active_applications(user_id):
-        shifts = list(app.selected_shifts.all()) or list(app.event.shifts.all())
-        for shift in shifts:
-            potential_hours += max(0, round((shift.end_time - shift.start_time).total_seconds() / 3600))
-
+    from django.utils import timezone as _tz
     return {
         'role': roles_service.role_label(user),
         'total_hours': user.total_hours,
@@ -206,7 +201,9 @@ def user_stats(user_id: int) -> dict:
         'total_events': user.total_event_count,
         'season_events': user.season_event_count,
         'blacklisted': user.status == 'blacklisted',
-        'potential_hours': potential_hours,
+        'active_applications': len(dc.get_user_active_applications(user_id)),
+        'achievements': len(dc.get_user_achievements(user)),
+        'registered_at': _tz.localtime(user.created_at) if user.created_at else None,
     }
 
 
