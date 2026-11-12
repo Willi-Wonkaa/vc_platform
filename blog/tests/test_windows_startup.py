@@ -35,6 +35,25 @@ class LocalStartupTests(SimpleTestCase):
         self.assertIn('runserver', popen.call_args.args[0])
         web.wait.assert_called()
 
+    @patch('blog.management.commands.runall.os.name', 'posix')
+    @patch('blog.management.commands.runall.subprocess.Popen')
+    def test_gunicorn_mode_serves_web_with_gunicorn_on_linux(self, popen):
+        popen.return_value.poll.return_value = None
+        with patch('blog.management.commands.runall.time.sleep', side_effect=KeyboardInterrupt):
+            call_command('runall', '127.0.0.1:8000', '--web-only', '--gunicorn', stdout=io.StringIO())
+        cmd = popen.call_args.args[0]
+        self.assertEqual(cmd[1:3], ['-m', 'gunicorn'])
+        self.assertIn('myproject.wsgi:application', cmd)
+        self.assertIn('127.0.0.1:8000', cmd)
+        self.assertNotIn('runserver', cmd)
+
+    @patch('blog.management.commands.runall.os.name', 'nt')
+    @patch('blog.management.commands.runall.subprocess.Popen')
+    def test_gunicorn_mode_is_refused_on_windows(self, popen):
+        with self.assertRaisesMessage(CommandError, 'gunicorn'):
+            call_command('runall', '--web-only', '--gunicorn', stdout=io.StringIO())
+        popen.assert_not_called()
+
     @override_settings(TG_BOT_TOKEN='123456:TEST')
     @patch('blog.management.commands.runall.subprocess.Popen')
     def test_service_failure_stops_its_sibling(self, popen):

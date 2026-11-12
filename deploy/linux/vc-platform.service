@@ -1,0 +1,19 @@
+# systemd-юнит прода: сайт (gunicorn) + Telegram-бот одной командой runall.
+# Ставит deploy/linux/server_update.sh; падение любого из процессов роняет runall,
+# systemd поднимает всё заново (Restart=always).
+[Unit]
+Description=VC platform (runall: gunicorn + telegram bot)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/vc_platform
+Environment=PYTHONUNBUFFERED=1 PYTHONUTF8=1
+ExecStart=/opt/vc_platform/.venv/bin/python manage.py runall 127.0.0.1:8000 --gunicorn
+Restart=always
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

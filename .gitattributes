@@ -6,3 +6,4 @@ passenger_wsgi.py text eol=lf
 
 # Word-шаблоны — бинарные, git не нормализует переводы строк внутри zip-контейнера.
 *.docx binary
+deploy/linux/* text eol=lf

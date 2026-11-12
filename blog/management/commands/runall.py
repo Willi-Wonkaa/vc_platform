@@ -6,10 +6,15 @@ import os
 import signal
 import subprocess
 import sys
+import threading
 import time
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+
+
+def _raise_interrupt(signum, frame):
+    raise KeyboardInterrupt
 
 
 def _stop_process(process):
@@ -40,15 +45,30 @@ class Command(BaseCommand):
         mode = parser.add_mutually_exclusive_group()
         mode.add_argument('--no-web', action='store_true', help='Только Telegram-бот.')
         mode.add_argument('--web-only', action='store_true', help='Только сайт, токен не нужен.')
+        parser.add_argument(
+            '--gunicorn', action='store_true',
+            help='Прод на Linux: сайт под gunicorn вместо runserver (на Windows недоступно).',
+        )
+        parser.add_argument('--workers', type=int, default=2, help='Число воркеров gunicorn.')
 
     def handle(self, *args, **options):
         if not options['web_only'] and not settings.TG_BOT_TOKEN:
             raise CommandError('TG_BOT_TOKEN не задан в .env. Для сайта используйте --web-only.')
+        if options['gunicorn'] and os.name == 'nt':
+            raise CommandError('--gunicorn работает только на Linux; на Windows сайт идёт через runserver.')
+        manage = [sys.executable, str(settings.BASE_DIR / 'manage.py')]
         commands = []
         if not options['no_web']:
-            commands.append(['runserver', options['addrport'], '--noreload'])
+            if options['gunicorn']:
+                commands.append(('gunicorn', [
+                    sys.executable, '-m', 'gunicorn', 'myproject.wsgi:application',
+                    '--bind', options['addrport'], '--workers', str(options['workers']),
+                    '--timeout', '120',
+                ]))
+            else:
+                commands.append(('runserver', [*manage, 'runserver', options['addrport'], '--noreload']))
         if not options['web_only']:
-            commands.append(['run_bot'])
+            commands.append(('run_bot', [*manage, 'run_bot']))
         processes = []
         previous_handlers = {}
         try:
@@ -58,13 +78,13 @@ class Command(BaseCommand):
                 ctypes.windll.kernel32.SetConsoleCtrlHandler(None, False)
                 for sig in (signal.SIGINT, signal.SIGBREAK):
                     previous_handlers[sig] = signal.signal(sig, signal.default_int_handler)
-            for command in commands:
-                self.stdout.write(self.style.SUCCESS(f'Запускаю {command[0]}…'))
-                process = subprocess.Popen(
-                    [sys.executable, str(settings.BASE_DIR / 'manage.py'), *command],
-                    cwd=settings.BASE_DIR,
-                )
-                processes.append((command[0], process))
+            elif threading.current_thread() is threading.main_thread():
+                # systemd останавливает сервис SIGTERM'ом — гасим детей так же, как по Ctrl+C.
+                previous_handlers[signal.SIGTERM] = signal.signal(signal.SIGTERM, _raise_interrupt)
+            for name, cmd in commands:
+                self.stdout.write(self.style.SUCCESS(f'Запускаю {name}…'))
+                process = subprocess.Popen(cmd, cwd=settings.BASE_DIR)
+                processes.append((name, process))
             self.stdout.write('Остановка всей системы: Ctrl+C в этом окне.')
             while True:
                 for name, process in processes:
