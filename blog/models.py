@@ -12,7 +12,7 @@ from blog.appearance import APPEARANCE_CHOICES, COLOR_THEME_CHOICES, DEFAULT_APP
 CONTACT_METHOD_CHOICES = [
     ('any', 'Не принципиально'), ('telegram', 'Телеграм'), ('vk', 'ВК'),
     ('phone', 'Звонок'), ('max', 'Макс'), ('email', 'Почта'),
-    ('sms', 'СМС'), ('whatsapp', 'Ватсап'), ('viber', 'Вайбер'),
+    ('sms', 'СМС'), ('whatsapp', 'Ватсап*'), ('viber', 'Вайбер'),
 ]
 
 

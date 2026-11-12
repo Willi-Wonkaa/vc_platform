@@ -61,3 +61,12 @@ class ProfileCompletionTests(TestCase):
         replacements = build_replacements(f.make_user(), period_label='Период', issue_date=date(2026, 11, 3))
         for key in ('faculty', 'education_program', 'admission_year', 'course', 'graduation_year'):
             self.assertEqual(replacements['{' + key + '}'], '')
+
+
+class MetaLegalNoteTests(TestCase):
+    def test_contact_methods_block_has_meta_note(self):
+        from blog.tests import factories as fac
+        self.client.force_login(fac.make_user())
+        html = self.client.get(reverse('profile_edit')).content.decode()
+        self.assertIn('признана экстремистской', html)
+        self.assertIn('Ватсап*', html)

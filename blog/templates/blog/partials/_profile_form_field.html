@@ -4,6 +4,7 @@
     <div class="profile-contact-options">
         {% for option in field %}<label class="profile-contact-option">{{ option.tag }} <span>{{ option.choice_label }}</span></label>{% endfor %}
     </div>
+    <div class="field-hint legal-note">* WhatsApp и Instagram принадлежат компании Meta, деятельность которой признана экстремистской и запрещена на территории РФ.</div>
     {% else %}{{ field }}{% endif %}
     {% if field.name == 'tshirt_size' %}{% include 'blog/partials/_tshirt_size_guide.html' %}{% endif %}
     {% if field.help_text %}<div class="field-hint">{{ field.help_text }}</div>{% endif %}
