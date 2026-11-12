@@ -14,7 +14,7 @@ from blog.models import (
     EventCategoryMap, EventPerk, EventPerkMap, EventShift, EventStaff,
     TeamLeader, Manager, User, DobroRuSharedLink,
 )
-from ._base import logger
+from ._base import logger, actor
 
 
 def create_event_category(name: str, kind: str = 'category') -> EventCategory:
@@ -335,3 +335,18 @@ def create_team_leader_role(user, assigned_by=None) -> TeamLeader:
 
 def get_or_create_organizer_organization_link(organizer, organization) -> None:
     OrganizerOrganizationLink.objects.get_or_create(organizer=organizer, organization=organization)
+
+
+def publish_events(event_ids, operator=None) -> int:
+    from django.utils import timezone as _tz
+    n = Event.objects.filter(pk__in=event_ids, published_at__isnull=True).update(published_at=_tz.now())
+    if n:
+        logger.info('UPDATE events: published %s by=%s ids=%s', n, actor(operator), list(event_ids))
+    return n
+
+
+def open_shifts_recruitment(shift_ids, operator=None) -> int:
+    n = EventShift.objects.filter(pk__in=shift_ids).update(recruit_status='open')
+    if n:
+        logger.info('UPDATE event_shifts: recruit open %s by=%s ids=%s', n, actor(operator), list(shift_ids))
+    return n

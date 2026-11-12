@@ -85,6 +85,7 @@ from .event_groups import (  # noqa: F401
     archived_group_participant_ids, delete_event_group_completely,
 )
 from .applications import unnotified_reserve_decisions, mark_reserve_notified  # noqa: F401
+from .events import publish_events, open_shifts_recruitment  # noqa: F401
 from .account_merge import users_by_telegram_username, merge_user_into  # noqa: F401
 from .users import (  # noqa: F401
     create_user, get_users,
@@ -267,6 +268,7 @@ __all__ = [
     'get_user_by_telegram_id_excluding', 'logout_user_web_sessions',
     'users_by_telegram_username', 'merge_user_into',
     'unnotified_reserve_decisions', 'mark_reserve_notified',
+    'publish_events', 'open_shifts_recruitment',
     'archived_event_groups_qs', 'get_archived_event_group', 'set_event_group_archived',
     'archived_group_participant_ids', 'delete_event_group_completely',
     'approved_shift_decisions_starting_between', 'shift_reminder_kinds',

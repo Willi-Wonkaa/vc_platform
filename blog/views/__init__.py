@@ -45,7 +45,7 @@ from .dashboard import (  # noqa: F401
     dashboard, incident_resolve,
 )
 from .events import (  # noqa: F401
-    event_group_create, event_group_edit, event_group_detail, event_group_delete, event_archive, event_archive_restore, event_group_roster_export, position_roster_export,
+    event_group_create, event_group_edit, event_group_detail, event_group_delete, event_group_open_recruitment, event_archive, event_archive_restore, event_group_roster_export, position_roster_export,
     public_event_list, public_event_detail, event_list, event_detail,
     event_comment_add, event_change_log_mark_read, event_feedback_add, event_create,
     event_edit, event_delete, event_publish, event_broadcast,

@@ -66,6 +66,7 @@ urlpatterns = [
     path('settings/google-sheets/', views.google_sheets_settings, name='google_sheets_settings'),
     path('events/sheet-leaders/<int:assignment_id>/bind/', views.sheet_team_leader_bind, name='sheet_team_leader_bind'),
     path('events/groups/<int:group_id>/', views.event_group_detail, name='event_group_detail'),
+    path('events/groups/<int:group_id>/open-recruitment/', views.event_group_open_recruitment, name='event_group_open_recruitment'),
     path('events/groups/<int:group_id>/delete/', views.event_group_delete, name='event_group_delete'),
     path('settings/events-archive/', views.event_archive, name='event_archive'),
     path('settings/events-archive/<int:group_id>/restore/', views.event_archive_restore, name='event_archive_restore'),

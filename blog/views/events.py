@@ -914,3 +914,15 @@ def event_archive_restore(request, group_id):
         event_archive.restore_event_group(request.user, group)
         messages.success(request, f'Мероприятие «{group.title}» возвращено.')
     return redirect('event_archive')
+
+
+@manager_required
+@require_POST
+def event_group_open_recruitment(request, group_id):
+    """«Открыть набор на всё мероприятие»: все функции публикуются, все будущие смены открыты."""
+    from blog.services.event_recruitment import open_group_recruitment
+    group = get_object_or_404(dc.event_groups_qs(), pk=group_id)
+    result = open_group_recruitment(request.user, group)
+    messages.success(request, f'Набор открыт: смен — {result["opened"]}, опубликовано функций — {result["published"]}. '
+                              'Уже укомплектованные смены не открывались.')
+    return redirect('event_group_detail', group.pk)
