@@ -2,11 +2,21 @@
 # Обновление прода до свежего origin/main (вызывается из .github/workflows/deploy.yml
 # и вручную). Идемпотентен: при первом запуске клонирует репо и ставит systemd/nginx.
 # База (db.sqlite3) и .env лежат в PROJECT_DIR и в git не входят — reset их не трогает.
+#
+# Бесшовный деплой (2026-11-13):
+#   - прошлый выкаченный коммит хранится в .deployed_rev; по `git diff` между ним и новым
+#     решаем, кого трогать: только сайт / только бот / только техбот / всех / никого (доки);
+#   - сайт — мягкая перезагрузка gunicorn (SIGHUP: новые воркеры, старые дорабатывают
+#     запросы), затем /healthz/ и прогрев страниц; только после этого — бот, потом техбот;
+#   - сайт не поднялся — ботов не трогаем, техбот получает «деплой не удался».
+#   Миграции должны быть совместимы с предыдущей версией кода (добавляем — удаляем
+#   следующим релизом): несколько секунд старые воркеры работают на новой схеме.
 set -euo pipefail
 
 PROJECT_DIR="${PROJECT_DIR:-/opt/vc_platform}"
 REPO="${REPO:-https://github.com/Willi-Wonkaa/vc_platform.git}"
 BRANCH="${BRANCH:-main}"
+FORCE_ALL="${FORCE_ALL:-0}"   # FORCE_ALL=1 — перезапустить всё, как раньше
 
 retry() {
   local n=1 delay=5
@@ -17,58 +27,128 @@ retry() {
   done
 }
 
+# Технический бот: сообщить о неудачном деплое (если код ещё способен это сделать).
+ops_notify() {
+  [ -x .venv/bin/python ] && .venv/bin/python manage.py ops_notify deploy "$@" >/dev/null 2>&1 || true
+}
+trap 'ops_notify fail "$(git rev-parse --short HEAD 2>/dev/null)" "строка $LINENO server_update.sh"' ERR
+
 if [ ! -d "$PROJECT_DIR/.git" ]; then
   retry git clone --branch "$BRANCH" "$REPO" "$PROJECT_DIR"
 fi
 cd "$PROJECT_DIR"
 retry git fetch origin "$BRANCH"
 git reset --hard "origin/$BRANCH"
-
-# Технический бот: сообщить о неудачном деплое (если код ещё способен это сделать).
-ops_fail() {
-  [ -x .venv/bin/python ] && .venv/bin/python manage.py ops_notify deploy fail "$(git rev-parse --short HEAD 2>/dev/null)" "строка $1 server_update.sh" >/dev/null 2>&1 || true
-}
-trap 'ops_fail $LINENO' ERR
+NEW=$(git rev-parse HEAD)
+OLD=$(cat .deployed_rev 2>/dev/null || true)
 
 if [ ! -f .env ]; then
   echo "Нет $PROJECT_DIR/.env — создайте по образцу .env.example (DEBUG=False)." >&2
   exit 1
 fi
 
-[ -x .venv/bin/python ] || python3 -m venv .venv
-.venv/bin/python -m pip install -q --upgrade pip
-.venv/bin/python -m pip install -q -r requirements.txt
+# --- Что изменилось -----------------------------------------------------------------
+WEB=0; BOT=0; OPS=0; DEPS=0; UNITS=0
+if [ -z "$OLD" ] || [ "$FORCE_ALL" = 1 ] || ! git cat-file -e "$OLD^{commit}" 2>/dev/null; then
+  WEB=1; BOT=1; OPS=1; DEPS=1; UNITS=1
+  echo "Полный деплой (нет прошлого коммита или FORCE_ALL)"
+else
+  while IFS= read -r path; do
+    case "$path" in
+      documentation/*|*.md|.github/*|.gitignore|.env.example|deploy/linux/*.js|docker-compose.yml|Dockerfile|*.ps1) ;;
+      requirements.txt) DEPS=1; WEB=1; BOT=1; OPS=1 ;;
+      deploy/linux/*.service) UNITS=1 ;;
+      deploy/*) ;;
+      blog/templates/*|blog/static/*|blog/views/*|blog/forms/*|blog/templatetags/*|blog/urls.py|blog/middleware.py) WEB=1 ;;
+      blog/tests/*) ;;
+      tg_bot/bot.py) BOT=1; OPS=1 ;;
+      tg_bot/*) BOT=1 ;;
+      ops_bot/*) OPS=1 ;;
+      *) WEB=1; BOT=1; OPS=1 ;;   # общий код: модели, сервисы, data_base, настройки, миграции
+    esac
+  done < <(git diff --name-only "$OLD" "$NEW")
+fi
+echo "Изменения ${OLD:0:7}..${NEW:0:7}: сайт=$WEB бот=$BOT техбот=$OPS зависимости=$DEPS юниты=$UNITS"
+
+[ -x .venv/bin/python ] || { python3 -m venv .venv; DEPS=1; }
+if [ "$DEPS" = 1 ]; then
+  .venv/bin/python -m pip install -q --upgrade pip
+  .venv/bin/python -m pip install -q -r requirements.txt
+fi
 
 .venv/bin/python manage.py migrate --noinput
 .venv/bin/python manage.py migrate --database=archive --noinput  # архив удалённых аккаунтов
-.venv/bin/python manage.py collectstatic --noinput -v 0
+.venv/bin/python manage.py collectstatic --noinput -v 0           # старые хеш-файлы остаются
 .venv/bin/python manage.py check --deploy --fail-level ERROR
 
-install -m 644 deploy/linux/vc-platform.service deploy/linux/vc-bot.service deploy/linux/vc-ops-bot.service /etc/systemd/system/
+# --- Юниты и nginx ------------------------------------------------------------------
+RESTART_WEB=0
+if [ "$UNITS" = 1 ]; then
+  for unit in vc-platform vc-bot vc-ops-bot; do
+    if ! cmp -s "deploy/linux/$unit.service" "/etc/systemd/system/$unit.service"; then
+      install -m 644 "deploy/linux/$unit.service" /etc/systemd/system/
+      case $unit in vc-platform) RESTART_WEB=1 ;; vc-bot) BOT=1 ;; vc-ops-bot) OPS=1 ;; esac
+    fi
+  done
+  systemctl daemon-reload
+fi
 # Конфиг nginx кладём только при первой установке: certbot --nginx дописывает в него HTTPS.
 [ -f /etc/nginx/sites-available/vc-platform ] || install -m 644 deploy/linux/nginx-vc-platform.conf /etc/nginx/sites-available/vc-platform
 ln -sf /etc/nginx/sites-available/vc-platform /etc/nginx/sites-enabled/vc-platform
 rm -f /etc/nginx/sites-enabled/default
-systemctl daemon-reload
 systemctl enable -q vc-platform vc-bot nginx
-systemctl restart vc-platform vc-bot
-# Технический бот — только если задан его токен.
+nginx -t -q && systemctl reload nginx
+
+healthy() {
+  for i in $(seq 1 30); do
+    curl -fs -o /dev/null -H 'Host: localhost' http://127.0.0.1:8000/healthz/ && return 0
+    sleep 1
+  done
+  return 1
+}
+
+# --- 1. Сайт: мягкая перезагрузка (или рестарт, если сменился сам юнит / он не запущен) --
+if [ "$RESTART_WEB" = 1 ] || ! systemctl is-active -q vc-platform; then
+  echo "Сайт: перезапуск"
+  systemctl restart vc-platform
+elif [ "$WEB" = 1 ]; then
+  echo "Сайт: мягкая перезагрузка воркеров"
+  systemctl reload vc-platform
+  sleep 3   # новые воркеры поднимаются, старые дорабатывают
+fi
+if ! healthy; then
+  echo "Сайт не ответил на /healthz/ — боты не трогаем" >&2
+  journalctl -u vc-platform -n 50 --no-pager >&2
+  ops_notify fail "$(git rev-parse --short HEAD)" "сайт не ответил на /healthz/"
+  exit 1
+fi
+# Прогрев: первый запрос нового воркера медленный — пусть он достанется не человеку.
+for page in / /public/events/ /login/ /register/; do
+  curl -fs -o /dev/null -H 'Host: localhost' "http://127.0.0.1:8000$page" || true
+done
+
+# --- 2. Основной бот (Telegram держит апдейты, пока он перезапускается — ничего не теряется)
+if [ "$BOT" = 1 ] || ! systemctl is-active -q vc-bot; then
+  echo "Бот: перезапуск"
+  systemctl restart vc-bot
+  sleep 5
+  systemctl is-active -q vc-bot || { echo "vc-bot не поднялся" >&2; journalctl -u vc-bot -n 30 --no-pager >&2; }
+fi
+
+# --- 3. Технический бот — только если задан его токен ---------------------------------
 if grep -q '^OPS_BOT_TOKEN=.\+' .env; then
-  systemctl enable -q vc-ops-bot && systemctl restart vc-ops-bot
+  systemctl enable -q vc-ops-bot
+  if [ "$OPS" = 1 ] || ! systemctl is-active -q vc-ops-bot; then
+    echo "Техбот: перезапуск"
+    systemctl restart vc-ops-bot
+  fi
 else
   systemctl disable -q --now vc-ops-bot 2>/dev/null || true
 fi
-nginx -t -q && systemctl reload nginx
 
-for i in $(seq 1 30); do
-  if curl -fs -o /dev/null -H 'Host: localhost' http://127.0.0.1:8000/healthz/; then
-    echo "Деплой $(git rev-parse --short HEAD) успешен"
-    .venv/bin/python manage.py ops_notify deploy ok "$(git rev-parse --short HEAD)" "$(git log -1 --pretty=%s)" || true
-    exit 0
-  fi
-  sleep 2
-done
-echo "Сайт не ответил на /healthz/" >&2
-.venv/bin/python manage.py ops_notify deploy fail "$(git rev-parse --short HEAD)" "сайт не ответил на /healthz/" || true
-journalctl -u vc-platform -n 50 --no-pager >&2
-exit 1
+echo "$NEW" > .deployed_rev
+echo "Деплой $(git rev-parse --short HEAD) успешен"
+SUMMARY="$(git log -1 --pretty=%s)"
+[ "$WEB$BOT$OPS" = "000" ] && SUMMARY="$SUMMARY (без перезапусков: изменились только доки)"
+ops_notify ok "$(git rev-parse --short HEAD)" "$SUMMARY"
+exit 0

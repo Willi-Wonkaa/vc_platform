@@ -1,19 +1,23 @@
 # systemd-юнит сайта. Бот — отдельный юнит vc-bot: его падение (нет связи с Telegram)
 # не должно ронять сайт. Ставит deploy/linux/server_update.sh.
 #
+# Бесшовный деплой (2026-11-13): gunicorn запущен прямо юнитом, поэтому
+# `systemctl reload vc-platform` = SIGHUP мастеру: он поднимает воркеров с новым кодом,
+# старые дообслуживают начатые запросы (до --graceful-timeout) и уходят — без 502.
 [Unit]
-Description=VC platform web (runall --web-only --gunicorn)
+Description=VC platform web (gunicorn)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 WorkingDirectory=/opt/vc_platform
 Environment=PYTHONUNBUFFERED=1 PYTHONUTF8=1
-ExecStart=/opt/vc_platform/.venv/bin/python manage.py runall 127.0.0.1:8000 --web-only --gunicorn
+ExecStart=/opt/vc_platform/.venv/bin/python -m gunicorn myproject.wsgi:application --bind 127.0.0.1:8000 --workers 2 --timeout 120 --graceful-timeout 30
+ExecReload=/bin/kill -s HUP $MAINPID
 Restart=always
 RestartSec=5
 KillMode=mixed
-TimeoutStopSec=30
+TimeoutStopSec=35
 
 [Install]
 WantedBy=multi-user.target
