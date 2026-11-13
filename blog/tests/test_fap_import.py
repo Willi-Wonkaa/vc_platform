@@ -60,3 +60,24 @@ class FapImportByFunctionsTests(TestCase):
         apply_functions(self.manager, self.group, self.plan)
         self.assertEqual(self.group.positions.count(), 5)
         self.assertEqual(sum(e.shifts.count() for e in self.group.positions.all()), 10)
+
+
+class FindLeaderTests(TestCase):
+    """Имена тим-лидеров в ФиП пишут по-разному: «Даша», «Вова», «Наталия», «@ник»."""
+
+    def test_variants(self):
+        from blog.services.fap_import import _find_leader
+        dasha = f.make_user(first_name='Дарья', last_name='Сазонова')
+        vova = f.make_user(first_name='Владимир', last_name='Голубинский')
+        natalia = f.make_user(first_name='Наталья', last_name='Кулешова')
+        andrey = f.make_user(first_name='Андрей', last_name='Иванов', telegram_username='Crayz9')
+        self.assertEqual(_find_leader('Даша Сазонова'), dasha)
+        self.assertEqual(_find_leader('Голубинский Вова'), vova)
+        self.assertEqual(_find_leader('Наталия Кулешова'), natalia)
+        self.assertEqual(_find_leader('Андрей @Crayz9'), andrey)
+
+    def test_ambiguous_diminutive_is_not_guessed(self):
+        from blog.services.fap_import import _find_leader
+        f.make_user(first_name='Александр', last_name='Байрак')
+        f.make_user(first_name='Александра', last_name='Байрак')
+        self.assertIsNone(_find_leader('Саша Байрак'))

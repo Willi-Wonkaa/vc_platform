@@ -7,7 +7,8 @@
 заполняется: роли видно, провалившись в мероприятие.
 
 Тим-лидеры — из колонки C: ячейка делится на людей («и», запятые, точка с запятой,
-переносы); «(суббота)», «(вс)», «(15.11)» — день человека; объединённая на несколько
+переносы; внутри скобок не делится); «(суббота)», «(вс)», «(15.11)», «(20, 21)» — дни
+человека, «ИТМО (Имя Фамилия)» — тим-лидер этот человек, прочие пометки игнорируются; объединённая на несколько
 функций ячейка относится ко всем этим функциям.
 
 Вход — результат `fap_workbook.read_xlsx`; выход — чистые данные без БД:
@@ -27,11 +28,15 @@ WEEKDAYS = (
 
 
 def _days_for(spec: str, dates) -> list:
-    """Даты из пометки «(суббота)» / «(сб, вс)» / «(15.11)»; не распознано — []."""
-    spec = spec.casefold().replace('ё', 'е')
+    """Даты из пометки «(суббота)» / «(сб, вс)» / «(15.11)» / «(20, 21)» — числа месяца
+    среди дней ФиП; время «с 15:00» не считается. Не распознано — []."""
+    spec = re.sub(r'\d{1,2}:\d{2}', ' ', spec.casefold().replace('ё', 'е'))
     found = set()
     for day, month in re.findall(r'(\d{1,2})\.(\d{1,2})', spec):
         found |= {d for d in dates if (int(d[8:10]), int(d[5:7])) == (int(day), int(month))}
+    spec = re.sub(r'\d{1,2}\.\d{1,2}(?:\.\d{2,4})?', ' ', spec)
+    for day in re.findall(r'(?<!\d)(\d{1,2})(?!\d)', spec):
+        found |= {d for d in dates if int(d[8:10]) == int(day)}
     words = set(re.findall(r'[а-я]+', spec))
     for weekday, names in enumerate(WEEKDAYS):
         if words & set(names):
@@ -39,20 +44,51 @@ def _days_for(spec: str, dates) -> list:
     return sorted(found)
 
 
+# «Имя Фамилия» в скобках: «ИТМО (Артем Бердичевский)» — тим-лидер сам человек.
+PERSON_RE = re.compile(r'^[А-ЯЁ][а-яё]+(?:-[А-ЯЁ][а-яё]+)?\s+[А-ЯЁ][а-яё]+(?:-[А-ЯЁ][а-яё]+)?$')
+
+
+def _tokens(raw: str) -> list:
+    """Делит по «,», «;», переносам и « и » — но не внутри скобок «(20, 21)»."""
+    tokens, buffer, depth, i = [], '', 0, 0
+    while i < len(raw):
+        ch = raw[i]
+        depth = depth + 1 if ch == '(' else max(0, depth - 1) if ch == ')' else depth
+        if depth == 0:
+            if ch in ',;\n':
+                tokens.append(buffer)
+                buffer, i = '', i + 1
+                continue
+            match = re.match(r'\s+и(?=\s|$)', raw[i:])
+            if match:
+                tokens.append(buffer)
+                buffer, i = '', i + match.end()
+                continue
+        buffer += ch
+        i += 1
+    return tokens + [buffer]
+
+
 def split_leaders(raw_names, dates) -> list:
     """[{'name', 'days'}] из строк колонки тим-лидеров; days=None — все дни."""
     result = OrderedDict()
     for raw in raw_names:
-        for token in re.split(r'\s*[,;\n]\s*|\s+и\s+', raw or ''):
+        for token in _tokens(raw or ''):
             token = token.strip()
             if not token:
                 continue
-            specs = re.findall(r'\(([^)]*)\)', token)
-            name = re.sub(r'\s*\([^)]*\)\s*', ' ', token).strip(' -—')
+            name = re.sub(r'\s*\([^)]*\)?\s*', ' ', token).strip(' -—')
             name = re.sub(r'\s+', ' ', name)
+            days = set()
+            for spec in re.findall(r'\(([^)]*)\)?', token):
+                found = _days_for(spec, dates)
+                if found:
+                    days |= set(found)
+                elif PERSON_RE.match(spec.strip()):
+                    name = spec.strip()  # организация (человек)
             if not name:
                 continue
-            days = sorted({d for spec in specs for d in _days_for(spec, dates)}) or None
+            days = sorted(days) or None
             if name in result and result[name] is not None:
                 result[name] = None if days is None else sorted(set(result[name]) | set(days))
             elif name not in result:

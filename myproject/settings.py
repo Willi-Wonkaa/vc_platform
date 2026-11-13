@@ -135,7 +135,7 @@ else:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+            'NAME': env('SQLITE_PATH', default=str(BASE_DIR / 'db.sqlite3')),  # копия БД для разборов
             # Сканер и бот пишут одновременно с аналитикой: резервируем запись до
             # чтений внутри atomic, чтобы не срывать повышение read-lock → write-lock.
             'OPTIONS': {

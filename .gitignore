@@ -233,3 +233,6 @@ __marimo__/
 # Архив удалённых аккаунтов (отдельная БД, blog/db_routers.py)
 archive.sqlite3
 archive.sqlite3-*
+
+# Исходники миграции (персональные данные) — не коммитить
+legacy data base/

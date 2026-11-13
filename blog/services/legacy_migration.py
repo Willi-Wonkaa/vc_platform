@@ -76,8 +76,8 @@ def workbook_kind(content):
              for sheet in book.iter() if sheet.tag.endswith('}sheet')}
     if 'база' in names:
         return 'base'
-    if 'смены' in names:
-        return 'fap'
+    if 'смены' in names or len(names) == 1:
+        return 'fap'  # единственная вкладка («Лист1») — ФиП; разбор сам скажет, если нет
     return None
 
 
@@ -780,8 +780,9 @@ def _hours(shift):
 
 
 def _resolve_shift(position, column, operator):
-    """Смена позиции для колонки: по дате колонки; несколько колонок одного дня —
-    по порядку; нет смены ФиП — смена с неизвестным временем (ключ колонки)."""
+    """Смена позиции для колонки: по дате колонки; у функции одна смена на день (ФиП по
+    функциям, 2026-11-13) — все колонки этого дня встают в неё; смен несколько —
+    колонки дня по порядку; нет смены ФиП — смена с неизвестным временем (ключ колонки)."""
     key = _hash(f'migration:{position.pk}:{column.pk}')
     source = dc.legacy_shifts_qs().filter(key=key).select_related('shift').first()
     if source:
@@ -790,7 +791,7 @@ def _resolve_shift(position, column, operator):
                                                          skipped=False).order_by('index').values_list('pk', flat=True))
     rank = same_day.index(column.pk) if column.pk in same_day else 0
     existing = list(dc.event_shifts_qs().filter(event=position, day=column.day, legacy_source__isnull=True).order_by('start_time', 'pk'))
-    if existing and (len(same_day) == 1 or rank < len(existing)):
+    if existing and (len(existing) == 1 or len(same_day) == 1 or rank < len(existing)):
         return existing[min(rank, len(existing) - 1)]
     return dc.create_legacy_shift(position, column.day, datetime.combine(column.day, time.min, MSK), key, column.header, operator)
 

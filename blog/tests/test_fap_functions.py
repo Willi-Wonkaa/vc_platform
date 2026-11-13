@@ -60,3 +60,62 @@ class SplitLeadersTests(SimpleTestCase):
         self.assertEqual(split_leaders(['Анна Ли (сб), Вера Ким (вс)', 'Ольга Ро'], dates),
                          [{'name': 'Анна Ли', 'days': [SAT]}, {'name': 'Вера Ким', 'days': [SUN]}, {'name': 'Ольга Ро', 'days': None}])
         self.assertEqual(split_leaders(['Анна Ли (15.11)'], dates), [{'name': 'Анна Ли', 'days': [SUN]}])
+
+
+class RealFapLeaderCellsTests(SimpleTestCase):
+    """Ячейки тим-лидеров из ФиП 2026 (БФБ, Ночной, Белые ночи, МПМ, Эстафета)."""
+    AUG = ['2026-08-20', '2026-08-21', '2026-08-22', '2026-08-23']
+    JUNE = ['2026-06-18', '2026-06-19', '2026-06-20']  # чт, пт, сб
+
+    def leaders(self, raw, dates):
+        return {l['name']: l['days'] for l in split_leaders(raw, dates)}
+
+    def test_comma_inside_parentheses_does_not_split_a_person(self):
+        self.assertEqual(self.leaders(['Ксения Звягина (20, 21), Андрей Финодин (20)'], self.AUG),
+                         {'Ксения Звягина': ['2026-08-20', '2026-08-21'], 'Андрей Финодин': ['2026-08-20']})
+
+    def test_weekdays_with_extra_text(self):
+        self.assertEqual(self.leaders(['Анастасия Ёлкина (пт, сб)', 'Савелий Чупин (чт, пт с 15:00, сб)'], self.JUNE),
+                         {'Анастасия Ёлкина': self.JUNE[1:], 'Савелий Чупин': self.JUNE})
+
+    def test_day_of_month_and_dates(self):
+        may = ['2026-05-14', '2026-05-15', '2026-05-16']
+        self.assertEqual(self.leaders(['Григорий Дятчин (14.05)\nСофья Позднякова (15, 16)'], may),
+                         {'Григорий Дятчин': may[:1], 'Софья Позднякова': may[1:]})
+
+    def test_person_in_parentheses_and_notes(self):
+        self.assertEqual(self.leaders(['ИТМО (Артем Бердичевский)', 'Марина Красникова (медали)', 'Дарья Сазонова и'], self.AUG),
+                         {'Артем Бердичевский': None, 'Марина Красникова': None, 'Дарья Сазонова': None})
+
+
+class RealFapTimesTests(SimpleTestCase):
+    """«Эстафета по Садовому 2026»: вкладка «Лист1», check-in «10:10/20:30», «7:15 / 11:15»,
+    «06:45:00» (только приход), а в день забега у большинства строк — только «время работы
+    зоны». Смена строится по check-in/out, иначе — по работе зоны (с предупреждением)."""
+    RELAY = Path(__file__).resolve().parents[1] / 'resources' / 'fap' / 'relay-2026.xlsx'
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.plan = function_plan(read_xlsx(cls.RELAY.read_bytes(), default_year=2026))
+        cls.by_name = {fn['name']: fn for fn in cls.plan['functions']}
+
+    def span(self, name, day):
+        item = self.by_name[name]['days'][day]
+        return item['start'][11:16], item['end'][11:16], item['needed']
+
+    def test_slash_interval(self):
+        self.assertEqual(self.span('Организация выдачи пакетов участников', '2026-05-15'), ('10:10', '20:30', 62))
+
+    def test_checkin_only_start_uses_zone_end(self):
+        self.assertEqual(self.span('Волонтёры старта', '2026-05-16'), ('06:45', '08:30', 25))
+
+    def test_zone_time_when_no_checkin(self):
+        self.assertEqual(self.span('Волонтёры дистанции', '2026-05-16')[:2], ('07:15', '10:15'))
+        self.assertEqual(self.span('Волонтёры финиша', '2026-05-16')[:2], ('07:00', '11:30'))
+        self.assertTrue(any('по времени работы зоны' in w for w in self.plan['warnings']))
+
+    def test_race_day_functions_have_shifts(self):
+        race = {fn['name'] for fn in self.plan['functions'] if '2026-05-16' in fn['days']}
+        self.assertEqual(len(race), len(self.plan['functions']) - 1)  # кроме выдачи пакетов
+        self.assertNotIn('Организация выдачи пакетов участников', race)

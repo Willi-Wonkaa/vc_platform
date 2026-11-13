@@ -41,6 +41,8 @@ def only_shifts_content(content):
         book = ET.fromstring(source.read('xl/workbook.xml'))
         sheets = book.find('m:sheets', ns)
         matching = [s for s in sheets if normalized_name(s.attrib['name']) == normalized_name('Смены')]
+        if not matching and len(sheets) == 1:
+            matching = list(sheets)  # единственная вкладка («Лист1») — она и есть «Смены»
         if len(matching) != 1:
             raise ValidationError('В таблице нужна одна вкладка «Смены» (регистр и пробелы не учитываются).')
         target = matching[0]
@@ -145,7 +147,8 @@ def _intervals(value, day, warnings):
     for line in re.split(r'[\n;]+', _text(value)):
         if not line.strip():
             continue
-        matches = list(re.finditer(r'(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})', line))
+        # «10:00-14:00», «10:10/20:30», «7:30:00 - 11:30» (секунды отбрасываются).
+        matches = list(re.finditer(r'(?<!\d)(\d{1,2})[:.](\d{2})(?::\d{2})?\s*[-–—/]\s*(\d{1,2})[:.](\d{2})(?::\d{2})?', line))
         if not matches:
             warnings.append(f'{day}: не распознан интервал «{line}», исходный текст сохранён.')
         for match in matches:
@@ -550,7 +553,9 @@ def read_xlsx(content, default_year=None):
                 position[key] = _names(value(row, c))
         for i, day in enumerate(dates):
             checks = value(row, first_day + len(dates) + i)
+            work = value(row, first_day + i)
             item = {'date': day, 'checkin_out': str(checks) if checks is not None else None,
+                    'work': str(work) if work is not None else None,
                     '_source_ids': metadata.get('days', {}).get(day, []),
                     '_count': row_count(row, i)}
             position['days'].append(item)
@@ -882,6 +887,28 @@ def _row_codes(plan):
             row['_group_leaders'] = leaders
 
 
+def _row_checks(name, day, source, count, warnings):
+    """Check-in/out строки на день. Нет его — время работы зоны (решение 2026-11-13:
+    в ФиП «Эстафеты» в день забега время есть только там); check-in одним временем
+    («06:45») — приход, уход — конец работы зоны."""
+    raw = re.sub(r'(?<=\d);(?=\d{2})', ':', source.get('checkin_out') or '').strip()
+    single = re.fullmatch(r'(\d{1,2})[:.](\d{2})(?::\d{2})?', raw)
+    checks = _intervals(raw, day, warnings) if raw and not single else []
+    if checks or not count:
+        return checks
+    work = _intervals(source.get('work') or '', day, [])
+    if not work:
+        return []
+    start, end = min(w['start'] for w in work), max(w['end'] for w in work)
+    if single:
+        arrival = datetime.combine(date.fromisoformat(day), time(int(single.group(1)), int(single.group(2))), MSK)
+        if arrival.isoformat() < end:
+            start = arrival.isoformat()
+    warnings.append(f'«{name}», {day}: нет check-in/out — смена по времени работы зоны'
+                    f'{" и времени прихода" if single else ""} ({start[11:16]}–{end[11:16]}).')
+    return [{'label': '', 'start': start, 'end': end}]
+
+
 def _row_plan(plan):
     """Позиция платформы = строка «Позиция» ФиП со своим количеством и временем по
     дням; функция = блок колонки B (решение пользователя 2026-11-11, вместо набора
@@ -909,8 +936,8 @@ def _row_plan(plan):
             days = []
             for i, day in enumerate(plan['dates']):
                 source = row['days'][i]
-                checks = _intervals(re.sub(r'(?<=\d);(?=\d{2})', ':', source['checkin_out'] or ''), day, plan['warnings'])
                 count = source.get('_count')
+                checks = _row_checks(row['name'], day, source, count, plan['warnings'])
                 shifts, text = [], None
                 if checks and count:
                     start, end = min(s['start'] for s in checks), max(s['end'] for s in checks)

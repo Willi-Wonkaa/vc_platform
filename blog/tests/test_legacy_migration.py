@@ -256,6 +256,19 @@ class FapAndMappingTests(MigrationTestCase):
         event_sheets.import_by_functions(self.manager, self.group, plan, FAP.read_bytes() + b'v2', 'v2.xlsx')
         self.assertTrue(Participation.objects.filter(event_day__day=date(2026, 9, 20)).exists())
 
+    def test_second_column_of_the_day_uses_the_function_shift(self):
+        """Ночной 20.06 «Выдача (1 смена)» + «Забег (2 смена)», БФБ 23.08 «1/2 смена»: у функции
+        смена на день одна — обе колонки дня встают в неё, а не в «время не указано» с 0 часов."""
+        self.map_all(self.group)
+        first, _, reserve = self.columns
+        lm.set_column(self.manager, reserve, day=date(2026, 9, 24))
+        lm.load_columns(self.manager, [first, reserve])
+        boris = User.objects.get(first_name='Борис')
+        part = Participation.objects.get(user=boris, event_day__event__title__startswith='Реализация')
+        self.assertFalse(part.event_day.time_unknown)
+        self.assertGreater(part.hours, 0)
+        self.assertFalse(EventShift.objects.filter(event__event_group=self.group, legacy_source__isnull=False).exists())
+
     def test_fap_uploaded_before_library_gets_plan_parsed_from_file(self):
         FapDocument.objects.filter(pk=self.document.pk).update(plan={}, title='')
         self.document.refresh_from_db()
@@ -662,6 +675,16 @@ class MigrationPreviewTests(MigrationTestCase):
         self.assertIn('Волонтёры дистанции', page)
         self.assertNotIn('name="role_0"', page)
         self.assertIn('Добавить функцию из пула', page)
+
+
+@override_settings(MIGRATION_JOBS_INLINE=True)
+class SingleSheetFapTests(MigrationTestCase):
+    def test_fap_with_single_unnamed_sheet_goes_to_library(self):
+        relay = Path(__file__).resolve().parents[1] / 'resources' / 'fap' / 'relay-2026.xlsx'
+        self.assertEqual(lm.workbook_kind(relay.read_bytes()), 'fap')
+        [(name, document, error)] = lm.upload_fap_files(self.manager, [(relay.name, relay.read_bytes())])
+        self.assertEqual(error, '')
+        self.assertEqual(lm.document_plan(document)['dates'], ['2026-05-14', '2026-05-15', '2026-05-16'])
 
 
 @override_settings(MIGRATION_JOBS_INLINE=True)

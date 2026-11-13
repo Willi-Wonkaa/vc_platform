@@ -15,6 +15,7 @@
 Уведомлений не шлём: импорт часто идёт по прошлым мероприятиям (миграция).
 """
 from datetime import datetime
+import re
 
 from django.db import transaction
 
@@ -24,12 +25,47 @@ from blog.services.position_pool import (
 )
 
 
+# Как пишут имена тим-лидеров в ФиП (2026-11-13): «Даша Сазонова», «Вова Голубинский».
+DIMINUTIVES = {
+    'даша': ('Дарья',), 'дима': ('Дмитрий',), 'вова': ('Владимир',), 'володя': ('Владимир',),
+    'соня': ('Софья', 'София'), 'саша': ('Александр', 'Александра'), 'вика': ('Виктория',),
+    'стас': ('Станислав',), 'катя': ('Екатерина',), 'настя': ('Анастасия',), 'маша': ('Мария',),
+    'ваня': ('Иван',), 'женя': ('Евгений', 'Евгения'), 'леша': ('Алексей',), 'лёша': ('Алексей',),
+    'миша': ('Михаил',), 'коля': ('Николай',), 'юля': ('Юлия',), 'таня': ('Татьяна',),
+    'наташа': ('Наталья', 'Наталия'), 'оля': ('Ольга',), 'лена': ('Елена',), 'ира': ('Ирина',),
+    'аня': ('Анна',), 'поля': ('Полина',), 'гриша': ('Григорий',), 'никита': ('Никита',),
+    'ксюша': ('Ксения',), 'лиза': ('Елизавета',), 'надя': ('Надежда',), 'света': ('Светлана',),
+}
+
+
+def _first_name_variants(first):
+    key = first.casefold()
+    variants = [first, *DIMINUTIVES.get(key, ())]
+    if key.endswith('ия'):
+        variants.append(first[:-2] + 'ья')  # Наталия → Наталья
+    elif key.endswith('ья'):
+        variants.append(first[:-2] + 'ия')
+    return list(dict.fromkeys(variants))
+
+
 def _find_leader(name):
+    """Человек по имени из ФиП — только однозначно: ФИО (имя в любом порядке, уменьшительное,
+    «-ия/-ья»), а «Андрей @ник» — по Telegram-нику."""
+    username = re.search(r'@([\w.]+)', name)
+    if username:
+        found = dc.users_by_telegram_username(username.group(1))
+        return found[0] if len(found) == 1 else None
     parts = name.split()
     if len(parts) < 2:
         return None
-    found = dc.users_by_full_name(parts[0], ' '.join(parts[1:]))
-    return found[0] if len(found) == 1 else None
+    found = {}
+    for first, last in ((parts[0], ' '.join(parts[1:])), (parts[-1], ' '.join(parts[:-1]))):
+        for variant in _first_name_variants(first):
+            for user in dc.users_by_full_name(variant, last):
+                found[user.pk] = user
+        if found:
+            break
+    return next(iter(found.values())) if len(found) == 1 else None
 
 
 def _function_event(operator, group, name, existing):
