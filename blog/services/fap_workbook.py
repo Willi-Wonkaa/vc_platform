@@ -896,6 +896,10 @@ def _row_plan(plan):
         direction.pop('_totals', None)
         direction['function'] = function_name(direction['name'])
         direction['name'] = direction['function']
+        # Исходные строки колонки тим-лидеров (уровня блока, в т.ч. объединённая на
+        # несколько функций ячейка, и строк «Тим-лидер …») — для fap_functions.split_leaders.
+        direction['leaders_raw'] = list(dict.fromkeys(
+            list(direction['team_leaders']) + [name for row in direction['positions'] for name in row.get('team_leaders', [])]))
         number = direction.pop('_function', None)
         direction['code'] = str(number) if number else ''
         positions = []
