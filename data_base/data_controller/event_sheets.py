@@ -1,7 +1,7 @@
 """CRUD связи FaP, планов, назначений и зашифрованной Google-интеграции."""
 from blog.models import (
     Event, EventShift, EventStaff, EventDirection, SheetPosition, SheetPositionDay, Organization,
-    SheetShift, SheetTeamLeader, ZoneResponsible, EventSheetLink, GoogleSheetsConnection,
+    SheetShift, SheetTeamLeader, ZoneResponsible, EventSheetLink, GoogleSheetsConnection, User,
 )
 from ._base import logger, actor
 from django.core.exceptions import ValidationError
@@ -202,3 +202,40 @@ def create_event_function(group, name, operator=None):
     obj = EventDirection.objects.create(event_group=group, name=name[:500], sort_order=order)
     logger.info('INSERT event_directions manual: direction=%s group=%s by=%s', obj.pk, group.pk, actor(operator))
     return obj
+
+
+# --- Импорт ФиП по функциям (services/fap_import.py, 2026-11-13) ---
+def create_group_function_event(group, title, operator=None):
+    """Функция мероприятия как запись Event (позиция = функция)."""
+    event = Event.objects.create(title=title[:255], event_group=group,
+                                 organization=Organization.objects.order_by('pk').first())
+    logger.info('INSERT events (функция из ФиП): event=%s group=%s by=%s', event.pk, group.pk, actor(operator))
+    return event
+
+
+def save_function_shift(event, day, start, end, needed, operator=None):
+    """Смена функции на день: одна на (функция, день); обновляет время и потребность."""
+    shift = EventShift.objects.filter(event=event, day=day, legacy_source__isnull=True).order_by('pk').first()
+    if shift is None:
+        shift = EventShift.objects.create(event=event, day=day, start_time=start, end_time=end,
+                                          volunteer_needed=needed, role_plan=[])
+        logger.info('INSERT event_shifts (ФиП): shift=%s event=%s by=%s', shift.pk, event.pk, actor(operator))
+    else:
+        EventShift.objects.filter(pk=shift.pk).update(start_time=start, end_time=end, volunteer_needed=needed)
+        logger.info('UPDATE event_shifts (ФиП): shift=%s event=%s by=%s', shift.pk, event.pk, actor(operator))
+    return shift
+
+
+def users_by_full_name(first, last):
+    """Люди с таким именем и фамилией (без учёта регистра и ё/е; порядок слов любой)."""
+    import re
+
+    def pattern(word):
+        return '^' + ''.join('[её]' if ch in 'её' else re.escape(ch) for ch in word.casefold()) + '$'
+
+    def norm(value):
+        return (value or '').casefold().replace('ё', 'е').strip()
+    found = [u for u in User.objects.filter(first_name__iregex=pattern(first)) if norm(u.last_name) == norm(last)]
+    if not found:
+        found = [u for u in User.objects.filter(first_name__iregex=pattern(last)) if norm(u.last_name) == norm(first)]
+    return found
