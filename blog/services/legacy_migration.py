@@ -182,12 +182,30 @@ def load_people(operator, base):
 
 # --- Этап 2: колонки → мероприятие --------------------------------------------
 
+def _alive(group):
+    """Мероприятие существует: не удалено (не в архиве). Удалённое менеджером мероприятие
+    лежит в архиве сутки — для миграции его уже нет (решение 2026-11-13)."""
+    return group is not None and group.archived_at is None
+
+
+def column_group(column):
+    """Живое мероприятие колонки или None (не привязана / мероприятие удалено)."""
+    return column.event_group if column.event_group_id and _alive(column.event_group) else None
+
+
+def _release_if_deleted(column, operator):
+    if column.event_group_id and column_group(column) is None:
+        dc.release_legacy_column(column, operator)
+
+
 @transaction.atomic
 def create_event_from_columns(operator, base, column_ids, title, group=None):
     _manager(operator)
-    columns = list(dc.legacy_base_columns_qs().filter(base=base, pk__in=column_ids))
+    columns = list(dc.legacy_base_columns_qs().filter(base=base, pk__in=column_ids).select_related('event_group'))
     if not columns:
         raise ValidationError('Отметьте хотя бы одну колонку базы.')
+    for column in columns:
+        _release_if_deleted(column, operator)
     if any(c.loaded_at for c in columns if c.event_group_id and (group is None or c.event_group_id != group.pk)):
         raise ValidationError('Колонка уже загружена в другое мероприятие. Сначала откатите её загрузку.')
     if group is None:
@@ -287,7 +305,7 @@ def apply_fap(operator, document, group):
     """Привязать документ библиотеки к мероприятию и создать позиции/смены."""
     _manager(operator)
     document = dc.fap_documents_qs().select_for_update().get(pk=document.pk)
-    if document.event_group_id and document.event_group_id != group.pk:
+    if document.event_group_id and document.event_group_id != group.pk and _alive(document.event_group):
         raise ValidationError(f'ФиП «{document.title}» уже относится к мероприятию «{document.event_group.title}».')
     if document.event_group_id == group.pk and document.applied_at:
         return document
@@ -328,7 +346,8 @@ def fap_choices():
     choices = []
     for document in dc.fap_documents_qs().defer('content').select_related('event_group').order_by('title', '-version'):
         days = document_plan(document).get('dates', [])
-        label = document.title + (f' (v{document.version} · {document.event_group.title})' if document.event_group_id else '')
+        label = document.title + (f' (v{document.version} · {document.event_group.title}'
+                                   f'{"" if _alive(document.event_group) else " — удалено"})' if document.event_group_id else '')
         choices.append({'document': document, 'label': label,
                         'days': [{'value': f'{document.pk}|{day}', 'day': date.fromisoformat(day)} for day in days]})
     return choices
@@ -363,7 +382,8 @@ def map_columns_to_fap(operator, base, choices):
         day = date.fromisoformat(raw_day)
         if day.isoformat() not in document_plan(document).get('dates', []):
             raise ValidationError(f'В ФиП «{document.title}» нет дня {day:%d.%m.%Y}.')
-        group = document.event_group or column.event_group
+        _release_if_deleted(column, operator)
+        group = (document.event_group if _alive(document.event_group) else None) or column_group(column)
         if column.event_group_id and group and column.event_group_id != group.pk:
             raise ValidationError(f'Колонка «{column.header}» уже в мероприятии «{column.event_group.title}», '
                                   f'а ФиП «{document.title}» — в «{group.title}».')
@@ -526,7 +546,7 @@ def save_mappings(operator, group, items):
 STATE_LABELS = {
     'skipped': 'пропущена вручную', 'empty': 'пустая', 'no_event': 'не привязана к мероприятию',
     'no_date': 'нет даты', 'unmapped': 'не сопоставлены значения', 'no_people': 'люди базы не загружены',
-    'ready': 'готова к загрузке', 'changed': 'сопоставление изменено — перезагрузите', 'loaded': 'загружена',
+    'event_deleted': 'мероприятие удалено', 'ready': 'готова к загрузке', 'changed': 'сопоставление изменено — перезагрузите', 'loaded': 'загружена',
 }
 
 
@@ -534,6 +554,8 @@ STATE_HINTS = {
     'skipped': 'Колонка отмечена «Пропустить» и в загрузку не входит. «Вернуть» — на странице базы или мероприятия.',
     'empty': 'В колонке нет заполненных ячеек — загружать нечего.',
     'no_event': 'Колонка не относится ни к одному мероприятию. На странице базы выберите для неё ФиП и день или добавьте её в мероприятие.',
+    'event_deleted': 'Мероприятие колонки удалено. Привяжите колонку к другому мероприятию (на странице базы) — '
+                     'загрузка начнётся заново — или верните мероприятие из архива.',
     'no_date': 'Дата колонки не указана в её заголовке. Укажите дату в поле «Дата» (ДД.ММ.ГГГГ) или выберите день ФиП.',
     'no_people': 'Люди этой базы ещё не загружены — запустите «Загрузить людей» на странице базы.',
     'ready': 'Все значения сопоставлены — нажмите «Загрузить».',
@@ -550,6 +572,8 @@ def column_state(column, mappings=None):
         code = 'empty'
     elif not column.event_group_id:
         code = 'no_event'
+    elif column_group(column) is None:
+        code = 'event_deleted'
     elif not column.day:
         code = 'no_date'
     else:
@@ -612,7 +636,8 @@ def hub_overview():
     for document in dc.fap_documents_qs().defer('content').select_related('event_group').order_by('-uploaded_at'):
         plan = document_plan(document)
         dates = [date.fromisoformat(day) for day in plan.get('dates', [])]
-        library.append({'document': document, 'dates': dates, 'positions': len(plan.get('directions', [])),
+        library.append({'document': document, 'group': document.event_group if _alive(document.event_group) else None,
+                        'group_deleted': bool(document.event_group_id) and not _alive(document.event_group), 'dates': dates, 'positions': len(plan.get('directions', [])),
                         'warnings': plan.get('warnings', [])})
     return {'bases': bases, 'groups': groups, 'library': library}
 
@@ -633,10 +658,10 @@ def base_overview(base):
             days = [d for d in choice['days'] if d['value'] not in taken or taken[d['value']].pk == c.pk or d['day'] == c.day]
             if days:
                 options.append({**choice, 'days': days})
-        items.append({'column': c, 'state': column_state(c), 'fap_selected': selected or suggested,
+        items.append({'column': c, 'group': column_group(c), 'state': column_state(c), 'fap_selected': selected or suggested,
                       'fap_suggested': bool(suggested), 'people': sum(c.value_counts.values()), 'fap_options': options})
-    groups = dc.event_groups_qs().filter(pk__in={i['column'].event_group_id for i in items if i['column'].event_group_id}).order_by('title')
-    free = [i for i in items if not i['column'].event_group_id and not i['column'].skipped]
+    groups = dc.event_groups_qs().filter(pk__in={i['group'].pk for i in items if i['group']}).order_by('title')
+    free = [i for i in items if not i['group'] and not i['column'].skipped]
     return {'base': base, 'columns': items, 'free_columns': free, 'groups': groups, 'fap_choices': choices,
             # Все мероприятия: обрезанный список прятал старые от сопоставления колонки.
             'all_groups': dc.event_groups_qs().order_by('-created_at'),

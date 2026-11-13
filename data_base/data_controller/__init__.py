@@ -39,7 +39,7 @@ from .legacy_migration import (  # noqa: F401
     delete_users_created_by_job, delete_legacy_base_rows, delete_job_profile_notes,
     position_templates_qs, ensure_position_template, delete_position_template, legacy_bases_qs,
     legacy_base_columns_qs, legacy_base_people_qs, create_legacy_base, create_legacy_base_column,
-    save_legacy_column, mark_base_people_loaded, record_legacy_base_person, fap_documents_qs,
+    save_legacy_column, release_legacy_column, release_group_migration, mark_base_people_loaded, record_legacy_base_person, fap_documents_qs,
     create_fap_document, mark_fap_applied, legacy_value_mappings_qs, save_value_mapping,
     legacy_loaded_cells_qs, record_loaded_cell, delete_loaded_cell, set_participation_hours,
     delete_legacy_participation, unlink_legacy_application_shift, ensure_event_team_lead, delete_event_staff,
@@ -55,7 +55,7 @@ from .event_sheets import (  # noqa: F401
     delete_empty_sheet_days, refresh_sheet_leader_staff, delete_unused_sheet_directions, consolidate_sheet_directions,
     create_event_function,
 )
-from .shift_roles import apply_group_dobro_link, set_decision_role  # noqa: F401
+from .shift_roles import apply_group_dobro_link, apply_group_letter, set_decision_role  # noqa: F401
 from .qr_attendance import (  # noqa: F401
     user_qr, user_from_qr, scanner_grants_qs, create_scanner_grant, revoke_scanner_grant,
     shift_attendance_qs, create_shift_entry, save_shift_exit, save_qr_participation,
@@ -94,7 +94,7 @@ from .account_archive import (  # noqa: F401
     archive_and_delete_user, archived_accounts_qs, get_archived_account,
     restore_archived_user, delete_expired_archives,
 )
-from .account_merge import users_by_telegram_username, merge_user_into, clean_telegram_username, user_history_size  # noqa: F401
+from .account_merge import users_by_telegram_username, merge_user_into, fold_record, clean_telegram_username, user_history_size  # noqa: F401
 from .users import (  # noqa: F401
     create_user, get_users,
     get_user_by_telegram_id, get_user_by_id, get_user_by_login, is_login_taken,
@@ -193,14 +193,14 @@ __all__ = [
     'complete_legacy_user', 'ensure_legacy_decision', 'create_event_function',
     'create_library_fap', 'attach_fap_document', 'save_fap_plan', 'migration_jobs_qs', 'create_migration_job', 'save_migration_job',
     'delete_users_created_by_job', 'delete_legacy_base_rows', 'delete_job_profile_notes',
-    'position_templates_qs', 'ensure_position_template', 'delete_position_template', 'legacy_bases_qs', 'legacy_base_columns_qs', 'legacy_base_people_qs', 'create_legacy_base', 'create_legacy_base_column', 'save_legacy_column', 'mark_base_people_loaded', 'record_legacy_base_person', 'fap_documents_qs', 'create_fap_document', 'mark_fap_applied', 'legacy_value_mappings_qs', 'save_value_mapping', 'legacy_loaded_cells_qs', 'record_loaded_cell', 'delete_loaded_cell', 'set_participation_hours', 'delete_legacy_participation', 'unlink_legacy_application_shift', 'ensure_event_team_lead', 'delete_event_staff', 'create_unknown_time_shift', 'profile_conflicts_qs', 'create_profile_conflict', 'resolve_profile_conflict', 'update_user_profile_fields',
+    'position_templates_qs', 'ensure_position_template', 'delete_position_template', 'legacy_bases_qs', 'legacy_base_columns_qs', 'legacy_base_people_qs', 'create_legacy_base', 'create_legacy_base_column', 'save_legacy_column', 'release_legacy_column', 'release_group_migration', 'mark_base_people_loaded', 'record_legacy_base_person', 'fap_documents_qs', 'create_fap_document', 'mark_fap_applied', 'legacy_value_mappings_qs', 'save_value_mapping', 'legacy_loaded_cells_qs', 'record_loaded_cell', 'delete_loaded_cell', 'set_participation_hours', 'delete_legacy_participation', 'unlink_legacy_application_shift', 'ensure_event_team_lead', 'delete_event_staff', 'create_unknown_time_shift', 'profile_conflicts_qs', 'create_profile_conflict', 'resolve_profile_conflict', 'update_user_profile_fields',
     'role_invitation_uses_qs',
     'user_qr', 'user_from_qr', 'scanner_grants_qs', 'create_scanner_grant', 'revoke_scanner_grant',
     'shift_attendance_qs', 'create_shift_entry', 'save_shift_exit', 'save_qr_participation',
     'shift_meals_qs', 'event_badges_qs', 'issue_shift_meal', 'issue_event_badge',
     'save_shift_attendance', 'revoke_shift_meal', 'revoke_event_badge',
     'event_groups_qs', 'save_event_group',
-    'apply_group_dobro_link', 'set_decision_role',
+    'apply_group_dobro_link', 'apply_group_letter', 'set_decision_role',
     'create_user', 'get_users',
     'get_user_by_telegram_id', 'get_user_by_id', 'get_user_by_login', 'is_login_taken',
     'get_or_create_user_by_telegram_id', 'update_user_fields',
@@ -274,7 +274,7 @@ __all__ = [
     'invalidate_user_auth_tokens', 'create_auth_token', 'get_auth_token',
     'invalidate_user_verify_tokens', 'create_verify_token', 'get_verify_token',
     'get_user_by_telegram_id_excluding', 'logout_user_web_sessions',
-    'users_by_telegram_username', 'merge_user_into',
+    'users_by_telegram_username', 'merge_user_into', 'fold_record',
     'create_group_function_event', 'save_function_shift', 'users_by_full_name',
     'archive_and_delete_user', 'archived_accounts_qs', 'get_archived_account',
     'restore_archived_user', 'delete_expired_archives', 'clean_telegram_username', 'user_history_size',

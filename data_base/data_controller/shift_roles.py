@@ -13,6 +13,14 @@ def set_decision_role(decision, role, operator=None):
     return decision
 
 
+def apply_group_letter(group: EventGroup, operator=None):
+    """Шаблон письма мероприятия — во все его функции (позиции)."""
+    count = Event.objects.filter(event_group=group).update(letter=group.letter_id)
+    logger.info('UPDATE events letter from group: group=%s letter=%s events=%s by=%s',
+                group.pk, group.letter_id, count, actor(operator))
+    return count
+
+
 def apply_group_dobro_link(group: EventGroup, operator=None):
     """Ссылка Добро.ру мероприятия — во все его позиции (каждая смена учитывается по ней)."""
     if not group.dobro_ru_link:

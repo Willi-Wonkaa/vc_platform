@@ -51,7 +51,7 @@
                 <td data-label="ФиП"><strong>{{ item.document.title }}</strong><br><span class="muted">{{ item.document.file_name }}</span></td>
                 <td data-label="Дни">{% for day in item.dates %}{{ day|date:"d.m.Y" }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
                 <td data-label="Позиций">{{ item.positions }}</td>
-                <td data-label="Мероприятие">{% if item.document.event_group %}<a href="{% url 'legacy_migration_group' item.document.event_group_id %}">{{ item.document.event_group.title }}</a> · v{{ item.document.version }}{% else %}<span class="pill"><span class="dot"></span>не привязан</span>{% endif %}</td>
+                <td data-label="Мероприятие">{% if item.group %}<a href="{% url 'legacy_migration_group' item.group.pk %}">{{ item.group.title }}</a> · v{{ item.document.version }}{% elif item.group_deleted %}<span class="pill warning"><span class="dot"></span>мероприятие удалено</span>{% else %}<span class="pill"><span class="dot"></span>не привязан</span>{% endif %}</td>
                 <td data-label="Предупреждения" class="wrap">{% if item.warnings %}<details><summary>{{ item.warnings|length }}</summary><ul>{% for warning in item.warnings %}<li>{{ warning }}</li>{% endfor %}</ul></details>{% else %}—{% endif %}</td>
             </tr>
         {% empty %}

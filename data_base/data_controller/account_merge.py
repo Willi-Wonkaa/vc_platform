@@ -38,29 +38,42 @@ def users_by_telegram_username(username: str, exclude_user_id=None):
     return list(qs)
 
 
+def _repoint(model, column, source, target):
+    """Ссылки `column` source → target; конфликт уникальности — дубль источника удаляется."""
+    for row in list(model._base_manager.filter(**{column: source})):
+        try:
+            with transaction.atomic():
+                model._base_manager.filter(pk=row.pk).update(**{column: target})
+        except IntegrityError:
+            # У цели уже есть такая запись (уникальность) — дубль источника не нужен.
+            row.delete()
+
+
 def _move_relations(source, target):
-    for relation in User._meta.related_objects:
-        model, field = relation.related_model, relation.field
+    """Все ссылки на запись source (обратные FK, M2M с обеих сторон) → target."""
+    model = type(source)
+    for relation in model._meta.related_objects:
+        related, field = relation.related_model, relation.field
         if relation.many_to_many:
-            through = getattr(model, field.name).through
-            columns = [f for f in through._meta.fields if f.is_relation and f.related_model is User]
-            for column in columns:
-                for row in list(through.objects.filter(**{column.name: source})):
-                    try:
-                        with transaction.atomic():
-                            through.objects.filter(pk=row.pk).update(**{column.name: target})
-                    except IntegrityError:
-                        row.delete()
-            continue
-        if not (relation.one_to_many or relation.one_to_one):
-            continue
-        for row in list(model._base_manager.filter(**{field.name: source})):
-            try:
-                with transaction.atomic():
-                    model._base_manager.filter(pk=row.pk).update(**{field.name: target})
-            except IntegrityError:
-                # У цели уже есть такая запись (уникальность) — дубль источника не нужен.
-                row.delete()
+            through = getattr(related, field.name).through
+            for column in [f for f in through._meta.fields if f.is_relation and f.related_model is model]:
+                _repoint(through, column.name, source, target)
+        elif relation.one_to_many or relation.one_to_one:
+            _repoint(related, field.name, source, target)
+    for field in model._meta.many_to_many:  # прямые M2M самой модели (Application.selected_shifts)
+        through = field.remote_field.through
+        column = next(f for f in through._meta.fields if f.is_relation and f.related_model is model)
+        _repoint(through, column.name, source, target)
+
+
+def fold_record(keep, duplicate, operator=None):
+    """Дубль-запись (после слияния аккаунтов у человека две одинаковые) сливается в
+    оставшуюся: всё, что ссылалось на дубль, переходит к ней; дубль удаляется."""
+    _move_relations(duplicate, keep)
+    type(duplicate)._base_manager.filter(pk=duplicate.pk).delete()
+    logger.info('MERGE %s: duplicate=%s → %s by=%s', keep._meta.db_table, duplicate.pk, keep.pk,
+                actor(operator) if operator else 'system')
+    return keep
 
 
 def merge_user_into(source, target, values: dict, operator=None):

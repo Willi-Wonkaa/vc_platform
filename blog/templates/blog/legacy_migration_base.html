@@ -35,7 +35,7 @@
             <tbody>
             {% for item in columns %}
                 <tr data-fap-row data-column-day="{{ item.column.day|date:'Y-m-d' }}"{% if item.fap_selected %} data-fap-chosen{% endif %}{% if item.column.skipped %} class="is-muted"{% endif %}>
-                    <td data-label="Колонка базы" class="col-header">{{ item.column.header|linebreaksbr }}{% if item.column.event_group %}<div class="muted">→ <a href="{% url 'legacy_migration_group' item.column.event_group_id %}">{{ item.column.event_group.title }}</a></div>{% endif %}</td>
+                    <td data-label="Колонка базы" class="col-header">{{ item.column.header|linebreaksbr }}{% if item.group %}<div class="muted">→ <a href="{% url 'legacy_migration_group' item.group.pk %}">{{ item.group.title }}</a></div>{% endif %}</td>
                     <td data-label="Людей" class="col-count">{{ item.people }}</td>
                     <td data-label="ФиП и день" class="col-fap">
                         {% if item.column.loaded_at %}
@@ -59,7 +59,7 @@
                     </td>
                     <td data-label="Состояние" class="col-state">
                         <span class="pill {{ item.state.tone }} migration-hint" title="{{ item.state.hint }}" tabindex="0"><span class="dot"></span>{{ item.state.label }}</span>
-                        {% if item.state.code == 'unmapped' %}<a class="migration-hint-link" href="{% url 'legacy_migration_group' item.column.event_group_id %}#migration-mapping">где?</a>{% endif %}
+                        {% if item.state.code == 'unmapped' and item.group %}<a class="migration-hint-link" href="{% url 'legacy_migration_group' item.group.pk %}#migration-mapping">где?</a>{% endif %}
                     </td>
                 </tr>
             {% endfor %}
@@ -106,7 +106,7 @@
     <h3>Пропустить колонку</h3>
     <p class="muted">Пропущенная колонка не загружается и не считается забытой.</p>
     <div class="migration-skip-list">
-    {% for item in columns %}{% if not item.column.event_group_id %}
+    {% for item in columns %}{% if not item.group %}
         <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="skip"><input type="hidden" name="column" value="{{ item.column.pk }}"><input type="hidden" name="value" value="{% if item.column.skipped %}0{% else %}1{% endif %}">
             <button type="submit" class="btn secondary btn-sm">{% if item.column.skipped %}Вернуть{% else %}Пропустить{% endif %}: {{ item.column.header|truncatechars:40 }}</button></form>
     {% endif %}{% endfor %}

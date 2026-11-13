@@ -166,3 +166,40 @@ class EventGroupTests(TestCase):
         self.assertEqual(shift.event_id, old_position.pk)
         self.assertEqual(application.event_id, old_position.pk)
         self.assertEqual(list(old_position.event_group.managers.all()), [self.manager])
+
+
+class GroupLetterTests(TestCase):
+    """Шаблон благодарственного письма задаётся на мероприятии и наследуется всеми его
+    функциями — уже существующими и добавленными позже (2026-11-13)."""
+
+    def setUp(self):
+        from blog.models import ThankYouLetterTemplate
+        self.manager = f.make_manager()
+        self.client.force_login(self.manager)
+        self.group = EventGroup.objects.create(title='Кубок')
+        self.function = f.make_event(event_group=self.group)
+        self.other = f.make_event()  # чужое мероприятие не трогаем
+        self.letter = ThankYouLetterTemplate.objects.create(title='Спасибо')
+
+    def test_group_letter_goes_to_all_functions(self):
+        response = self.client.post(reverse('event_group_edit', args=[self.group.pk]), {
+            'title': 'Кубок', 'managers': [self.manager.pk], 'letter': self.letter.pk})
+        self.assertEqual(response.status_code, 302)
+        self.group.refresh_from_db()
+        self.assertEqual(self.group.letter, self.letter)
+        self.function.refresh_from_db()
+        self.other.refresh_from_db()
+        self.assertEqual((self.function.letter, self.other.letter), (self.letter, None))
+
+    def test_new_functions_inherit_group_letter(self):
+        from blog.services.fap_import import ensure_function_event
+        EventGroup.objects.filter(pk=self.group.pk).update(letter=self.letter)
+        self.group.refresh_from_db()
+        day = (timezone.localdate() + timedelta(days=7)).isoformat()
+        self.client.post(reverse('event_create'), {
+            'title': 'Навигация', 'event_group': self.group.pk,
+            'shifts_json': json.dumps([{'day': day, 'start_time': '10:00', 'end_time': '12:00', 'volunteer_needed': 4}]),
+        }, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(Event.objects.get(title='Навигация').letter, self.letter)
+        imported = ensure_function_event(self.manager, self.group, 'Волонтёры финиша')
+        self.assertEqual(imported.letter, self.letter)

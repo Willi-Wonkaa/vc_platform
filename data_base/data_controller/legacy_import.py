@@ -33,7 +33,7 @@ def create_legacy_group(title, operator):
 
 
 def create_legacy_position(group, title, operator):
-    event = Event.objects.create(event_group=group, title=title, event_status='passed')
+    event = Event.objects.create(event_group=group, title=title, event_status='passed', letter_id=group.letter_id)
     logger.info('INSERT events via legacy: event=%s group=%s by=%s', event.pk, group.pk, actor(operator))
     return event
 

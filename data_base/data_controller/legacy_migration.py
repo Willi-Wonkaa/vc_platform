@@ -63,6 +63,23 @@ def save_legacy_column(column, operator, **fields):
     return column
 
 
+def release_legacy_column(column, operator=None):
+    """Колонка из удалённого мероприятия снова свободна: без мероприятия, ФиП и загрузки
+    (записи, созданные ею, остались в удалённом мероприятии)."""
+    LegacyLoadedCell.objects.filter(column=column).delete()
+    return save_legacy_column(column, operator, event_group=None, loaded_at=None, fap_document=None)
+
+
+def release_group_migration(group_id, operator=None):
+    """Перед окончательным удалением мероприятия: колонки баз — свободны, ФиП — снова в
+    библиотеке (не удаляются каскадом вместе с мероприятием)."""
+    cells = LegacyLoadedCell.objects.filter(column__event_group_id=group_id).delete()[0]
+    columns = LegacyBaseColumn.objects.filter(event_group_id=group_id).update(event_group=None, loaded_at=None)
+    documents = FapDocument.objects.filter(event_group_id=group_id).update(event_group=None, applied_at=None, version=0)
+    logger.info('UPDATE legacy migration released: group=%s columns=%s documents=%s cells=%s by=%s',
+                group_id, columns, documents, cells, actor(operator) if operator else 'system')
+
+
 def mark_base_people_loaded(base, operator):
     base.people_loaded_at = timezone.now()
     base.save(update_fields=['people_loaded_at'])

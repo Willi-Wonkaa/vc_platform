@@ -62,7 +62,7 @@ def save_sheet_direction(group, source_key, name, order):
 def save_sheet_position(group, direction, source_key, name, order, is_lead, existing_event=None):
     obj = SheetPosition.objects.filter(source_key=source_key, event__event_group=group).first()
     if obj is None:
-        event = existing_event or Event.objects.create(title=name, event_group=group, organization=Organization.objects.order_by('pk').first())
+        event = existing_event or Event.objects.create(title=name, event_group=group, letter_id=group.letter_id, organization=Organization.objects.order_by('pk').first())
         obj = SheetPosition.objects.create(event=event, direction=direction, source_key=source_key)
     obj.direction, obj.sort_order, obj.is_team_lead_role = direction, order, is_lead
     obj.save(update_fields=['direction', 'sort_order', 'is_team_lead_role'])
@@ -207,7 +207,7 @@ def create_event_function(group, name, operator=None):
 # --- Импорт ФиП по функциям (services/fap_import.py, 2026-11-13) ---
 def create_group_function_event(group, title, operator=None):
     """Функция мероприятия как запись Event (позиция = функция)."""
-    event = Event.objects.create(title=title[:255], event_group=group,
+    event = Event.objects.create(title=title[:255], event_group=group, letter_id=group.letter_id,
                                  organization=Organization.objects.order_by('pk').first())
     logger.info('INSERT events (функция из ФиП): event=%s group=%s by=%s', event.pk, group.pk, actor(operator))
     return event

@@ -601,6 +601,10 @@ class EventGroup(models.Model):
     # Ссылка Добро.ру — на мероприятии (решение 2026-11-11): все смены всех позиций
     # мероприятия учитываются по ней; при сохранении копируется в позиции.
     dobro_ru_link = models.URLField(blank=True, null=True)
+    # Шаблон благодарственного письма — на мероприятии (2026-11-13): наследуется всеми
+    # функциями, и существующими, и добавленными позже.
+    letter = models.ForeignKey(ThankYouLetterTemplate, on_delete=models.SET_NULL, null=True, blank=True,
+                               related_name='event_groups')
     managers = models.ManyToManyField(User, blank=True, related_name='managed_event_groups')
     created_at = models.DateTimeField(auto_now_add=True)
 

@@ -52,14 +52,17 @@ class EventGroupForm(forms.ModelForm):
 
     class Meta:
         model = EventGroup
-        fields = ['title', 'dobro_ru_link', 'managers']
-        labels = {'title': 'Название', 'dobro_ru_link': 'Ссылка на Добро.ру'}
+        fields = ['title', 'dobro_ru_link', 'letter', 'managers']
+        labels = {'title': 'Название', 'dobro_ru_link': 'Ссылка на Добро.ру', 'letter': 'Шаблон благодарственного письма'}
         widgets = {'dobro_ru_link': forms.URLInput(attrs={'placeholder': 'https://dobro.ru/…'})}
-        help_texts = {'dobro_ru_link': 'Одна ссылка на всё мероприятие: каждая смена каждой позиции учитывается по ней.'}
+        help_texts = {'dobro_ru_link': 'Одна ссылка на всё мероприятие: каждая смена каждой позиции учитывается по ней.',
+                      'letter': 'Один шаблон на всё мероприятие: его получают все функции, и новые тоже.'}
 
     def __init__(self, *args, assigned_by=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.assigned_by = assigned_by
+        self.fields['letter'].queryset = dc.letter_templates_qs().order_by('title')
+        self.fields['letter'].empty_label = '— не выбран —'
         self.prepared_sheet = None
 
     def clean(self):
@@ -75,6 +78,8 @@ class EventGroupForm(forms.ModelForm):
         if commit:
             dc.save_event_group(group, list(self.cleaned_data['managers']), assigned_by=self.assigned_by)
             dc.apply_group_dobro_link(group, self.assigned_by)
+            if 'letter' in self.changed_data:
+                dc.apply_group_letter(group, self.assigned_by)
             # Желающие, записанные раньше названием, получают ссылку на это мероприятие.
             from blog.services.volunteer_wishes import link_wishes_to_group
             link_wishes_to_group(group, self.assigned_by)
@@ -364,6 +369,8 @@ class EventForm(forms.ModelForm):
         group = self.cleaned_data.get('event_group')
         if group is not None and group.dobro_ru_link:
             event.dobro_ru_link, event.dobro_ru_shared_link = group.dobro_ru_link, None
+        if group is not None and group.letter_id and not event.letter_id:
+            event.letter_id = group.letter_id  # письмо мероприятия наследуется функцией
         if event.dobro_ru_link_kind != 'shared':
             event.dobro_ru_link_kind = 'unique' if event.dobro_ru_link else 'none'
         if commit:

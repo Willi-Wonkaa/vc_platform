@@ -144,7 +144,12 @@ def legacy_migration_base(request, base_id):
 @manager_required
 @never_cache
 def legacy_migration_group(request, group_id):
-    group = get_object_or_404(dc.event_groups_qs(), pk=group_id)
+    group = dc.event_groups_qs().filter(pk=group_id).first()
+    if group is None:
+        # Мероприятие удалили (архив/окончательно) — не 404, а назад в хаб с пояснением.
+        messages.warning(request, 'Мероприятие удалено. Его колонки баз свободны — привяжите их к другому '
+                                  'мероприятию на странице базы.')
+        return redirect('legacy_migration')
     fap_form = FapUploadForm(request.POST or None, request.FILES or None)
     if request.method == 'POST':
         action = request.POST.get('action')

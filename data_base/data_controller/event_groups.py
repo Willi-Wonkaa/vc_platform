@@ -45,6 +45,8 @@ def delete_event_group_completely(group):
     """Окончательное удаление: позиции (каскадом смены, заявки, явка), затем мероприятие."""
     from blog.models import Event as _Event, EventGroup as _EventGroup
     title = group.title
+    from .legacy_migration import release_group_migration
+    release_group_migration(group.pk)
     _Event.all_objects.filter(event_group_id=group.pk).delete()
     _EventGroup.all_objects.filter(pk=group.pk).delete()
     logger.info('DELETE event_groups: group=%s title=%r (истёк срок архива)', group.pk, title)

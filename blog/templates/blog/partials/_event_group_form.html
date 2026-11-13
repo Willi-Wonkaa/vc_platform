@@ -9,6 +9,10 @@
         <span class="event-dash-muted">{{ form.dobro_ru_link.help_text }}</span>
     </div>
     <div class="field">
+        {{ form.letter.label_tag }}{{ form.letter }}{{ form.letter.errors }}
+        <span class="event-dash-muted">{{ form.letter.help_text }}</span>
+    </div>
+    <div class="field">
         {{ form.managers.label_tag }}
         <div class="category-chips" data-chip-select="{{ form.managers.id_for_label }}" data-chip-empty="Менеджеры не назначены">
             <div class="cat-chips-row" data-chips-selected></div>

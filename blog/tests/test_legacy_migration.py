@@ -662,3 +662,65 @@ class MigrationPreviewTests(MigrationTestCase):
         self.assertIn('Волонтёры дистанции', page)
         self.assertNotIn('name="role_0"', page)
         self.assertIn('Добавить функцию из пула', page)
+
+
+@override_settings(MIGRATION_JOBS_INLINE=True)
+class DeletedEventTests(MigrationTestCase):
+    """Мероприятие из миграции удалили (архив на сутки, потом окончательно) — страницы
+    миграции не падают, колонки и ФиП можно привязать к новому мероприятию заново."""
+
+    def setUp(self):
+        super().setUp()
+        self.base = self.upload()
+        lm.load_people(self.manager, self.base)
+        self.group, self.columns = self.marathon(self.base)
+        self.document = lm.attach_fap(self.manager, self.group, FAP.read_bytes(), FAP.name)
+        self.map_all(self.group)
+        lm.load_columns(self.manager, [self.columns[0]])
+        self.client.force_login(self.manager)
+
+    def archive(self):
+        from blog.services import event_archive
+        event_archive.archive_event_group(self.manager, self.group)
+
+    def purge(self):
+        from blog.services import event_archive
+        from django.utils import timezone
+        self.archive()
+        event_archive.purge_expired(timezone.now() + event_archive.ARCHIVE_TTL)
+
+    def assert_pages_work(self):
+        hub = self.client.get(reverse('legacy_migration'))
+        self.assertEqual(hub.status_code, 200)
+        self.assertNotContains(hub, reverse('legacy_migration_group', args=[self.group.pk]))
+        base = self.client.get(reverse('legacy_migration_base', args=[self.base.pk]))
+        self.assertEqual(base.status_code, 200)
+        self.assertNotContains(base, reverse('legacy_migration_group', args=[self.group.pk]))
+        free = {item['column'].pk for item in base.context['free_columns']}
+        self.assertTrue({c.pk for c in self.columns} <= free)
+        page = self.client.get(reverse('legacy_migration_group', args=[self.group.pk]))
+        self.assertRedirects(page, reverse('legacy_migration'))
+
+    def remigrate(self):
+        """Колонки снова в новом мероприятии, ФиП применяется к нему, загрузка — заново."""
+        new = lm.create_event_from_columns(self.manager, self.base, [c.pk for c in self.columns], 'ММ заново')
+        lm.attach_fap(self.manager, new, FAP.read_bytes(), FAP.name)
+        self.map_all(new)
+        first = self.base.columns.get(pk=self.columns[0].pk)
+        self.assertEqual(lm.column_state(first)['code'], 'ready')
+        lm.load_columns(self.manager, [first])
+        self.assertEqual(Participation.objects.filter(event_day__event__event_group=new).count(), 2)
+
+    def test_archived_event_is_treated_as_deleted(self):
+        self.archive()
+        self.assertEqual(lm.column_state(self.base.columns.get(pk=self.columns[0].pk))['code'], 'event_deleted')
+        self.assert_pages_work()
+        self.remigrate()
+
+    def test_purged_event_frees_columns_and_keeps_fap_in_library(self):
+        self.purge()
+        self.assertTrue(FapDocument.objects.filter(pk=self.document.pk, event_group__isnull=True).exists())
+        first = self.base.columns.get(pk=self.columns[0].pk)
+        self.assertEqual((first.event_group_id, first.loaded_at), (None, None))
+        self.assert_pages_work()
+        self.remigrate()

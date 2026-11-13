@@ -126,3 +126,48 @@ class MergePreviewFilterTests(TestCase):
         self.assertIn('data-toggle-rows', page)
         self.assertIn('Скрыть одинаковые поля или где одно пустое', page)
         self.assertIn('data-same', page)
+
+
+@override_settings(ANALYTICS_ADMIN_TG_IDS=['900'])
+class MergeNoDuplicatesTests(TestCase):
+    """Оба аккаунта были в одном и том же (2026-11-13): после слияния у оставшегося — по
+    одной записи. Иначе тим-лидер дважды в списке функций мероприятия, часы удваиваются."""
+
+    def setUp(self):
+        from blog.models import EventStaff
+        self.admin = f.make_user(telegram_id='900')
+        self.a = f.make_team_leader(telegram_id='111', first_name='Иван', last_name='Петров')
+        self.b = f.make_team_leader(telegram_id='legacy:b', first_name='Иван', last_name='Петров')
+        from blog.models import EventGroup
+        self.event = f.make_event(event_group=EventGroup.objects.create(title='Кубок'))
+        self.day1, self.day2 = f.make_shift(self.event, days_from_now=-3), f.make_shift(self.event, days_from_now=-2)
+        for user in (self.a, self.b):
+            EventStaff.objects.create(event=self.event, user=user, staff_role='team_lead')
+        f.make_application(self.event, self.a, status='approved', shifts=[self.day1])
+        f.make_application(self.event, self.b, status='approved', shifts=[self.day1, self.day2])
+        f.make_participation(self.a, self.day1, status='pending', hours=0)
+        f.make_participation(self.b, self.day1, hours=6)
+        f.make_participation(self.b, self.day2, hours=5)
+
+    def test_one_record_of_each_kind_remains(self):
+        from blog.models import Application, ApplicationShiftDecision, EventStaff
+        target = admin_merge_accounts(self.admin, self.b, self.a)
+        self.assertEqual(EventStaff.objects.filter(event=self.event, user=target, staff_role='team_lead').count(), 1)
+        self.assertEqual(TeamLeader.objects.filter(user=target, revoked_at__isnull=True).count(), 1)
+        self.assertEqual(Application.objects.filter(event=self.event, user=target).count(), 1)
+        app = Application.objects.get(event=self.event, user=target)
+        self.assertEqual(set(ApplicationShiftDecision.objects.filter(application=app).values_list('shift_id', flat=True)),
+                         {self.day1.pk, self.day2.pk})
+        self.assertEqual(set(app.selected_shifts.values_list('pk', flat=True)), {self.day1.pk, self.day2.pk})
+        day1 = Participation.objects.filter(user=target, event_day=self.day1)
+        self.assertEqual([(p.status, float(p.hours)) for p in day1], [('attended', 6.0)])  # явка важнее «ожидается»
+        target.refresh_from_db()
+        self.assertEqual(float(target.total_hours), 11.0)
+
+    def test_group_page_lists_team_lead_once(self):
+        target = admin_merge_accounts(self.admin, self.b, self.a)
+        group = self.event.event_group
+        self.client.force_login(f.make_manager())
+        page = self.client.get(reverse('event_group_detail', args=[group.pk]))
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page.context['events'][0].team_leads_list, [target.full_name])

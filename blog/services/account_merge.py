@@ -25,6 +25,66 @@ SYNTHETIC_PREFIXES = ('web_register:', 'web:')
 FRESH_FIELDS = ('first_name', 'last_name', 'middle_name', 'phone', 'birthday', 'telegram_username', 'email')
 
 
+# --- После слияния: по одной записи каждого вида (2026-11-13) ----------------------
+# Оба аккаунта могли быть в одном и том же: тим-лидер одной функции, заявка на одну
+# позицию, участие в одной смене, активная роль. Уникальности в БД у этих таблиц нет —
+# без схлопывания человек дважды в списке тим-лидеров, а часы удваиваются.
+DECISION_RANK = {'approved': 2, 'new': 1, 'rejected': 0}
+PARTICIPATION_RANK = {'attended': 3, 'absent_excused': 2, 'absent_unexcused': 1, 'pending': 0}
+
+
+def _fold_groups(rows, group_key, best_key, operator):
+    groups = {}
+    for row in rows:
+        groups.setdefault(group_key(row), []).append(row)
+    for items in groups.values():
+        if len(items) > 1:
+            items.sort(key=best_key, reverse=True)
+            for duplicate in items[1:]:
+                dc.fold_record(items[0], duplicate, operator)
+
+
+def _fold_applications(user, operator):
+    from blog.services.applications import _recompute_application_status
+    groups = {}
+    # Отменённые не трогаем: «отменил и подал заново» — законные две заявки.
+    for app in dc.applications_qs().filter(user=user).exclude(status='cancelled').prefetch_related('shift_decisions'):
+        groups.setdefault(app.event_id, []).append(app)
+    for items in groups.values():
+        if len(items) < 2:
+            continue
+        items.sort(key=lambda a: (len(a.shift_decisions.all()), -a.pk), reverse=True)
+        keep = items[0]
+        kept = {d.shift_id: d for d in keep.shift_decisions.all()}
+        for duplicate in items[1:]:
+            # На одну смену решение у обеих заявок — остаётся более сильное (одобрена > новая > резерв).
+            for decision in duplicate.shift_decisions.all():
+                mine = kept.get(decision.shift_id)
+                if mine is not None and DECISION_RANK.get(decision.status, 0) > DECISION_RANK.get(mine.status, 0):
+                    dc.fold_record(decision, mine, operator)  # ссылки на слабое решение → на сильное
+                    kept[decision.shift_id] = decision
+            dc.fold_record(keep, duplicate, operator)
+        keep.refresh_from_db()
+        _recompute_application_status(keep)
+
+
+def dedupe_user_records(user, operator=None):
+    """Схлопнуть дубли записей человека после слияния аккаунтов."""
+    _fold_groups(dc.event_staff_qs().filter(user=user), lambda s: (s.event_id, s.staff_role),
+                 lambda s: -s.pk, operator)
+    for roles in (dc.team_leaders_qs(), dc.managers_qs()):
+        _fold_groups(roles.filter(user=user, revoked_at__isnull=True), lambda r: 'active', lambda r: -r.pk, operator)
+    _fold_applications(user, operator)
+    _fold_groups(dc.participations_qs().filter(user=user), lambda p: p.event_day_id,
+                 lambda p: (PARTICIPATION_RANK.get(p.status, 0), p.hours, -p.pk), operator)
+
+
+def _merge(source, target, values, operator=None):
+    target = dc.merge_user_into(source, target, values, operator)
+    dedupe_user_records(target, operator)
+    return target
+
+
 def is_web_registration(user) -> bool:
     return (user.telegram_id or '').startswith(SYNTHETIC_PREFIXES)
 
@@ -52,7 +112,7 @@ def merge_accounts(source, target, telegram_id, telegram_username=None):
     if telegram_username:
         values['telegram_username'] = telegram_username.lstrip('@')  # фактический из Telegram
     values['telegram_verified'] = True
-    target = dc.merge_user_into(source, target, values)
+    target = _merge(source, target, values)
     from blog.services.stats import recalc_user_aggregates
     recalc_user_aggregates(target)
     logger.info('Аккаунты объединены по подтверждению Telegram: web user=%s → user=%s', source.pk, target.pk)
@@ -91,7 +151,7 @@ def resolve_telegram_login(telegram_id, telegram_username):
             values.update(login=source.login, password=source.password, web_credentials_set_at=source.web_credentials_set_at)
         if source.telegram_id == telegram_id:
             values['telegram_id'] = telegram_id
-        target = dc.merge_user_into(source, target, values)
+        target = _merge(source, target, values)
     if target.telegram_id != telegram_id or not target.telegram_verified:
         dc.update_user_fields(target, telegram_id=telegram_id, telegram_verified=True)
     from blog.services.stats import recalc_user_aggregates
@@ -169,7 +229,7 @@ def admin_merge_accounts(operator, first, second):
         raise ValidationError('Выберите два разных аккаунта.')
     preview = merge_preview(first, second)
     target, source = preview['target'], preview['source']
-    target = dc.merge_user_into(source, target, dict(preview['values']), operator)
+    target = _merge(source, target, dict(preview['values']), operator)
     from blog.services.stats import recalc_user_aggregates
     recalc_user_aggregates(target)
     logger.info('Тех. админ объединил аккаунты: user=%s → user=%s by=%s', source.pk, target.pk, operator.pk)
