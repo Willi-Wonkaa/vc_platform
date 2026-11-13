@@ -2109,17 +2109,20 @@ OPS_TOPICS = (
     ('login', 'Входы на сайт'),
     ('error', 'Ошибки и медленные ответы'),
     ('activity', 'Действия пользователей (поток)'),
+    ('backup', 'Бэкап базы в конце дня'),
 )
 
 
 class OpsSubscriber(models.Model):
-    """Кто получает сообщения технического бота. Пока доступ у любого, кто написал
-    боту (OPS_BOT_OPEN); потом — только `allowed` (вайт-лист)."""
-    telegram_id = models.CharField(max_length=64, unique=True)
+    """Вайт-лист и подписчики технического бота. Человека добавляют по username
+    (/allow @ник) — запись без telegram_id; при первом сообщении к ней привязывается его
+    id. `allowed=False` — доступ снят."""
+    telegram_id = models.CharField(max_length=64, unique=True, null=True, blank=True)
     username = models.CharField(max_length=100, blank=True)
     full_name = models.CharField(max_length=200, blank=True)
     allowed = models.BooleanField(default=True)
     topics = models.JSONField(default=dict, blank=True)  # {тема: bool}; нет ключа — включена
+    added_by = models.CharField(max_length=100, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     last_seen_at = models.DateTimeField(null=True, blank=True)
 

@@ -54,12 +54,14 @@ TG_API_URL = env('TG_API_URL', default='')
 # Username бота без ведущего @ — нужен для Telegram Login Widget и deep-link
 # «войти через бота» (t.me/<username>?start=weblogin) на странице входа.
 TG_BOT_USERNAME = env('TG_BOT_USERNAME', default='')
-# Технический бот (deploy/ошибки/входы/поток действий/нагрузка) — отдельный процесс
-# `manage.py run_ops_bot`. OPS_BOT_OPEN=True — доступ у любого, кто написал боту (пока);
-# False — только вайт-лист OPS_BOT_WHITELIST (telegram_id через запятую) и уже допущенные.
+# Технический бот (deploy/ошибки/входы/поток действий/нагрузка/бэкап) — отдельный процесс
+# `manage.py run_ops_bot`. Доступ — только вайт-лист: люди из таблицы ops_subscribers
+# (добавляются в боте: /allow @ник) и OPS_BOT_WHITELIST (@ники или telegram_id через запятую).
 OPS_BOT_TOKEN = env('OPS_BOT_TOKEN', default='')
-OPS_BOT_OPEN = env.bool('OPS_BOT_OPEN', default=True)
-OPS_BOT_WHITELIST = set(env.list('OPS_BOT_WHITELIST', default=[]))
+OPS_BOT_WHITELIST = {item.strip().lstrip('@').casefold() for item in env.list('OPS_BOT_WHITELIST', default=[]) if item.strip()}
+# Бэкапы SQLite (кнопка в техботе и ежедневный в 23:55 МСК): сюда же, хранятся BACKUP_KEEP_DAYS.
+BACKUP_DIR = env('BACKUP_DIR', default=str(BASE_DIR / 'backups'))
+BACKUP_KEEP_DAYS = env.int('BACKUP_KEEP_DAYS', default=14)
 # Публичный HTTPS-адрес сайта — нужен для кнопки запуска Mini App из бота
 # (Telegram требует HTTPS; для локальной разработки — туннель вроде ngrok/cloudflared).
 WEBAPP_URL = env('WEBAPP_URL', default='')

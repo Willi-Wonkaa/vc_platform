@@ -33,7 +33,7 @@ def _db(fn):
 
 
 def _subscribers(topic):
-    return [s for s in dc.ops_subscribers_qs() if s.wants(topic)]
+    return [s for s in dc.ops_subscribers_qs().filter(telegram_id__isnull=False) if s.wants(topic)]
 
 
 def _event_text(event):
@@ -141,4 +141,25 @@ async def watchdog_loop(health):
             elif problem:
                 ops_events.emit('error', '✅ Основной бот снова в норме', {'type': 'bot_watchdog'})
             problem = state
+        await asyncio.sleep(60)
+
+
+async def daily_backup_loop(bot):
+    """В конце дня (23:55 МСК) — бэкап базы файлом всем, у кого включена тема «backup».
+    Признак «сегодня уже сделан» — файл в BACKUP_DIR/daily, поэтому рестарт не дублирует."""
+    from aiogram.types import FSInputFile
+    from blog.services import backup
+    while True:
+        try:
+            if await _db(backup.daily_due)():
+                path = await _db(backup.make_backup)('daily')
+                for s in await _db(_subscribers)('backup'):
+                    try:
+                        await bot.send_document(s.telegram_id, FSInputFile(path), caption=backup.describe(path))
+                    except TelegramAPIError as error:
+                        logger.warning('ops: бэкап не отправлен %s: %s', s.telegram_id, error)
+        except Exception as error:
+            logger.exception('ops: сбой ежедневного бэкапа')
+            ops_events.emit('error', f'❌ Ежедневный бэкап не удался: {error}', {'type': 'backup'})
+            await asyncio.sleep(600)
         await asyncio.sleep(60)

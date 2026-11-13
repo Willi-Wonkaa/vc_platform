@@ -1,7 +1,7 @@
 """Хендлеры технического бота: тонкие — доступ и тексты в blog/services/ops_bot.py."""
 from aiogram import F, Router
 from aiogram.filters import Command, CommandObject, CommandStart
-from aiogram.types import (BufferedInputFile, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup,
+from aiogram.types import (BufferedInputFile, CallbackQuery, FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup,
                            KeyboardButton, Message, ReplyKeyboardMarkup)
 from asgiref.sync import sync_to_async
 from django.db import close_old_connections
@@ -13,14 +13,17 @@ router = Router()
 HEALTH = {}  # заполняет ops_bot.sender (сторож основного бота)
 
 MENU = ReplyKeyboardMarkup(resize_keyboard=True, keyboard=[
-    [KeyboardButton(text='📊 Нагрузка'), KeyboardButton(text='⚙️ Настройки')],
-    [KeyboardButton(text='👤 Пользователь'), KeyboardButton(text='🩺 Состояние')],
+    [KeyboardButton(text='📊 Нагрузка'), KeyboardButton(text='🖥 Сервер'), KeyboardButton(text='👥 Пользователи')],
+    [KeyboardButton(text='💾 Бэкап'), KeyboardButton(text='🔐 Доступ'), KeyboardButton(text='⚙️ Настройки')],
 ])
 HELP = ('<b>Технический бот платформы</b>\n'
         'Присылаю: деплой, регистрации, входы на сайт, ошибки и медленные ответы (сайт/бот > 3 с), '
-        'поток действий пользователей — каждую тему можно выключить в «Настройках».\n\n'
-        '/load — нагрузка за период\n/user &lt;@ник | телефон | telegram id | логин | ФИО&gt; — '
-        'карточка и история (бот и платформа отдельно)\n/settings — что присылать\n/status — состояние')
+        'поток действий пользователей, бэкап базы в конце дня — каждую тему можно выключить в «Настройках».\n\n'
+        '📊 /load — нагрузка за период · 🖥 /server — CPU, память, диск\n'
+        '👥 /users — люди (имя в Telegram · @ник) → история в боте и на платформе\n'
+        '/user &lt;@ник | телефон | id | логин | ФИО&gt; — найти человека\n'
+        '💾 /backup — скачать базу · 🔐 /access, /allow @ник, /deny @ник — вайт-лист\n'
+        '/settings — что присылать · /status — состояние основного бота')
 
 
 def _db(fn):
@@ -36,8 +39,7 @@ async def _allowed(event):
     subscriber = await _db(svc.access)(user.id, user.username or '', full_name)
     if subscriber is None:
         target = event.message if isinstance(event, CallbackQuery) else event
-        await target.answer('Нет доступа. Попросите администратора добавить ваш Telegram id: '
-                            f'<code>{user.id}</code>')
+        await target.answer('⛔️ У вас нет доступа к этому боту.')
         if isinstance(event, CallbackQuery):
             await event.answer()
     return subscriber
@@ -117,10 +119,86 @@ async def user_cmd(message: Message, command: CommandObject):
     await _send_users(message, command.args or '')
 
 
-@router.message(F.text == '👤 Пользователь')
-async def user_prompt(message: Message):
+@router.message(Command('server'))
+@router.message(F.text == '🖥 Сервер')
+async def server_cmd(message: Message):
     if await _allowed(message):
-        await message.answer('Пришлите @ник, телефон, telegram id, логин или ФИО — найду человека.')
+        await message.answer(await _db(svc.system_text)())
+
+
+def _users_kb(items, page, more):
+    rows = [[InlineKeyboardButton(text=f'{label} · {last}', callback_data=f'ops:u:{pk}')] for pk, label, last in items]
+    nav = []
+    if page > 0:
+        nav.append(InlineKeyboardButton(text='← назад', callback_data=f'ops:ul:{page - 1}'))
+    if more:
+        nav.append(InlineKeyboardButton(text='дальше →', callback_data=f'ops:ul:{page + 1}'))
+    return InlineKeyboardMarkup(inline_keyboard=rows + ([nav] if nav else []))
+
+
+@router.message(Command('users'))
+@router.message(F.text == '👥 Пользователи')
+async def users_cmd(message: Message):
+    if await _allowed(message):
+        head, items, more = await _db(svc.users_page)(0)
+        await message.answer(head + '\nВыберите человека или пришлите @ник / ФИО для поиска.',
+                             reply_markup=_users_kb(items, 0, more))
+
+
+@router.callback_query(F.data.startswith('ops:ul:'))
+async def users_page(callback: CallbackQuery):
+    if await _allowed(callback):
+        page = int(callback.data.split(':')[2])
+        head, items, more = await _db(svc.users_page)(page)
+        await callback.message.edit_text(head, reply_markup=_users_kb(items, page, more))
+        await callback.answer()
+
+
+@router.callback_query(F.data.startswith('ops:u:'))
+async def user_pick(callback: CallbackQuery):
+    if await _allowed(callback):
+        user = await _db(dc.get_user)(int(callback.data.split(':')[2]))
+        if user is None:
+            await callback.answer('Пользователь удалён', show_alert=True)
+            return
+        await callback.message.answer(await _db(svc.user_card)(user), reply_markup=_user_kb(user.pk))
+        await callback.answer()
+
+
+@router.message(Command('backup'))
+@router.message(F.text == '💾 Бэкап')
+async def backup_cmd(message: Message):
+    if not await _allowed(message):
+        return
+    from blog.services import backup
+    wait = await message.answer('Делаю бэкап…')
+    try:
+        path = await _db(backup.make_backup)('manual')
+    except Exception as error:
+        await wait.edit_text(f'❌ Бэкап не удался: {svc.h(error)}')
+        return
+    await message.answer_document(FSInputFile(path), caption=backup.describe(path))
+    await wait.delete()
+
+
+@router.message(Command('access'))
+@router.message(F.text == '🔐 Доступ')
+async def access_cmd(message: Message):
+    if await _allowed(message):
+        await message.answer(await _db(svc.access_text)())
+
+
+@router.message(Command('allow'))
+async def allow_cmd(message: Message, command: CommandObject):
+    if await _allowed(message):
+        by = f'@{message.from_user.username}' if message.from_user.username else str(message.from_user.id)
+        await message.answer(await _db(svc.allow)(command.args or '', by))
+
+
+@router.message(Command('deny'))
+async def deny_cmd(message: Message, command: CommandObject):
+    if await _allowed(message):
+        await message.answer(await _db(svc.deny)(command.args or '', message.from_user.username or ''))
 
 
 async def _send_users(message, query):

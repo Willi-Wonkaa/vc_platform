@@ -76,7 +76,8 @@ def _record_interaction(event, duration_ms):
     chat = getattr(getattr(event, 'message', None), 'chat', None) or getattr(event, 'chat', None)
     ops_events.track_bot_update(
         user=dc.get_user_by_telegram_id(sender.id), telegram_id=sender.id, username=sender.username or '',
-        kind=kind, text=text[:450], button=button, duration_ms=duration_ms, chat_id=getattr(chat, 'id', None))
+        kind=kind, text=text[:450], button=button, duration_ms=duration_ms, chat_id=getattr(chat, 'id', None),
+        tg_name=' '.join(filter(None, [getattr(sender, 'first_name', ''), getattr(sender, 'last_name', '')])))
 
 
 class ActivityMiddleware(BaseMiddleware):

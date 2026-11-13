@@ -137,14 +137,14 @@ def login(user, request=None, method=''):
 
 # --- основной бот -------------------------------------------------------------------
 
-def track_bot_update(*, user, telegram_id, username, kind, text, button='', duration_ms=None, chat_id=None):
+def track_bot_update(*, user, telegram_id, username, kind, text, button='', duration_ms=None, chat_id=None, tg_name=''):
     try:
         if kind == 'callback':
             action = f'нажал «{button or text}»' + (f' [{text}]' if button else '')
         else:
             action = f'написал «{text}»'
         dc.create_interaction('bot', user=user, telegram_id=telegram_id, username=username or '', action=action,
-                              detail={'kind': kind, 'data': text[:300], 'button': button[:200], 'chat_id': chat_id},
+                              detail={'kind': kind, 'data': text[:300], 'button': button[:200], 'chat_id': chat_id, 'tg_name': tg_name[:200]},
                               duration_ms=duration_ms)
         if duration_ms is not None and duration_ms >= SLOW_MS:
             emit('error', f'🐢 Бот ответил за {duration_ms / 1000:.1f} с: {action} — {who(user, username)}',

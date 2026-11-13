@@ -297,9 +297,13 @@ from .ops import (  # noqa: F401,E402
     ops_subscribers_qs, get_ops_subscriber, save_ops_subscriber, set_ops_topic, create_ops_event,
     pending_ops_events, mark_ops_events_sent, ops_events_qs, create_interaction, interactions_after,
     last_interaction_id, user_interactions, load_stats, find_users, get_user,
+    ops_subscriber_by_username, bind_ops_subscriber, allow_ops_username, deny_ops_username, recent_users,
+    recent_users_count,
 )
 __all__ += [
     'ops_subscribers_qs', 'get_ops_subscriber', 'save_ops_subscriber', 'set_ops_topic', 'create_ops_event',
     'pending_ops_events', 'mark_ops_events_sent', 'ops_events_qs', 'create_interaction', 'interactions_after',
     'last_interaction_id', 'user_interactions', 'load_stats', 'find_users', 'get_user',
+    'ops_subscriber_by_username', 'bind_ops_subscriber', 'allow_ops_username', 'deny_ops_username', 'recent_users',
+    'recent_users_count',
 ]

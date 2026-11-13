@@ -10,7 +10,11 @@ from ops_bot import handlers, sender
 from tg_bot.bot import create_bot
 
 COMMANDS = [BotCommand(command='load', description='Нагрузка за период'),
-            BotCommand(command='user', description='Пользователь и его история'),
+            BotCommand(command='server', description='CPU, память, диск'),
+            BotCommand(command='users', description='Пользователи и их история'),
+            BotCommand(command='backup', description='Скачать базу'),
+            BotCommand(command='access', description='Вайт-лист (/allow @ник, /deny @ник)'),
+            BotCommand(command='user', description='Найти пользователя'),
             BotCommand(command='settings', description='Что присылать'),
             BotCommand(command='status', description='Состояние системы'),
             BotCommand(command='help', description='Помощь')]
@@ -27,7 +31,8 @@ async def run():
     except Exception:
         pass
     tasks = [asyncio.create_task(sender.events_loop(bot)), asyncio.create_task(sender.activity_loop(bot)),
-             asyncio.create_task(sender.watchdog_loop(handlers.HEALTH))]
+             asyncio.create_task(sender.watchdog_loop(handlers.HEALTH)),
+             asyncio.create_task(sender.daily_backup_loop(bot))]
     try:
         await dp.start_polling(bot, handle_signals=False)
     finally:

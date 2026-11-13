@@ -114,21 +114,33 @@ class BotTrackingTests(TestCase):
 
 
 class OpsBotServiceTests(TestCase):
-    @override_settings(OPS_BOT_OPEN=True)
-    def test_anyone_who_writes_gets_access_now(self):
-        subscriber = svc.access(111, 'dev', 'Разработчик')
-        self.assertTrue(subscriber.allowed)
-        self.assertTrue(all(subscriber.wants(topic) for topic, _ in svc.OPS_TOPICS))
+    def test_stranger_has_no_access(self):
+        self.assertIsNone(svc.access(111, 'stranger'))
+        self.assertFalse(OpsSubscriber.objects.filter(telegram_id='111').exists())
 
-    @override_settings(OPS_BOT_OPEN=False, OPS_BOT_WHITELIST={'222'})
-    def test_whitelist_mode(self):
-        self.assertIsNone(svc.access(111))
+    def test_owner_is_whitelisted_by_migration_and_bound_on_first_message(self):
+        subscriber = svc.access(500, 'Willy_jasmine_lover', 'Вилли')
+        self.assertIsNotNone(subscriber)
+        self.assertEqual(subscriber.telegram_id, '500')
+        self.assertIsNotNone(svc.access(500, ''))  # дальше — по id, даже без ника
+
+    def test_allow_and_deny_by_username(self):
+        svc.access(500, 'willy_jasmine_lover')
+        self.assertIn('добавлен', svc.allow('@New_Dev', '@willy_jasmine_lover'))
+        self.assertIsNotNone(svc.access(777, 'new_dev'))
+        self.assertIn('@new_dev', svc.access_text())
+        self.assertIn('доступ снят', svc.deny('@new_dev', 'willy_jasmine_lover'))
+        self.assertIsNone(svc.access(777, 'new_dev'))
+        self.assertIn('Себя убрать нельзя', svc.deny('@willy_jasmine_lover', 'willy_jasmine_lover'))
+        self.assertNotIn('@new_dev', svc.access_text())
+
+    @override_settings(OPS_BOT_WHITELIST={'222', 'teamlead'})
+    def test_env_whitelist_by_id_or_nick(self):
         self.assertIsNotNone(svc.access(222))
-        OpsSubscriber.objects.create(telegram_id='333', allowed=True)
-        self.assertIsNotNone(svc.access(333))  # уже допущенный остаётся
+        self.assertIsNotNone(svc.access(333, 'TeamLead'))
 
     def test_topics_toggle_independently(self):
-        subscriber = svc.access(111)
+        subscriber = svc.access(500, 'willy_jasmine_lover')
         svc.toggle(subscriber, 'activity')
         subscriber.refresh_from_db()
         self.assertFalse(subscriber.wants('activity'))
@@ -180,3 +192,37 @@ class SenderTests(TestCase):
         events, skipped = sender._take_events()
         self.assertEqual((len(events), skipped), (sender.BACKLOG_LIMIT, 5))
         self.assertIn('вход 5', events[0][2])
+
+
+class OpsToolsTests(TestCase):
+    def test_users_list_shows_telegram_name_and_nick(self):
+        user = f.make_user(telegram_username='zhenya', first_name='Евгения', last_name='Рогова')
+        ops_events.track_bot_update(user=user, telegram_id=user.telegram_id, username='zhenya', kind='message',
+                                    text='/start', tg_name='Женя 🌸')
+        head, items, more = svc.users_page(0)
+        self.assertEqual(items[0][:2], (user.pk, 'Женя 🌸 · @zhenya'))
+        self.assertFalse(more)
+
+    def test_server_stats(self):
+        text = svc.system_text()
+        for part in ('CPU', 'RAM', 'Диск', 'база'):
+            self.assertIn(part, text)
+
+    def test_backup_is_a_checked_zip_and_daily_once_a_day(self):
+        import tempfile
+        import zipfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from blog.services import backup
+        with tempfile.TemporaryDirectory() as tmp, override_settings(BACKUP_DIR=tmp):
+            if 'sqlite3' not in backup.settings.DATABASES['default']['ENGINE']:
+                self.skipTest('только SQLite')
+            path = backup.make_backup('manual')
+            with zipfile.ZipFile(path) as zf:
+                self.assertIn('db.sqlite3', zf.namelist())
+            msk = ZoneInfo('Europe/Moscow')
+            self.assertFalse(backup.daily_due(datetime(2026, 11, 13, 22, 0, tzinfo=msk)))
+            evening = datetime(2026, 11, 13, 23, 56, tzinfo=msk)
+            self.assertTrue(backup.daily_due(evening))
+            (backup.backup_dir('daily') / 'vc-db-2026-11-13_23-55.zip').write_bytes(b'x')
+            self.assertFalse(backup.daily_due(evening))
