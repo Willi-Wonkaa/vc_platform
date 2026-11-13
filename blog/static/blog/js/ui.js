@@ -207,3 +207,24 @@
     var modalBody = document.getElementById('modal-body');
     var modalTitle = document.getElementById('modal-title');
     var modalClose = document.getElementById('modal-close');
+
+
+    // Переключатель строк по галочке: <input type="checkbox" data-toggle-rows="<селектор>">
+    // прячет строки, подходящие под селектор, в пределах ближайшей карточки (.card).
+    // Пример — предпросмотр объединения аккаунтов: «Скрыть одинаковые поля…».
+    function initRowToggles(root) {
+        (root || document).querySelectorAll('input[type=checkbox][data-toggle-rows]').forEach(function (box) {
+            if (box.dataset.toggleRowsInit) return;
+            box.dataset.toggleRowsInit = '1';
+            var scope = box.closest('.card') || document;
+            function apply() {
+                scope.querySelectorAll(box.getAttribute('data-toggle-rows')).forEach(function (row) {
+                    row.hidden = box.checked;
+                });
+            }
+            box.addEventListener('change', apply);
+            apply();
+        });
+    }
+    window.initRowToggles = initRowToggles;
+    initRowToggles(document);

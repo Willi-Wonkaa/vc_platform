@@ -66,8 +66,11 @@ def _move_relations(source, target):
 def merge_user_into(source, target, values: dict, operator=None):
     """Перенести связи source → target, записать в target поля `values`, удалить source."""
     source_id = source.pk
+    # Сессии ОБОИХ аккаунтов: после слияния все они должны вести на цель с новой подписью
+    # (если перенесён пароль, старая подпись цели стала бы недействительной — вылет).
+    ids = {str(source_id), str(target.pk)}
     sessions = [s for s in Session.objects.filter(expire_date__gte=timezone.now())
-                if s.get_decoded().get('_auth_user_id') == str(source_id)]
+                if s.get_decoded().get('_auth_user_id') in ids]
     login = values.pop('login', None)
     if login:
         User.objects.filter(pk=source_id).update(login=None)  # освободить уникальный логин

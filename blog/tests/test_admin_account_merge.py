@@ -73,3 +73,56 @@ class AdminMergeTests(TestCase):
         answer = self.client.session['captcha_account_merge']
         self.client.post(url, {'action': 'merge', 'first': self.old.pk, 'second': self.new.pk, 'captcha_answer': answer})
         self.assertFalse(User.objects.filter(pk=self.old.pk).exists())
+
+
+@override_settings(ANALYTICS_ADMIN_TG_IDS=['900'])
+class MergeKeepsSessionsTests(TestCase):
+    """После объединения никто не вылетает: ни человек (сессии обоих аккаунтов переходят
+    на оставшийся, даже если сменился пароль), ни тех. админ, объединивший свой дубль."""
+
+    def setUp(self):
+        self.admin = f.make_user(telegram_id='900')
+        self.keep = f.make_team_leader(telegram_id='legacy:k', first_name='Анна')
+        self.keep.set_password('old-pass-1'); self.keep.save()
+        self.dup = f.make_user(telegram_id='legacy:d', first_name='Анна', login='anna_new')
+        self.dup.set_password('new-pass-2'); self.dup.save()
+        User.objects.filter(pk=self.dup.pk).update(last_login=timezone.now())
+
+    def test_both_accounts_stay_logged_in_on_site(self):
+        from django.test import Client
+        keep_client, dup_client = Client(), Client()
+        keep_client.force_login(self.keep)
+        dup_client.force_login(User.objects.get(pk=self.dup.pk))
+        target = admin_merge_accounts(self.admin, self.keep, self.dup)
+        for client in (keep_client, dup_client):
+            response = client.get(reverse('settings'))
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.wsgi_request.user.pk, target.pk)
+
+    def test_admin_merging_own_duplicate_stays_logged_in(self):
+        own_dup = f.make_user(telegram_id='legacy:a2', first_name='Админ')
+        self.client.force_login(self.admin)
+        url = reverse('account_merge_admin')
+        self.client.post(url, {'action': 'preview', 'first': self.admin.pk, 'second': own_dup.pk})
+        answer = self.client.session['captcha_account_merge']
+        self.client.post(url, {'action': 'merge', 'first': self.admin.pk, 'second': own_dup.pk, 'captcha_answer': answer})
+        response = self.client.get(reverse('settings'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.wsgi_request.user.is_authenticated)
+
+
+@override_settings(ANALYTICS_ADMIN_TG_IDS=['900'])
+class MergePreviewFilterTests(TestCase):
+    def test_rows_marked_same_and_toggle_present(self):
+        admin = f.make_user(telegram_id='900')
+        a = f.make_user(telegram_id='legacy:x', first_name='Иван', last_name='Иванов', phone='+79000000001', email='')
+        b = f.make_user(telegram_id='legacy:y', first_name='Иван', last_name='Петров', phone='', email='i@x.ru')
+        rows = {r['field']: r for r in merge_preview(a, b)['fields']}
+        self.assertTrue(rows['first_name']['same'])     # одинаковые
+        self.assertTrue(rows['phone']['same'])          # одно пустое
+        self.assertFalse(rows['last_name']['same'])     # реальная разница
+        self.client.force_login(admin)
+        page = self.client.post(reverse('account_merge_admin'), {'action': 'preview', 'first': a.pk, 'second': b.pk}).content.decode()
+        self.assertIn('data-toggle-rows', page)
+        self.assertIn('Скрыть одинаковые поля или где одно пустое', page)
+        self.assertIn('data-same', page)

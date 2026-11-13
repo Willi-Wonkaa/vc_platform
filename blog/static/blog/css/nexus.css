@@ -2092,3 +2092,7 @@ a.fn-tag:hover { filter: brightness(1.1); }
 .profile-app-row { padding: 6px 0; border-bottom: 1px solid var(--border-subtle); }
 .profile-app-row:last-child { border-bottom: none; }
 .profile-app-shifts { margin: 4px 0 0; padding-left: 1.1rem; line-height: 1.8; }
+
+/* Галочка-переключатель строк таблицы (data-toggle-rows, ui.js → initRowToggles). */
+.toggle-rows-label { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: .9rem; cursor: pointer; }
+.responsive-table tr[data-same][hidden] { display: none; }

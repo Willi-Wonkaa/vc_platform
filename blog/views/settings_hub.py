@@ -541,7 +541,14 @@ def account_merge_admin(request):
             if not _check_captcha(request, 'captcha_account_merge', request.POST.get('captcha_answer')):
                 messages.error(request, 'Неверный ответ на пример — объединение отменено.')
                 return redirect('account_merge_admin')
+            operator_in_pair = request.user.pk in (first.pk, second.pk)
             target = admin_merge_accounts(request.user, first, second)
+            if operator_in_pair:
+                # Тех. админ объединил свой дубль: текущая сессия (её сохранит middleware)
+                # должна вести на оставшийся аккаунт, иначе — вылет.
+                from django.contrib.auth import HASH_SESSION_KEY, SESSION_KEY
+                request.session[SESSION_KEY] = str(target.pk)
+                request.session[HASH_SESSION_KEY] = target.get_session_auth_hash()
             messages.success(request, f'Аккаунты объединены: остался «{target.full_name}».')
             return redirect('profile_detail', user_id=target.pk)
         context = {'preview': merge_preview(first, second), 'first': first, 'second': second,

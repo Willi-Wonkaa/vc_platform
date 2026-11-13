@@ -145,7 +145,9 @@ def merge_preview(first, second) -> dict:
         if result != mine:
             values[name] = result
         if not (_empty(mine) and _empty(theirs)):
-            rows.append({'field': name, 'target': mine, 'source': theirs, 'result': result})
+            # same — одинаковые или одно пустое: реальной разницы нет (скрываются галочкой).
+            rows.append({'field': name, 'target': mine, 'source': theirs, 'result': result,
+                         'same': _empty(mine) or _empty(theirs) or mine == theirs})
     if source.login and (not target.login or fresher is source):
         values.update(login=source.login, password=source.password, web_credentials_set_at=source.web_credentials_set_at)
     if _has_real_telegram(source) and not _has_real_telegram(target):
