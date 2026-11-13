@@ -320,10 +320,12 @@
             function update() {
                 var filled = fields.filter(function (wrapper) {
                     var inputs = Array.from(wrapper.querySelectorAll('input[name], select[name], textarea[name]'));
-                    if (inputs.some(function (input) { return input.type === 'checkbox'; })) {
-                        return inputs.some(function (input) { return input.checked; });
-                    }
-                    return inputs.some(function (input) { return input.value.trim() !== '' && input.checkValidity(); });
+                    // Блок может совмещать поле и галочку (ID Добро.ру + «нет аккаунта»):
+                    // ответ — отмеченная галочка или заполненное поле.
+                    return inputs.some(function (input) {
+                        if (input.type === 'checkbox' || input.type === 'radio') return input.checked;
+                        return input.value.trim() !== '' && input.checkValidity();
+                    });
                 }).length;
                 var percent = fields.length ? Math.round(100 * filled / fields.length) : 0;
                 meter.querySelector('[data-profile-percent]').textContent = percent + '%';

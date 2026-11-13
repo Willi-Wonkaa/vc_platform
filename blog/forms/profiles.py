@@ -61,8 +61,10 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = [name for _, _, names in PROFILE_SECTIONS for name in names]
+        # dobro_ru_absent рисуется в блоке dobro_ru_id (_profile_form_field.html).
+        fields = [name for _, _, names in PROFILE_SECTIONS for name in names] + ['dobro_ru_absent']
         widgets = {
+            'dobro_ru_id': forms.TextInput(attrs={'inputmode': 'numeric', 'placeholder': 'например, 12345678'}),
             'birthday': forms.DateInput(
                 attrs={'type': 'text', 'data-datepicker': '', 'data-dp-keep-empty': '', 'autocomplete': 'off'},
                 format='%Y-%m-%d',
@@ -82,9 +84,12 @@ class ProfileForm(forms.ModelForm):
             'gender': 'Пол',
             'about': 'О себе',
             'VK_username': 'Ссылка на ВК',
+            'dobro_ru_id': 'ID на Добро.ру',
+            'dobro_ru_absent': 'У меня нет аккаунта на Добро.ру',
         }
         help_texts = {
             'telegram_username': 'Ваш ник в Telegram (можно с @ или без).',
+            'dobro_ru_id': 'Необязательно. ID есть на dobro.ru в профиле, во вкладке «Личная книжка волонтёра».',
         }
 
     def __init__(self, *args, **kwargs):
@@ -123,6 +128,18 @@ class ProfileForm(forms.ModelForm):
     def clean_instagram_url(self):
         from blog.services.social_profiles import social_value
         return social_value(self.cleaned_data.get('instagram_url'), 'instagram')
+
+    def clean_dobro_ru_id(self):
+        value = ''.join((self.cleaned_data.get('dobro_ru_id') or '').split())
+        if value and not value.isdigit():
+            raise forms.ValidationError('ID на Добро.ру — только цифры.')
+        return value
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get('dobro_ru_absent') and cleaned.get('dobro_ru_id'):
+            self.add_error('dobro_ru_id', 'Либо укажите ID, либо отметьте, что аккаунта на Добро.ру нет.')
+        return cleaned
 
     def clean_first_name(self):
         value = (self.cleaned_data.get('first_name') or '').strip()

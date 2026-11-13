@@ -95,6 +95,10 @@ class User(AbstractBaseUser):
     performed_tasks = models.CharField(max_length=255, blank=True, default='', verbose_name='Выполняемые задачи')
     wants_team_lead = models.BooleanField(null=True, blank=True, choices=YES_NO_CHOICES, verbose_name='Желание стать тим-лидером')
     tshirt_size = models.CharField(max_length=4, blank=True, default='', choices=TSHIRT_SIZE_CHOICES, verbose_name='Размер футболки')
+    # Добро.ру (2026-11-13): ID из «Личной книжки волонтёра» на dobro.ru, необязательный;
+    # dobro_ru_absent — человек отметил, что аккаунта на Добро.ру нет.
+    dobro_ru_id = models.CharField(max_length=20, blank=True, default='', verbose_name='ID на Добро.ру')
+    dobro_ru_absent = models.BooleanField(default=False, verbose_name='Нет аккаунта на Добро.ру')
 
     @property
     def preferred_contacts_display(self):

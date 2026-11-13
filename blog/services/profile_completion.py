@@ -24,15 +24,21 @@ def profile_comments(operator, target, *, context_access):
 PROFILE_SECTIONS = (
     ('personal', 'Основная информация', ('first_name', 'last_name', 'middle_name', 'system_username', 'birthday', 'gender', 'about')),
     ('contacts', 'Контакты', ('telegram_username', 'phone', 'email', 'VK_username', 'instagram_url', 'preferred_contact_methods')),
-    ('volunteering', 'Волонтёрство', ('weekday_daytime_available', 'volunteer_experience', 'motivation', 'familiar_positions', 'performed_tasks', 'wants_team_lead', 'tshirt_size')),
+    ('volunteering', 'Волонтёрство', ('weekday_daytime_available', 'volunteer_experience', 'motivation', 'familiar_positions', 'performed_tasks', 'wants_team_lead', 'tshirt_size', 'dobro_ru_id')),
 )
+# Отметка «Добро.ру нет» показывается в одном блоке с dobro_ru_id и считается ответом на него.
+DOBRO_ABSENT_FIELD = 'dobro_ru_absent'
 
 
 def profile_completion(source):
     fields = [name for _, _, names in PROFILE_SECTIONS for name in names]
 
     def filled(name):
+        if name == 'dobro_ru_id' and filled(DOBRO_ABSENT_FIELD):
+            return True
         value = source.get(name) if isinstance(source, Mapping) else getattr(source, name, None)
+        if name == DOBRO_ABSENT_FIELD:
+            return bool(value)
         if value is None:
             return False
         if isinstance(value, str):

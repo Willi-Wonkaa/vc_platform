@@ -237,31 +237,34 @@
                 <td data-label="Нужно волонтёров" class="num mono" data-sort-value="{{ shift.volunteer_needed }}">{{ shift.volunteer_needed }}</td>
                 {% endif %}
                 <td data-label="Набор" data-sort-value="{{ shift.recruit_status }}">
+                    <div class="shift-cell-inline">
                     {% if shift.recruit_status == 'open' %}<span class="pill success"><span class="dot"></span>Открыт</span>
                     {% else %}<span class="pill neutral"><span class="dot"></span>Закрыт</span>{% endif %}
                     {% if can_edit_applications %}
-                    <form method="post" action="{% url 'shift_toggle_recruit' event.id shift.id %}" class="inline" style="margin-top:4px;">
+                    <form method="post" action="{% url 'shift_toggle_recruit' event.id shift.id %}" class="inline">
                         {% csrf_token %}
                         <button type="submit" class="btn secondary btn-sm">
                             {% if shift.recruit_status == 'open' %}Закрыть{% else %}Открыть{% endif %}
                         </button>
                     </form>
                     {% endif %}
+                    </div>
                 </td>
                 {% if can_view_applications %}
                 {% comment %}Чат смены (services/shift_chats.py): свой или общий чат мероприятия.
                 Задают менеджер и тим-лидер функции; одобренным ссылка досылается в бот.{% endcomment %}
                 <td data-label="Чат смены">
+                    <div class="shift-cell-inline">
                     {% if shift.chat_link %}<a href="{{ shift.chat_link }}" target="_blank" rel="noopener">чат смены</a>
-                    {% elif event.chat_link %}<span style="color:var(--text-secondary);">общий чат</span>
-                    {% else %}—{% endif %}
-                    {% if can_edit_applications %}
-                    <div style="margin-top:4px;"><a href="{% url 'shift_chat_link' event.id shift.id %}" class="btn secondary btn-sm" data-modal data-modal-title="Чат смены {{ shift.day|date:'d.m' }}">{% if shift.chat_link %}Изменить{% else %}Указать{% endif %}</a></div>
-                    {% endif %}
+                    {% elif event.chat_link %}<span class="shift-cell-muted">общий чат</span>
+                    {% else %}<span class="shift-cell-muted">—</span>{% endif %}
+                    {% if can_edit_applications %}<a href="{% url 'shift_chat_link' event.id shift.id %}" class="btn secondary btn-sm" data-modal data-modal-title="Чат смены {{ shift.day|date:'d.m' }}">{% if shift.chat_link %}Изменить{% else %}Указать{% endif %}</a>{% endif %}
+                    </div>
                 </td>
                 {% endif %}
                 {% if is_manager and event.event_status != 'finished' %}
-                <td data-label="" class="row-actions" style="white-space:nowrap;">
+                <td data-label="">
+                    <div class="row-actions shift-cell-inline">
                     <a href="{% url 'event_shift_edit' event.id shift.id %}" class="btn secondary btn-sm" data-modal data-modal-title="Редактировать смену: {{ event.title }}">Изменить</a>
                     {% comment %}Единственную смену удалить нельзя — для таких меро есть удаление позиции целиком.{% endcomment %}
                     {% if shifts|length > 1 %}
@@ -270,6 +273,7 @@
                         <button type="submit" class="btn danger btn-sm">Удалить</button>
                     </form>
                     {% endif %}
+                    </div>
                 </td>
                 {% endif %}
             </tr>

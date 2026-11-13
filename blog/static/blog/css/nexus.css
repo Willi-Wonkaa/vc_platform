@@ -2102,3 +2102,12 @@ a.fn-tag:hover { filter: brightness(1.1); }
 .migration-preview-function:last-child { border-bottom: none; }
 .migration-preview-function h3 { margin: 0 0 6px; font-size: 1.05rem; }
 .migration-preview-leaders { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; font-size: .9rem; }
+
+/* Таблица смен функции (2026-11-13): статус и кнопка в одну строку, ячейки по центру —
+   раньше «Чат смены» вставал в два этажа, а действия (td.row-actions = inline-flex)
+   выпадали из табличной раскладки и прилипали к верху строки. */
+.shift-table td { vertical-align: middle; }
+.shift-cell-inline { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.shift-cell-inline form.inline { margin: 0; }
+.shift-cell-muted { color: var(--text-secondary); }
+@media (max-width: 768px) { .shift-cell-inline { flex-wrap: wrap; white-space: normal; } }

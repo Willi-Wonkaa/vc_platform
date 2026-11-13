@@ -7,3 +7,4 @@
 <p>Выполняемые задачи: {{ target.performed_tasks|default:'—'|linebreaksbr }}</p>
 <p>Желание стать тим-лидером: {{ target.get_wants_team_lead_display|default:'—' }}</p>
 <p>Размер футболки: {{ target.tshirt_size|default:'—' }}</p>
+<p>Добро.ру: {% if target.dobro_ru_id %}ID {{ target.dobro_ru_id }}{% elif target.dobro_ru_absent %}аккаунта нет{% else %}—{% endif %}</p>

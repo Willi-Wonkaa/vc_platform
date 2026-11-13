@@ -48,19 +48,32 @@ def due_times(start_time, cfg) -> dict:
 
 
 def _place(shift) -> str:
-    return '\n' + render('common/place', place=shift.location.name) if shift.location_id else ''
+    """Место смены ссылкой на карту (2026-11-13): своя ссылка локации или поиск в
+    Яндекс.Картах по названию; у смены нет локации — локация позиции."""
+    from html import escape
+    from urllib.parse import quote
+    location = shift.location or shift.event.location
+    if location is None:
+        return render('notify/reminder_place_unknown')
+    url = location.map_link or f'https://yandex.ru/maps/?text={quote(location.name)}'
+    return render('notify/reminder_place', url=escape(url, quote=True), place=escape(location.name))
+
+
+def _time(shift) -> str:
+    start, end = timezone.localtime(shift.start_time), timezone.localtime(shift.end_time)
+    return f'{start:%H:%M}–{end:%H:%M}' if end > start else f'начало в {start:%H:%M}'
 
 
 def reminder_text(kind: str, shift, cfg) -> str:
-    """Тексты — tg_bot/templates_text/notify/reminder_*.txt."""
+    """Тексты — tg_bot/templates_text/notify/reminder_*.txt. В каждом — время смены и
+    место со ссылкой, чтобы никто не перепутал точку."""
     event = shift.event
-    start = timezone.localtime(shift.start_time).strftime('%H:%M')
+    common = {'title': event.title, 'time': _time(shift), 'place': _place(shift)}
     if kind == 'evening':
-        return render('notify/reminder_evening', title=event.title, start=start, place=_place(shift))
+        return render('notify/reminder_evening', date=shift.day.strftime('%d.%m'), **common)
     if kind == 'morning':
-        return render('notify/reminder_morning', title=event.title, start=start, place=_place(shift),
-                      hours=_settings_hours(cfg['morning_hours']))
-    return render('notify/reminder_qr', title=event.title, minutes=int(cfg['qr_minutes']))
+        return render('notify/reminder_morning', hours=_settings_hours(cfg['morning_hours']), **common)
+    return render('notify/reminder_qr', minutes=int(cfg['qr_minutes']), **common)
 
 
 def _settings_hours(value: float) -> str:

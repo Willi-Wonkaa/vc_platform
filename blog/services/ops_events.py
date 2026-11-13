@@ -45,6 +45,11 @@ def who(user, username=''):
 # --- запрос сайта -------------------------------------------------------------------
 
 def client_ip(request):
+    # За Cloudflare настоящий IP посетителя — в CF-Connecting-IP (X-Forwarded-For
+    # начинается с него же, но надёжнее брать заголовок Cloudflare).
+    cloudflare = request.META.get('HTTP_CF_CONNECTING_IP', '').strip()
+    if cloudflare:
+        return cloudflare
     forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
     return (forwarded.split(',')[0].strip() if forwarded else '') or request.META.get('HTTP_X_REAL_IP') \
         or request.META.get('REMOTE_ADDR', '')
@@ -101,9 +106,12 @@ def track_web_request(request, response, duration_ms):
     try:
         if request.path.startswith(SKIP_PATHS):
             return
-        info = request_info(request, response, duration_ms)
         user = getattr(request, 'user', None)
         user = user if user is not None and user.is_authenticated else None
+        # Сканеры (/.env, /wp-login.php…): гость + 404 — не пишем ни в поток, ни в «новые IP».
+        if user is None and getattr(response, 'status_code', 200) == 404:
+            return
+        info = request_info(request, response, duration_ms)
         dc.create_interaction('web', user=user, telegram_id=getattr(user, 'telegram_id', '') or '',
                               username=getattr(user, 'telegram_username', '') or '', action=_web_action(info),
                               detail=info, duration_ms=duration_ms)

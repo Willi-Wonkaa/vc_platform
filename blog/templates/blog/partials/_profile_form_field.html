@@ -6,6 +6,9 @@
     </div>
     <div class="field-hint legal-note">* WhatsApp и Instagram принадлежат компании Meta, деятельность которой признана экстремистской и запрещена на территории РФ.</div>
     {% else %}{{ field }}{% endif %}
+    {% if field.name == 'dobro_ru_id' %}{% with absent=field.form.dobro_ru_absent %}
+    <label class="profile-contact-option">{{ absent }} <span>{{ absent.label }}</span></label>
+    {% endwith %}{% endif %}
     {% if field.name == 'tshirt_size' %}{% include 'blog/partials/_tshirt_size_guide.html' %}{% endif %}
     {% if field.help_text %}<div class="field-hint">{{ field.help_text }}</div>{% endif %}
     {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}

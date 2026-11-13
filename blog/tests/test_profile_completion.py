@@ -12,7 +12,7 @@ class ProfileCompletionTests(TestCase):
     def test_empty_and_complete_profile_and_no_answer(self):
         from blog.services.profile_completion import profile_completion, PROFILE_SECTIONS
         fields = [name for _, _, names in PROFILE_SECTIONS for name in names]
-        self.assertEqual(len(fields), 20)
+        self.assertEqual(len(fields), 21)
         self.assertEqual(profile_completion({})['percent'], 0)
         self.assertEqual(profile_completion({name: 'ответ' for name in fields})['percent'], 100)
         result = profile_completion({'wants_team_lead': False, 'weekday_daytime_available': False})
@@ -25,13 +25,13 @@ class ProfileCompletionTests(TestCase):
         with self.assertNumQueries(0):
             result = profile_completion({'preferred_contact_methods': ['telegram', 'vk']})
         self.assertEqual(result['filled'], 1)
-        self.assertEqual(result['total'], 20)
+        self.assertEqual(result['total'], 21)
 
     def test_sections_cover_each_form_field_once(self):
         form = ProfileForm()
         names = [field.name for section in form.sections for field in section['fields']]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(set(names), set(form.fields))
+        self.assertEqual(set(names) | {'dobro_ru_absent'}, set(form.fields))
         self.assertEqual(len(form.sections), 3)
 
     def test_bound_form_does_not_count_invalid_answers(self):
