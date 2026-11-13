@@ -37,6 +37,7 @@
                 <th data-sort-key="manager">Менеджер</th>
                 <th data-sort-key="date" data-sort-default="asc">Смены</th>
                 <th data-sort-key="recruit">Набор</th>
+                <th>Чат смены</th>
                 <th data-sort-key="applications">Заявок</th>
                 <th data-sort-key="dobro" title="Добро.ру">❤️</th>
                 <th data-sort-key="id" class="num">ID</th>
@@ -92,6 +93,20 @@
                     {% endfor %}
                     </div>
                 </td>
+                {% comment %}Чат каждой смены (services/shift_chats.py): ссылка + «Указать/Изменить»
+                для менеджера и тим-лидера этой функции; пусто — уйдёт общий чат позиции.{% endcomment %}
+                <td data-label="Чат смены">
+                    <div class="shift-stack">
+                    {% for row in event.shift_rows %}
+                        <div class="shift-stack-item">
+                            {% if row.shift.chat_link %}<a href="{{ row.shift.chat_link }}" target="_blank" rel="noopener">чат</a>{% elif event.chat_link %}<span class="event-dash-muted">общий</span>{% else %}<span class="event-dash-muted">—</span>{% endif %}
+                            {% if event.can_edit_chats %}<a href="{% url 'shift_chat_link' event.id row.shift.id %}" class="btn secondary btn-sm" data-modal data-modal-title="Чат смены {{ row.shift.day|date:'d.m' }}">{% if row.shift.chat_link %}✎{% else %}Указать{% endif %}</a>{% endif %}
+                        </div>
+                    {% empty %}
+                        <span class="event-dash-muted">—</span>
+                    {% endfor %}
+                    </div>
+                </td>
                 <td data-label="Заявок" data-sort-value="{{ event.recruit_percent }}">
                     <div class="shift-stack">
                     {% for row in event.shift_rows %}
@@ -122,7 +137,7 @@
                 {% endif %}
             </tr>
         {% empty %}
-            <tr><td colspan="{% if manager_view %}8{% else %}5{% endif %}">Функций пока нет. Нажмите «+ Функция»: выберите функцию и добавьте смены.</td></tr>
+            <tr><td colspan="{% if manager_view %}9{% else %}5{% endif %}">Функций пока нет. Нажмите «+ Функция»: выберите функцию и добавьте смены.</td></tr>
         {% endfor %}
         </tbody>
     </table>

@@ -10,7 +10,7 @@ from typing import Optional
 from django.contrib.sessions.models import Session
 from django.utils import timezone
 
-from blog.models import TelegramAuthToken, TelegramVerifyToken, User
+from blog.models import PendingWebCredentials, TelegramAuthToken, TelegramVerifyToken, User
 
 
 # --- TelegramAuthToken (вход по ссылке из бота) ---
@@ -55,3 +55,41 @@ def logout_user_web_sessions(user: User) -> int:
             session.delete()
             removed += 1
     return removed
+
+
+# --- PendingWebCredentials (логин/пароль ждут подтверждения Telegram, 2026-11-13) ---
+def create_pending_credentials(token, telegram_username, login, password_hash):
+    return PendingWebCredentials.objects.create(
+        token=token, telegram_username=telegram_username, login=login, password=password_hash)
+
+
+def get_pending_credentials(token, max_age) -> Optional[PendingWebCredentials]:
+    """Неиспользованные и не старше max_age (timedelta) — иначе None."""
+    return PendingWebCredentials.objects.filter(
+        token=token, used_at__isnull=True, created_at__gte=timezone.now() - max_age).first()
+
+
+def use_pending_credentials(pending: PendingWebCredentials, user: User) -> User:
+    """Поставить логин/пароль (хеш) на профиль и погасить токен."""
+    from ._base import logger, actor
+    User.objects.filter(pk=user.pk).update(login=pending.login, password=pending.password,
+                                           web_credentials_set_at=timezone.now())
+    PendingWebCredentials.objects.filter(pk=pending.pk).update(used_at=timezone.now())
+    user.refresh_from_db()
+    logger.info('UPDATE users: web credentials from registration login=%s → %s', pending.login, actor(user))
+    return user
+
+
+def find_web_login_users(identifier: str) -> list:
+    """Кого человек мог иметь в виду в поле «логин»: логин, @ник Telegram или почта
+    (без учёта регистра). Несколько разных людей — вернём всех, решает вызывающий."""
+    from django.db.models import Q
+    value = (identifier or '').strip()
+    if not value:
+        return []
+    exact = list(User.objects.filter(login=value))
+    if exact:
+        return exact
+    nick = value.lstrip('@')
+    return list(User.objects.filter(Q(login__iexact=value) | Q(telegram_username__iexact=nick)
+                                    | Q(email__iexact=value)).distinct()[:5])

@@ -66,6 +66,7 @@ from .auth_tokens import (  # noqa: F401
     invalidate_user_auth_tokens, create_auth_token, get_auth_token,
     invalidate_user_verify_tokens, create_verify_token, get_verify_token,
     get_user_by_telegram_id_excluding, logout_user_web_sessions,
+    create_pending_credentials, get_pending_credentials, use_pending_credentials, find_web_login_users,
 )
 from .reminders import (  # noqa: F401
     approved_shift_decisions_starting_between, shift_reminder_kinds,
@@ -275,6 +276,7 @@ __all__ = [
     'invalidate_user_auth_tokens', 'create_auth_token', 'get_auth_token',
     'invalidate_user_verify_tokens', 'create_verify_token', 'get_verify_token',
     'get_user_by_telegram_id_excluding', 'logout_user_web_sessions',
+    'create_pending_credentials', 'get_pending_credentials', 'use_pending_credentials', 'find_web_login_users',
     'users_by_telegram_username', 'merge_user_into', 'fold_record',
     'create_group_function_event', 'save_function_shift', 'users_by_full_name',
     'archive_and_delete_user', 'archived_accounts_qs', 'get_archived_account',

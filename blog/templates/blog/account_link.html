@@ -12,8 +12,8 @@
     </p>
     <ol class="account-link-steps">
         <li>Нажмите «Войти через бота»{% if bot_username %} — откроется @{{ bot_username }}{% endif %}.</li>
-        <li>Нажмите «Старт» — бот пришлёт ссылку входа.</li>
-        <li>Откройте ссылку — вы на сайте в своём профиле. Логин и пароль для сайта можно задать в боте: /webaccess.</li>
+        <li>Нажмите «Старт» — бот сохранит {% if chosen_login %}логин <b>{{ chosen_login }}</b> и пароль, которые вы только что ввели{% else %}логин и пароль{% endif %}, и пришлёт ссылку входа.</li>
+        <li>Откройте ссылку — вы на сайте в своём профиле. Дальше входите по этому логину и паролю.</li>
     </ol>
     <div class="landing-actions">
         {% if weblogin_url %}<a href="{{ weblogin_url }}" class="btn" target="_blank" rel="noopener">Войти через бота</a>{% endif %}

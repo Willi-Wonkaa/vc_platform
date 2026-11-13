@@ -12,6 +12,8 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Обычный прогон — несколько минут; зависший раньше держался 6 часов (лимит GitHub).
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 

@@ -12,6 +12,7 @@ from .users import (  # noqa: F401
 )
 from .web_auth import (  # noqa: F401
     issue_web_login_link, verify_token_requester, confirm_telegram_verification, reject_telegram_verification,
+    apply_registration_credentials,
 )
 from .events import (  # noqa: F401
     open_event_groups, function_card, overlap_warning,

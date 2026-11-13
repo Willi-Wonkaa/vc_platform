@@ -1868,6 +1868,22 @@ class TelegramAuthToken(models.Model):
         return self.used_at is None and timezone.now() < self.expires_at
 
 
+class PendingWebCredentials(models.Model):
+    """Логин/пароль, введённые при веб-регистрации, когда Telegram-ник уже в базе
+    (2026-11-13). Ждут, пока человек нажмёт «Старт» в боте по ссылке с токеном со СВОЕГО
+    Telegram — тогда ставятся на его профиль (blog/services/web_credentials.py).
+    Пароль — только хеш."""
+    token = models.CharField(max_length=40, unique=True)
+    telegram_username = models.CharField(max_length=100)
+    login = models.CharField(max_length=150)
+    password = models.CharField(max_length=128)
+    created_at = models.DateTimeField(auto_now_add=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'pending_web_credentials'
+
+
 class TelegramVerifyToken(models.Model):
     """Одноразовый токен подтверждения владения Telegram («Подтвердить телеграм» в ЛК).
 

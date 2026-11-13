@@ -45,3 +45,12 @@ def reject_telegram_verification(token: str):
     close_old_connections()
     from blog.services.telegram_verify import reject_verify_token
     return reject_verify_token(token)
+
+def apply_registration_credentials(token: str, telegram_id, telegram_username: str = None):
+    """«Старт» по ссылке с сайта после регистрации: ставит введённые там логин/пароль
+    на профиль этого Telegram (blog/services/web_credentials.py). (user|None, ошибка|None, логин)."""
+    close_old_connections()
+    from blog.services import web_credentials
+    login = web_credentials.pending_login(token)
+    user, error = web_credentials.apply(token, telegram_id, telegram_username)
+    return user, error, login

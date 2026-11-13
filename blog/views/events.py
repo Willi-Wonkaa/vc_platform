@@ -199,6 +199,8 @@ def event_group_detail(request, group_id):
         event.last_day = last_day
         if manager_view:
             shift_rows = []
+            # Чат смены (services/shift_chats.py) правят менеджер и тим-лидер этой функции.
+            event.can_edit_chats = can_process_applications(request.user, event.id)
             for shift in shifts:
                 bucket = decisions_by_shift.get(shift.id, {'approved': 0, 'total': 0, 'processed': 0})
                 needed = shift.volunteer_needed

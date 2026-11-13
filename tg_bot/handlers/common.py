@@ -62,6 +62,23 @@ async def cmd_start(message: Message, state: FSMContext, command: CommandObject 
         await _send_web_login_link(message, user)
         return
 
+    # Пришёл с сайта после регистрации, когда его Telegram уже был в базе: ставим
+    # введённые там логин/пароль на профиль и присылаем вход (blog/services/web_credentials.py).
+    if args.startswith('weblogin_'):
+        account, error, login = await sync_to_async(services.apply_registration_credentials)(
+            args[len('weblogin_'):], message.from_user.id, message.from_user.username,
+        )
+        if error == 'other_user':
+            await message.answer(render('common/web_credentials_other_user'))
+        elif error == 'login_taken':
+            await message.answer(render('common/web_credentials_login_taken', login=login))
+        elif error:
+            await message.answer(render('common/web_credentials_invalid'))
+        else:
+            await message.answer(render('common/web_credentials_saved', login=login))
+        await _send_web_login_link(message, account or user)
+        return
+
     # Deep-link подтверждения Telegram из ЛК: t.me/<bot>?start=verify_<token>.
     # Показываем инициатору («<ФИО> сейчас пытается подтвердить телеграм») кнопки да/нет.
     if args.startswith('verify_'):

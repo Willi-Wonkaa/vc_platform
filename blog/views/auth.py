@@ -38,7 +38,13 @@ def login_view(request):
             return redirect(_safe_next(request))
         else:
             logger.warning('Неудачная попытка веб-входа: login=%r', form.cleaned_data.get('login'))
-            messages.error(request, 'Неверный логин или пароль.')
+            known = dc.find_web_login_users(form.cleaned_data['login'])
+            if known and not any(u.has_usable_password() for u in known):
+                # Аккаунт есть, но пароль для сайта не задан (пришёл через бота).
+                messages.error(request, 'У этого аккаунта ещё нет пароля для сайта. Войдите через Telegram '
+                                        '(кнопка ниже) — а логин и пароль можно задать в боте командой /webaccess.')
+            else:
+                messages.error(request, 'Неверный логин или пароль.')
 
     return render(request, 'blog/login.html', {
         'form': form,
@@ -70,11 +76,15 @@ def register_view(request):
         # Telegram-username уже есть в базе — это тот же человек (решение 2026-11-13):
         # второй аккаунт не создаём, ведём в бота — он узнает человека и пришлёт вход.
         if dc.users_by_telegram_username(data['telegram_username']):
+            # Введённые логин и пароль не теряем: применятся к профилю, когда человек
+            # нажмёт «Старт» в боте со своего Telegram (services/web_credentials.py).
+            from blog.services import web_credentials
+            token = web_credentials.remember(data['telegram_username'], data['login'], data['password'])
             bot = (settings.TG_BOT_USERNAME or '').lstrip('@')
             logger.info('Веб-регистрация остановлена: username уже в базе, отправлен в бота')
             return render(request, 'blog/account_link.html', {
-                'bot_username': bot, 'known_account': True,
-                'weblogin_url': f'https://t.me/{bot}?start=weblogin' if bot else '',
+                'bot_username': bot, 'known_account': True, 'chosen_login': data['login'],
+                'weblogin_url': f'https://t.me/{bot}?start={web_credentials.DEEP_LINK_PREFIX}{token}' if bot else '',
             })
         existing = find_matching_user(
             telegram_username=data['telegram_username'], phone=data['phone'],
