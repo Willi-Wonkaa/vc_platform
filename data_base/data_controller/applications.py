@@ -375,6 +375,21 @@ def release_auto_reserved_by(decision, operator=None) -> int:
     return n
 
 
+def set_shift_chat_link(shift, url, operator=None):
+    """Ссылка на чат смены (пусто — снять: волонтёрам уйдёт общий чат меро)."""
+    shift.chat_link = url or None
+    EventShift.objects.filter(pk=shift.pk).update(chat_link=shift.chat_link)
+    logger.info('UPDATE event_shifts: shift=%s chat_link=%s by=%s', shift.pk, bool(shift.chat_link), actor(operator))
+    return shift
+
+
+def approved_shift_decisions(shift):
+    """Одобренные решения по смене с живым волонтёром (для досылки чата смены)."""
+    return list(ApplicationShiftDecision.objects.filter(
+        shift=shift, status='approved', application__user__isnull=False,
+    ).select_related('application__user', 'application__event', 'shift'))
+
+
 def update_shift_decision_fields(decision, **fields):
     ApplicationShiftDecision.objects.filter(pk=decision.pk).update(**fields)
     for key, value in fields.items():

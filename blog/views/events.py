@@ -862,6 +862,27 @@ def event_shift_edit(request, event_id, shift_id):
         partial_template='blog/partials/_event_shift_form_body.html',
     )
 
+@login_required
+def shift_chat_link(request, event_id, shift_id):
+    """Чат смены — ставит менеджер или тим-лидер функции; одобренным досылается в бот."""
+    from blog.forms import ShiftChatLinkForm
+    from blog.services import shift_chats
+    event = get_object_or_404(Event, pk=event_id)
+    shift = get_object_or_404(EventShift, pk=shift_id, event=event)
+    if not can_process_applications(request.user, event.id):
+        raise PermissionDenied('Чат смены задаёт менеджер или тим-лидер этой функции.')
+    form = ShiftChatLinkForm(request.POST or None, initial={'chat_link': shift.chat_link})
+    if request.method == 'POST' and form.is_valid():
+        sent = shift_chats.set_shift_chat_link(request.user, shift, form.cleaned_data['chat_link'])
+        note = f' Ссылка ушла в бот одобренным: {sent}.' if sent else ''
+        messages.success(request, f'Чат смены {shift.day:%d.%m} сохранён.{note}')
+        return modal_form_response(request, None, None, success_redirect=reverse('event_detail', args=[event.id]))
+    return modal_form_response(
+        request, 'blog/category_form.html',
+        {'form': form, 'title': f'Чат смены {shift.day:%d.%m}: {event.title}', 'submit_label': 'Сохранить'},
+    )
+
+
 @manager_required
 def event_shift_delete(request, event_id, shift_id):
     event = get_object_or_404(Event, pk=event_id)

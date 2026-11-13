@@ -87,6 +87,7 @@ urlpatterns = [
     path('events/<int:event_id>/shifts/add/', views.event_shift_add, name='event_shift_add'),
     path('events/<int:event_id>/shifts/<int:shift_id>/edit/', views.event_shift_edit, name='event_shift_edit'),
     path('events/<int:event_id>/shifts/<int:shift_id>/delete/', views.event_shift_delete, name='event_shift_delete'),
+    path('events/<int:event_id>/shifts/<int:shift_id>/chat/', views.shift_chat_link, name='shift_chat_link'),
     path('events/<int:event_id>/shifts/<int:shift_id>/toggle-recruit/', views.shift_toggle_recruit, name='shift_toggle_recruit'),
     path('events/<int:event_id>/shifts/<int:shift_id>/toggle-attendance-confirmed/', views.shift_toggle_attendance_confirmed, name='shift_toggle_attendance_confirmed'),
     path('events/<int:event_id>/feedback/', views.event_feedback_add, name='event_feedback_add'),

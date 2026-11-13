@@ -591,6 +591,15 @@ class EventShiftForm(forms.ModelForm):
         for user in users:
             recalc_user_aggregates(user)
 
+class ShiftChatLinkForm(forms.Form):
+    """Чат смены в Telegram (services/shift_chats.py): пусто — общий чат мероприятия."""
+    chat_link = forms.URLField(
+        label='Ссылка на чат смены', required=False,
+        widget=forms.URLInput(attrs={'placeholder': 'https://t.me/…'}),
+        help_text='Одобренные на эту смену получат ссылку в боте. Пусто — уйдёт общий чат мероприятия.',
+    )
+
+
 class EventCommentForm(forms.ModelForm):
     """Комментарий к мероприятию (менеджеры/тим-лидеры) — в UI показывается
     без подписи автора, только текст и дата."""

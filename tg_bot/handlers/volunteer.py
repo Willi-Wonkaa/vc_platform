@@ -390,6 +390,9 @@ async def cmd_myapps(message: Message):
 def _myapps_shift_line(shift) -> str:
     """Строка смены: цвет маркера — статус (жёлтый — ждёт, зелёный — принята, синий — резерв)."""
     code = shift.get('status_code', 'new')
+    if code == 'approved' and shift.get('chat_link'):
+        return render('volunteer/myapps_shift_approved_chat', label=shift['label'], status=shift['status'],
+                      url=escape(shift['chat_link'], quote=True))
     if code == 'approved':
         return render('volunteer/myapps_shift_approved', label=shift['label'], status=shift['status'])
     if code == 'rejected':

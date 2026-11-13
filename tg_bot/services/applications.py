@@ -73,6 +73,7 @@ def my_active_applications(user_id: int) -> list:
     время по МСК и статус «на рассмотрении / принята / в резерве»."""
     from blog.services.applications import application_shift_list
     from blog.services.formatting import fmt_time
+    from blog.services.shift_chats import chat_for
     close_old_connections()
     result = []
     for a in dc.get_user_active_applications(user_id):
@@ -83,6 +84,8 @@ def my_active_applications(user_id: int) -> list:
             'label': f'{s.day:%d.%m} {fmt_time(s.start_time)}–{fmt_time(s.end_time)}',
             'status': SHIFT_STATUS_LABELS.get(decisions.get(s.id, 'new'), 'на рассмотрении'),
             'status_code': decisions.get(s.id, 'new'),
+            # Чат смены — только тем, кого на неё одобрили (services/shift_chats.py).
+            'chat_link': chat_for(s) if decisions.get(s.id) == 'approved' else '',
         } for s in application_shift_list(a)]
         result.append({
             'id': a.id,

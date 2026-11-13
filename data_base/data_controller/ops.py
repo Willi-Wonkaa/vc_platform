@@ -7,7 +7,7 @@ from datetime import timedelta
 from django.db.models import Count, Q
 from django.utils import timezone
 
-from blog.models import InteractionLog, OpsEvent, OpsSubscriber, User
+from blog.models import InteractionLog, OpsEvent, OpsSubscriber, User, WebClientIP
 from ._base import logger
 
 
@@ -169,3 +169,22 @@ def recent_users_count():
 
 def get_user(pk):
     return User.objects.filter(pk=pk).first()
+
+
+# --- IP веб-клиентов ----------------------------------------------------------------
+
+def touch_web_ip(ip, user=None, *, user_agent='', path=''):
+    """Отметить запрос с IP: (запись, новая ли пара «IP + человек»)."""
+    from django.db.models import F
+    row = WebClientIP.objects.filter(ip=ip, user=user).first()
+    if row is None:
+        return WebClientIP.objects.create(ip=ip, user=user, user_agent=user_agent[:400], last_path=path[:500]), True
+    WebClientIP.objects.filter(pk=row.pk).update(
+        requests=F('requests') + 1, last_seen_at=timezone.now(),
+        user_agent=user_agent[:400] or row.user_agent, last_path=path[:500])
+    return row, False
+
+
+def user_web_ips(user, limit=10):
+    """IP человека, свежие сверху."""
+    return list(WebClientIP.objects.filter(user=user).order_by('-last_seen_at')[:limit])

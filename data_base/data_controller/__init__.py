@@ -87,6 +87,7 @@ from .event_groups import (  # noqa: F401
 from .applications import (  # noqa: F401
     unnotified_reserve_decisions, mark_reserve_notified, remove_application_shift,
     user_overlapping_decisions, set_auto_reserved, release_auto_reserved_by, update_shift_decision_fields,
+    set_shift_chat_link, approved_shift_decisions,
 )
 from .events import publish_events, open_shifts_recruitment  # noqa: F401
 from .event_sheets import create_group_function_event, save_function_shift, users_by_full_name  # noqa: F401
@@ -280,6 +281,7 @@ __all__ = [
     'restore_archived_user', 'delete_expired_archives', 'clean_telegram_username', 'user_history_size',
     'unnotified_reserve_decisions', 'mark_reserve_notified', 'remove_application_shift',
     'user_overlapping_decisions', 'set_auto_reserved', 'release_auto_reserved_by', 'update_shift_decision_fields',
+    'set_shift_chat_link', 'approved_shift_decisions',
     'publish_events', 'open_shifts_recruitment',
     'archived_event_groups_qs', 'get_archived_event_group', 'set_event_group_archived',
     'archived_group_participant_ids', 'delete_event_group_completely',
@@ -296,6 +298,7 @@ __all__ = [
 from .ops import (  # noqa: F401,E402
     ops_subscribers_qs, get_ops_subscriber, save_ops_subscriber, set_ops_topic, create_ops_event,
     pending_ops_events, mark_ops_events_sent, ops_events_qs, create_interaction, interactions_after,
+    touch_web_ip, user_web_ips,
     last_interaction_id, user_interactions, load_stats, find_users, get_user,
     ops_subscriber_by_username, bind_ops_subscriber, allow_ops_username, deny_ops_username, recent_users,
     recent_users_count,
@@ -303,6 +306,7 @@ from .ops import (  # noqa: F401,E402
 __all__ += [
     'ops_subscribers_qs', 'get_ops_subscriber', 'save_ops_subscriber', 'set_ops_topic', 'create_ops_event',
     'pending_ops_events', 'mark_ops_events_sent', 'ops_events_qs', 'create_interaction', 'interactions_after',
+    'touch_web_ip', 'user_web_ips',
     'last_interaction_id', 'user_interactions', 'load_stats', 'find_users', 'get_user',
     'ops_subscriber_by_username', 'bind_ops_subscriber', 'allow_ops_username', 'deny_ops_username', 'recent_users',
     'recent_users_count',

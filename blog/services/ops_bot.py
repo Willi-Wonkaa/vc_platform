@@ -188,7 +188,17 @@ def user_card(user):
         f'Telegram id: <code>{h(user.telegram_id)}</code> · телефон: {h(user.phone or "—")} · логин: {h(user.login or "—")}',
         f'Зарегистрирован: {joined} · последний вход на сайт: {last}',
         f'Действий в боте: {len(dc.user_interactions(user, "bot"))} · на сайте: {len(dc.user_interactions(user, "web"))}',
+        _ips_line(user),
     ])
+
+
+def _ips_line(user):
+    """IP человека на сайте: «адрес (запросов, последний раз)», свежие первыми."""
+    rows = dc.user_web_ips(user, 5)
+    if not rows:
+        return 'IP на сайте: —'
+    items = [f'<code>{h(r.ip)}</code> ({r.requests}, {timezone.localtime(r.last_seen_at):%d.%m %H:%M})' for r in rows]
+    return 'IP на сайте: ' + ', '.join(items)
 
 
 def _line(item, with_user=False):
@@ -196,7 +206,9 @@ def _line(item, with_user=False):
     when = timezone.localtime(item.created_at).strftime('%d.%m %H:%M:%S')
     slow = f' <i>({item.duration_ms / 1000:.1f} с)</i>' if item.duration_ms and item.duration_ms >= 3000 else ''
     person = f'{h(who(item.user, item.username))} · ' if with_user else ''
-    return f'<code>{when}</code> {person}{h(item.action)}{slow}'
+    ip = (item.detail or {}).get('ip') if item.source == 'web' else ''
+    ip = f' <i>· IP {h(ip)}</i>' if ip else ''
+    return f'<code>{when}</code> {person}{h(item.action)}{slow}{ip}'
 
 
 def history_page(user, source, page=0):

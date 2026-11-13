@@ -18,7 +18,7 @@ from .references import (  # noqa: F401
     ConstForm, SeasonForm, LetterTemplateForm, LetterFontForm,
 )
 from .events import (  # noqa: F401
-    TeamLeadChoiceField, ManagerChoiceField, EventGroupForm, EventForm, EventShiftForm,
+    TeamLeadChoiceField, ManagerChoiceField, EventGroupForm, EventForm, EventShiftForm, ShiftChatLinkForm,
     EventCommentForm, EventFeedbackForm,
 )
 from .applications import (  # noqa: F401

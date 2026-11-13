@@ -85,6 +85,17 @@ def _web_action(info):
     return f'{info["method"]} {info["path"]}{action}'
 
 
+def _track_ip(info, user):
+    """IP веб-клиента → web_client_ips; новая пара «IP + человек» → техбот (тема «ip»)."""
+    if not info['ip']:
+        return
+    row, created = dc.touch_web_ip(info['ip'], user, user_agent=info['user_agent'], path=info['path'])
+    if created:
+        browser = f' · {info["user_agent"][:80]}' if info['user_agent'] else ''
+        emit('ip', f'🌐 Новый IP {info["ip"]} — {info["user"]}{browser} · {info["method"]} {info["path"]}',
+             {'type': 'new_ip', **info})
+
+
 def track_web_request(request, response, duration_ms):
     """Вызывается middleware после каждого ответа сайта."""
     try:
@@ -96,6 +107,7 @@ def track_web_request(request, response, duration_ms):
         dc.create_interaction('web', user=user, telegram_id=getattr(user, 'telegram_id', '') or '',
                               username=getattr(user, 'telegram_username', '') or '', action=_web_action(info),
                               detail=info, duration_ms=duration_ms)
+        _track_ip(info, user)
         if duration_ms >= SLOW_MS:
             emit('error', f'🐢 Сайт ответил за {duration_ms / 1000:.1f} с: {info["method"]} {info["path"]} '
                           f'(статус {info["status"]}) — {info["user"]}, IP {info["ip"]}', {'type': 'slow_web', **info})

@@ -798,6 +798,9 @@ class EventShift(models.Model):
     # План ролей смены (2026-11-11): [[роль, сколько], …] — уточнение «сколько людей
     # куда», подсказка без ограничений. По умолчанию 1 тим-лидер + остальные волонтёры.
     role_plan = models.JSONField(default=list, blank=True)
+    # Чат смены в Telegram (2026-11-13): ставит менеджер или тим-лидер функции. Пусто —
+    # волонтёрам смены уходит общий чат мероприятия (Event.chat_link).
+    chat_link = models.URLField(blank=True, null=True)
 
     # Отметка «можно забирать» (визуальный индикатор для менеджера, db.md/reports.md):
     # тим-лидер/менеджер этого меро подтверждает, что явка и часы по смене актуализированы
@@ -1075,6 +1078,10 @@ class ApplicationShiftDecision(models.Model):
     # Когда тим-лидер/менеджер сообщил человеку о листе ожидания (кнопка «Сообщить резерву»);
     # автоматически о резерве не пишем (решение 2026-11-13).
     reserve_notified_at = models.DateTimeField(blank=True, null=True)
+    # Ссылка на чат смены ушла волонтёру (одобрение или досылка) и какая именно — чтобы
+    # не слать повторно и дослать, если тим-лидер сменил чат (services/shift_chats.py).
+    chat_link_sent_at = models.DateTimeField(blank=True, null=True)
+    chat_link_sent = models.URLField(blank=True, default='')
     # Ушла в резерв автоматически, потому что человека одобрили на пересекающуюся по
     # времени смену (services/shift_overlaps.py); ручной резерв тим-лидера — без него.
     auto_reserved_by = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True,
@@ -2110,7 +2117,25 @@ OPS_TOPICS = (
     ('error', 'Ошибки и медленные ответы'),
     ('activity', 'Действия пользователей (поток)'),
     ('backup', 'Бэкап базы в конце дня'),
+    ('ip', 'Новые IP на сайте'),
 )
+
+
+class WebClientIP(models.Model):
+    """IP-адреса веб-клиентов (2026-11-13): пара «IP + человек» (гость — user пуст),
+    когда впервые/последний раз и сколько запросов. Новая пара → событие техбота «ip»
+    (blog/services/ops_events.py::track_web_request)."""
+    ip = models.CharField(max_length=64, db_index=True)
+    user = models.ForeignKey('User', on_delete=models.CASCADE, null=True, blank=True, related_name='web_ips')
+    first_seen_at = models.DateTimeField(auto_now_add=True)
+    last_seen_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    requests = models.PositiveIntegerField(default=1)
+    user_agent = models.CharField(max_length=400, blank=True)
+    last_path = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        db_table = 'web_client_ips'
+        indexes = [models.Index(fields=['ip', 'user'])]
 
 
 class OpsSubscriber(models.Model):

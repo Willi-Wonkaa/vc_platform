@@ -83,62 +83,82 @@ def notify_application_submitted(application, unknown_age: bool = False):
     notify_event_staff(application.event, text)
 
 
-def _approval_links_suffix(event, *, include_chat: bool, include_dobro: bool) -> str:
-    """Хвост отбивки об одобрении со ссылками меро: чат и Добро.ру. Управляется
-    флагами include_*, чтобы уметь как отправить обе ссылки при одобрении, так и
-    досылать позже только недостающие (send_pending_approval_links). Возвращает пустую
-    строку, если слать нечего."""
-    lines = []
-    if include_chat and event.chat_link:
-        lines.append(render('notify/link_chat', url=event.chat_link))
-    if include_dobro and event.dobro_ru_link:
+def _approved_decisions(application, shift=None) -> list:
+    qs = dc.application_shift_decisions_qs().filter(
+        application=application, status='approved').select_related('shift__event')
+    if shift is not None:
+        qs = qs.filter(shift=shift)
+    return list(qs)
+
+
+def _pending_links(application, decisions):
+    """Ссылки, которых у волонтёра ещё нет: чаты смен (services/shift_chats.py) и
+    Добро.ру. Заявка без смен (старый импорт) — общий чат меро с отметкой на заявке.
+    Возвращает (строки, пары «решение → чат», уходит ли общий чат, уходит ли Добро.ру)."""
+    from blog.services import shift_chats
+    event = application.event
+    pairs, event_chat = [], False
+    if decisions:
+        pairs = shift_chats.pending_chats(decisions)
+        lines = shift_chats.chat_lines(pairs)
+    else:
+        event_chat = bool(event.chat_link) and application.chat_link_sent_at is None
+        lines = [render('notify/link_chat', url=event.chat_link)] if event_chat else []
+    dobro = bool(event.dobro_ru_link) and application.dobro_link_sent_at is None
+    if dobro:
         lines.append(render('notify/link_dobro', url=event.dobro_ru_link))
-    return ('\n\n' + '\n'.join(lines)) if lines else ''
+    return lines, pairs, event_chat, dobro
 
 
-def _stamp_links_sent(application, *, chat: bool, dobro: bool):
-    """Проставляет отметки об отправке ссылок волонтёру, чтобы не слать их повторно."""
+def _stamp_links_sent(application, pairs, event_chat: bool, dobro: bool):
+    """Отметки об отправке ссылок, чтобы не слать их повторно."""
     from django.utils import timezone
+    from blog.services import shift_chats
 
+    shift_chats.stamp(pairs)
     fields = []
     now = timezone.now()
-    if chat and application.event.chat_link and application.chat_link_sent_at is None:
+    if (pairs or event_chat) and application.chat_link_sent_at is None:
         application.chat_link_sent_at = now
         fields.append('chat_link_sent_at')
-    if dobro and application.event.dobro_ru_link and application.dobro_link_sent_at is None:
+    if dobro and application.dobro_link_sent_at is None:
         application.dobro_link_sent_at = now
         fields.append('dobro_link_sent_at')
     if fields:
         application.save(update_fields=fields)
 
 
+def _notify_approved(application, text, decisions):
+    lines, pairs, event_chat, dobro = _pending_links(application, decisions)
+    if lines:
+        text += '\n\n' + '\n'.join(lines)
+    notify_user(application.user, text)
+    _stamp_links_sent(application, pairs, event_chat, dobro)
+
+
 def notify_application_status(application):
-    """Смена статуса заявки → волонтёру. При одобрении в отбивку добавляются ссылки
-    меро (чат + Добро.ру), если они уже заданы; недостающие досылаются позже при
-    сохранении меро (send_pending_approval_links). Отправленные ссылки помечаются,
-    чтобы не продублировать их при досылке."""
+    """Смена статуса заявки → волонтёру. При одобрении в отбивку добавляются чат каждой
+    одобренной смены (своя ссылка смены или общий чат меро) и Добро.ру — то, что уже
+    задано и ещё не уходило; недостающее досылается позже (send_pending_approval_links,
+    shift_chats.send_pending_shift_chats)."""
     if not application.user:
         return
     if application.status == 'approved':
-        text = render('notify/approved', title=application.event.title)
-        text += _approval_links_suffix(application.event, include_chat=True, include_dobro=True)
-        notify_user(application.user, text)
-        _stamp_links_sent(application, chat=True, dobro=True)
+        _notify_approved(application, render('notify/approved', title=application.event.title),
+                         _approved_decisions(application))
     # Резерв автоматически не сообщаем (звучало как отказ): только по кнопке тим-лидера
     # «Сообщить резерву» — notify_reserve.
 
 
 def notify_shift_decision_status(application, shift, new_status):
     """Смена статуса заявки НА КОНКРЕТНУЮ СМЕНУ → волонтёру (несколько смен одной
-    заявки решаются независимо, см. ApplicationShiftDecision)."""
+    заявки решаются независимо, см. ApplicationShiftDecision). В отбивке — чат этой смены."""
     if not application.user:
         return
     day_label = shift.day.strftime('%d.%m.%Y')
     if new_status == 'approved':
         text = render('notify/approved_shift', title=application.event.title, day=day_label)
-        text += _approval_links_suffix(application.event, include_chat=True, include_dobro=True)
-        notify_user(application.user, text)
-        _stamp_links_sent(application, chat=True, dobro=True)
+        _notify_approved(application, text, _approved_decisions(application, shift))
     # Резерв автоматически не сообщаем — см. notify_reserve.
 
 
@@ -221,31 +241,22 @@ def broadcast_new_event(event):
 
 
 def send_pending_approval_links(event):
-    """Досылает одобренным волонтёрам ссылки меро (чат / Добро.ру), которых у них ещё
-    не было на момент одобрения — вызывается при сохранении меро (event_edit), когда
-    менеджер только что вписал недостающую ссылку. Каждая ссылка уходит один раз:
-    отправляем лишь ту, что теперь задана и ещё не была помечена как отправленная
-    (chat_link_sent_at / dobro_link_sent_at). Возвращает число уведомлений.
-
-    Одобрённость определяем по Application.status='approved' (производный агрегат по
-    решениям смен — этого достаточно: ссылки едины на всё меро, не на конкретную смену).
-    """
+    """Досылает одобренным волонтёрам ссылки, которых у них ещё нет (общий чат меро —
+    тем, у чьей смены нет своего чата; Добро.ру) — вызывается при сохранении меро
+    (event_edit). Каждая ссылка уходит один раз. Возвращает число уведомлений.
+    Чаты отдельных смен досылает shift_chats.set_shift_chat_link."""
     if not event.chat_link and not event.dobro_ru_link:
         return 0
 
     approved = event.applications.filter(status='approved', user__isnull=False)
     sent = 0
     for application in approved:
-        need_chat = bool(event.chat_link) and application.chat_link_sent_at is None
-        need_dobro = bool(event.dobro_ru_link) and application.dobro_link_sent_at is None
-        if not (need_chat or need_dobro):
+        lines, pairs, event_chat, dobro = _pending_links(application, _approved_decisions(application))
+        if not lines:
             continue
-        suffix = _approval_links_suffix(event, include_chat=need_chat, include_dobro=need_dobro)
-        if not suffix:
-            continue
-        text = render('notify/links_added', title=event.title) + suffix
+        text = render('notify/links_added', title=event.title) + '\n\n' + '\n'.join(lines)
         notify_user(application.user, text)
-        _stamp_links_sent(application, chat=need_chat, dobro=need_dobro)
+        _stamp_links_sent(application, pairs, event_chat, dobro)
         sent += 1
     return sent
 

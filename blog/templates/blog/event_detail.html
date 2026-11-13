@@ -221,6 +221,7 @@
                 <th data-sort-key="date">Дата</th><th data-sort-key="start">Начало</th><th data-sort-key="end">Окончание</th><th data-sort-key="location">Локация</th>
                 {% if can_view_applications %}<th data-sort-key="needed" class="num">Нужно волонтёров</th>{% endif %}
                 <th data-sort-key="recruit">Набор</th>
+                {% if can_view_applications %}<th>Чат смены</th>{% endif %}
                 {% if is_manager and event.event_status != 'finished' %}<th></th>{% endif %}
             </tr>
         </thead>
@@ -247,6 +248,18 @@
                     </form>
                     {% endif %}
                 </td>
+                {% if can_view_applications %}
+                {% comment %}Чат смены (services/shift_chats.py): свой или общий чат мероприятия.
+                Задают менеджер и тим-лидер функции; одобренным ссылка досылается в бот.{% endcomment %}
+                <td data-label="Чат смены">
+                    {% if shift.chat_link %}<a href="{{ shift.chat_link }}" target="_blank" rel="noopener">чат смены</a>
+                    {% elif event.chat_link %}<span style="color:var(--text-secondary);">общий чат</span>
+                    {% else %}—{% endif %}
+                    {% if can_edit_applications %}
+                    <div style="margin-top:4px;"><a href="{% url 'shift_chat_link' event.id shift.id %}" class="btn secondary btn-sm" data-modal data-modal-title="Чат смены {{ shift.day|date:'d.m' }}">{% if shift.chat_link %}Изменить{% else %}Указать{% endif %}</a></div>
+                    {% endif %}
+                </td>
+                {% endif %}
                 {% if is_manager and event.event_status != 'finished' %}
                 <td data-label="" class="row-actions" style="white-space:nowrap;">
                     <a href="{% url 'event_shift_edit' event.id shift.id %}" class="btn secondary btn-sm" data-modal data-modal-title="Редактировать смену: {{ event.title }}">Изменить</a>

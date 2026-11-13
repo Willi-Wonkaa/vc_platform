@@ -51,6 +51,7 @@ from .events import (  # noqa: F401
     event_edit, event_delete, event_publish, event_broadcast,
     shift_toggle_recruit, shift_toggle_attendance_confirmed, event_reopen, event_close,
     event_dobro_toggle, event_shift_add, event_shift_edit, event_shift_delete, event_function_create,
+    shift_chat_link,
 )
 from .participations import (  # noqa: F401
     participation_set_status, participation_set_hours, participation_edit, participation_handout,
