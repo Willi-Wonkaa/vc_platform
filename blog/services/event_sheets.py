@@ -39,6 +39,7 @@ def fingerprint(plan):
         direction.pop('source_rows', None)
         direction.pop('code', None)
         direction.pop('function', None)
+        direction.pop('leaders_raw', None)  # сырьё колонки тим-лидеров для fap_functions
         for position in direction['positions']:
             position.pop('row', None)
             position.pop('code', None)
