@@ -1,0 +1,18 @@
+# systemd-юнит технического бота (деплой, ошибки, входы, поток действий, нагрузка).
+# Отдельно от сайта и основного бота: его падение никого не роняет.
+[Unit]
+Description=VC platform ops telegram bot (run_ops_bot)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/vc_platform
+Environment=PYTHONUNBUFFERED=1 PYTHONUTF8=1
+ExecStart=/opt/vc_platform/.venv/bin/python manage.py run_ops_bot
+Restart=always
+RestartSec=15
+KillMode=mixed
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

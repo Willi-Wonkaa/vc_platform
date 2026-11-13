@@ -103,3 +103,20 @@ class ActivityTrackingMiddleware:
             return
         from data_base import data_controller as dc
         dc.set_page_view_load_ms(page_view_id, int(elapsed_seconds * 1000))
+
+
+class OpsMonitorMiddleware:
+    """Технический бот (2026-11-13): каждое действие на сайте → `interaction_log`
+    (страница / форма без значений полей), ответ дольше 3 с → событие «ошибка» со всем,
+    что известно о запросе и человеке (IP, браузер, сессия, время…). Сбой учёта не
+    влияет на ответ. Ставится после AuthenticationMiddleware."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        started = time.monotonic()
+        response = self.get_response(request)
+        from blog.services import ops_events
+        ops_events.track_web_request(request, response, int((time.monotonic() - started) * 1000))
+        return response

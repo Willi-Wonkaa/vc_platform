@@ -14,8 +14,10 @@ from blog.logging_utils import get_bot_logger
 logger = get_bot_logger(__name__)
 
 
-def create_bot() -> Bot:
-    if not settings.TG_BOT_TOKEN:
+def create_bot(token=None) -> Bot:
+    """Бот с обходом блокировки Telegram. token — для технического бота (ops_bot)."""
+    token = token or settings.TG_BOT_TOKEN
+    if not token:
         raise RuntimeError('TG_BOT_TOKEN не задан в .env')
     # Хостер блокирует api.telegram.org, поэтому на проде бот ходит в обход:
     #   TG_API_URL — прокси на Cloudflare Worker (deploy/linux/telegram-worker.js), основной путь;
@@ -36,7 +38,7 @@ def create_bot() -> Bot:
     if session is not None:
         session._connector_init['force_close'] = True
     return Bot(
-        token=settings.TG_BOT_TOKEN,
+        token=token,
         session=session,
         default=DefaultBotProperties(parse_mode=ParseMode.HTML),
     )

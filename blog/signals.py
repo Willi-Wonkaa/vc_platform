@@ -44,3 +44,18 @@ def _race_saved(sender, instance, created, **kwargs):
 @receiver(post_delete, sender=EventGroup)
 def _race_deleted(sender, instance, **kwargs):
     ach.remove_dynamic_achievement(f'race_{instance.id}')
+
+
+# Технический бот: каждый вход на сайт (пароль, Telegram, Mini App) → событие «вход».
+from django.contrib.auth.signals import user_logged_in  # noqa: E402
+
+
+@receiver(user_logged_in)
+def _ops_login(sender, request, user, **kwargs):
+    from blog.services import ops_events
+    session = getattr(request, 'session', None) if request is not None else None
+    backend = ((session.get('_auth_user_backend') if session is not None else '') or getattr(user, 'backend', '') or '').rsplit('.', 1)[-1]
+    method = {'WebLoginBackend': 'логин/пароль', 'TelegramWebAppBackend': 'Telegram'}.get(backend, backend)
+    if request is not None and getattr(request, 'session', None) is not None and request.session.get('is_webapp_session'):
+        method = 'Mini App'
+    ops_events.login(user, request, method)

@@ -211,6 +211,7 @@ urlpatterns = [
     path('analytics/', views.analytics_dashboard, name='analytics_dashboard'),
     path('analytics/ping/', views.analytics_ping, name='analytics_ping'),
     path('analytics/leave/', views.analytics_leave, name='analytics_leave'),
+    path('analytics/perf/', views.analytics_perf, name='analytics_perf'),
     path('analytics/click/', views.analytics_click, name='analytics_click'),
     path('analytics/data/online/', views.analytics_online_data, name='analytics_online_data'),
     path('analytics/data/clicks/', views.analytics_clicks_data, name='analytics_clicks_data'),

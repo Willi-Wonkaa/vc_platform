@@ -2096,3 +2096,69 @@ class AccountArchive(models.Model):
         ordering = ['-deleted_at']
         verbose_name = 'Удалённый аккаунт (архив)'
         verbose_name_plural = 'Удалённые аккаунты (архив)'
+
+
+# --- Технический бот (ops_bot, 2026-11-13) ---------------------------------------
+# Отдельный Telegram-бот для разработчиков: деплой, регистрации, входы, ошибки и
+# медленные ответы, поток действий пользователей, нагрузка. Пишут в эти таблицы сайт и
+# основной бот (дёшево — одна вставка), рассылает отдельный процесс `run_ops_bot`.
+
+OPS_TOPICS = (
+    ('deploy', 'Деплой'),
+    ('registration', 'Регистрации'),
+    ('login', 'Входы на сайт'),
+    ('error', 'Ошибки и медленные ответы'),
+    ('activity', 'Действия пользователей (поток)'),
+)
+
+
+class OpsSubscriber(models.Model):
+    """Кто получает сообщения технического бота. Пока доступ у любого, кто написал
+    боту (OPS_BOT_OPEN); потом — только `allowed` (вайт-лист)."""
+    telegram_id = models.CharField(max_length=64, unique=True)
+    username = models.CharField(max_length=100, blank=True)
+    full_name = models.CharField(max_length=200, blank=True)
+    allowed = models.BooleanField(default=True)
+    topics = models.JSONField(default=dict, blank=True)  # {тема: bool}; нет ключа — включена
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_seen_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'ops_subscribers'
+
+    def wants(self, topic):
+        return self.allowed and self.topics.get(topic, True)
+
+
+class OpsEvent(models.Model):
+    """Очередь событий для технического бота (outbox): sent_at — разослано."""
+    KIND_CHOICES = OPS_TOPICS
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES, db_index=True)
+    text = models.TextField()
+    payload = models.JSONField(default=dict, blank=True)  # всё, что известно, — для разбора
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    sent_at = models.DateTimeField(null=True, blank=True, db_index=True)
+
+    class Meta:
+        db_table = 'ops_events'
+        ordering = ['pk']
+
+
+class InteractionLog(models.Model):
+    """Каждое действие человека: в боте — текст сообщения / нажатая кнопка, на сайте —
+    открытая страница / отправленная форма (без значений полей). История пользователя и
+    поток «в реальном времени» технического бота."""
+    SOURCE_CHOICES = [('bot', 'Бот'), ('web', 'Платформа')]
+    source = models.CharField(max_length=5, choices=SOURCE_CHOICES)
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='interactions')
+    telegram_id = models.CharField(max_length=64, blank=True)
+    username = models.CharField(max_length=100, blank=True)
+    action = models.CharField(max_length=500)
+    detail = models.JSONField(default=dict, blank=True)
+    duration_ms = models.PositiveIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        db_table = 'interaction_log'
+        indexes = [models.Index(fields=['user', 'source', 'created_at']),
+                   models.Index(fields=['source', 'created_at'])]

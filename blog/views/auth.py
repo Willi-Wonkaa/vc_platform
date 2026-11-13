@@ -90,6 +90,8 @@ def register_view(request):
         user.web_credentials_set_at = timezone.now()
         user.save()
         record_pd_consent(user, 'web_register')
+        from blog.services import ops_events
+        ops_events.registration(user, 'web', request)
         logger.info('Веб-регистрация: создан user=%s login=%s matched_existing=%s', user.id, user.login, existing.id if existing else None)
 
         auth_login(request, user, backend='blog.auth_backends.WebLoginBackend')

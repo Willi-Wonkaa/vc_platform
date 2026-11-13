@@ -2,6 +2,8 @@
 (см. tg_bot/bot.py create_dispatcher). Пишет BotSessionPing (онлайн-график) на каждый
 апдейт и ButtonClickEvent(source='bot') на callback-кнопки и команды.
 """
+import time
+
 from aiogram import BaseMiddleware
 from asgiref.sync import sync_to_async
 from django.db import close_old_connections
@@ -47,8 +49,39 @@ def _normalize_action_key(event):
     return f'menu:{text}'
 
 
+def _button_label(event):
+    """Подпись inline-кнопки, которую нажали (по callback_data в клавиатуре сообщения)."""
+    markup = getattr(getattr(event, 'message', None), 'reply_markup', None)
+    for row in getattr(markup, 'inline_keyboard', None) or []:
+        for button in row:
+            if getattr(button, 'callback_data', None) == event.data:
+                return button.text
+    return ''
+
+
+def _record_interaction(event, duration_ms):
+    """Технический бот: действие в журнал (что написал / какую кнопку нажал, за сколько ответили)."""
+    close_old_connections()
+    from blog.services import ops_events
+    sender = event.from_user
+    callback = getattr(event, 'data', None)
+    if callback is not None:
+        kind, text, button = 'callback', callback, _button_label(event)
+    else:
+        kind, button = 'message', ''
+        text = getattr(event, 'text', None) or getattr(event, 'caption', None) or ''
+        if not text:
+            content = getattr(event, 'content_type', '') or 'сообщение'
+            text = f'[{content}]'
+    chat = getattr(getattr(event, 'message', None), 'chat', None) or getattr(event, 'chat', None)
+    ops_events.track_bot_update(
+        user=dc.get_user_by_telegram_id(sender.id), telegram_id=sender.id, username=sender.username or '',
+        kind=kind, text=text[:450], button=button, duration_ms=duration_ms, chat_id=getattr(chat, 'id', None))
+
+
 class ActivityMiddleware(BaseMiddleware):
     async def __call__(self, handler, event, data):
+        telegram_id = None
         try:
             telegram_id = event.from_user.id if event.from_user else None
             action_key = _normalize_action_key(event)
@@ -56,4 +89,12 @@ class ActivityMiddleware(BaseMiddleware):
                 await sync_to_async(_record_activity)(telegram_id, action_key)
         except Exception:
             logger.exception('Сбой ActivityMiddleware (аналитика бота)')
-        return await handler(event, data)
+        started = time.monotonic()
+        try:
+            return await handler(event, data)
+        finally:
+            if telegram_id is not None:
+                try:
+                    await sync_to_async(_record_interaction)(event, int((time.monotonic() - started) * 1000))
+                except Exception:
+                    logger.exception('Сбой журнала действий бота')

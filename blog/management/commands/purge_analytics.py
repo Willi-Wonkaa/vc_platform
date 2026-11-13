@@ -9,7 +9,7 @@
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from blog.models import BotSessionPing, ButtonClickEvent, WebPageView, WebSession
+from blog.models import BotSessionPing, ButtonClickEvent, InteractionLog, OpsEvent, WebPageView, WebSession
 
 
 class Command(BaseCommand):
@@ -25,8 +25,12 @@ class Command(BaseCommand):
         pings, _ = BotSessionPing.objects.filter(created_at__lt=cutoff).delete()
         page_views, _ = WebPageView.objects.filter(entered_at__lt=cutoff).delete()
         sessions, _ = WebSession.objects.filter(last_seen_at__lt=cutoff).delete()
+        # Журнал действий и разосланные события технического бота (2026-11-13).
+        interactions, _ = InteractionLog.objects.filter(created_at__lt=cutoff).delete()
+        ops, _ = OpsEvent.objects.filter(created_at__lt=cutoff, sent_at__isnull=False).delete()
 
         self.stdout.write(self.style.SUCCESS(
-            f'Удалено: клики={clicks}, пинги бота={pings}, просмотры страниц={page_views}, веб-сессии={sessions} '
+            f'Удалено: клики={clicks}, пинги бота={pings}, просмотры страниц={page_views}, веб-сессии={sessions}, '
+            f'действия={interactions}, события техбота={ops} '
             f'(старше {options["days"]} дней).'
         ))

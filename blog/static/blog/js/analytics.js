@@ -67,4 +67,22 @@
         var label = (el.getAttribute('data-track-label') || el.textContent || '').trim().slice(0, 200);
         post('/analytics/click/', { action_key: actionKey.slice(0, 150), label: label });
     }, true);
+    // Технический бот: страница грузилась у человека дольше 3 с (сеть + рендер) —
+    // отправляем тайминги навигации (blog/services/ops_events.client_slow_load).
+    window.addEventListener('load', function () {
+        setTimeout(function () {
+            try {
+                var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+                if (!nav || nav.duration < 3000) return;
+                post('/analytics/perf/', {
+                    load_ms: Math.round(nav.duration), page: location.pathname + location.search,
+                    ttfb_ms: Math.round(nav.responseStart - nav.requestStart),
+                    dom_ms: Math.round(nav.domContentLoadedEventEnd - nav.startTime),
+                    transfer: nav.transferSize || 0, type: nav.type || '',
+                    connection: (navigator.connection && navigator.connection.effectiveType) || '',
+                    screen: screen.width + 'x' + screen.height,
+                });
+            } catch (e) { /* аналитика не мешает странице */ }
+        }, 0);
+    });
 })();

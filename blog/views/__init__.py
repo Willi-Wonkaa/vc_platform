@@ -86,7 +86,7 @@ from .letters import (  # noqa: F401
     letter_font_upload, letter_font_delete, letter_font_file,
 )
 from .analytics import (  # noqa: F401
-    analytics_ping, analytics_leave, analytics_click, analytics_dashboard,
+    analytics_ping, analytics_perf, analytics_leave, analytics_click, analytics_dashboard,
     analytics_online_data, analytics_clicks_data, analytics_load_data, analytics_duration_data,
     analytics_top_pages_data, analytics_top_bot_commands_data, analytics_downtimes_data, analytics_downtime_add,
     analytics_downtime_delete, analytics_log_download, analytics_log_tail,

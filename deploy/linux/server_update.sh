@@ -24,6 +24,12 @@ cd "$PROJECT_DIR"
 retry git fetch origin "$BRANCH"
 git reset --hard "origin/$BRANCH"
 
+# Технический бот: сообщить о неудачном деплое (если код ещё способен это сделать).
+ops_fail() {
+  [ -x .venv/bin/python ] && .venv/bin/python manage.py ops_notify deploy fail "$(git rev-parse --short HEAD 2>/dev/null)" "строка $1 server_update.sh" >/dev/null 2>&1 || true
+}
+trap 'ops_fail $LINENO' ERR
+
 if [ ! -f .env ]; then
   echo "Нет $PROJECT_DIR/.env — создайте по образцу .env.example (DEBUG=False)." >&2
   exit 1
@@ -38,7 +44,7 @@ fi
 .venv/bin/python manage.py collectstatic --noinput -v 0
 .venv/bin/python manage.py check --deploy --fail-level ERROR
 
-install -m 644 deploy/linux/vc-platform.service deploy/linux/vc-bot.service /etc/systemd/system/
+install -m 644 deploy/linux/vc-platform.service deploy/linux/vc-bot.service deploy/linux/vc-ops-bot.service /etc/systemd/system/
 # Конфиг nginx кладём только при первой установке: certbot --nginx дописывает в него HTTPS.
 [ -f /etc/nginx/sites-available/vc-platform ] || install -m 644 deploy/linux/nginx-vc-platform.conf /etc/nginx/sites-available/vc-platform
 ln -sf /etc/nginx/sites-available/vc-platform /etc/nginx/sites-enabled/vc-platform
@@ -46,14 +52,23 @@ rm -f /etc/nginx/sites-enabled/default
 systemctl daemon-reload
 systemctl enable -q vc-platform vc-bot nginx
 systemctl restart vc-platform vc-bot
+# Технический бот — только если задан его токен.
+if grep -q '^OPS_BOT_TOKEN=.\+' .env; then
+  systemctl enable -q vc-ops-bot && systemctl restart vc-ops-bot
+else
+  systemctl disable -q --now vc-ops-bot 2>/dev/null || true
+fi
 nginx -t -q && systemctl reload nginx
 
 for i in $(seq 1 30); do
   if curl -fs -o /dev/null -H 'Host: localhost' http://127.0.0.1:8000/healthz/; then
-    echo "Деплой $(git rev-parse --short HEAD) успешен"; exit 0
+    echo "Деплой $(git rev-parse --short HEAD) успешен"
+    .venv/bin/python manage.py ops_notify deploy ok "$(git rev-parse --short HEAD)" "$(git log -1 --pretty=%s)" || true
+    exit 0
   fi
   sleep 2
 done
 echo "Сайт не ответил на /healthz/" >&2
+.venv/bin/python manage.py ops_notify deploy fail "$(git rev-parse --short HEAD)" "сайт не ответил на /healthz/" || true
 journalctl -u vc-platform -n 50 --no-pager >&2
 exit 1

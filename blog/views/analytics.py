@@ -23,6 +23,17 @@ def analytics_ping(request):
     return JsonResponse({'ok': True})
 
 @require_POST
+def analytics_perf(request):
+    """Браузер: страница грузилась дольше 3 с — событие технического боту."""
+    from blog.services import ops_events
+    raw = request.POST.get('load_ms', '')
+    if raw.isdigit() and int(raw) >= ops_events.SLOW_MS:
+        details = {key: request.POST.get(key, '')[:50] for key in ('ttfb_ms', 'dom_ms', 'transfer', 'type', 'connection', 'screen')}
+        ops_events.client_slow_load(request, int(raw), request.POST.get('page', ''), details)
+    return JsonResponse({'ok': True})
+
+
+@require_POST
 def analytics_leave(request):
     """Финальная длительность просмотра при уходе со страницы (sendBeacon)."""
     session_key = request.session.session_key

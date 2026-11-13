@@ -291,3 +291,15 @@ __all__ = [
     'set_page_view_duration', 'set_page_view_load_ms', 'create_button_click',
     'create_bot_session_ping', 'downtimes_since', 'create_downtime', 'delete_downtime',
 ]
+
+# Технический бот (ops_bot, 2026-11-13).
+from .ops import (  # noqa: F401,E402
+    ops_subscribers_qs, get_ops_subscriber, save_ops_subscriber, set_ops_topic, create_ops_event,
+    pending_ops_events, mark_ops_events_sent, ops_events_qs, create_interaction, interactions_after,
+    last_interaction_id, user_interactions, load_stats, find_users, get_user,
+)
+__all__ += [
+    'ops_subscribers_qs', 'get_ops_subscriber', 'save_ops_subscriber', 'set_ops_topic', 'create_ops_event',
+    'pending_ops_events', 'mark_ops_events_sent', 'ops_events_qs', 'create_interaction', 'interactions_after',
+    'last_interaction_id', 'user_interactions', 'load_stats', 'find_users', 'get_user',
+]

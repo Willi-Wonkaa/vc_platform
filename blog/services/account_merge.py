@@ -164,7 +164,11 @@ def get_or_create_telegram_user(telegram_id, telegram_username=None, first_name=
     """Единая точка входа из Telegram: сначала свести аккаунты по username, затем
     обычное «первое касание» (создать гостя, если никого нет)."""
     resolve_telegram_login(telegram_id, telegram_username)
-    return dc.get_or_create_user_by_telegram_id(telegram_id, telegram_username, first_name=first_name, last_name=last_name)
+    user, created = dc.get_or_create_user_by_telegram_id(telegram_id, telegram_username, first_name=first_name, last_name=last_name)
+    if created:
+        from blog.services import ops_events
+        ops_events.registration(user, 'bot')
+    return user, created
 
 
 # --- Ручное объединение аккаунтов тех. админом (2026-11-13) ----------------------------

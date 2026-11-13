@@ -54,6 +54,12 @@ TG_API_URL = env('TG_API_URL', default='')
 # Username бота без ведущего @ — нужен для Telegram Login Widget и deep-link
 # «войти через бота» (t.me/<username>?start=weblogin) на странице входа.
 TG_BOT_USERNAME = env('TG_BOT_USERNAME', default='')
+# Технический бот (deploy/ошибки/входы/поток действий/нагрузка) — отдельный процесс
+# `manage.py run_ops_bot`. OPS_BOT_OPEN=True — доступ у любого, кто написал боту (пока);
+# False — только вайт-лист OPS_BOT_WHITELIST (telegram_id через запятую) и уже допущенные.
+OPS_BOT_TOKEN = env('OPS_BOT_TOKEN', default='')
+OPS_BOT_OPEN = env.bool('OPS_BOT_OPEN', default=True)
+OPS_BOT_WHITELIST = set(env.list('OPS_BOT_WHITELIST', default=[]))
 # Публичный HTTPS-адрес сайта — нужен для кнопки запуска Mini App из бота
 # (Telegram требует HTTPS; для локальной разработки — туннель вроде ngrok/cloudflared).
 WEBAPP_URL = env('WEBAPP_URL', default='')
@@ -93,6 +99,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'blog.middleware.TelegramWebAppFrameMiddleware',
     'blog.middleware.ActivityTrackingMiddleware',
+    'blog.middleware.OpsMonitorMiddleware',
 ]
 
 ROOT_URLCONF = 'myproject.urls'
@@ -278,17 +285,19 @@ LOGGING = {
         'web_file': _rotating_handler('web.log'),
         'bot_file': _rotating_handler('bot.log'),
         'db_file': _rotating_handler('db.log'),
+        # Ошибки → технический бот (blog/services/ops_events.py).
+        'ops': {'class': 'blog.ops_logging.OpsAlertHandler', 'level': 'ERROR', 'formatter': 'verbose'},
     },
     'loggers': {
         # Веб-приложение (наш код) — vc.web.*
         'vc.web': {
-            'handlers': ['web_file'],
+            'handlers': ['web_file', 'ops'],
             'level': LOG_LEVEL,
             'propagate': False,
         },
         # Telegram-бот — vc.bot.*
         'vc.bot': {
-            'handlers': ['bot_file'],
+            'handlers': ['bot_file', 'ops'],
             'level': LOG_LEVEL,
             'propagate': False,
         },
@@ -305,7 +314,7 @@ LOGGING = {
             'propagate': False,
         },
         'django.request': {
-            'handlers': ['web_file'],
+            'handlers': ['web_file', 'ops'],
             'level': 'WARNING',
             'propagate': False,
         },

@@ -1,0 +1,118 @@
+"""Доступ к данным технического бота: подписчики, очередь событий, журнал действий.
+
+Это техническая телеметрия (как analytics.py): вставки частые и дешёвые, поэтому
+в vc.db не логируются построчно — только изменения подписчиков."""
+from datetime import timedelta
+
+from django.db.models import Count, Q
+from django.utils import timezone
+
+from blog.models import InteractionLog, OpsEvent, OpsSubscriber, User
+from ._base import logger
+
+
+# --- подписчики ---------------------------------------------------------------------
+
+def ops_subscribers_qs():
+    return OpsSubscriber.objects.all()
+
+
+def get_ops_subscriber(telegram_id):
+    return OpsSubscriber.objects.filter(telegram_id=str(telegram_id)).first()
+
+
+def save_ops_subscriber(telegram_id, *, username='', full_name='', allowed=True):
+    obj, created = OpsSubscriber.objects.get_or_create(
+        telegram_id=str(telegram_id), defaults={'username': username[:100], 'full_name': full_name[:200], 'allowed': allowed})
+    obj.username, obj.full_name, obj.last_seen_at = username[:100], full_name[:200], timezone.now()
+    obj.save(update_fields=['username', 'full_name', 'last_seen_at'])
+    if created:
+        logger.info('INSERT ops_subscribers: tg=%s allowed=%s', telegram_id, allowed)
+    return obj, created
+
+
+def set_ops_topic(subscriber, topic, enabled):
+    subscriber.topics = {**subscriber.topics, topic: bool(enabled)}
+    subscriber.save(update_fields=['topics'])
+    logger.info('UPDATE ops_subscribers topics: tg=%s %s=%s', subscriber.telegram_id, topic, enabled)
+    return subscriber
+
+
+# --- события ------------------------------------------------------------------------
+
+def create_ops_event(kind, text, payload=None):
+    return OpsEvent.objects.create(kind=kind, text=text[:4000], payload=payload or {})
+
+
+def pending_ops_events(limit=50):
+    return list(OpsEvent.objects.filter(sent_at__isnull=True).order_by('pk')[:limit])
+
+
+def mark_ops_events_sent(ids):
+    OpsEvent.objects.filter(pk__in=list(ids)).update(sent_at=timezone.now())
+
+
+def ops_events_qs():
+    return OpsEvent.objects.all()
+
+
+# --- журнал действий ----------------------------------------------------------------
+
+def create_interaction(source, *, user=None, telegram_id='', username='', action='', detail=None, duration_ms=None):
+    return InteractionLog.objects.create(
+        source=source, user=user, telegram_id=str(telegram_id or '')[:64], username=(username or '')[:100],
+        action=(action or '')[:500], detail=detail or {}, duration_ms=duration_ms)
+
+
+def interactions_after(last_id, limit=200):
+    return list(InteractionLog.objects.filter(pk__gt=last_id).select_related('user').order_by('pk')[:limit])
+
+
+def last_interaction_id():
+    return InteractionLog.objects.order_by('-pk').values_list('pk', flat=True).first() or 0
+
+
+def user_interactions(user, source, limit=None):
+    qs = InteractionLog.objects.filter(user=user, source=source).order_by('-pk')
+    return list(qs[:limit] if limit else qs)
+
+
+def load_stats(minutes):
+    """Нагрузка за последние `minutes` минут."""
+    since = timezone.now() - timedelta(minutes=minutes)
+    logs = InteractionLog.objects.filter(created_at__gte=since)
+    bot = logs.filter(source='bot').aggregate(
+        n=Count('pk'), users=Count('telegram_id', distinct=True))
+    web = logs.filter(source='web').aggregate(
+        n=Count('pk'), users=Count('user', distinct=True),
+        guests=Count('detail__ip', distinct=True, filter=Q(user__isnull=True)))
+    slow_web = logs.filter(source='web', duration_ms__gte=3000).count()
+    slow_bot = logs.filter(source='bot', duration_ms__gte=3000).count()
+    events = dict(OpsEvent.objects.filter(created_at__gte=since).values_list('kind').annotate(n=Count('pk')))
+    return {'bot': bot, 'web': web, 'slow_web': slow_web, 'slow_bot': slow_bot, 'events': events}
+
+
+def find_users(query, limit=10):
+    """Пользователь по @нику, telegram_id, телефону, логину, id или ФИО."""
+    query = (query or '').strip()
+    if not query:
+        return []
+    nick = query.lstrip('@')
+    found = User.objects.filter(Q(telegram_username__iexact=nick) | Q(telegram_id=query) | Q(login__iexact=query))
+    if query.isdigit():
+        found = found | User.objects.filter(pk=int(query))
+    digits = ''.join(ch for ch in query if ch.isdigit())
+    if len(digits) >= 10:
+        found = found | User.objects.filter(phone__endswith=digits[-10:])
+    result = list(found.distinct()[:limit])
+    if not result:
+        parts = query.split()
+        q = Q()
+        for part in parts:
+            q &= Q(first_name__icontains=part) | Q(last_name__icontains=part)
+        result = list(User.objects.filter(q)[:limit]) if parts else []
+    return result
+
+
+def get_user(pk):
+    return User.objects.filter(pk=pk).first()
