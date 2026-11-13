@@ -69,7 +69,7 @@ from .auth_tokens import (  # noqa: F401
     create_pending_credentials, get_pending_credentials, use_pending_credentials, find_web_login_users,
 )
 from .reminders import (  # noqa: F401
-    approved_shift_decisions_starting_between, shift_reminder_kinds,
+    approved_shift_decisions_starting_between, shift_reminder_kinds, team_lead_shifts_starting_between,
     create_shift_reminder, create_user_consent,
 )
 from .bot_queue import (  # noqa: F401
@@ -158,6 +158,8 @@ from .reference import (  # noqa: F401
     create_incident, resolve_incident_by_id,
     create_user_comment, get_user_comments,
     create_feedback, get_feedbacks, has_feedback, update_feedback_comment,
+    get_own_feedback, set_feedback_comment_request, open_comment_feedback, save_feedback_comment,
+    feedback_requested_for_event,
     create_season, get_seasons,
     get_const, get_all_consts, get_or_create_pgas_template,
 )
@@ -249,6 +251,8 @@ __all__ = [
     'create_incident', 'resolve_incident_by_id',
     'create_user_comment', 'get_user_comments',
     'create_feedback', 'get_feedbacks', 'has_feedback', 'update_feedback_comment',
+    'get_own_feedback', 'set_feedback_comment_request', 'open_comment_feedback', 'save_feedback_comment',
+    'feedback_requested_for_event',
     'create_requirement', 'get_requirements',
     'add_requirement_to_event', 'get_event_requirements_map',
     'create_user_exception', 'get_user_exceptions', 'user_has_requirement_exception',
@@ -287,7 +291,7 @@ __all__ = [
     'publish_events', 'open_shifts_recruitment',
     'archived_event_groups_qs', 'get_archived_event_group', 'set_event_group_archived',
     'archived_group_participant_ids', 'delete_event_group_completely',
-    'approved_shift_decisions_starting_between', 'shift_reminder_kinds',
+    'approved_shift_decisions_starting_between', 'shift_reminder_kinds', 'team_lead_shifts_starting_between',
     'create_shift_reminder', 'create_user_consent',
     'create_outbox', 'fetch_pending_outbox', 'mark_outbox_sent', 'get_outbox', 'save_outbox',
     'create_button_removal', 'fetch_due_button_removals', 'delete_button_removal',

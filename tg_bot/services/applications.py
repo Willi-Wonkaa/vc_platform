@@ -203,6 +203,41 @@ def submit_feedback(user_id: int, event_id: int, rating: int, comment: str = Non
     feedback = dc.create_feedback(author=user, event=event, rating=rating, comment=comment)
     return feedback, None
 
+COMMENT_WAIT_DAYS = 3
+
+
+def request_feedback_comment(user_id: int, feedback_id: int = None) -> bool:
+    """«Добавить комментарий» под оценкой: бот ждёт текст к ЭТОЙ оценке. Ожидание — в БД
+    (переживает перезапуск бота и ночь). Без id — последняя оценка (старые кнопки)."""
+    close_old_connections()
+    feedback = dc.get_own_feedback(user_id, feedback_id)
+    if feedback is None:
+        return False
+    dc.set_feedback_comment_request(feedback, True)
+    return True
+
+
+def cancel_feedback_comment(user_id: int, feedback_id: int = None):
+    close_old_connections()
+    feedback = dc.get_own_feedback(user_id, feedback_id)
+    if feedback is not None:
+        dc.set_feedback_comment_request(feedback, False)
+
+
+def save_pending_feedback_comment(user_id: int, text: str):
+    """Текст человека — комментарий, если бот его ждёт (не дольше COMMENT_WAIT_DAYS дней).
+    Команды комментарием не считаются. Возвращает оценку или None."""
+    close_old_connections()
+    text = (text or '').strip()
+    if not text or text.startswith('/'):
+        return None
+    since = timezone.now() - timedelta(days=COMMENT_WAIT_DAYS)
+    feedback = dc.open_comment_feedback(user_id, since)
+    if feedback is None:
+        return None
+    return dc.save_feedback_comment(feedback, text[:4000])
+
+
 def event_pending_applications(user_id: int, event_id: int):
     """Заявки на рассмотрении по конкретному меро — с проверкой контекстных прав."""
     close_old_connections()

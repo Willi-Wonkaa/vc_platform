@@ -5,7 +5,7 @@
 самое свежее из наступивших, без пачки устаревших."""
 from datetime import datetime, timedelta
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from blog.models import BotOutbox, ShiftReminder
@@ -127,3 +127,64 @@ class ReminderTimeAndPlaceTests(TestCase):
         self.event.save()
         [text] = self.texts(msk(2030, 5, 9, 20, 0))
         self.assertIn('Лужники, Южный вход', text)
+
+
+@override_settings(WEBAPP_URL='https://vc.example.ru')
+class TeamLeadScannerLinkTests(TestCase):
+    """2026-11-13: за 30 минут до смены тим-лидеру функции — не его QR, а ссылка сразу на
+    сканер QR: вход без пароля, многоразовая, живёт час, с предупреждением не передавать."""
+
+    def setUp(self):
+        self.event = f.make_event(title='Забег Весна')
+        start = msk(2030, 5, 10, 9, 0)
+        self.shift = f.make_shift(self.event, day=start.date(), start_time=start, end_time=start + timedelta(hours=4))
+        self.leader = f.make_team_leader(telegram_id='555010')
+        f.assign_team_leader(self.event, self.leader)
+        self.volunteer = f.make_user(telegram_id='555011')
+        f.make_application(self.event, user=self.volunteer, status='approved', shifts=[self.shift])
+
+    def texts(self, chat_id, *moments):
+        for moment in moments:
+            shift_reminders.enqueue_due_shift_reminders(now=moment)
+        return list(BotOutbox.objects.filter(chat_id=chat_id).values_list('text', flat=True))
+
+    def scanner_url(self, text):
+        import re
+        match = re.search(r'href="https://vc\.example\.ru(/auth/tg/[0-9a-f-]+/\?next=[^"]+)"', text)
+        self.assertIsNotNone(match, text)
+        return match.group(1).replace('&amp;', '&')
+
+    def test_leader_gets_scanner_link_instead_of_own_qr(self):
+        [text] = self.texts('555010', msk(2030, 5, 10, 8, 30))
+        self.assertNotIn('/get_qr', text)
+        self.assertIn('нельзя передавать', text)
+        self.assertIn('/management/scanner/', self.scanner_url(text))
+        [volunteer_text] = self.texts('555011')
+        self.assertIn('/get_qr', volunteer_text)
+
+    def test_leader_already_on_the_shift_gets_link_once(self):
+        f.make_application(self.event, user=self.leader, status='approved', shifts=[self.shift])
+        texts = self.texts('555010', msk(2030, 5, 10, 8, 30), msk(2030, 5, 10, 8, 31))
+        self.assertEqual(len(texts), 1)
+        self.scanner_url(texts[0])
+
+    def test_link_works_many_times_for_an_hour(self):
+        url = self.scanner_url(self.texts('555010', msk(2030, 5, 10, 8, 30))[0])
+        from blog.models import TelegramAuthToken
+        TelegramAuthToken.objects.update(expires_at=timezone.now() + timedelta(minutes=50))
+        for _ in range(2):
+            self.client.logout()
+            response = self.client.get(url)
+            self.assertRedirects(response, '/management/scanner/', fetch_redirect_response=False)
+            self.assertEqual(int(self.client.session['_auth_user_id']), self.leader.pk)
+        TelegramAuthToken.objects.update(expires_at=timezone.now() - timedelta(minutes=1))
+        self.client.logout()
+        self.client.get(url)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_link_lives_one_hour(self):
+        from blog.models import TelegramAuthToken
+        self.texts('555010', msk(2030, 5, 10, 8, 30))
+        token = TelegramAuthToken.objects.get(user=self.leader)
+        self.assertTrue(token.reusable)
+        self.assertAlmostEqual((token.expires_at - token.created_at).total_seconds(), 3600, delta=5)

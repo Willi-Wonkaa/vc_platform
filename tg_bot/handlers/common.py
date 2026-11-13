@@ -427,6 +427,12 @@ async def fallback_message(message: Message, state: FSMContext):
     user, _ = await sync_to_async(services.get_or_create_user)(
         message.from_user.id, message.from_user.username
     )
+    # Бот ждёт комментарий к оценке мероприятия («Добавить комментарий») — ожидание в БД,
+    # поэтому работает и утром, и после перезапуска бота. Команды и кнопки меню сюда не
+    # доходят (их ловят свои хендлеры раньше).
+    if await sync_to_async(services.save_pending_feedback_comment)(user.id, message.text or ''):
+        await message.answer(render('volunteer/feedback_thanks'))
+        return
     if await sync_to_async(services.is_guest)(user):
         await message.answer(render('common/unknown_command'), reply_markup=kb.guest_menu())
         return

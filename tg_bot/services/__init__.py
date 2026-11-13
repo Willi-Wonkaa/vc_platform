@@ -22,6 +22,7 @@ from .events import (  # noqa: F401
 from .applications import (  # noqa: F401
     apply_to_event, my_active_applications, my_shift_choices, get_own_application, application_cancel_eligibility,
     cancel_own_application, own_application_shift_choices, edit_own_application, submit_feedback, event_pending_applications,
+    request_feedback_comment, cancel_feedback_comment, save_pending_feedback_comment,
     process_application_decision, process_application_shift_decision, application_shifts_for_decision, process_all_applications,
     event_ready_for_attendance, mark_all_attended, attendance_web_link, all_applications,
     notify_manager_processed_application,
@@ -34,7 +35,7 @@ from .comments import (  # noqa: F401
     add_user_comment,
 )
 from .feedback_queue import (  # noqa: F401
-    pending_feedback_requests, mark_feedback_requested,
+    pending_feedback_requests, mark_feedback_requested, due_feedback_requests,
 )
 from .outbox import (  # noqa: F401
     BUTTON_TTL_SECONDS, schedule_button_removal, fetch_due_button_removals, delete_button_removal,

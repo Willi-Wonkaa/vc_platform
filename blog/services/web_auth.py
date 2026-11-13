@@ -28,6 +28,12 @@ def issue_auth_token(user: User) -> TelegramAuthToken:
     return dc.create_auth_token(user, expires_at=timezone.now() + AUTH_TOKEN_TTL)
 
 
+def issue_reusable_auth_token(user: User, ttl: datetime.timedelta) -> TelegramAuthToken:
+    """Многоразовая ссылка входа на `ttl` (тим-лидеру — сканер QR перед сменой).
+    Одноразовые ссылки пользователя не трогает."""
+    return dc.create_auth_token(user, expires_at=timezone.now() + ttl, reusable=True)
+
+
 def consume_auth_token(token: str):
     """Возвращает пользователя по валидному одноразовому токену и помечает токен
     использованным, либо None, если токен неизвестен/просрочен/уже использован."""
@@ -35,6 +41,9 @@ def consume_auth_token(token: str):
     if obj is None or not obj.is_valid():
         logger.warning('Попытка входа по недействительной/просроченной ссылке из бота.')
         return None
+    if obj.reusable:
+        logger.info('Вход по многоразовой ссылке из бота: user=%s', obj.user_id)
+        return obj.user
     obj.used_at = timezone.now()
     obj.save(update_fields=['used_at'])
     logger.info('Вход по одноразовой ссылке из бота: user=%s', obj.user_id)

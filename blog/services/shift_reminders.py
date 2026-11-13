@@ -64,16 +64,39 @@ def _time(shift) -> str:
     return f'{start:%H:%M}–{end:%H:%M}' if end > start else f'начало в {start:%H:%M}'
 
 
-def reminder_text(kind: str, shift, cfg) -> str:
+def reminder_text(kind: str, shift, cfg, lead=None) -> str:
     """Тексты — tg_bot/templates_text/notify/reminder_*.txt. В каждом — время смены и
-    место со ссылкой, чтобы никто не перепутал точку."""
+    место со ссылкой, чтобы никто не перепутал точку. `lead` — тим-лидер функции: за
+    30 минут ему вместо своего QR — ссылка на сканер."""
     event = shift.event
     common = {'title': event.title, 'time': _time(shift), 'place': _place(shift)}
     if kind == 'evening':
         return render('notify/reminder_evening', date=shift.day.strftime('%d.%m'), **common)
     if kind == 'morning':
         return render('notify/reminder_morning', hours=_settings_hours(cfg['morning_hours']), **common)
+    if lead is not None:
+        url = scanner_link(lead)
+        if url:
+            return render('notify/reminder_scanner', minutes=int(cfg['qr_minutes']), url=url, **common)
     return render('notify/reminder_qr', minutes=int(cfg['qr_minutes']), **common)
+
+
+SCANNER_LINK_TTL = timedelta(hours=1)
+
+
+def scanner_link(user) -> str:
+    """Тим-лидеру перед сменой: вход без пароля сразу в сканер QR. Многоразовая, живёт час
+    (2026-11-13). Без HTTPS-адреса сайта ссылку не построить — тогда обычное напоминание."""
+    from html import escape
+    from urllib.parse import quote
+    from django.conf import settings
+    from django.urls import reverse
+    from blog.services.web_auth import issue_reusable_auth_token
+    base = (settings.WEBAPP_URL or '').rstrip('/')
+    if not base.startswith('https://'):
+        return ''
+    token = issue_reusable_auth_token(user, SCANNER_LINK_TTL)
+    return escape(f"{base}/auth/tg/{token.token}/?next={quote(reverse('qr_scanner'))}", quote=True)
 
 
 def _settings_hours(value: float) -> str:
@@ -93,7 +116,11 @@ def enqueue_due_shift_reminders(now=None) -> int:
     now = now or timezone.now()
     cfg = _settings()
     # Самое раннее напоминание — накануне вечером, т.е. не дальше ~2 суток до старта.
-    decisions = dc.approved_shift_decisions_starting_between(now, now + timedelta(days=2))
+    window = now + timedelta(days=2)
+    decisions = dc.approved_shift_decisions_starting_between(now, window)
+    # Тим-лидеры функций (2026-11-13): за 30 мин — ссылка на сканер вместо своего QR;
+    # тем, кто сам на смену не записан, приходит только она.
+    leads = {(user.id, shift.id): (user, shift) for user, shift in dc.team_lead_shifts_starting_between(now, window)}
     sent = 0
     seen = set()
     for decision in decisions:
@@ -112,6 +139,15 @@ def enqueue_due_shift_reminders(now=None) -> int:
             if kind not in done:
                 dc.create_shift_reminder(user, shift, kind, sent=False)
         dc.create_shift_reminder(user, shift, due[-1], sent=True)
-        notify_user(user, reminder_text(due[-1], shift, cfg))
+        lead = user if due[-1] == 'qr' and (user.id, shift.id) in leads else None
+        notify_user(user, reminder_text(due[-1], shift, cfg, lead=lead))
+        sent += 1
+    for key, (user, shift) in leads.items():
+        if key in seen or not _has_telegram_chat(user):
+            continue
+        if due_times(shift.start_time, cfg)['qr'] > now or 'qr' in dc.shift_reminder_kinds(user, shift):
+            continue
+        dc.create_shift_reminder(user, shift, 'qr', sent=True)
+        notify_user(user, reminder_text('qr', shift, cfg, lead=user))
         sent += 1
     return sent

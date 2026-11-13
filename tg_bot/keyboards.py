@@ -300,10 +300,11 @@ def rating_keyboard(event_id: int) -> InlineKeyboardMarkup:
     return builder.as_markup()
 
 
-def feedback_comment_prompt() -> InlineKeyboardMarkup:
+def feedback_comment_prompt(feedback_id: int) -> InlineKeyboardMarkup:
+    """После оценки: id оценки в кнопке — комментарий попадёт именно к ней."""
     builder = InlineKeyboardBuilder()
-    builder.button(text='💬 Добавить комментарий', callback_data='feedback_comment')
-    builder.button(text='Готово', callback_data='feedback_done')
+    builder.button(text='💬 Добавить комментарий', callback_data=f'feedback_comment:{feedback_id}')
+    builder.button(text='Готово', callback_data=f'feedback_done:{feedback_id}')
     builder.adjust(1)
     return builder.as_markup()
 

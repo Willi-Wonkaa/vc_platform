@@ -15,11 +15,12 @@ from blog.models import PendingWebCredentials, TelegramAuthToken, TelegramVerify
 
 # --- TelegramAuthToken (вход по ссылке из бота) ---
 def invalidate_user_auth_tokens(user: User) -> None:
-    TelegramAuthToken.objects.filter(user=user, used_at__isnull=True).update(used_at=timezone.now())
+    """Гасит одноразовые ссылки входа (многоразовые ссылки сканера живут своё время)."""
+    TelegramAuthToken.objects.filter(user=user, used_at__isnull=True, reusable=False).update(used_at=timezone.now())
 
 
-def create_auth_token(user: User, expires_at) -> TelegramAuthToken:
-    return TelegramAuthToken.objects.create(user=user, expires_at=expires_at)
+def create_auth_token(user: User, expires_at, reusable: bool = False) -> TelegramAuthToken:
+    return TelegramAuthToken.objects.create(user=user, expires_at=expires_at, reusable=reusable)
 
 
 def get_auth_token(token: str) -> Optional[TelegramAuthToken]:

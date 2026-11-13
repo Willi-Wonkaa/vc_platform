@@ -1598,6 +1598,9 @@ class EventFeedback(models.Model):
     rating = models.SmallIntegerField(validators=[MinValueValidator(0), MaxValueValidator(10)])  # 0-10
     comment = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # Человек нажал «Добавить комментарий» и бот ждёт текст (2026-11-13). Хранится в БД,
+    # а не в памяти бота: ответ может прийти утром, после перезапуска бота.
+    comment_requested_at = models.DateTimeField(blank=True, null=True)
 
     class Meta:
         db_table = 'event_feedbacks'
@@ -1862,6 +1865,9 @@ class TelegramAuthToken(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField(db_index=True)
     used_at = models.DateTimeField(blank=True, null=True)
+    # Многоразовая ссылка (2026-11-13): тим-лидеру за 30 мин до смены — вход сразу в
+    # сканер QR, действует час; переходы её не гасят (blog/services/shift_reminders.py).
+    reusable = models.BooleanField(default=False)
 
     class Meta:
         db_table = 'telegram_auth_tokens'

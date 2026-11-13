@@ -95,6 +95,42 @@ def has_feedback(author_id: int, event_id: int) -> bool:
     return EventFeedback.objects.filter(author_id=author_id, event_id=event_id).exists()
 
 
+# --- Комментарий к оценке из бота (ожидание — в БД, 2026-11-13) ---
+def get_own_feedback(author_id: int, feedback_id: Optional[int] = None) -> Optional[EventFeedback]:
+    """Оценка автора по id; без id — его последняя оценка."""
+    qs = EventFeedback.objects.filter(author_id=author_id)
+    if feedback_id is not None:
+        return qs.filter(pk=feedback_id).first()
+    return qs.order_by('-created_at', '-pk').first()
+
+
+def set_feedback_comment_request(feedback: EventFeedback, requested: bool) -> None:
+    """Бот ждёт комментарий к этой оценке (у автора ждёт не больше одной)."""
+    EventFeedback.objects.filter(author_id=feedback.author_id, comment_requested_at__isnull=False).update(
+        comment_requested_at=None)
+    if requested:
+        EventFeedback.objects.filter(pk=feedback.pk).update(comment_requested_at=timezone.now())
+
+
+def open_comment_feedback(author_id: int, since) -> Optional[EventFeedback]:
+    return EventFeedback.objects.filter(author_id=author_id, comment_requested_at__gte=since).select_related(
+        'event').order_by('-comment_requested_at').first()
+
+
+def save_feedback_comment(feedback: EventFeedback, comment: str) -> EventFeedback:
+    EventFeedback.objects.filter(pk=feedback.pk).update(comment=comment, comment_requested_at=None)
+    feedback.comment, feedback.comment_requested_at = comment, None
+    logger.info('UPDATE event_feedbacks: feedback=%s comment from bot', feedback.pk)
+    return feedback
+
+
+def feedback_requested_for_event(user_id: int, event_id: int) -> bool:
+    """Запрос оценки этого мероприятия человеку уже уходил (по любой его смене)."""
+    from blog.models import Participation
+    return Participation.objects.filter(user_id=user_id, event_day__event_id=event_id,
+                                        feedback_requested_at__isnull=False).exists()
+
+
 def get_seasons() -> List[Season]:
     return list(Season.objects.all().order_by('-start_season'))
 

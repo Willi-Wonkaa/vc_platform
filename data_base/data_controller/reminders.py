@@ -1,7 +1,7 @@
 """Доступ к данным: напоминания о сменах (`ShiftReminder`) и согласия на обработку
 ПД (`UserConsent`). Правила (когда и кому слать, текст) — blog/services/shift_reminders.py
 и blog/services/consents.py."""
-from blog.models import ApplicationShiftDecision, ShiftReminder, UserConsent
+from blog.models import ApplicationShiftDecision, EventShift, EventStaff, ShiftReminder, UserConsent
 
 from ._base import logger, actor
 
@@ -16,6 +16,20 @@ def approved_shift_decisions_starting_between(start_from, start_to):
         .exclude(shift__event__event_group__archived_at__isnull=False)  # удалённое в архив — без напоминаний
         .select_related('application__user', 'shift__event', 'shift__location')
     )
+
+
+def team_lead_shifts_starting_between(start_from, start_to):
+    """[(тим-лидер функции, смена)] для смен, начинающихся в (start_from, start_to] —
+    им перед сменой уходит ссылка на сканер QR."""
+    shifts = list(EventShift.objects.filter(start_time__gt=start_from, start_time__lte=start_to)
+                  .exclude(event__event_group__archived_at__isnull=False)
+                  .select_related('event', 'location', 'event__location'))
+    staff = EventStaff.objects.filter(event_id__in={s.event_id for s in shifts}, staff_role='team_lead',
+                                      user__isnull=False).select_related('user')
+    leads = {}
+    for row in staff:
+        leads.setdefault(row.event_id, []).append(row.user)
+    return [(user, shift) for shift in shifts for user in leads.get(shift.event_id, [])]
 
 
 def shift_reminder_kinds(user, shift) -> set:

@@ -9,7 +9,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery
 
 from tg_bot import services, keyboards as kb
-from tg_bot.states import ApplicationCancel, PendingApplication, Feedback, ShiftSelection
+from tg_bot.states import ApplicationCancel, PendingApplication, ShiftSelection
 from tg_bot.templates_loader import render
 from tg_bot.ui import answer_with_expiring_keyboard
 from data_base import data_controller as dc
@@ -504,7 +504,9 @@ async def cmd_subscribe(message: Message):
 
 
 @router.callback_query(F.data.startswith('rate:'))
-async def cb_rate(callback: CallbackQuery, state: FSMContext):
+async def cb_rate(callback: CallbackQuery):
+    """Оценка 1–10. Кнопки запроса и «Добавить комментарий» не снимаются по таймеру —
+    человек может ответить и на следующий день (2026-11-13)."""
     _, event_id_s, rating_s = callback.data.split(':')
     event_id, rating = int(event_id_s), int(rating_s)
     user, _ = await sync_to_async(services.get_or_create_user)(
@@ -519,34 +521,35 @@ async def cb_rate(callback: CallbackQuery, state: FSMContext):
         await callback.message.answer(render('volunteer/feedback_failed'))
         return
 
-    await state.update_data(feedback_id=feedback.id)
     await callback.message.edit_reply_markup(reply_markup=None)
-    await answer_with_expiring_keyboard(
-        callback.message, render('volunteer/feedback_ask_comment'),
-        kb.feedback_comment_prompt(),
-    )
+    await callback.message.answer(render('volunteer/feedback_ask_comment'),
+                                  reply_markup=kb.feedback_comment_prompt(feedback.id))
 
 
-@router.callback_query(F.data == 'feedback_comment')
-async def cb_feedback_comment(callback: CallbackQuery, state: FSMContext):
-    await state.set_state(Feedback.waiting_comment)
+def _feedback_id(data: str):
+    """`feedback_comment:<id>`; у старых кнопок (до 2026-11-13) id нет — последняя оценка."""
+    _, _, value = data.partition(':')
+    return int(value) if value.isdigit() else None
+
+
+@router.callback_query(F.data.startswith('feedback_comment'))
+async def cb_feedback_comment(callback: CallbackQuery):
+    """Ждём комментарий к ЭТОЙ оценке; ожидание — в БД, ответ ловит fallback_message
+    (common.py), даже если бот перезапустился или человек ответил утром."""
+    user, _ = await sync_to_async(services.get_or_create_user)(callback.from_user.id, callback.from_user.username)
+    ok = await sync_to_async(services.request_feedback_comment)(user.id, _feedback_id(callback.data))
     await callback.answer()
+    if not ok:
+        await callback.message.answer(render('volunteer/feedback_failed'))
+        return
+    await callback.message.edit_reply_markup(reply_markup=None)
     await callback.message.answer(render('volunteer/feedback_comment_prompt'))
 
 
-@router.message(Feedback.waiting_comment)
-async def feedback_comment_text(message: Message, state: FSMContext):
-    data = await state.get_data()
-    feedback_id = data.get('feedback_id')
-    if feedback_id:
-        await sync_to_async(
-            lambda: dc.update_feedback_comment(feedback_id, message.text)
-        )()
-    await state.set_state(None)
-    await message.answer(render('volunteer/feedback_thanks'))
-
-
-@router.callback_query(F.data == 'feedback_done')
+@router.callback_query(F.data.startswith('feedback_done'))
 async def cb_feedback_done(callback: CallbackQuery):
+    user, _ = await sync_to_async(services.get_or_create_user)(callback.from_user.id, callback.from_user.username)
+    await sync_to_async(services.cancel_feedback_comment)(user.id, _feedback_id(callback.data))
     await callback.answer()
+    await callback.message.edit_reply_markup(reply_markup=None)
     await callback.message.answer(render('volunteer/feedback_thanks'))

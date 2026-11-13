@@ -41,7 +41,9 @@ async def _process_outbox_batch(bot: Bot):
 
 
 async def _process_feedback_requests(bot: Bot):
-    participations = await sync_to_async(services.pending_feedback_requests)(FEEDBACK_DELAY_HOURS)
+    """Запрос оценки — один на мероприятие. Кнопки 1–10 НЕ снимаются по таймеру
+    (2026-11-13): человек часто видит сообщение только на следующее утро."""
+    participations = await sync_to_async(services.due_feedback_requests)(FEEDBACK_DELAY_HOURS)
     for p in participations:
         user = p.user
         if not user.telegram_id or not user.telegram_id.lstrip('-').isdigit():
@@ -49,12 +51,11 @@ async def _process_feedback_requests(bot: Bot):
             continue
         event = p.event_day.event
         try:
-            sent = await bot.send_message(
+            await bot.send_message(
                 chat_id=user.telegram_id,
                 text=render('notify/feedback_request', title=event.title),
                 reply_markup=kb.rating_keyboard(event.id),
             )
-            await sync_to_async(services.schedule_button_removal)(sent.chat.id, sent.message_id)
             logger.info('Запрос оценки отправлен: participation=%s %s event=%s', p.id, actor(user), event.id)
         except TelegramAPIError as e:
             logger.warning(
