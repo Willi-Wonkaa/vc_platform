@@ -1,4 +1,4 @@
-<b>Через {hours} — твоя смена</b> на «{title}»
+:comet: <b>Через {hours} — твоя смена</b> на «{title}»
 
 :clock: Начало в {start}{place}
 

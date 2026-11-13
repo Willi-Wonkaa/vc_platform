@@ -1,1 +1,1 @@
-<b>{name}</b>
+:profile_book: <b>{name}</b>
