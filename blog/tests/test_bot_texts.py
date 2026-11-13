@@ -34,7 +34,7 @@ class BotBrandingTests(TestCase):
         self.assertEqual(found, [])
 
     def test_bot_introduces_itself_as_running_community(self):
-        for template in ('start_new', 'help_guest'):
+        for template in ('common/start_new', 'help/guest'):
             self.assertIn('бегового сообщества', render(template))
 
     def test_notifications_sent_through_bot_have_no_pgas_or_center(self):
@@ -63,6 +63,6 @@ class BotStatusTests(TestCase):
         self.assertEqual(services.user_stats(f.make_manager().id)['role'], 'Менеджер')
 
     def test_texts_show_status(self):
-        self.assertIn('Статус: Менеджер', render('start_returning', name='Аня', role='Менеджер'))
-        self.assertIn('Статус: Тим-лидер', render('help_role_footer', role='Тим-лидер'))
-        self.assertIn('Статус: Волонтёр', render('register_done', role='Волонтёр'))
+        self.assertIn('Статус: Менеджер', render('common/start_returning', name='Аня', role='Менеджер'))
+        self.assertIn('Статус: Тим-лидер', render('help/role_footer', role='Тим-лидер'))
+        self.assertIn('Статус: Волонтёр', render('common/register_done', role='Волонтёр'))

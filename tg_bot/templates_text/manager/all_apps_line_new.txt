@@ -1,0 +1,1 @@
+:bullet_yellow: «{title}» — {name} · <i>на рассмотрении</i>

@@ -7,15 +7,24 @@ from aiogram.filters import Command
 from aiogram.types import Message, CallbackQuery
 
 from tg_bot import services, keyboards as kb
+from tg_bot.handlers.team_leader import contact_lines
+from tg_bot.templates_loader import render
 from tg_bot.ui import answer_with_expiring_keyboard
 
 router = Router(name='manager')
 
-STATUS_ICON = {
-    'new': '🕓 На рассмотрении',
-    'approved': '✅ Одобрена',
-    'rejected': '💤 Резерв',
-}
+
+def all_apps_line(application) -> str:
+    """Строка списка заявок: цвет маркера — статус (как в /myapps у волонтёра)."""
+    title, name = application.event.title, f'{application.first_name} {application.last_name or ""}'.strip()
+    if application.status == 'new':
+        return render('manager/all_apps_line_new', title=title, name=name)
+    if application.status == 'approved':
+        return render('manager/all_apps_line_approved', title=title, name=name)
+    if application.status == 'rejected':
+        return render('manager/all_apps_line_rejected', title=title, name=name)
+    return render('manager/all_apps_line_other', title=title, name=name,
+                  status=application.get_status_display())
 
 
 @router.message(Command('allapplications'))
@@ -26,21 +35,31 @@ async def cmd_allapplications(message: Message):
     )
     apps, error = await sync_to_async(services.all_applications)(user.id)
     if error == 'forbidden':
-        await message.answer('⛔ У тебя нет доступа к этому действию.')
+        await message.answer(render('common/no_access'))
         return
 
     if not apps:
-        await message.answer('📋 Заявок пока нет.')
+        await message.answer(render('manager/all_apps_empty'))
         return
 
-    lines = [f'📋 Все заявки (последние {len(apps)}):\n']
-    for a in apps:
-        applicant = f'{a.first_name} {a.last_name or ""}'.strip()
-        icon = STATUS_ICON.get(a.status, a.get_status_display())
-        lines.append(f'• «{a.event.title}» — {applicant} — {icon}')
-    await message.answer('\n'.join(lines))
+    await message.answer(render('manager/all_apps', count=len(apps),
+                                lines='\n'.join(all_apps_line(a) for a in apps)))
 
     await _send_active_events_with_organizers(message, user.id)
+
+
+def event_contacts_text(event) -> str:
+    """Карточка идущего мероприятия для менеджера: организация и контакты организатора."""
+    lines = [render('common/event_title', title=event.title)]
+    if event.organization:
+        rating = event.organization.internal_rating
+        lines.append(render('manager/event_org_rated', name=event.organization.name, rating=rating)
+                     if rating else render('manager/event_org', name=event.organization.name))
+    if event.organizer:
+        org = event.organizer
+        lines.append(render('manager/event_organizer', name=f'{org.first_name} {org.last_name}'.strip()))
+        lines += contact_lines(phone=org.phone, email=org.email, username=org.telegram_username)
+    return '\n'.join(lines)
 
 
 async def _send_active_events_with_organizers(message: Message, user_id: int):
@@ -49,23 +68,10 @@ async def _send_active_events_with_organizers(message: Message, user_id: int):
         return
 
     for e in events:
-        lines = [f'👥 «{e.title}»']
-        if e.organization:
-            rating = f' (рейтинг: {e.organization.internal_rating}/10)' if e.organization.internal_rating else ''
-            lines.append(f'🏢 Организация: {e.organization.name}{rating}')
-        if e.organizer:
-            org = e.organizer
-            lines.append(f'👤 Организатор: {org.first_name} {org.last_name}'.strip())
-            if org.phone:
-                lines.append(f'☎ {org.phone}')
-            if org.email:
-                lines.append(f'✉ {org.email}')
-            if org.telegram_username:
-                lines.append(f'✈ @{org.telegram_username.lstrip("@")}')
         # Менеджер обрабатывает заявки/явку на любом меро (tg-bot.md §6, M2) — те же
         # кнопки, что у тим-лидера на своих меро (event_apps/event_apps_approve_all/event_attendance
         # проверяют права через can_process_applications, который пропускает менеджера везде).
-        await answer_with_expiring_keyboard(message, '\n'.join(lines), kb.event_actions(e.id))
+        await answer_with_expiring_keyboard(message, event_contacts_text(e), kb.event_actions(e.id))
 
 
 @router.message(Command('publish'))
@@ -77,15 +83,16 @@ async def cmd_publish_menu(message: Message):
     )
     events, error = await sync_to_async(services.unpublished_events)(user.id)
     if error == 'forbidden':
-        await message.answer('⛔ У тебя нет доступа к этому действию.')
+        await message.answer(render('common/no_access'))
         return
     if not events:
-        await message.answer('📢 Сейчас нет сформированных, но не опубликованных мероприятий.')
+        await message.answer(render('manager/publish_empty'))
         return
 
-    await message.answer('📢 Сформированы, но не опубликованы:')
+    await message.answer(render('manager/publish_header'))
     for e in events:
-        await answer_with_expiring_keyboard(message, f'«{e.title}»', kb.publish_button(e.id))
+        await answer_with_expiring_keyboard(message, render('common/event_title', title=e.title),
+                                            kb.publish_button(e.id))
 
 
 @router.callback_query(F.data.startswith('event_publish:'))
@@ -97,21 +104,21 @@ async def cb_event_publish(callback: CallbackQuery):
     event, error = await sync_to_async(services.publish_event_from_bot)(user.id, event_id)
     await callback.answer()
     if error == 'forbidden':
-        await callback.message.answer('⛔ У тебя нет доступа к этому действию.')
+        await callback.message.answer(render('common/no_access'))
         return
     if error == 'already_published':
-        await callback.message.edit_text('ℹ️ Мероприятие уже опубликовано.')
+        await callback.message.edit_text(render('manager/already_published'))
         return
     if error == 'finished':
-        await callback.message.edit_text('⚠️ Мероприятие уже завершено — публиковать его больше нельзя.')
+        await callback.message.edit_text(render('manager/publish_finished'))
         return
     if error:
-        await callback.message.answer('⚠️ Мероприятие не найдено.')
+        await callback.message.answer(render('common/event_not_found'))
         return
 
     await answer_with_expiring_keyboard(
         callback.message,
-        f'✅ «{event.title}» опубликовано — набор открыт.\n\nСделать рассылку по этому мероприятию?',
+        render('manager/published', title=event.title),
         kb.published_offer_broadcast(event.id),
     )
 
@@ -125,16 +132,17 @@ async def cmd_broadcast_menu(message: Message):
     )
     events, error = await sync_to_async(services.broadcastable_events)(user.id)
     if error == 'forbidden':
-        await message.answer('⛔ У тебя нет доступа к этому действию.')
+        await message.answer(render('common/no_access'))
         return
     if not events:
-        await message.answer('📨 Сейчас нет активных мероприятий с открытым набором.')
+        await message.answer(render('manager/broadcast_empty'))
         return
 
-    await message.answer('📨 Активные мероприятия с открытым набором:')
+    await message.answer(render('manager/broadcast_header'))
     for e in events:
-        last = f'последняя рассылка {e.broadcast_sent_at.strftime("%d.%m")}' if e.broadcast_sent_at else 'рассылка ещё не делалась'
-        await answer_with_expiring_keyboard(message, f'«{e.title}» — {last}', kb.broadcast_button(e.id))
+        text = (render('manager/broadcast_item_sent', title=e.title, date=e.broadcast_sent_at.strftime('%d.%m'))
+                if e.broadcast_sent_at else render('manager/broadcast_item_never', title=e.title))
+        await answer_with_expiring_keyboard(message, text, kb.broadcast_button(e.id))
 
 
 @router.callback_query(F.data.startswith('event_broadcast:'))
@@ -146,19 +154,19 @@ async def cb_event_broadcast(callback: CallbackQuery):
     sent, was_sent_before, error = await sync_to_async(services.broadcast_event_from_bot)(user.id, event_id)
     await callback.answer()
     if error == 'forbidden':
-        await callback.message.answer('⛔ У тебя нет доступа к этому действию.')
+        await callback.message.answer(render('common/no_access'))
         return
     if error == 'not_published':
-        await callback.message.answer('⚠️ Сначала опубликуйте мероприятие — потом можно делать рассылку.')
+        await callback.message.answer(render('manager/broadcast_not_published'))
         return
     if error == 'finished':
-        await callback.message.answer('⚠️ Мероприятие завершено — рассылка больше не нужна.')
+        await callback.message.answer(render('manager/broadcast_finished'))
         return
     if error:
-        await callback.message.answer('⚠️ Мероприятие не найдено.')
+        await callback.message.answer(render('common/event_not_found'))
         return
 
     if was_sent_before:
-        await callback.message.edit_text(f'📨 «Продолжаем набирать волонтёров» — рассылка отправлена ({sent} адресатов).')
+        await callback.message.edit_text(render('manager/broadcast_repeat_done', sent=sent))
     else:
-        await callback.message.edit_text(f'📨 Рассылка отправлена всем подписанным волонтёрам ({sent} адресатов).')
+        await callback.message.edit_text(render('manager/broadcast_done', sent=sent))

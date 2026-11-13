@@ -164,13 +164,14 @@ def user_is_manager(user) -> bool:
 LOGIN_RE = re.compile(r'^[a-zA-Z0-9_.-]{3,50}$')
 
 def validate_login(login: str, user_id: int):
-    """None, если логин свободен и валиден; иначе — текст ошибки."""
+    """None, если логин свободен и валиден; иначе — текст ошибки для пользователя."""
+    from tg_bot.templates_loader import render
     close_old_connections()
     login = login.strip()
     if not LOGIN_RE.match(login):
-        return 'Логин: 3–50 символов, латиница, цифры, точки, дефисы и подчёркивания.'
+        return render('common/webaccess_login_invalid')
     if dc.is_login_taken(login, exclude_user_id=user_id):
-        return 'Этот логин уже занят, попробуйте другой.'
+        return render('common/webaccess_login_taken')
     return None
 
 def set_web_credentials(user_id: int, login: str, password: str):

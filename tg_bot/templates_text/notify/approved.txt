@@ -1,0 +1,3 @@
+:sparkle_open: <b>Заявка одобрена!</b> :sparkle_close:
+
+Ждём тебя на «{title}». Детали и дни смен — в /myapps

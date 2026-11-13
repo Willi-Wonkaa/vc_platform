@@ -46,6 +46,9 @@ SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=False)
 TG_BOT_TOKEN = env('TG_BOT_TOKEN', default='')
 # Прокси для запросов бота к Telegram (socks5://… или http://…); пусто — напрямую.
 TG_PROXY = env('TG_PROXY', default='')
+# Кастомные эмодзи Telegram в сообщениях бота (шорткоды в tg_bot/templates_text).
+# False — те же тексты с обычными эмодзи (если Telegram не пускает бота к кастомным).
+TG_CUSTOM_EMOJI = env.bool('TG_CUSTOM_EMOJI', default=True)
 # Свой адрес Bot API (прокси на Cloudflare Worker); важнее TG_PROXY. Пусто — api.telegram.org.
 TG_API_URL = env('TG_API_URL', default='')
 # Username бота без ведущего @ — нужен для Telegram Login Widget и deep-link

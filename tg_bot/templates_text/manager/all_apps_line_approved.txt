@@ -1,0 +1,1 @@
+:bullet_green: «{title}» — {name} · <i>одобрена</i>

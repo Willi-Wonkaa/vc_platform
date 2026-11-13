@@ -38,7 +38,7 @@ class WebRegistrationConsentTests(TestCase):
 
 class BotConsentTests(TestCase):
     def test_start_message_mentions_consent_and_policy(self):
-        text = render('start_new')
+        text = render('common/start_new')
         self.assertIn('персональных данных', text)
         self.assertIn(POLICY_URL, text)
 

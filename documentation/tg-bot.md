@@ -835,16 +835,20 @@ Telegram API не влияет на веб-запросы.
 
 ## 11. Текстовые шаблоны сообщений
 
-Шаблонные тексты бота вынесены из кода в отдельную директорию
-[`tg_bot/templates_text/`](../tg_bot/templates_text/) — по одному `.txt`-файлу на сообщение.
-Хендлеры не содержат длинных строк, а подтягивают текст через загрузчик
-[`tg_bot/templates_loader.py`](../tg_bot/templates_loader.py):
+**Все** тексты бота (ответы хендлеров и уведомления сайта через `bot_outbox`) вынесены из
+кода в [`tg_bot/templates_text/<раздел>/`](../tg_bot/templates_text/) — по одному
+`.txt`-файлу на сообщение или фрагмент (2026-11-13). В коде строк для людей нет, только
+загрузчик [`tg_bot/templates_loader.py`](../tg_bot/templates_loader.py):
 
 ```python
 from tg_bot.templates_loader import render
 
-await message.answer(render('start_returning', name=user.first_name))
+await message.answer(render('common/start_returning', name=user.first_name, role=role))
 ```
+
+Кастомные эмодзи Telegram пишутся в шаблоне шорткодом `:pin:` и разворачиваются в
+`<tg-emoji>`; пул — [`tg_bot/emoji.py`](../tg_bot/emoji.py), выключатель —
+`TG_CUSTOM_EMOJI` в `.env` (False — обычные эмодзи).
 
 **Правила шаблонов:**
 
@@ -859,25 +863,12 @@ await message.answer(render('start_returning', name=user.first_name))
 - Тексты кэшируются в памяти процесса (`lru_cache`) — бот долгоживущий; при правке `.txt`
   нужен рестарт `run_bot`.
 
-**Текущий набор шаблонов** (`tg_bot/templates_text/`):
-
-| Файл | Где используется |
-|---|---|
-| `start_new.txt` | `/start` для нового/гостя (§3.1) |
-| `start_returning.txt` | `/start` для зарегистрированного (§3.1) |
-| `help_guest.txt` | `/help` гостю (§3.3) |
-| `help_volunteer.txt` | базовый блок `/help` (§3.3) |
-| `help_team_leader.txt` | доп. блок `/help` для ТЛ (§3.3) |
-| `help_manager.txt` | доп. блок `/help` для менеджера (§3.3) |
-| `help_role_footer.txt` | подпись «Статус: …» в `/help` |
-| `register_ask_name.txt` | старт регистрации (§3.2) |
-| `register_done.txt` | завершение регистрации (§3.2) |
-| `appnotify_on.txt` / `appnotify_off.txt` | тумблер уведомлений о заявках (§5.5) |
-
-Соглашение об именовании и порядок добавления новых шаблонов — в
-[`tg_bot/templates_text/README.md`](../tg_bot/templates_text/README.md). Оставшиеся
-инлайновые тексты (короткие ответы-подтверждения в §4–6) выносятся в шаблоны по мере
-рефакторинга по тому же принципу.
+**Разделы:** `common/` (start, регистрация, вход, общие ошибки), `help/`, `volunteer/`,
+`team_leader/`, `manager/`, `notify/` (уведомления через `bot_outbox` и напоминания).
+Структура, синтаксис и **правила стиля** (эмодзи мало и по смыслу, ошибки без эмодзи,
+закреплённые значения иконок) — в
+[`tg_bot/templates_text/README.md`](../tg_bot/templates_text/README.md). Тест
+`blog/tests/test_bot_templates.py` сверяет каждый вызов `render()` с файлом шаблона.
 
 ---
 

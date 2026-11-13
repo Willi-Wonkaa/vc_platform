@@ -1,0 +1,1 @@
+:bullet_blue: «{title}» — {name} · <i>резерв</i>

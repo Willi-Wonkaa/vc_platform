@@ -82,6 +82,7 @@ def my_active_applications(user_id: int) -> list:
             'id': s.id,
             'label': f'{s.day:%d.%m} {fmt_time(s.start_time)}–{fmt_time(s.end_time)}',
             'status': SHIFT_STATUS_LABELS.get(decisions.get(s.id, 'new'), 'на рассмотрении'),
+            'status_code': decisions.get(s.id, 'new'),
         } for s in application_shift_list(a)]
         result.append({
             'id': a.id,

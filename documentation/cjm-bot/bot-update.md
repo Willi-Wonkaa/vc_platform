@@ -39,8 +39,8 @@ tg_bot/
   keyboards.py           # все клавиатуры (reply + inline)
   states.py              # FSM-состояния (aiogram FSMContext)
   ui.py                  # answer_with_expiring_keyboard (inline-кнопки с TTL 5 мин)
-  templates_loader.py    # render('имя_шаблона', **kwargs) -> текст из templates_text/*.txt
-  templates_text/*.txt   # тексты сообщений (start, help, appnotify, register…)
+  templates_loader.py    # render('раздел/шаблон', **kwargs) -> текст из templates_text/<раздел>/*.txt
+  templates_text/<раздел>/*.txt  # все тексты бота (common, help, volunteer, team_leader, manager, notify)
   notifier.py            # цикл диспетчера уведомлений (очередь bot_outbox + снятие кнопок)
   handlers/
     common.py            # /start, /help, регистрация, /appnotify, deep-links, fallback
@@ -58,8 +58,8 @@ tg_bot/
    для бота, веба и Mini App. Исключение — уже существующие инфра-модули аутентификации
    (`blog/services/web_auth.py`, `telegram_verify.py`) работают с ORM напрямую, т.к. это
    веб-инфра, а не домен.
-3. **Тексты — в `templates_text/*.txt`**, не хардкодь длинные строки в хендлерах. Короткие
-   подтверждения можно инлайном, но новые крупные тексты выноси в шаблоны.
+3. **Тексты — в `templates_text/<раздел>/*.txt`**, включая короткие ответы и уведомления
+   сайта через бота: строк для людей в коде нет (правила — `templates_text/README.md`).
 4. **Все inline-клавиатуры отправляй через `tg_bot/ui.py::answer_with_expiring_keyboard`** —
    оно ставит кнопки в очередь на снятие через 5 мин (иначе юзер нажмёт кнопку месячной
    давности с неактуальным состоянием). См. `tg-bot.md §0.2`.
@@ -121,7 +121,7 @@ tg_bot/
 - сейчас после верефикации мы просто возвращаем пользователя обратно в веб и подтверждаем его ТГ, нам нужно, чтобы при этом, в самом боте пользователь автоматически логинелся в тот аккаунт, в котором подтверждал бота. После этого у него должен  включаться соответсвующий функционал и считаем что он прошел регистрацию/авторизацию 
 
 **A. Новый текст `/start` и кликабельные команды** `[узел start]`
-- Сейчас: `templates_text/start_new.txt` / `start_returning.txt`, хендлер `common.py::cmd_start`.
+- Сейчас: `templates_text/common/start_new.txt` / `common/start_returning.txt`, хендлер `common.py::cmd_start`.
 - Делать: переписать `start_new.txt` — объяснить, ЗАЧЕМ бот (удобная подача заявок, трекинг
   часов, оптимизация рутины), контакты центра. В тексте — кликабельные `/events`, `/login`,
   `/register`, `/stats`, `/subscribe`, `/help` (не только reply-кнопки). См. текст в узле `start`.

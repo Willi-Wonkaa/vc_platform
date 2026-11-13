@@ -18,6 +18,7 @@ from django.utils import timezone
 
 from data_base import data_controller as dc
 from blog.services.notifications import _has_telegram_chat, notify_user
+from tg_bot.templates_loader import render
 
 KINDS = ('evening', 'morning', 'qr')  # по возрастанию времени отправки
 
@@ -47,22 +48,19 @@ def due_times(start_time, cfg) -> dict:
 
 
 def _place(shift) -> str:
-    return f'\n📍 {shift.location.name}' if shift.location_id else ''
+    return '\n' + render('common/place', place=shift.location.name) if shift.location_id else ''
 
 
 def reminder_text(kind: str, shift, cfg) -> str:
+    """Тексты — tg_bot/templates_text/notify/reminder_*.txt."""
     event = shift.event
     start = timezone.localtime(shift.start_time).strftime('%H:%M')
     if kind == 'evening':
-        return (f'⏰ Завтра твоя смена на «{event.title}» — начало в {start}.{_place(shift)}\n\n'
-                'Проверь, как добраться, и приходи вовремя. До встречи!')
+        return render('notify/reminder_evening', title=event.title, start=start, place=_place(shift))
     if kind == 'morning':
-        hours = _settings_hours(cfg['morning_hours'])
-        return (f'🏃 Через {hours} начинается твоя смена на «{event.title}» — в {start}.'
-                f'{_place(shift)}\n\nЖдём тебя!')
-    return (f'📱 Через {int(cfg["qr_minutes"])} минут смена на «{event.title}».\n\n'
-            'Чтобы быстрее отметиться в штабе, просто покажи свой QR-код — '
-            'он открывается командой /get_qr (или кнопкой «📱 QR код»).')
+        return render('notify/reminder_morning', title=event.title, start=start, place=_place(shift),
+                      hours=_settings_hours(cfg['morning_hours']))
+    return render('notify/reminder_qr', title=event.title, minutes=int(cfg['qr_minutes']))
 
 
 def _settings_hours(value: float) -> str:

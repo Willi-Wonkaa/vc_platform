@@ -1,0 +1,13 @@
+:stars_1: <b>Твоя статистика</b>
+<i>Статус: {role}</i>
+
+<b>Этот сезон</b>
+:bullet: Часов: {season_hours}
+:bullet: Мероприятий: {season_events}
+
+<b>За всё время</b>
+:bullet: Часов: {total_hours}
+:bullet: Мероприятий: {total_events}
+:bullet: Достижений: {achievements}
+
+Активных заявок: {active} — /myapps{since}{blacklisted}

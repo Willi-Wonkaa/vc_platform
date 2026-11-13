@@ -8,6 +8,7 @@ from aiogram.types import Message
 
 from tg_bot import services, keyboards as kb
 from tg_bot.states import WebCredentials
+from tg_bot.templates_loader import render
 
 router = Router(name='web_access')
 
@@ -16,12 +17,7 @@ router = Router(name='web_access')
 @router.message(F.text == kb.WEB_ACCESS_BUTTON)
 async def cmd_webaccess(message: Message, state: FSMContext):
     await state.set_state(WebCredentials.waiting_login)
-    await message.answer(
-        '🔐 Хочешь входить на сайт сообщества без Telegram?\n\n'
-        'Задай логин и пароль — они понадобятся, если Telegram будет недоступен.\n'
-        'Придумай логин (3–50 символов: латиница, цифры, точки, дефисы, подчёркивания):',
-        reply_markup=kb.remove_keyboard(),
-    )
+    await message.answer(render('common/webaccess_prompt'), reply_markup=kb.remove_keyboard())
 
 
 @router.message(WebCredentials.waiting_login)
@@ -32,11 +28,11 @@ async def webaccess_got_login(message: Message, state: FSMContext):
     login = (message.text or '').strip()
     error = await sync_to_async(services.validate_login)(login, user.id)
     if error:
-        await message.answer(f'⚠️ {error}')
+        await message.answer(error)
         return
     await state.update_data(login=login)
     await state.set_state(WebCredentials.waiting_password)
-    await message.answer('Теперь придумай пароль:')
+    await message.answer(render('common/webaccess_ask_password'))
 
 
 @router.message(WebCredentials.waiting_password)
@@ -61,8 +57,4 @@ async def webaccess_got_password(message: Message, state: FSMContext):
         await sync_to_async(services.user_is_team_leader)(user),
         await sync_to_async(services.user_is_manager)(user),
     )
-    await message.answer(
-        '✅ Готово! Теперь можно входить на сайт по логину и паролю.\n'
-        '⚠️ Из соображений безопасности удали сообщение с паролем.',
-        reply_markup=kb.main_menu(is_tl, is_mgr),
-    )
+    await message.answer(render('common/webaccess_done'), reply_markup=kb.main_menu(is_tl, is_mgr))

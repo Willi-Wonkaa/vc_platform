@@ -54,17 +54,15 @@ def _bot_commands(items):
 
 # Профиль бота в Telegram: description — экран до нажатия «Старт» (до 512 символов),
 # short_description — в профиле бота и при пересылке ссылки (до 120 символов).
-BOT_DESCRIPTION = (
-    'Бот волонтёров бегового сообщества 🏃\n\n'
-    '• Открытые забеги и мероприятия — заявка в пару нажатий\n'
-    '• Мои заявки, смены, часы и статистика\n'
-    '• Напоминания накануне и в день смены\n'
-    '• Личный QR-код для быстрой отметки в штабе\n'
-    '• Вход на сайт сообщества\n\n'
-    'Нажми «Старт», чтобы начать. Продолжая общение с ботом, вы соглашаетесь '
-    'на обработку персональных данных: https://disk.360.yandex.ru/i/JjXluF8uSMht0w'
-)
-BOT_SHORT_DESCRIPTION = 'Волонтёрство на забегах: заявки на смены, напоминания, QR для отметки и статистика часов.'
+# Обычный текст: HTML и кастомные эмодзи Telegram здесь не поддерживает.
+def bot_description() -> str:
+    from tg_bot.templates_loader import render
+    return render('common/bot_description')
+
+
+def bot_short_description() -> str:
+    from tg_bot.templates_loader import render
+    return render('common/bot_short_description')
 
 
 async def set_default_commands(bot):
@@ -72,8 +70,8 @@ async def set_default_commands(bot):
     Ошибка описания (лимиты Telegram на частоту) не мешает запуску."""
     await bot.set_my_commands(_bot_commands(commands_for(is_guest=True)))
     try:
-        await bot.set_my_description(BOT_DESCRIPTION)
-        await bot.set_my_short_description(BOT_SHORT_DESCRIPTION)
+        await bot.set_my_description(bot_description())
+        await bot.set_my_short_description(bot_short_description())
     except Exception:
         logger.warning('Не удалось обновить описание бота', exc_info=True)
 
@@ -101,14 +99,14 @@ def build_help_text(is_guest=False, is_team_leader=False, is_manager=False, role
     from tg_bot.templates_loader import render
 
     if is_guest:
-        return render('help_guest')
-    text = render('help_volunteer')
+        return render('help/guest')
+    text = render('help/volunteer')
     if is_team_leader:
-        text += render('help_team_leader')
+        text += render('help/team_leader')
     if is_manager:
-        lines = render('help_manager').split('\n')
+        lines = render('help/manager').split('\n')
         text += '\n'.join(line for line in lines if not (line.startswith('/') and line in text))
-    return text + render('help_role_footer', role=role)
+    return text + render('help/role_footer', role=role)
 
 
 def help_text_for(user):

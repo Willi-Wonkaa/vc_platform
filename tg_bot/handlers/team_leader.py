@@ -8,11 +8,24 @@ from aiogram.types import Message, CallbackQuery
 
 from tg_bot import services, keyboards as kb
 from tg_bot.states import Comment
+from tg_bot.templates_loader import render
 from tg_bot.ui import answer_with_expiring_keyboard
 from blog.services import roles as roles_service
 from data_base import data_controller as dc
 
 router = Router(name='team_leader')
+
+
+def contact_lines(phone=None, email=None, username=None) -> list:
+    """Строки контактов (телефон / почта / Telegram) — только заполненные."""
+    lines = []
+    if phone:
+        lines.append(render('common/contact_phone', phone=phone))
+    if email:
+        lines.append(render('common/contact_email', email=email))
+    if username:
+        lines.append(render('common/contact_telegram', username=username.lstrip('@')))
+    return lines
 
 
 @router.message(Command('myevents'))
@@ -23,19 +36,34 @@ async def cmd_myevents(message: Message):
     )
     events = await sync_to_async(services.team_leader_events)(user.id)
     if not events:
-        await message.answer('👥 У тебя пока нет мероприятий как тим-лидера.')
+        await message.answer(render('team_leader/myevents_empty'))
         return
 
-    lines = ['👥 Твои мероприятия (тим-лидер):\n']
-    for e in events:
-        note = f"{e['new_applications']} новых заявки" if e['new_applications'] else 'нет новых заявок'
-        lines.append(f"«{e['title']}» — {note}")
-    await message.answer('\n'.join(lines))
+    lines = [
+        render('team_leader/myevents_line_new', title=e['title'], count=e['new_applications'])
+        if e['new_applications'] else render('team_leader/myevents_line_quiet', title=e['title'])
+        for e in events
+    ]
+    await message.answer(render('team_leader/myevents', events='\n'.join(lines)))
 
     for e in events:
-        await answer_with_expiring_keyboard(message, f"«{e['title']}»", kb.event_actions(e['id']))
+        await answer_with_expiring_keyboard(message, render('common/event_title', title=e['title']),
+                                            kb.event_actions(e['id']))
         if e['new_applications']:
             await _send_pending_applications(message, user.id, e['id'])
+
+
+def application_card_text(application, shifts) -> str:
+    """Карточка заявки для тим-лидера: кто, контакты, на какие смены готов."""
+    name = f'{application.first_name} {application.last_name or ""}'.strip()
+    username = (render('common/username_suffix', username=application.telegram_username.lstrip('@'))
+                if application.telegram_username else '')
+    lines = contact_lines(phone=application.phone)
+    if len(shifts) > 1:
+        lines.append(render('team_leader/application_shifts',
+                            days=', '.join(s.day.strftime('%d.%m') for s in shifts)))
+    return render('team_leader/application_card', event=application.event.title, name=name,
+                  username=username, contacts=''.join('\n' + line for line in lines))
 
 
 async def _send_pending_applications(message: Message, user_id: int, event_id: int):
@@ -43,18 +71,11 @@ async def _send_pending_applications(message: Message, user_id: int, event_id: i
     if error or not apps:
         return
     for a in apps:
-        contact = f' (@{a.telegram_username.lstrip("@")})' if a.telegram_username else ''
-        phone = f'\n☎ {a.phone}' if a.phone else ''
         shifts = await sync_to_async(services.application_shifts_for_decision)(a.id)
-        shifts_line = f"\nГотов на смены: {', '.join(s.day.strftime('%d.%m') for s in shifts)}" if len(shifts) > 1 else ''
-        text = (
-            f'📥 Заявка на «{a.event.title}»\n'
-            f'👤 {a.first_name} {a.last_name or ""}'.strip() + contact + phone + shifts_line
-        )
         # Несколько смен → решение по каждой отдельно (bot-update.md §2.3.C); одна смена
         # (или заявка ещё без выбора смен) → как раньше, одобрить/резерв целиком.
         markup = kb.application_shift_decision(a.id, shifts) if len(shifts) > 1 else kb.application_decision(a.id)
-        await answer_with_expiring_keyboard(message, text, markup)
+        await answer_with_expiring_keyboard(message, application_card_text(a, shifts), markup)
 
 
 @router.callback_query(F.data.startswith('app_approve:'))
@@ -77,10 +98,10 @@ async def _decide(callback: CallbackQuery, approve: bool):
     )
     await callback.answer()
     if error == 'forbidden':
-        await callback.message.answer('⛔ Ты не тим-лидер этого мероприятия.')
+        await callback.message.answer(render('team_leader/not_event_leader'))
         return
     if error:
-        await callback.message.answer('⚠️ Заявка не найдена.')
+        await callback.message.answer(render('common/application_not_found'))
         return
 
     await sync_to_async(services.notify_manager_processed_application)(user.id, application)
@@ -88,13 +109,11 @@ async def _decide(callback: CallbackQuery, approve: bool):
     await callback.message.edit_reply_markup(reply_markup=None)
     if approve:
         name = f'{application.first_name} {application.last_name or ""}'.strip()
-        await callback.message.answer(f'✅ Заявка {name} одобрена. Волонтёр получил уведомление.')
+        await callback.message.answer(render('team_leader/approved', name=name))
         if not application.event.shifts.filter(recruit_status='open').exists():
-            await callback.message.answer(
-                f'ℹ️ Набор на «{application.event.title}» закрыт — одобренных заявок достаточно.'
-            )
+            await callback.message.answer(render('team_leader/recruit_closed', title=application.event.title))
     else:
-        await callback.message.answer('💤 Заявка переведена в резерв.')
+        await callback.message.answer(render('team_leader/reserved'))
 
 
 @router.callback_query(F.data.startswith('app_shift_approve:'))
@@ -111,16 +130,16 @@ async def cb_shift_approve(callback: CallbackQuery):
     )
     await callback.answer()
     if error == 'forbidden':
-        await callback.message.answer('⛔ Ты не тим-лидер этого мероприятия.')
+        await callback.message.answer(render('team_leader/not_event_leader'))
         return
     if error:
-        await callback.message.answer('⚠️ Заявка или смена не найдена.')
+        await callback.message.answer(render('team_leader/application_or_shift_not_found'))
         return
 
     await sync_to_async(services.notify_manager_processed_application)(user.id, application)
 
     name = f'{application.first_name} {application.last_name or ""}'.strip()
-    await callback.message.answer(f'✅ Заявка {name} одобрена на выбранную смену. Волонтёр получил уведомление.')
+    await callback.message.answer(render('team_leader/approved_shift', name=name))
 
 
 @router.callback_query(F.data.startswith('app_profile:'))
@@ -135,27 +154,21 @@ async def cb_profile(callback: CallbackQuery):
     )
     await callback.answer()
     if not application or not application.user:
-        await callback.message.answer('⚠️ Профиль волонтёра недоступен.')
+        await callback.message.answer(render('team_leader/profile_unavailable'))
         return
 
     has_access = await sync_to_async(roles_service.has_extended_access_to_profile)(
         user, application.user
     )
     if not has_access:
-        await callback.message.answer(
-            '🔒 Доступ к расширенному профилю закрыт: мероприятие завершено.'
-        )
+        await callback.message.answer(render('team_leader/profile_closed'))
         return
 
     target = application.user
-    lines = [
-        f'👤 {target.first_name} {target.last_name or ""}'.strip(),
-        f'☎ {target.phone}' if target.phone else '',
-        f'✉ {target.email}' if target.email else '',
-        f'@{target.telegram_username}' if target.telegram_username else '',
-    ]
+    lines = [render('team_leader/profile', name=f'{target.first_name} {target.last_name or ""}'.strip())]
+    lines += contact_lines(phone=target.phone, email=target.email, username=target.telegram_username)
     await answer_with_expiring_keyboard(
-        callback.message, '\n'.join(line for line in lines if line),
+        callback.message, '\n'.join(lines),
         kb.profile_comment_button(target.id),
     )
 
@@ -170,12 +183,12 @@ async def cb_approve_all(callback: CallbackQuery):
     approved, error = await sync_to_async(services.process_all_applications)(user.id, event_id)
     await callback.answer()
     if error == 'forbidden':
-        await callback.message.answer('⛔ Ты не тим-лидер этого мероприятия.')
+        await callback.message.answer(render('team_leader/not_event_leader'))
         return
     if not approved:
-        await callback.message.answer('📋 Заявок на рассмотрении нет.')
+        await callback.message.answer(render('team_leader/no_pending'))
         return
-    await callback.message.answer(f'✅ Одобрено заявок: {len(approved)}. Волонтёры получили уведомления.')
+    await callback.message.answer(render('team_leader/approve_all_done', count=len(approved)))
 
 
 @router.callback_query(F.data.startswith('event_apps:'))
@@ -188,10 +201,10 @@ async def cb_event_apps(callback: CallbackQuery):
     await callback.answer()
     apps, error = await sync_to_async(services.event_pending_applications)(user.id, event_id)
     if error == 'forbidden':
-        await callback.message.answer('⛔ Ты не тим-лидер этого мероприятия.')
+        await callback.message.answer(render('team_leader/not_event_leader'))
         return
     if not apps:
-        await callback.message.answer('📋 Заявок на рассмотрении нет.')
+        await callback.message.answer(render('team_leader/no_pending'))
         return
     await _send_pending_applications(callback.message, user.id, event_id)
 
@@ -206,13 +219,13 @@ async def cb_event_attendance(callback: CallbackQuery):
     await callback.answer()
     ready, error = await sync_to_async(services.event_ready_for_attendance)(user.id, event_id)
     if error == 'forbidden':
-        await callback.message.answer('⛔ Ты не тим-лидер этого мероприятия.')
+        await callback.message.answer(render('team_leader/not_event_leader'))
         return
     if not ready:
-        await callback.message.answer('📋 Явку можно отметить только после завершения мероприятия.')
+        await callback.message.answer(render('team_leader/attendance_not_ready'))
         return
     await answer_with_expiring_keyboard(
-        callback.message, 'Проставь явку по мероприятию:', kb.attendance_all_or_some(event_id),
+        callback.message, render('team_leader/attendance_prompt'), kb.attendance_all_or_some(event_id),
     )
 
 
@@ -225,15 +238,12 @@ async def cb_attend_all(callback: CallbackQuery):
     count, error = await sync_to_async(services.mark_all_attended)(user.id, event_id)
     await callback.answer()
     if error == 'forbidden':
-        await callback.message.answer('⛔ Ты не тим-лидер этого мероприятия.')
+        await callback.message.answer(render('team_leader/not_event_leader'))
         return
     if error:
-        await callback.message.answer('⚠️ Мероприятие не найдено.')
+        await callback.message.answer(render('common/event_not_found'))
         return
-    await callback.message.edit_text(
-        '✅ Отмечено: пришли все. Менеджеру ушло уведомление, что можно забирать табличку для '
-        'проставления часов.'
-    )
+    await callback.message.edit_text(render('team_leader/attendance_all_done'))
 
 
 @router.callback_query(F.data.startswith('attend_some:'))
@@ -245,8 +255,7 @@ async def cb_attend_some(callback: CallbackQuery):
     await callback.answer()
     link = await sync_to_async(services.attendance_web_link)(user.id, event_id)
     await callback.message.edit_text(
-        'Открой страницу мероприятия — там отметишь, кто был, а кто нет. '
-        'Ты авторизуешься автоматически.',
+        render('team_leader/attendance_some'),
         reply_markup=kb.attendance_web_link_button(link),
     )
 
@@ -257,7 +266,7 @@ async def cb_comment_start(callback: CallbackQuery, state: FSMContext):
     await state.update_data(comment_target_user_id=target_user_id)
     await state.set_state(Comment.waiting_text)
     await callback.answer()
-    await callback.message.answer('Напиши комментарий к волонтёру:')
+    await callback.message.answer(render('team_leader/comment_prompt'))
 
 
 @router.message(Comment.waiting_text)
@@ -274,10 +283,10 @@ async def comment_got_text(message: Message, state: FSMContext):
         user.id, target_user_id, message.text
     )
     if error == 'forbidden':
-        await message.answer('⛔ У тебя нет доступа к этому действию.')
+        await message.answer(render('common/no_access'))
         return
     if error:
-        await message.answer('⚠️ Не удалось сохранить комментарий.')
+        await message.answer(render('team_leader/comment_failed'))
         return
 
-    await message.answer('📝 Комментарий сохранён (виден менеджерам и тебе в рамках этого меро).')
+    await message.answer(render('team_leader/comment_saved'))

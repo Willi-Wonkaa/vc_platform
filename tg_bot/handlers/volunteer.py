@@ -1,4 +1,6 @@
 """Функции волонтёра: мероприятия, заявки, статистика, подписка, оценка (tg-bot.md §4)."""
+from html import escape
+
 from asgiref.sync import sync_to_async
 
 from aiogram import Router, F
@@ -8,6 +10,7 @@ from aiogram.types import Message, CallbackQuery
 
 from tg_bot import services, keyboards as kb
 from tg_bot.states import ApplicationCancel, PendingApplication, Feedback, ShiftSelection
+from tg_bot.templates_loader import render
 from tg_bot.ui import answer_with_expiring_keyboard
 from data_base import data_controller as dc
 
@@ -26,39 +29,40 @@ async def _send_events(message: Message, from_user_id: int = None):
     user, _ = await sync_to_async(services.get_or_create_user)(tg_id, message.from_user.username)
     groups = await sync_to_async(services.open_event_groups)(user.id)
     if not groups:
-        await message.answer(
-            '📅 Сейчас нет смен с открытым набором.\n'
-            'Подпишись на уведомления (🔔 Подписка) — сообщу, как только появятся новые.'
-        )
+        await message.answer(render('volunteer/events_empty'))
         return
-    await message.answer('📅 Открытые смены — выбери функцию, чтобы посмотреть смены и подать заявку:')
+    await message.answer(render('volunteer/events_header'))
     for group in groups:
         await answer_with_expiring_keyboard(message, event_group_text(group), kb.function_buttons(group['functions']))
 
 
 def event_group_text(group) -> str:
-    lines = [f"🏁 «{group['title']}»", '', 'Функции и даты:']
+    lines = []
     for fn in group['functions']:
         days = ', '.join(d.strftime('%d.%m') for d in fn['days'])
-        mark = ' ✅ заявка подана' if fn.get('applied') else ''
-        lines.append(f"• {fn['title']} — {days}{mark}" if days else f"• {fn['title']}{mark}")
-    return '\n'.join(lines)
+        applied = render('volunteer/events_applied') if fn.get('applied') else ''
+        if days:
+            lines.append(render('volunteer/events_function', title=fn['title'], days=days, applied=applied))
+        else:
+            lines.append(render('volunteer/events_function_no_days', title=fn['title'], applied=applied))
+    return render('volunteer/events_group', title=group['title'], functions='\n'.join(lines))
 
 
 def function_card_text(card) -> str:
     title = f"{card['group']} · {card['title']}" if card['group'] and card['group'] != card['title'] else card['title']
-    lines = [f'«{title}»']
-    if card['location']:
-        lines.append(f"📍 {card['location']}")
-    if card['description']:
-        lines.append(card['description'])
-    lines.append('')
-    lines.append('🗓 Смены:')
-    for s in card['shifts']:
-        lines.append(f"• {s['label']}" + ('' if s['open'] else ' — набор закрыт'))
-    if card['my_application_id']:
-        lines.append(f"\nℹ️ Ты уже подал(а) заявку — статус: {card['my_application_status']}.")
-    return '\n'.join(lines)
+    shifts = '\n'.join(
+        render('volunteer/function_card_shift', label=s['label']) if s['open']
+        else render('volunteer/function_card_shift_closed', label=s['label'])
+        for s in card['shifts']
+    )
+    return render(
+        'volunteer/function_card', title=title,
+        location='\n' + render('common/place', place=card['location']) if card['location'] else '',
+        description=f"\n\n{card['description']}" if card['description'] else '',
+        shifts=shifts,
+        applied=('\n\n' + render('volunteer/function_card_applied', status=card['my_application_status'])
+                 if card['my_application_id'] else ''),
+    )
 
 
 @router.callback_query(F.data.startswith('fn:'))
@@ -68,7 +72,7 @@ async def cb_function_card(callback: CallbackQuery):
     card = await sync_to_async(services.function_card)(user.id, event_id)
     await callback.answer()
     if card is None:
-        await callback.message.answer(ERROR_TEXTS['not_found'])
+        await callback.message.answer(error_text('not_found'))
         return
     if card['my_application_id']:
         can_cancel, _, _ = await sync_to_async(services.application_cancel_eligibility)(user.id, card['my_application_id'])
@@ -90,11 +94,15 @@ async def cb_events(callback: CallbackQuery):
     await _send_events(callback.message)
 
 
-ERROR_TEXTS = {
-    'closed': '⚠️ Набор на это мероприятие уже закрыт.',
-    'blacklisted': '⛔ Не можем принять заявку — напиши менеджеру сообщества.',
-    'not_found': '⚠️ Мероприятие не найдено или снято с публикации.',
-}
+def error_text(code: str) -> str:
+    """Текст отказа при подаче заявки по коду ошибки сервиса."""
+    if code == 'closed':
+        return render('volunteer/apply_closed')
+    if code == 'blacklisted':
+        return render('volunteer/apply_blacklisted')
+    if code == 'not_found':
+        return render('volunteer/event_unavailable')
+    return render('volunteer/apply_failed')
 
 
 @router.callback_query(F.data.startswith('apply:'))
@@ -109,12 +117,8 @@ async def cb_apply(callback: CallbackQuery, state: FSMContext):
     if await sync_to_async(services.is_guest)(user):
         await state.update_data(pending_event_id=event_id)
         await callback.answer()
-        await callback.message.answer(
-            '📝 Чтобы подать заявку, сначала нужно войти. Ты уже оставлял(а) заявки раньше?',
-            reply_markup=None,
-        )
         await answer_with_expiring_keyboard(
-            callback.message, 'Выбери вариант:', kb.need_auth_actions(),
+            callback.message, render('volunteer/apply_need_auth'), kb.need_auth_actions(),
         )
         return
 
@@ -126,7 +130,7 @@ async def _show_shift_selection(message: Message, state: FSMContext, event_id: i
                                  selected_ids: set = None, editing: bool = False):
     shifts = await sync_to_async(services.event_open_shifts)(event_id)
     if not shifts:
-        await message.answer(ERROR_TEXTS['closed'])
+        await message.answer(error_text('closed'))
         return
     selected_ids = selected_ids or set()
     data = await state.get_data()
@@ -137,7 +141,7 @@ async def _show_shift_selection(message: Message, state: FSMContext, event_id: i
     )
     await state.set_state(ShiftSelection.choosing)
     title = await sync_to_async(get_event_title)(event_id)
-    header = f'✏️ «{title}» — измени смены (уже отмечены твои):' if editing else f'🗓 «{title}» — выбери смены:'
+    header = render('volunteer/shift_edit', title=title) if editing else render('volunteer/shift_select', title=title)
     if not editing and message.chat:
         user = await sync_to_async(services.get_user_by_telegram)(message.chat.id)
         warning = await sync_to_async(services.overlap_warning)(user.id, event_id) if user else ''
@@ -187,7 +191,7 @@ async def cb_shift_apply(callback: CallbackQuery, state: FSMContext):
         except Exception:
             pass
         await _show_shift_selection(callback.message, state, event_id, set())
-        await callback.message.answer('Сначала выбери смену 🙂')
+        await callback.message.answer(render('volunteer/shift_none_selected'))
         return
     await _finalize_application(callback, state, event_id, shift_ids=selected_ids)
 
@@ -203,28 +207,23 @@ async def _finalize_application(callback: CallbackQuery, state: FSMContext, even
     application, error = await sync_to_async(services.apply_to_event)(user.id, event_id, shift_ids)
 
     if error == 'need_registration':
-        await message.answer('📝 Сначала нужно зарегистрироваться — используй /register.')
+        await message.answer(render('volunteer/apply_need_registration'))
         return
     if error == 'already_applied':
         can_cancel, _, _ = await sync_to_async(services.application_cancel_eligibility)(
             user.id, application.id
         )
-        text = (
-            f'ℹ️ У тебя уже есть активная заявка на «{application.event.title}» '
-            f'({application.get_status_display()}).'
-        )
+        text = render('volunteer/apply_already', title=application.event.title,
+                      status=application.get_status_display())
         await answer_with_expiring_keyboard(
             message, text, kb.existing_application_actions(application.id, can_cancel)
         )
         return
     if error:
-        await message.answer(ERROR_TEXTS.get(error, '⚠️ Не получилось подать заявку.'))
+        await message.answer(error_text(error))
         return
 
-    await message.answer(
-        f'✅ Твоя заявка на «{application.event.title}» принята на рассмотрение. '
-        'Бот пришлёт ответ сюда.'
-    )
+    await message.answer(render('volunteer/apply_done', title=application.event.title))
 
 
 @router.callback_query(F.data == 'myapp_ok')
@@ -245,17 +244,14 @@ async def cb_application_edit_start(callback: CallbackQuery, state: FSMContext):
     application = await sync_to_async(services.get_own_application)(user.id, application_id)
     await callback.answer()
     if not application:
-        await callback.message.answer('⚠️ Заявка не найдена.')
+        await callback.message.answer(render('common/application_not_found'))
         return
 
     can_cancel, _, late_cancel_hours = await sync_to_async(services.application_cancel_eligibility)(
         user.id, application_id
     )
     if not can_cancel:
-        await callback.message.answer(
-            f'До мероприятия осталось меньше допустимого ({late_cancel_hours:g} ч) — изменить '
-            'заявку через бота нельзя. Для редактирования напишите тим-лидеру.'
-        )
+        await callback.message.answer(render('volunteer/edit_too_late', hours=f'{late_cancel_hours:g}'))
         return
 
     current_shift_ids = await sync_to_async(
@@ -278,9 +274,7 @@ async def cb_shift_edit_apply(callback: CallbackQuery, state: FSMContext):
 
     if not selected_ids:
         # Снял все смены — по дереву это равносильно отмене заявки: просим причину.
-        await callback.message.answer(
-            '⚠️ Все смены сняты. Если хочешь отменить заявку — напиши причину отмены:'
-        )
+        await callback.message.answer(render('volunteer/edit_all_removed'))
         await state.update_data(cancel_application_id=application_id)
         await state.set_state(ApplicationCancel.waiting_reason)
         return
@@ -292,12 +286,9 @@ async def cb_shift_edit_apply(callback: CallbackQuery, state: FSMContext):
         user.id, application_id, selected_ids
     )
     if error:
-        await callback.message.answer('⚠️ Не удалось изменить заявку — возможно, она уже неактивна.')
+        await callback.message.answer(render('volunteer/edit_failed'))
         return
-    await callback.message.answer(
-        f'✅ Новая заявка на «{new_application.event.title}» с обновлёнными сменами отправлена! '
-        'Тим-лидер рассмотрит её и пришлёт ответ сюда, в бот.'
-    )
+    await callback.message.answer(render('volunteer/edit_done', title=new_application.event.title))
 
 
 @router.callback_query(F.data.startswith('app_cancel:'))
@@ -315,14 +306,11 @@ async def cb_application_cancel_start(callback: CallbackQuery, state: FSMContext
 
     if not can_cancel:
         if reason_code == 'too_late':
-            await callback.message.answer(
-                f'⛔ Отменить заявку можно не позднее чем за {late_cancel_hours:g} ч. до начала '
-                'мероприятия — обратись к тим-лидеру или менеджеру напрямую.'
-            )
+            await callback.message.answer(render('volunteer/cancel_too_late', hours=f'{late_cancel_hours:g}'))
         elif reason_code == 'not_found':
-            await callback.message.answer('⚠️ Заявка не найдена.')
+            await callback.message.answer(render('common/application_not_found'))
         else:
-            await callback.message.answer('⚠️ Эта заявка уже неактивна.')
+            await callback.message.answer(render('volunteer/app_inactive'))
         return
 
     await state.update_data(cancel_application_id=application_id, cancel_shift_ids=None)
@@ -330,12 +318,12 @@ async def cb_application_cancel_start(callback: CallbackQuery, state: FSMContext
     if len(choices) > 1:
         # Несколько смен — можно отказаться от одной, остальные останутся (2026-11-13).
         await answer_with_expiring_keyboard(
-            callback.message, 'От какой смены отказываешься? Остальные смены заявки останутся в силе.',
+            callback.message, render('volunteer/cancel_pick_shift'),
             kb.cancel_shift_choice(application_id, choices),
         )
         return
     await state.set_state(ApplicationCancel.waiting_reason)
-    await callback.message.answer('Напиши, пожалуйста, причину отмены:')
+    await callback.message.answer(render('volunteer/cancel_ask_reason'))
 
 
 @router.callback_query(F.data.startswith('cancel_shift:'))
@@ -346,14 +334,14 @@ async def cb_cancel_shift_choice(callback: CallbackQuery, state: FSMContext):
     await state.set_state(ApplicationCancel.waiting_reason)
     await callback.answer()
     await callback.message.edit_reply_markup(reply_markup=None)
-    await callback.message.answer('Напиши, пожалуйста, причину отмены:')
+    await callback.message.answer(render('volunteer/cancel_ask_reason'))
 
 
 @router.message(ApplicationCancel.waiting_reason)
 async def application_cancel_got_reason(message: Message, state: FSMContext):
     reason = (message.text or '').strip()
     if not reason:
-        await message.answer('Причина обязательна — напиши, пожалуйста, коротко почему отменяешь.')
+        await message.answer(render('volunteer/cancel_reason_empty'))
         return
 
     data = await state.get_data()
@@ -369,51 +357,55 @@ async def application_cancel_got_reason(message: Message, state: FSMContext):
         user.id, application_id, reason, shift_ids=shift_ids
     )
     if error == 'too_late':
-        await message.answer(
-            '⛔ Не успели — до мероприятия осталось слишком мало времени. '
-            'Обратись к тим-лидеру или менеджеру напрямую.'
-        )
+        await message.answer(render('volunteer/cancel_late_after'))
         return
     if error:
-        await message.answer('⚠️ Не удалось отменить заявку — возможно, она уже неактивна.')
+        await message.answer(render('volunteer/cancel_failed'))
         return
     if shift_ids and application.status != 'cancelled':
-        await message.answer(f'❌ Заявка на смену «{application.event.title}» отменена. '
-                             'Будем рады видеть тебя на других наших мероприятиях! Остальные смены — /myapps.')
+        await message.answer(render('volunteer/cancel_shift_done', title=application.event.title))
     else:
-        await message.answer(f'❌ Заявка на «{application.event.title}» отменена. '
-                             'Будем рады видеть тебя на других наших мероприятиях — /events.')
+        await message.answer(render('volunteer/cancel_done', title=application.event.title))
 
 
 @router.message(Command('myapps'))
 @router.message(F.text == '📝 Мои заявки')
 async def cmd_myapps(message: Message):
-    """Мои заявки одним сообщением (bot-update.md §2.2.E): дата меро, значок ✅/❌ по
-    сменам, ссылка на пост. Кнопки «Редактировать»/«OK» — «OK» просто убирает кнопки."""
+    """Мои заявки одним сообщением (bot-update.md §2.2.E): по каждой смене — дата, время
+    и статус цветным маркером, ссылка на пост. Кнопки «Редактировать»/«OK» — «OK»
+    просто убирает кнопки."""
     user, _ = await sync_to_async(services.get_or_create_user)(
         message.from_user.id, message.from_user.username
     )
     apps = await sync_to_async(services.my_active_applications)(user.id)
     if not apps:
         await answer_with_expiring_keyboard(
-            message, '📝 У тебя пока нет заявок. Посмотри активные мероприятия — вдруг что-то подойдёт.',
-            kb.view_events_button(),
+            message, render('volunteer/myapps_empty'), kb.view_events_button(),
         )
         return
 
     await answer_with_expiring_keyboard(message, myapps_text(apps), kb.myapps_edit_button())
 
 
+def _myapps_shift_line(shift) -> str:
+    """Строка смены: цвет маркера — статус (жёлтый — ждёт, зелёный — принята, синий — резерв)."""
+    code = shift.get('status_code', 'new')
+    if code == 'approved':
+        return render('volunteer/myapps_shift_approved', label=shift['label'], status=shift['status'])
+    if code == 'rejected':
+        return render('volunteer/myapps_shift_rejected', label=shift['label'], status=shift['status'])
+    return render('volunteer/myapps_shift_new', label=shift['label'], status=shift['status'])
+
+
 def myapps_text(apps) -> str:
     """/myapps одним сообщением: заявка → смены с датой, временем и статусом."""
-    lines = ['📝 Твои заявки:']
+    blocks = []
     for a in apps:
-        lines.append(f"\n«{a['event_title']}»")
-        for s in a['shifts']:
-            lines.append(f"• {s['label']} — {s['status']}")
+        lines = [_myapps_shift_line(s) for s in a['shifts']]
         if a.get('post_link'):
-            lines.append(f"🔗 {a['post_link']}")
-    return '\n'.join(lines)
+            lines.append(render('volunteer/myapps_post', url=escape(a['post_link'], quote=True)))
+        blocks.append(render('volunteer/myapps_application', title=a['event_title'], shifts='\n'.join(lines)))
+    return render('volunteer/myapps', applications='\n\n'.join(blocks))
 
 
 @router.callback_query(F.data == 'myapps_edit')
@@ -423,9 +415,9 @@ async def cb_myapps_edit(callback: CallbackQuery, state: FSMContext):
     choices = await sync_to_async(services.my_shift_choices)(user.id)
     await callback.answer()
     if not choices:
-        await callback.message.answer('У тебя нет активных заявок. Загляни в /events.')
+        await callback.message.answer(render('volunteer/myapps_none'))
         return
-    await answer_with_expiring_keyboard(callback.message, 'Выбери смену, которую хочешь изменить:',
+    await answer_with_expiring_keyboard(callback.message, render('volunteer/myapps_pick_shift'),
                                         kb.my_shift_choice(choices))
 
 
@@ -437,10 +429,10 @@ async def cb_myshift(callback: CallbackQuery):
     choice = next((c for c in choices if c['application_id'] == int(application_id) and c['shift_id'] == int(shift_id)), None)
     await callback.answer()
     if choice is None:
-        await callback.message.answer('⚠️ Эта смена уже не в твоих активных заявках.')
+        await callback.message.answer(render('volunteer/myshift_gone'))
         return
     await answer_with_expiring_keyboard(
-        callback.message, f"Смена: {choice['label']} — {choice['status']}.\nЧто сделать?",
+        callback.message, render('volunteer/myshift_actions', label=choice['label'], status=choice['status']),
         kb.my_shift_actions(int(application_id), int(shift_id)))
 
 
@@ -449,7 +441,7 @@ async def cb_myshift_cancel(callback: CallbackQuery):
     _, application_id, shift_id = callback.data.split(':')
     await callback.answer()
     await answer_with_expiring_keyboard(
-        callback.message, 'Точно отказываешься от этой смены? Остальные смены заявки останутся в силе.',
+        callback.message, render('volunteer/myshift_cancel_confirm'),
         kb.my_shift_cancel_confirm(int(application_id), int(shift_id)))
 
 
@@ -462,16 +454,14 @@ async def cb_myshift_confirm(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     if not can_cancel:
         if reason_code == 'too_late':
-            await callback.message.answer(
-                f'⛔ Отказаться можно не позднее чем за {late_cancel_hours:g} ч. до начала — '
-                'напиши, пожалуйста, тим-лидеру или менеджеру напрямую.')
+            await callback.message.answer(render('volunteer/cancel_too_late', hours=f'{late_cancel_hours:g}'))
         else:
-            await callback.message.answer('⚠️ Эта заявка уже неактивна.')
+            await callback.message.answer(render('volunteer/app_inactive'))
         return
     await state.update_data(cancel_application_id=int(application_id), cancel_shift_ids=[int(shift_id)],
                             cancel_from_myapps=True)
     await state.set_state(ApplicationCancel.waiting_reason)
-    await callback.message.answer('Подскажи, пожалуйста, почему отказываешься? Нам это поможет.')
+    await callback.message.answer(render('volunteer/myshift_ask_reason'))
 
 
 @router.message(Command('stats'))
@@ -487,17 +477,17 @@ async def cmd_stats(message: Message):
 def stats_text(stats) -> str:
     """Текст /stats (решение 2026-11-13): без прогноза часов, с активными заявками,
     достижениями и датой регистрации."""
-    lines = [f"👤 Статус: {stats['role']}", '', '📊 За этот сезон:',
-             f"• Часов: {stats['season_hours']}", f"• Мероприятий: {stats['season_events']}",
-             '', '— За всё время —', f"• Часов всего: {stats['total_hours']}",
-             f"• Мероприятий всего: {stats['total_events']}",
-             f"• Активных заявок: {stats['active_applications']}",
-             f"• Достижений: {stats['achievements']}"]
+    since = ''
     if stats.get('registered_at'):
-        lines.append(f"• С нами с {stats['registered_at']:%d.%m.%Y}")
-    if stats['blacklisted']:
-        lines.append('\n⛔ Твой аккаунт заблокирован. Напиши менеджеру сообщества.')
-    return '\n'.join(lines)
+        since = '\n' + render('volunteer/stats_since', date=f"{stats['registered_at']:%d.%m.%Y}")
+    blacklisted = '\n\n' + render('volunteer/stats_blacklisted') if stats['blacklisted'] else ''
+    return render(
+        'volunteer/stats', role=stats['role'],
+        season_hours=stats['season_hours'], season_events=stats['season_events'],
+        total_hours=stats['total_hours'], total_events=stats['total_events'],
+        achievements=stats['achievements'], active=stats['active_applications'],
+        since=since, blacklisted=blacklisted,
+    )
 
 
 @router.message(Command('subscribe'))
@@ -507,10 +497,7 @@ async def cmd_subscribe(message: Message):
         message.from_user.id, message.from_user.username
     )
     enabled = await sync_to_async(services.toggle_subscription)(user.id)
-    if enabled:
-        await message.answer('🔔 Подписка включена. Буду присылать уведомления о новых мероприятиях.')
-    else:
-        await message.answer('🔕 Подписка выключена. Уведомления о новых меро приходить не будут.')
+    await message.answer(render('volunteer/subscribe_on') if enabled else render('volunteer/subscribe_off'))
 
 
 @router.callback_query(F.data.startswith('rate:'))
@@ -523,16 +510,16 @@ async def cb_rate(callback: CallbackQuery, state: FSMContext):
     feedback, error = await sync_to_async(services.submit_feedback)(user.id, event_id, rating)
     await callback.answer()
     if error == 'already_rated':
-        await callback.message.answer('Ты уже оценил(а) это мероприятие, спасибо!')
+        await callback.message.answer(render('volunteer/feedback_already'))
         return
     if error:
-        await callback.message.answer('⚠️ Не получилось сохранить оценку.')
+        await callback.message.answer(render('volunteer/feedback_failed'))
         return
 
     await state.update_data(feedback_id=feedback.id)
     await callback.message.edit_reply_markup(reply_markup=None)
     await answer_with_expiring_keyboard(
-        callback.message, 'Спасибо! Хочешь добавить комментарий, или на этом всё?',
+        callback.message, render('volunteer/feedback_ask_comment'),
         kb.feedback_comment_prompt(),
     )
 
@@ -541,7 +528,7 @@ async def cb_rate(callback: CallbackQuery, state: FSMContext):
 async def cb_feedback_comment(callback: CallbackQuery, state: FSMContext):
     await state.set_state(Feedback.waiting_comment)
     await callback.answer()
-    await callback.message.answer('Напиши комментарий:')
+    await callback.message.answer(render('volunteer/feedback_comment_prompt'))
 
 
 @router.message(Feedback.waiting_comment)
@@ -553,10 +540,10 @@ async def feedback_comment_text(message: Message, state: FSMContext):
             lambda: dc.update_feedback_comment(feedback_id, message.text)
         )()
     await state.set_state(None)
-    await message.answer('✅ Спасибо за отзыв!')
+    await message.answer(render('volunteer/feedback_thanks'))
 
 
 @router.callback_query(F.data == 'feedback_done')
 async def cb_feedback_done(callback: CallbackQuery):
     await callback.answer()
-    await callback.message.answer('✅ Спасибо за отзыв!')
+    await callback.message.answer(render('volunteer/feedback_thanks'))

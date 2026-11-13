@@ -88,6 +88,7 @@ def revoke_verification_if_changed(user: User, actor: User = None) -> bool:
     # локальные — избегаем циклов (incidents/notifications тянут модели/сервисы).
     from blog.services.incidents import create_incident
     from blog.services.notifications import notify_user
+    from tg_bot.templates_loader import render
 
     create_incident(
         'pgas_verification',
@@ -99,12 +100,8 @@ def revoke_verification_if_changed(user: User, actor: User = None) -> bool:
         id__in=dc.managers_qs().filter(revoked_at__isnull=True).values('user_id')
     )
     for manager in manager_users:
-        notify_user(
-            manager,
-            # Текст уходит в Telegram — в боте ПГАС не упоминаем (решение 2026-11-11).
-            f'⚠️ Волонтёр «{user.full_name}» изменил(а) верифицированные данные. '
-            f'Верификация профиля снята — подтвердите профиль заново на сайте.',
-        )
+        # Текст уходит в Telegram — в боте ПГАС не упоминаем (решение 2026-11-11).
+        notify_user(manager, render('notify/verification_revoked', name=user.full_name))
     return True
 
 

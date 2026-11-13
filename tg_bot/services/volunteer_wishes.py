@@ -5,6 +5,7 @@
 from ._common import *  # noqa: F401,F403
 from .users import get_user
 from blog.services import volunteer_wishes as wishes_service
+from tg_bot.templates_loader import render
 
 
 def can_add_volunteer_wishes(user_id: int) -> bool:
@@ -28,18 +29,17 @@ def volunteer_wishes_summary(rows) -> str:
     """Ответ после записи: новые строки и те, что уже были (дубли не создаются)."""
     fresh = [row for row in rows if not getattr(row, 'is_duplicate', False)]
     duplicates = [row for row in rows if getattr(row, 'is_duplicate', False)]
-    lines = []
+
+    def lines(items):
+        return '\n'.join(render('team_leader/wishes_row', text=wishes_service.describe_wish(row)) for row in items)
+
+    blocks = []
     if fresh:
-        lines.append(f'✅ Записал в табличку желающих ({len(fresh)}):')
-        lines += [f'• {wishes_service.describe_wish(row)}' for row in fresh]
+        blocks.append(render('team_leader/wishes_saved', count=len(fresh), rows=lines(fresh)))
     if duplicates:
-        if lines:
-            lines.append('')
-        lines.append(f'♻️ Уже в табличке, повторно не записываю ({len(duplicates)}):')
-        lines += [f'• {wishes_service.describe_wish(row)}' for row in duplicates]
-    lines.append('\nОдна строка — один день: дни человека можно забрать разным тим-лидерам. '
-                 'На странице мероприятия на сайте желающие появятся сами.')
-    return '\n'.join(lines)
+        blocks.append(render('team_leader/wishes_duplicates', count=len(duplicates), rows=lines(duplicates)))
+    blocks.append(render('team_leader/wishes_footer'))
+    return '\n\n'.join(blocks)
 
 
 def new_batch_id(rows):

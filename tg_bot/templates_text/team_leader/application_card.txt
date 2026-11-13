@@ -1,0 +1,3 @@
+:envelope: <b>Заявка на «{event}»</b>
+
+<b>{name}</b>{username}{contacts}

@@ -8,6 +8,8 @@ from django.db.models import Exists, OuterRef
 
 from data_base import data_controller as dc
 from blog.models import User  # только для аннотаций типов
+# Тексты сообщений бота — tg_bot/templates_text/notify/*.txt (общий загрузчик с ботом).
+from tg_bot.templates_loader import render
 
 
 def _has_telegram_chat(user: User) -> bool:
@@ -59,7 +61,7 @@ def notify_event_staff(event, text: str):
 def notify_application_changed(application, change_text: str):
     """Заявка изменена повторным Excel-импортом (содержание отличается от того, что
     уже было) → тим-лидерам меро и активным менеджерам, аналогично новой заявке."""
-    text = f'✏️ <b>Заявка изменена</b> на «{application.event.title}»\n{change_text}'
+    text = render('notify/application_changed', title=application.event.title, change=change_text)
     notify_event_staff(application.event, text)
 
 
@@ -68,15 +70,16 @@ def notify_application_submitted(application, unknown_age: bool = False):
     из-за несоответствия требованиям меро (application.auto_reject_reason) — причина
     указывается прямо в уведомлении. `unknown_age` — отдельная пометка (не блокирует
     заявку сама по себе): у меро есть требование «18+», а дата рождения неизвестна."""
-    text = (
-        f'📥 <b>Новая заявка</b> на «{application.event.title}»\n'
-        f'{application.first_name} {application.last_name or ""}'.strip()
-        + (f' (@{application.telegram_username.lstrip("@")})' if application.telegram_username else '')
+    text = render(
+        'notify/new_application', title=application.event.title,
+        name=f'{application.first_name} {application.last_name or ""}'.strip(),
+        username=(render('common/username_suffix', username=application.telegram_username.lstrip('@'))
+                  if application.telegram_username else ''),
     )
     if application.auto_reject_reason:
-        text += f'\n\n⚠️ <b>Автоматически отправлена в резерв:</b> {application.auto_reject_reason}.'
+        text += '\n\n' + render('notify/new_application_auto_reserve', reason=application.auto_reject_reason)
     if unknown_age:
-        text += '\n\n❓ Возраст волонтёра неизвестен (дата рождения не указана в профиле) — проверьте вручную.'
+        text += '\n\n' + render('notify/new_application_unknown_age')
     notify_event_staff(application.event, text)
 
 
@@ -87,11 +90,9 @@ def _approval_links_suffix(event, *, include_chat: bool, include_dobro: bool) ->
     строку, если слать нечего."""
     lines = []
     if include_chat and event.chat_link:
-        lines.append(f'💬 Чат мероприятия: {event.chat_link}')
+        lines.append(render('notify/link_chat', url=event.chat_link))
     if include_dobro and event.dobro_ru_link:
-        lines.append(
-            f'📋 Регистрация на Добро.ру (обязательно для учёта часов): {event.dobro_ru_link}'
-        )
+        lines.append(render('notify/link_dobro', url=event.dobro_ru_link))
     return ('\n\n' + '\n'.join(lines)) if lines else ''
 
 
@@ -119,10 +120,7 @@ def notify_application_status(application):
     if not application.user:
         return
     if application.status == 'approved':
-        text = (
-            f'✅ Ваша заявка на «{application.event.title}» <b>одобрена</b>!\n'
-            'Детали и дни смен — в боте: /myapps'
-        )
+        text = render('notify/approved', title=application.event.title)
         text += _approval_links_suffix(application.event, include_chat=True, include_dobro=True)
         notify_user(application.user, text)
         _stamp_links_sent(application, chat=True, dobro=True)
@@ -137,10 +135,7 @@ def notify_shift_decision_status(application, shift, new_status):
         return
     day_label = shift.day.strftime('%d.%m.%Y')
     if new_status == 'approved':
-        text = (
-            f'✅ Ваша заявка на «{application.event.title}» (смена {day_label}) <b>одобрена</b>!\n'
-            'Детали — в боте: /myapps'
-        )
+        text = render('notify/approved_shift', title=application.event.title, day=day_label)
         text += _approval_links_suffix(application.event, include_chat=True, include_dobro=True)
         notify_user(application.user, text)
         _stamp_links_sent(application, chat=True, dobro=True)
@@ -149,46 +144,32 @@ def notify_shift_decision_status(application, shift, new_status):
 
 def notify_feedback_request(user: User, event):
     """Просьба оценить мероприятие после участия (tg-bot.md §4.6)."""
-    text = (
-        f'🙏 Спасибо, что был(а) на «{event.title}»!\n\n'
-        'Оцени мероприятие от 1 до 10 и, если хочешь, оставь комментарий — это помогает '
-        'организаторам стать лучше.'
-    )
-    notify_user(user, text)
+    notify_user(user, render('notify/feedback_request', title=event.title))
 
 
 def notify_became_team_leader(user: User):
     """Пользователя назначили тим-лидером (bot-update.md §2.3.A, узел `became_tl`) —
     проактивная отбивка о новых функциях бота, волонтёрский функционал сохраняется."""
-    text = (
-        '🎉 Поздравляем, вы стали тим-лидером бегового сообщества!\n'
-        'Статус: Тим-лидер\n\n'
-        'Новые функции:\n👥 /myevents — ваши мероприятия и заявки на них\n'
-        '🙋 /wish — записать желающих на будущий забег\n'
-        '🔔 /appnotify — уведомления о заявках\n\n'
-        'У вас остаётся весь функционал волонтёра: /events, /myapps, /stats, /subscribe.'
-    )
-    notify_user(user, text)
+    notify_user(user, render('notify/became_team_leader'))
 
 
 def notify_assigned_to_event(user: User, event):
     """Пользователя назначили тим-лидером НА КОНКРЕТНОЕ мероприятие (bot-update.md
     §2.3.A, узел `assigned_event`)."""
     first_shift = event.shifts.order_by('day').first()
-    when = f' ({first_shift.day.strftime("%d.%m.%Y")})' if first_shift else ''
-    text = f'📌 Вы назначены тим-лидером на «{event.title}»{when}.'
-    notify_user(user, text)
+    date = ('\n' + render('notify/assigned_event_date', date=first_shift.day.strftime('%d.%m.%Y'))
+            if first_shift else '')
+    notify_user(user, render('notify/assigned_event', title=event.title, date=date))
 
 
 def notify_manager_processed(application, manager: User):
     """Заявку обработал именно менеджер (bot-update.md §2.4.A) → тим-лидерам этого меро
     (не самому менеджеру — он и так знает, что сделал)."""
     name = f'{manager.first_name} {manager.last_name or ""}'.strip() if manager else 'Менеджер'
-    status_label = 'одобрена' if application.status == 'approved' else 'резерв'
-    text = (
-        f'ℹ️ Заявка на «{application.event.title}» обработана менеджером {name}. '
-        f'Статус: {status_label}.'
-    )
+    if application.status == 'approved':
+        text = render('notify/manager_processed_approved', title=application.event.title, name=name)
+    else:
+        text = render('notify/manager_processed_reserve', title=application.event.title, name=name)
     staff_users = dc.users_qs().filter(
         staff_assignments__event=application.event, staff_assignments__staff_role='team_lead',
         notify_applications=True,
@@ -201,10 +182,7 @@ def notify_all_attended_to_managers(event, team_lead: User):
     """«Были все» от тим-лидера (bot-update.md §2.3.D) → активным менеджерам: можно
     забирать табличку часов по этому мероприятию."""
     name = f'{team_lead.first_name} {team_lead.last_name or ""}'.strip() if team_lead else 'Тим-лидер'
-    text = (
-        f'✅ Тим-лидер {name} отметил(а): на «{event.title}» были все. '
-        'Можно забирать табличку для проставления часов.'
-    )
+    text = render('notify/all_attended', title=event.title, name=name)
     manager_users = dc.users_qs().filter(notify_applications=True).filter(
         Exists(dc.managers_qs().filter(user=OuterRef('pk'), revoked_at__isnull=True))
     )
@@ -219,12 +197,13 @@ def broadcast_new_event(event):
 
     Возвращает число адресатов, кому реально ушло уведомление."""
     first_shift = event.shifts.order_by('day').first()
-    when = f'\n📆 Ближайший день: {first_shift.day.strftime("%d.%m.%Y")}' if first_shift else ''
-    where = f'\n📍 {event.location.name}' if event.location else ''
-    text = (
-        f'🆕 <b>Новое мероприятие: {event.title}</b>{when}{where}\n\n'
-        f'{(event.description or "")[:300]}\n\n'
-        'Нажми кнопку ниже, чтобы сразу подать заявку 👇'
+    description = (event.description or '')[:300]
+    text = render(
+        'notify/broadcast', title=event.title,
+        date=('\n' + render('notify/broadcast_date', date=first_shift.day.strftime('%d.%m.%Y'))
+              if first_shift else ''),
+        place='\n' + render('common/place', place=event.location.name) if event.location else '',
+        description=f'\n\n{description}' if description else '',
     )
     # Волонтёры, уже подавшие заявку на это меро (в любом статусе) — из рассылки исключаем.
     applied_user_ids = set(
@@ -264,9 +243,7 @@ def send_pending_approval_links(event):
         suffix = _approval_links_suffix(event, include_chat=need_chat, include_dobro=need_dobro)
         if not suffix:
             continue
-        text = (
-            f'📎 По одобренной заявке на «{event.title}» появились новые ссылки:{suffix}'
-        )
+        text = render('notify/links_added', title=event.title) + suffix
         notify_user(application.user, text)
         _stamp_links_sent(application, chat=need_chat, dobro=need_dobro)
         sent += 1
@@ -285,11 +262,8 @@ def notify_reserve(operator, shift) -> int:
     for decision in dc.unnotified_reserve_decisions(shift):
         user = decision.application.user
         if user and _has_telegram_chat(user):
-            enqueue(user.telegram_id, (
-                f'🙏 Спасибо, что откликнулся(ась) на «{shift.event.title}»!\n\n'
-                f'На смену {shift.day.strftime("%d.%m")} все места уже заняты — ты в листе ожидания. '
-                'Если место освободится, мы сразу напишем. А пока загляни в /events — '
-                'там есть и другие смены с открытым набором.'))
+            enqueue(user.telegram_id, render(
+                'notify/reserve', title=shift.event.title, day=shift.day.strftime('%d.%m')))
             sent += 1
         dc.mark_reserve_notified(decision, timezone.now(), operator)
     return sent

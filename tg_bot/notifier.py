@@ -10,6 +10,7 @@ from aiogram import Bot
 from aiogram.exceptions import TelegramAPIError
 
 from tg_bot import services, keyboards as kb
+from tg_bot.templates_loader import render
 from blog.logging_utils import get_bot_logger, actor
 
 logger = get_bot_logger(__name__)
@@ -50,11 +51,7 @@ async def _process_feedback_requests(bot: Bot):
         try:
             sent = await bot.send_message(
                 chat_id=user.telegram_id,
-                text=(
-                    f'🙏 Спасибо, что был(а) на «{event.title}»!\n\n'
-                    'Оцени мероприятие от 1 до 10 и, если хочешь, оставь комментарий — '
-                    'это помогает организаторам стать лучше.'
-                ),
+                text=render('notify/feedback_request', title=event.title),
                 reply_markup=kb.rating_keyboard(event.id),
             )
             await sync_to_async(services.schedule_button_removal)(sent.chat.id, sent.message_id)

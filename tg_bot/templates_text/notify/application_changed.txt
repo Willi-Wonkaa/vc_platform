@@ -1,0 +1,2 @@
+:pencil: <b>Заявка изменена</b> на «{title}»
+{change}

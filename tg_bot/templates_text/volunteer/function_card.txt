@@ -1,0 +1,4 @@
+<b>{title}</b>{location}{description}
+
+:calendar: <b>Смены</b>
+{shifts}{applied}

@@ -2,7 +2,7 @@
 «на рассмотрении / принята / в резерве»; одна кнопка «Редактировать смены»."""
 from datetime import datetime, timedelta
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from blog.models import ApplicationShiftDecision, EventGroup
@@ -28,6 +28,13 @@ class BotMyAppsTests(TestCase):
         self.assertIn('Кубок · Выдача пакетов', text)
         self.assertIn(f'{self.sat.day:%d.%m} 07:15–17:00 — принята', text)
         self.assertIn('— в резерве', text)
+
+    @override_settings(TG_CUSTOM_EMOJI=False)
+    def test_status_is_also_shown_by_marker_colour(self):
+        """Статус смены виден с одного взгляда: принята — зелёный, резерв — синий."""
+        text = myapps_text(services.my_active_applications(self.user.id))
+        self.assertIn(f'🟢 {self.sat.day:%d.%m} 07:15–17:00 — принята', text)
+        self.assertIn(f'🔵 {self.sun.day:%d.%m}', text)
 
     def test_single_edit_button_then_shift_choice(self):
         markup = kb.myapps_edit_button()

@@ -53,16 +53,16 @@ class BotCommandsRegistryTests(SimpleTestCase):
         self.assertNotIn('wish', volunteer)
 
     def test_help_mentions_every_command_of_the_role(self):
-        guest_help = render('help_guest')
+        guest_help = render('help/guest')
         for name in names(commands.commands_for(is_guest=True)) - {'start', 'help'}:
             self.assertIn(f'/{name}', guest_help, name)
-        volunteer_help = render('help_volunteer')
+        volunteer_help = render('help/volunteer')
         for name in names(commands.commands_for()) - {'start', 'help'}:
             self.assertIn(f'/{name}', volunteer_help, name)
-        leader_help = volunteer_help + render('help_team_leader')
+        leader_help = volunteer_help + render('help/team_leader')
         for name in names(commands.commands_for(is_team_leader=True)) - {'start', 'help'}:
             self.assertIn(f'/{name}', leader_help, name)
-        manager_help = volunteer_help + render('help_manager')
+        manager_help = volunteer_help + render('help/manager')
         for name in names(commands.commands_for(is_manager=True)) - {'start', 'help'}:
             self.assertIn(f'/{name}', manager_help, name)
 
@@ -138,9 +138,9 @@ class HelpTextTests(TestCase):
 
 class BotProfileTextTests(SimpleTestCase):
     def test_descriptions_fit_telegram_limits_and_mention_consent(self):
-        self.assertLessEqual(len(commands.BOT_DESCRIPTION), 512)
-        self.assertLessEqual(len(commands.BOT_SHORT_DESCRIPTION), 120)
-        self.assertIn('персональных данных', commands.BOT_DESCRIPTION)
+        self.assertLessEqual(len(commands.bot_description()), 512)
+        self.assertLessEqual(len(commands.bot_short_description()), 120)
+        self.assertIn('персональных данных', commands.bot_description())
 
 
 class MenuButtonsHaveHandlersTests(SimpleTestCase):

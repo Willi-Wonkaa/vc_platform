@@ -197,6 +197,5 @@ def overlap_warning(user_id: int, event_id: int) -> str:
     others = [d for d in user_overlapping_shifts(user, shifts) if d.shift.event_id != event.id]
     if not others:
         return ''
-    return ('⚠️ У тебя уже есть заявки на это время: ' + '; '.join(describe(d) for d in others) + '.\n'
-            'Подать ещё можно, но работать получится только на одной смене: как только тебя '
-            'возьмут на одну из них, остальные пересекающиеся автоматически уйдут в резерв.')
+    from tg_bot.templates_loader import render
+    return render('volunteer/overlap_warning', shifts='; '.join(describe(d) for d in others))
