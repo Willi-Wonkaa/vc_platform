@@ -47,14 +47,25 @@ def _function_event(operator, group, name, existing):
     return event
 
 
-@transaction.atomic
-def apply_functions(operator, group, plan) -> dict:
-    """Создать/обновить функции, смены и тим-лидеров мероприятия по плану ФиП."""
-    from blog.services.shift_roles import sync_team_leads
+def function_events(group) -> dict:
+    """{ключ названия функции: Event} — функции мероприятия."""
     existing = {}
     for event in dc.events_qs().filter(event_group=group):
         fn = position_function(event)
         existing.setdefault(_key(fn.name if fn else event.title), event)
+    return existing
+
+
+def ensure_function_event(operator, group, name):
+    """Функция мероприятия по названию (из пула или новая) — создаёт, если её нет."""
+    return _function_event(operator, group, name, function_events(group))
+
+
+@transaction.atomic
+def apply_functions(operator, group, plan) -> dict:
+    """Создать/обновить функции, смены и тим-лидеров мероприятия по плану ФиП."""
+    from blog.services.shift_roles import sync_team_leads
+    existing = function_events(group)
     report = {'functions': [], 'leaders_missing': [], 'leaders_found': []}
     for fn in plan['functions']:
         if not fn['days']:

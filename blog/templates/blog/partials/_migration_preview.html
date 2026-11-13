@@ -1,0 +1,28 @@
+{% comment %}Пререндер итога миграции (2026-11-13), как страница мероприятия: функции ФиП →
+тим-лидеры → смены по дням. Позиции — только числом; роли видны в самой функции.{% endcomment %}
+<div class="card" id="migration-preview">
+    <h2>Итог: функции, тим-лидеры, смены</h2>
+    <p class="muted">По ФиП «{{ preview.document.title|default:preview.document.file_name }}» v{{ preview.document.version }}{% if not preview.applied %} — ещё не применён: так получится после применения{% endif %}.
+    Смена функции на день — с самого раннего check-in до самого позднего check-out; «из базы» — сколько людей встанет в смену по сопоставлению значений.</p>
+    {% for fn in preview.functions %}
+    <div class="migration-preview-function">
+        <h3>{% if fn.event %}<a href="{% url 'event_detail' fn.event.pk %}">{{ fn.name }}</a>{% else %}{{ fn.name }}{% endif %}</h3>
+        <div class="migration-preview-leaders">Тим-лидеры:
+            {% for leader in fn.leaders %}
+                {% if leader.user %}<a href="{% url 'profile_detail' leader.user.pk %}" class="pill success"><span class="dot"></span>{{ leader.name }}{% if leader.days %} · {{ leader.days }}{% endif %}</a>
+                {% else %}<span class="pill warning" title="Не найден в базе однозначно — назначьте в функции вручную"><span class="dot"></span>{{ leader.name }}{% if leader.days %} · {{ leader.days }}{% endif %} — нет в базе</span>{% endif %}
+            {% empty %}<span class="muted">не указаны (по умолчанию в смене 1 место тим-лидера)</span>{% endfor %}
+        </div>
+        <div class="table-scroll"><table class="responsive-table migration-table">
+            <thead><tr><th>День</th><th>Смена</th><th class="num">Нужно</th><th class="num">Позиций</th><th class="num">Из базы</th></tr></thead>
+            <tbody>{% for d in fn.days %}<tr>
+                <td data-label="День">{{ d.day|date:"d.m.Y" }}</td>
+                <td data-label="Смена" class="mono">{{ d.start|time:"H:i" }}–{{ d.end|time:"H:i" }}</td>
+                <td data-label="Нужно" class="num">{{ d.needed }}</td>
+                <td data-label="Позиций" class="num">{{ d.positions }}</td>
+                <td data-label="Из базы" class="num">{{ d.people }}</td>
+            </tr>{% endfor %}</tbody>
+        </table></div>
+    </div>
+    {% endfor %}
+</div>

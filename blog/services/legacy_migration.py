@@ -25,7 +25,7 @@ from blog.services import event_sheets
 from blog.services.fap_workbook import MSK, is_team_lead_text, read_xlsx, normalized_name, _leader_row_label
 from blog.services.legacy_import import _contact_keys, identity_key, match_rows
 from blog.services.legacy_workbook import read_legacy_workbook, split_code, value_key
-from blog.services.position_pool import assign_function, classify, function_category, position_function, remember_positions
+from blog.services.position_pool import _key, assign_function, classify, function_category, position_function, remember_positions
 from blog.services.profile_conflicts import sync_profile_from_base
 from blog.services.roles import has_manager_access
 from blog.services.stats import recalc_user_aggregates
@@ -294,9 +294,9 @@ def apply_fap(operator, document, group):
     stored = document_plan(document)
     if not stored:
         raise ValidationError(f'ФиП «{document.file_name}» не читается — загрузите файл заново.')
-    plan = _carry_ids_by_name(group, deepcopy(stored))
-    event_sheets.import_plan(operator, group, plan, bytes(document.content), document.file_name)
-    dc.attach_fap_document(document, group, plan['warnings'], operator)
+    # ФиП → функции мероприятия (решение 2026-11-13): функция на блок, смена на день.
+    event_sheets.import_by_functions(operator, group, deepcopy(stored), bytes(document.content), document.file_name)
+    dc.attach_fap_document(document, group, stored.get('warnings', []), operator)
     remember_positions(stored, operator)
     return document
 
@@ -381,17 +381,32 @@ def map_columns_to_fap(operator, base, choices):
 # --- Этап 4: сопоставление ------------------------------------------------------
 
 def _position_hints(group):
+    """Подсказки сопоставления. ФиП по функциям (2026-11-13): цель — функция мероприятия,
+    код — номер функции ФиП, тексты — название функции и её строки «Позиция»."""
     link = dc.event_sheet_links_qs().filter(event_group=group).first()
-    baseline = {}
-    for direction in (link.baseline.get('directions', []) if link else []):
-        for position in direction['positions']:
-            baseline[position['id']] = position
-    sheets = {s.event_id: str(s.source_key) for s in dc.sheet_positions_qs().filter(event__event_group=group)}
-    functions = {link.event_id: link.category for link in dc.event_category_maps_qs()
+    baseline = (link.baseline or {}) if link else {}
+    functions = {link_.event_id: link_.category for link_ in dc.event_category_maps_qs()
                  .filter(event__event_group=group, category__kind='function').select_related('category').order_by('pk')}
+    if baseline.get('function_model'):
+        from blog.services.fap_import import function_events
+        events = function_events(group)
+        hints = []
+        for fn in baseline.get('functions', []):
+            event = events.get(_key(fn['name']))
+            if event is None:
+                continue
+            texts = [fn['name']] + list(fn.get('rows', []))
+            hints.append({'event': event, 'code': str(fn.get('code') or ''), 'function': functions.get(event.pk),
+                          'texts': [value_key(split_code(text)[1]) for text in texts if text]})
+        return hints
+    position_rows = {}
+    for direction in baseline.get('directions', []):
+        for position in direction['positions']:
+            position_rows[position['id']] = position
+    sheets = {s.event_id: str(s.source_key) for s in dc.sheet_positions_qs().filter(event__event_group=group)}
     hints = []
     for event in dc.events_qs().filter(event_group=group).order_by('pk'):
-        source = baseline.get(sheets.get(event.pk), {})
+        source = position_rows.get(sheets.get(event.pk), {})
         base_name = source.get('base_name') or event.title.split(' · ', 1)[0]
         texts = [event.title, base_name] + list(source.get('source_rows', []))
         hints.append({'event': event, 'code': source.get('code', ''), 'function': functions.get(event.pk),
@@ -407,7 +422,10 @@ def suggest(raw, hints):
     best, best_score = None, 0.0
     for hint in hints:
         score = max((SequenceMatcher(None, target, text).ratio() for text in hint['texts']), default=0.0)
-        if code and hint['code']:
+        if code and hint['code'] and '.' not in hint['code']:
+            # Функция ФиП по номеру: «7.2 - …» относится к функции 7.
+            score += 0.5 if hint['code'] == major else -0.25
+        elif code and hint['code']:
             # Точный код ФиП надёжнее текста: в базе встречаются подписи вроде
             # «10.10 … пункт питания (ПО6)», где по коду это пункт освежения ПО6.
             if hint['code'] == code:
@@ -471,37 +489,34 @@ def mapping_table(group):
 
 @transaction.atomic
 def save_mappings(operator, group, items):
-    """items: key, raw, target ('', 'skip', 'new' или id позиции), role, title,
-    function (id функции пула или 'new') и function_name — функция новой позиции."""
+    """items: key, raw, target ('' | 'skip' | id функции мероприятия | 'pool:<id функции
+    пула>' | 'new'), title — название новой функции. Роль — автоматически по тексту
+    значения («тим-лидер» → тим-лидер, решение 2026-11-13)."""
+    from blog.services.fap_import import ensure_function_event
     _manager(operator)
     positions = {str(e.pk): e for e in dc.events_qs().filter(event_group=group)}
-    created = {}
     for item in items:
         target = (item.get('target') or '').strip()
-        role = item.get('role') if item.get('role') in ('volunteer', 'team_lead') else 'volunteer'
         if not target:
             continue
+        role = 'team_lead' if is_team_lead_text(item['raw']) else 'volunteer'
         position = None
-        if target == 'new':
-            title = (item.get('title') or new_position_title(item['raw'])).strip()[:255]
-            position = created.get(normalized_name(title)) or next(
-                (e for e in positions.values() if normalized_name(e.title) == normalized_name(title)), None)
-            if position is None:
-                chosen = (item.get('function') or '').strip()
-                if chosen == 'new':
-                    category = function_category(item.get('function_name') or '', operator)
-                else:
-                    category = dc.event_functions_qs().filter(pk=chosen).first() if chosen.isdigit() else None
-                position = dc.create_legacy_position(group, title, operator)
-                function = assign_function(position, item['raw'], category=category)
-                if function is not None:
-                    dc.ensure_position_template(function, title, operator)
-                positions[str(position.pk)] = position
-            created[normalized_name(title)] = position
+        if target.startswith('pool:'):
+            category = dc.event_functions_qs().filter(pk=target[5:]).first() if target[5:].isdigit() else None
+            if category is None:
+                raise ValidationError(f'Функция для «{item["raw"]}» не найдена в пуле.')
+            position = ensure_function_event(operator, group, category.name)
+        elif target == 'new':
+            name = (item.get('title') or '').strip()[:100]
+            if not name:
+                raise ValidationError(f'Впишите название новой функции для «{item["raw"]}».')
+            position = ensure_function_event(operator, group, name)
         elif target != 'skip':
             position = positions.get(target)
             if position is None:
-                raise ValidationError(f'Позиция для «{item["raw"]}» не относится к этому мероприятию.')
+                raise ValidationError(f'Функция для «{item["raw"]}» не относится к этому мероприятию.')
+        if position is not None:
+            positions[str(position.pk)] = position
         dc.save_value_mapping(group, item['key'], item['raw'], position=position, role=role,
                               skip=target == 'skip', operator=operator)
 
@@ -635,18 +650,61 @@ def function_options(group):
     return used, rest
 
 
+def migration_preview(group):
+    """Пререндер итога (решение 2026-11-13), как страница мероприятия: функции ФиП →
+    тим-лидеры (найден в базе или нет) → смены по дням (check-in…check-out, нужно,
+    позиций числом) и сколько людей из базы встанет в смену. Строится по последнему
+    ФиП мероприятия — виден до применения ФиП и до загрузки колонок."""
+    from django.utils import timezone as _tz
+    from blog.services.fap_functions import function_plan
+    from blog.services.fap_import import _find_leader, function_events
+    document = dc.fap_documents_qs().filter(event_group=group).order_by('-version').first()
+    stored = document_plan(document) if document else None
+    if not stored:
+        return None
+    plan = function_plan(stored)
+    events = function_events(group)
+    mappings = {m.value_key: m for m in dc.legacy_value_mappings_qs().filter(event_group=group, skip=False)}
+    columns = list(dc.legacy_base_columns_qs().filter(event_group=group, skipped=False, day__isnull=False))
+    result = []
+    for fn in plan['functions']:
+        event = events.get(_key(fn['name']))
+        leaders = [{'name': l['name'], 'user': _find_leader(l['name']),
+                    'days': ', '.join(f'{d[8:10]}.{d[5:7]}' for d in l['days']) if l['days'] else ''}
+                   for l in fn['leaders']]
+        days = []
+        for day, item in fn['days'].items():
+            people = 0
+            if event is not None:
+                for column in columns:
+                    if column.day.isoformat() != day:
+                        continue
+                    people += sum(count for raw, count in column.value_counts.items()
+                                  if (m := mappings.get(value_key(raw))) and m.position_id == event.pk)
+            start, end = datetime.fromisoformat(item['start']), datetime.fromisoformat(item['end'])
+            days.append({'day': date.fromisoformat(day), 'start': _tz.localtime(start), 'end': _tz.localtime(end),
+                         'needed': item['needed'], 'positions': item['positions'], 'people': people})
+        result.append({'name': fn['name'], 'event': event, 'leaders': leaders, 'days': days})
+    return {'document': document, 'applied': bool(document.applied_at), 'functions': result}
+
+
 def group_page(group):
     overview = group_overview(group)
     rows = mapping_table(group)
     functions = {link.event_id: link.category_id for link in dc.event_category_maps_qs().filter(event__event_group=group, category__kind='function').order_by('-pk')}
     positions = list(dc.events_qs().filter(event_group=group).order_by('title'))
+    pool_names = {c.pk: c.name for c in dc.event_functions_qs()}
     for position in positions:
         position.function_id = functions.get(position.pk)
+        position.function_label = pool_names.get(position.function_id) or position.title
     used_functions, other_functions = function_options(group)
+    for row in rows:
+        row['is_team_lead'] = is_team_lead_text(row['raw'])
     for item in overview['columns']:
         item['people'] = sum(item['column'].value_counts.values())
     ready = [i['column'].pk for i in overview['columns'] if i['state']['code'] in ('ready', 'changed')]
     return {'group': group, 'rows': rows, 'positions': positions, 'ready_ids': ready, 'overlaps': overlaps(group),
+            'preview': migration_preview(group),
             'used_functions': used_functions, 'other_functions': other_functions,
             'documents': list(dc.fap_documents_qs().filter(event_group=group).defer('content').order_by('-version')),
             'unmapped': sum(1 for row in rows if not row['mapping']), **overview}

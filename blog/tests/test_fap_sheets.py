@@ -284,15 +284,20 @@ class FaPImportTests(TestCase):
 
 
 
-    def test_marathon_upload_creates_row_positions_with_functions(self):
+    def test_marathon_upload_creates_functions_not_rows(self):
+        """ФиП по функциям (2026-11-13): ММ — 11 функций с днями, а не 106 строк-позиций;
+        у каждой функции не больше одной смены в день, функция пула проставлена."""
         from blog.services.event_sheets import import_workbook
         from blog.models import EventGroup
         group = EventGroup.objects.create(title='Марафон')
         import_workbook(self.manager, group, (EXAMPLES / 'marathon-2026-mentors.xlsx').read_bytes())
-        self.assertEqual(group.positions.count(), 106)
+        self.assertEqual(group.positions.count(), 11)
         functions = set(group.positions.values_list('category_map__category__name', flat=True))
         self.assertIn('Волонтёры дистанции', functions)
         self.assertNotIn(None, functions)
+        for event in group.positions.all():
+            days = list(event.shifts.values_list('day', flat=True))
+            self.assertEqual(len(days), len(set(days)), event.title)
 
     def test_legacy_import_repair_preserves_first_event_and_shift_ids(self):
         import hashlib, uuid
@@ -325,19 +330,17 @@ class FaPImportTests(TestCase):
         self.assertEqual(shifts[0].volunteer_needed, 5)
         self.assertEqual(events[0].shifts.count(), 1)
 
-    def test_import_creates_positions_shifts_and_separate_zone_responsibles(self):
+    def test_import_creates_functions_with_shift_per_day_and_no_duplicates(self):
         from blog.services.event_sheets import import_workbook
-        from blog.models import EventGroup, ZoneResponsible, Manager
+        from blog.models import EventGroup, Manager
         group = EventGroup.objects.create(title='FaP')
         import_workbook(self.manager, group, (EXAMPLES / 'one-day.xlsx').read_bytes(), 'пример.xlsx')
-        self.assertEqual(group.positions.count(), 13)
-        self.assertGreaterEqual(sum(p.shifts.count() for p in group.positions.all()), 4)
-        self.assertEqual(ZoneResponsible.objects.filter(direction__event_group=group).count(), 4)
-        self.assertEqual(Manager.objects.count(), 1)
-        link = group.sheet_link
-        self.assertTrue(link.warnings == [] or isinstance(link.warnings, list))
+        self.assertEqual(group.positions.count(), 4)
+        self.assertEqual(sum(p.shifts.count() for p in group.positions.all()), 4)
+        self.assertEqual(Manager.objects.count(), 1)  # менеджеры из ФиП не создаются
+        self.assertTrue(group.sheet_link.baseline['function_model'])
         import_workbook(self.manager, group, (EXAMPLES / 'one-day.xlsx').read_bytes(), 'пример.xlsx')
-        self.assertEqual(group.positions.count(), 13)
+        self.assertEqual(group.positions.count(), 4)
 
     def test_non_manager_cannot_import(self):
         from blog.services.event_sheets import import_workbook
@@ -347,7 +350,7 @@ class FaPImportTests(TestCase):
             import_workbook(f.make_user(), EventGroup.objects.create(title='FaP'), b'', 'file.xlsx')
 
     def test_current_plan_matches_import_and_round_trip_has_no_duplicates(self):
-        from blog.services.event_sheets import import_workbook, export_workbook, current_plan, fingerprint
+        from blog.services.event_sheets import import_workbook_rows as import_workbook, export_workbook, current_plan, fingerprint
         from blog.models import EventGroup
         group = EventGroup.objects.create(title='FaP')
         link = import_workbook(self.manager, group, (EXAMPLES / 'three-days.xlsx').read_bytes())
@@ -357,7 +360,7 @@ class FaPImportTests(TestCase):
         self.assertEqual(group.positions.count(), 14)
 
     def test_manually_added_positions_stay_separate_directions_on_round_trip(self):
-        from blog.services.event_sheets import import_workbook, export_workbook
+        from blog.services.event_sheets import import_workbook_rows as import_workbook, export_workbook
         from blog.services.fap_workbook import read_xlsx
         from blog.models import EventGroup
         group = EventGroup.objects.create(title='Ручные направления')
@@ -380,7 +383,7 @@ class FaPImportTests(TestCase):
             self.assertEqual(event.shifts.count(), 1)
 
     def test_incoming_old_plan_does_not_erase_local_edit(self):
-        from blog.services.event_sheets import import_workbook, export_workbook
+        from blog.services.event_sheets import import_workbook_rows as import_workbook, export_workbook
         from blog.models import EventGroup
         group = EventGroup.objects.create(title='FaP')
         import_workbook(self.manager, group, (EXAMPLES / 'one-day.xlsx').read_bytes())
@@ -421,7 +424,7 @@ class FaPImportTests(TestCase):
         self.assertContains(response, link.google_url)
 
     def test_binding_unknown_name_assigns_existing_leader_without_manager_role(self):
-        from blog.services.event_sheets import import_workbook, bind_team_leader
+        from blog.services.event_sheets import import_workbook_rows as import_workbook, bind_team_leader
         from blog.models import EventGroup, SheetTeamLeader, EventStaff, Manager
         group = EventGroup.objects.create(title='Лидеры')
         import_workbook(self.manager, group, (EXAMPLES / 'one-day.xlsx').read_bytes())
@@ -432,7 +435,7 @@ class FaPImportTests(TestCase):
         self.assertEqual(Manager.objects.count(), 1)
 
     def test_rebinding_removes_only_import_owned_staff(self):
-        from blog.services.event_sheets import import_workbook, bind_team_leader
+        from blog.services.event_sheets import import_workbook_rows as import_workbook, bind_team_leader
         from blog.models import EventGroup, SheetTeamLeader, EventStaff
         group = EventGroup.objects.create(title='Смена лидера')
         import_workbook(self.manager, group, (EXAMPLES / 'one-day.xlsx').read_bytes())
@@ -446,7 +449,7 @@ class FaPImportTests(TestCase):
         self.assertEqual(EventStaff.objects.filter(user=new, staff_role='team_lead').count(), 1)
 
     def test_google_push_preserves_local_changes_and_writes_only_on_explicit_action(self):
-        from blog.services.event_sheets import import_workbook, export_workbook, push_google
+        from blog.services.event_sheets import import_workbook_rows as import_workbook, export_workbook, push_google
         from blog.models import EventGroup
         group = EventGroup.objects.create(title='Google')
         link = import_workbook(self.manager, group, (EXAMPLES / 'one-day.xlsx').read_bytes())
@@ -466,7 +469,7 @@ class FaPImportTests(TestCase):
         self.assertIn('Локальное название', [p['name'] for d in read_xlsx(written)['directions'] for p in d['positions']])
 
     def test_google_conflict_does_not_write_or_replace_local_data(self):
-        from blog.services.event_sheets import import_workbook, export_workbook, push_google
+        from blog.services.event_sheets import import_workbook_rows as import_workbook, export_workbook, push_google
         from blog.models import EventGroup
         group = EventGroup.objects.create(title='Конфликт')
         link = import_workbook(self.manager, group, (EXAMPLES / 'one-day.xlsx').read_bytes())

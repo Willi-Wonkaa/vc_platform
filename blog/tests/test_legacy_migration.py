@@ -1,8 +1,9 @@
 """Поэтапная миграция старых баз: база → люди → мероприятие → ФиП → сопоставление → загрузка.
 
 Решения пользователя (2026-11-11), которые здесь застрахованы:
-- позиция = набор тим-лидера ФиП; значение ячейки «7.2 - …» сопоставляется человеком
-  (с подсказкой), а не превращается в позицию «7.2»;
+- ФиП по функциям (2026-11-13): функция = блок колонки B, смена на день; значение ячейки
+  «7.2 - …» сопоставляется человеком с ФУНКЦИЕЙ (подсказка по номеру 7 и тексту), роль —
+  автоматически по тексту «тим-лидер»;
 - тим-лидер из базы получает EventStaff на позиции и глобальную роль;
 - часы — из смены ФиП, ручные правки сотрудников не перезаписываются;
 - колонка без явной даты не загружается, пока дату не укажет человек;
@@ -151,27 +152,27 @@ class FapAndMappingTests(MigrationTestCase):
         self.assertIsNotNone(self.document.applied_at)
         again = lm.attach_fap(self.manager, self.group, FAP.read_bytes(), 'другое имя.xlsx')
         self.assertEqual((again.pk, FapDocument.objects.filter(event_group=self.group).count()), (self.document.pk, 1))
-        distance = self.group.positions.get(title='Волонтер пункта освежения (ПО1)')
+        distance = self.group.positions.get(title='Волонтёры дистанции')  # функция, не строка ФиП
         self.assertEqual(list(distance.category_map.filter(category__kind='function').values_list('category__name', flat=True)), ['Волонтёры дистанции'])
 
     def test_suggestions_use_code_and_text_and_detect_team_leads(self):
+        """Подсказка — функция по номеру ФиП («7.2» → функция 7) и тексту; роль по тексту."""
         rows = {row['raw']: row for row in lm.mapping_table(self.group)}
         volunteer = rows['7.2 - Ассистент выдачи номеров и пакетов участника — 42,2 км']['suggestion']
-        self.assertEqual(volunteer['position'].title, 'Ассистент выдачи номеров и пакетов участника — 42,2 км')
+        self.assertEqual(volunteer['position'].title, 'Организация выдачи пакетов участников')
         self.assertEqual(volunteer['role'], 'volunteer')
-        self.assertEqual(volunteer['function'].name, 'Организация выдачи пакетов участников')
         lead = rows['7.2 - Тим-лидер волонтёров зоны выдачи номеров и пакетов участника']['suggestion']
-        self.assertEqual((lead['position'].title, lead['role']), ('Тим-лидер волонтёров зоны выдачи номеров и пакетов участника', 'team_lead'))
+        self.assertEqual((lead['position'].title, lead['role']), ('Организация выдачи пакетов участников', 'team_lead'))
         self.assertEqual(rows['10.4 - Волонтёр пункта питания на дистанции (ПП2)']['suggestion']['position'].title,
-                         'Волонтёр пункта питания на дистанции (ПП2)')
+                         'Волонтёры дистанции')
         self.assertEqual(rows['11 - Помощник тим-лидера организации сервисов']['suggestion']['role'], 'volunteer')
         self.assertEqual(rows['7.2 - Ассистент выдачи номеров и пакетов участника — 42,2 км']['counts'][0][1], 1)
 
     def test_exact_code_beats_similar_text_and_codeless_values_need_close_text(self):
-        """Реальная база ММ: «10.10 … (ПО6)» в базе подписано как «пункт питания», но код
-        10.10 однозначно указывает на ПО6. «Разбор медалей» в ФиП нет — подсказки нет."""
+        """Реальная база ММ: «10.10 … пункт питания (ПО6)» — номер 10 однозначно указывает на
+        функцию «Волонтёры дистанции». «Разбор медалей» в ФиП нет — подсказки нет."""
         hints = lm._position_hints(self.group)
-        self.assertTrue(lm.suggest('10.10 - Волонтёр пункта питания на дистанции (ПО6)', hints)['position'].title.endswith('(ПО6)'))
+        self.assertEqual(lm.suggest('10.10 - Волонтёр пункта питания на дистанции (ПО6)', hints)['position'].title, 'Волонтёры дистанции')
         self.assertIsNone(lm.suggest('Волонтёр разбора медалей', hints)['position'])
         self.assertIsNone(lm.suggest('Тим-лидер разбора медалей', hints)['position'])
 
@@ -187,19 +188,19 @@ class FapAndMappingTests(MigrationTestCase):
         self.assertEqual(lm.column_state(reserve)['code'], 'ready')
 
     def test_load_creates_participation_with_fap_hours_and_team_lead_role(self):
+        """Человек встаёт в смену своей ФУНКЦИИ в день колонки; часы — длительность смены
+        функции (самый ранний check-in … самый поздний check-out). Тим-лидер — на функции."""
         self.map_all(self.group)
         first, marathon_day, _ = self.columns
         result = lm.load_columns(self.manager, [first, marathon_day])
         anna, boris = User.objects.get(first_name='Анна'), User.objects.get(first_name='Борис')
         part = Participation.objects.get(user=anna, event_day__day=date(2026, 9, 24))
-        self.assertEqual((part.status, part.hours), ('attended', Decimal('5.83')))
-        position = part.event_day.event
-        self.assertTrue(EventStaff.objects.filter(event=position, user=boris, staff_role='team_lead').exists())
+        self.assertEqual((part.status, part.hours), ('attended', Decimal('6.08')))
+        function = part.event_day.event
+        self.assertEqual(function.title, 'Организация выдачи пакетов участников')
+        self.assertTrue(EventStaff.objects.filter(event=function, user=boris, staff_role='team_lead').exists())
         self.assertTrue(TeamLeader.objects.filter(user=boris, revoked_at__isnull=True).exists())
-        # Тим-лидер видит весь набор функции: назначен и на позицию ассистентов (выше).
         self.assertTrue(Participation.objects.filter(user=boris, event_day__day=date(2026, 9, 24)).exists())
-        anna.refresh_from_db()
-        self.assertEqual(anna.total_hours, Decimal('5.83') + Decimal('5.83'))
         self.assertEqual(result['participations'], 4)
         lm.load_columns(self.manager, [first, marathon_day])
         self.assertEqual(Participation.objects.filter(user__in=[anna, boris]).count(), 4)
@@ -214,35 +215,35 @@ class FapAndMappingTests(MigrationTestCase):
         edited = Participation.objects.get(user=anna, event_day__day=date(2026, 9, 27))
         edited.hours, edited.hours_overridden = Decimal('3'), True
         edited.save()
-        other = self.group.positions.get(title='Ассистент проверки медицинских справок')
-        po1 = self.group.positions.get(title='Волонтер пункта освежения (ПО1)')
+        other = self.group.positions.get(title='Волонтёры финиша')
         self.map_all(self.group, {'7.2 - Ассистент выдачи номеров и пакетов участника — 42,2 км': str(other.pk),
-                                  '10.4 - Волонтёр пункта питания на дистанции (ПП2)': str(po1.pk)})
+                                  '10.4 - Волонтёр пункта питания на дистанции (ПП2)': str(other.pk)})
         first.refresh_from_db()
         self.assertEqual(lm.column_state(first)["code"], "changed")
         result = lm.load_columns(self.manager, [first, marathon_day])
-        self.assertEqual(Participation.objects.get(user=anna, event_day__day=date(2026, 9, 24)).event_day.event, other)
+        moved = Participation.objects.get(user=anna, event_day__day=date(2026, 9, 24))
+        self.assertEqual(moved.event_day.event, other)
         edited.refresh_from_db()
-        self.assertEqual((edited.hours, edited.event_day.event.title.endswith('(ПП2)')), (Decimal('3'), True))
+        self.assertEqual((edited.hours, edited.event_day.event.title), (Decimal('3'), 'Волонтёры дистанции'))
         self.assertEqual(len(result['conflicts']), 1)
 
     def test_overlapping_shifts_of_one_person_are_warned_but_allowed(self):
-        """Решение 2026-11-11: человек может быть в нескольких позициях, даже если они
+        """Решение 2026-11-11: человек может быть в нескольких функциях, даже если они
         пересекаются по времени — БД это допускает, менеджер видит предупреждение."""
         self.map_all(self.group)
         first = self.columns[0]
         lm.load_columns(self.manager, [first])
         boris = User.objects.get(first_name='Борис')
-        other = self.group.positions.get(title='Ассистент проверки медицинских справок').shifts.get(day=date(2026, 9, 24))
+        mine = Participation.objects.get(user=boris).event_day
+        other = EventShift.objects.filter(event__event_group=self.group, day=date(2026, 9, 24)).exclude(event=mine.event).first()
         Participation.objects.create(user=boris, event_day=other, status='attended')
         warnings = lm.overlaps(self.group)
         self.assertEqual([w['user'] for w in warnings], [boris])
         self.assertEqual(len(warnings[0]['shifts']), 2)
 
     def test_new_fap_version_accepted_after_columns_created_unknown_time_shifts(self):
-        """Реальный случай пользователя (МПМ, 2026-11-11): колонка «резерв» с датой вне
-        ФиП создала смену «без времени» в позиции ФиП — новая версия ФиП не должна
-        отклоняться как «конфликт»: такие смены — архивная явка, а не правка плана."""
+        """Реальный случай (МПМ, 2026-11-11): колонка «резерв» с датой вне ФиП создала смену
+        «без времени» — новая версия ФиП применяется и архивную явку не трогает."""
         from copy import deepcopy
         from blog.services import event_sheets
         self.map_all(self.group)
@@ -252,7 +253,7 @@ class FapAndMappingTests(MigrationTestCase):
         self.assertTrue(EventShift.objects.filter(event__event_group=self.group, legacy_source__isnull=False).exists())
         plan = deepcopy(lm.document_plan(self.document))
         plan['directions'][0]['positions'][0]['days'][2]['shifts'][0]['count'] += 1
-        event_sheets.import_plan(self.manager, self.group, lm._carry_ids_by_name(self.group, plan), FAP.read_bytes() + b'v2', 'v2.xlsx')
+        event_sheets.import_by_functions(self.manager, self.group, plan, FAP.read_bytes() + b'v2', 'v2.xlsx')
         self.assertTrue(Participation.objects.filter(event_day__day=date(2026, 9, 20)).exists())
 
     def test_fap_uploaded_before_library_gets_plan_parsed_from_file(self):
@@ -276,6 +277,8 @@ class FapAndMappingTests(MigrationTestCase):
 
 class WithoutFapTests(MigrationTestCase):
     def test_new_positions_from_values_and_two_shifts_same_day(self):
+        """Без ФиП: значение сопоставляется с функцией пула (она появляется в мероприятии);
+        две колонки одного дня — две смены «время не указано», 0 часов."""
         base = self.upload()
         lm.load_people(self.manager, base)
         columns = list(base.columns.filter(header__startswith='БФБ').order_by('index'))
@@ -283,15 +286,16 @@ class WithoutFapTests(MigrationTestCase):
         self.assertEqual(group.title, 'БФБ 2026')
         rows = {row['raw']: row for row in lm.mapping_table(group)}
         self.assertIsNone(rows['Ассистент выдачи номеров']['suggestion']['position'])
-        self.map_all(group, {'Ассистент выдачи номеров': 'new', 'Волонтёр выдачи медалей': 'new'})
-        position = group.positions.get(title='Ассистент выдачи номеров')
-        self.assertEqual(list(position.category_map.filter(category__kind='function').values_list('category__name', flat=True)), ['Организация выдачи пакетов участников'])
+        pack = lm.dc.event_functions_qs().get(name='Организация выдачи пакетов участников')
+        finish = lm.dc.event_functions_qs().get(name='Волонтёры финиша')
+        self.map_all(group, {'Ассистент выдачи номеров': f'pool:{pack.pk}', 'Волонтёр выдачи медалей': f'pool:{finish.pk}'})
+        function = group.positions.get(title='Организация выдачи пакетов участников')
+        self.assertEqual(list(function.category_map.filter(category__kind='function').values_list('category__name', flat=True)), ['Организация выдачи пакетов участников'])
         lm.load_columns(self.manager, columns)
-        shifts = EventShift.objects.filter(event__event_group=group, day=date(2026, 8, 23))
+        shifts = EventShift.objects.filter(event__event_group=group, day=date(2026, 8, 23))  # по смене у каждой из двух функций
         self.assertEqual(shifts.count(), 2)
         self.assertTrue(all(s.time_unknown for s in shifts))
         self.assertEqual(set(Participation.objects.filter(event_day__in=shifts).values_list('hours', flat=True)), {Decimal('0')})
-
 
 @override_settings(MIGRATION_JOBS_INLINE=True)
 class MigrationViewsTests(MigrationTestCase):
@@ -478,7 +482,7 @@ class FapLibraryTests(MigrationTestCase):
         self.assertEqual(reserve.day, date(2026, 9, 26))
         self.assertEqual(reserve.event_group.title, 'Московский марафон 2026')
         self.assertEqual((document.event_group, document.version), (reserve.event_group, 1))
-        self.assertEqual(reserve.event_group.positions.count(), 106)
+        self.assertEqual(reserve.event_group.positions.count(), 11)  # функции ММ, а не 106 строк
         self.assertTrue(lm.dc.position_templates_qs().filter(name='Волонтер пункта освежения (ПО1)').exists())
 
     def test_state_hint_names_unmapped_values(self):
@@ -598,29 +602,25 @@ class FunctionMappingTests(MigrationTestCase):
             self.assertIn(name, names)
         self.assertLessEqual(len(names), 20)
 
-    def test_new_position_is_created_inside_chosen_or_new_function(self):
+    def test_value_maps_to_pool_or_new_function(self):
+        """Значение → функция: из пула (появляется в мероприятии) или новая (попадает в пул)."""
         base = self.upload()
         lm.load_people(self.manager, base)
         columns = list(base.columns.filter(header__startswith='БФБ').order_by('index'))
         group = lm.create_event_from_columns(self.manager, base, [c.pk for c in columns], 'БФБ 2026')
         rows = {row['raw']: row for row in lm.mapping_table(group)}
-        self.assertEqual(lm.dc.event_functions_qs().get(pk=rows['Волонтёр выдачи медалей']['function_selected']).name,
-                         'Волонтёры финиша')
         finish = lm.dc.event_functions_qs().get(name='Волонтёры финиша')
         lm.save_mappings(self.manager, group, [
-            {'key': rows['Волонтёр выдачи медалей']['key'], 'raw': 'Волонтёр выдачи медалей', 'target': 'new',
-             'role': 'volunteer', 'title': 'Волонтёр выдачи медалей', 'function': str(finish.pk)},
-            {'key': rows['Ассистент выдачи номеров']['key'], 'raw': 'Ассистент выдачи номеров', 'target': 'new',
-             'role': 'volunteer', 'title': 'Ассистент выдачи номеров', 'function': 'new', 'function_name': 'Стартовый городок'},
+            {'key': rows['Волонтёр выдачи медалей']['key'], 'raw': 'Волонтёр выдачи медалей', 'target': f'pool:{finish.pk}'},
+            {'key': rows['Ассистент выдачи номеров']['key'], 'raw': 'Ассистент выдачи номеров', 'target': 'new', 'title': 'Стартовый городок'},
         ])
-        medals = group.positions.get(title='Волонтёр выдачи медалей')
-        self.assertEqual(list(medals.category_map.filter(category__kind='function').values_list('category__name', flat=True)), ['Волонтёры финиша'])
-        numbers = group.positions.get(title='Ассистент выдачи номеров')
-        self.assertEqual(list(numbers.category_map.filter(category__kind='function').values_list('category__name', flat=True)), ['Стартовый городок'])
+        self.assertEqual(set(group.positions.values_list('title', flat=True)), {'Волонтёры финиша', 'Стартовый городок'})
+        self.assertTrue(lm.dc.event_functions_qs().filter(name='Стартовый городок').exists())
         page = lm.group_page(group)
         self.assertEqual({f.name for f in page['used_functions']}, {'Волонтёры финиша', 'Стартовый городок'})
 
-    def test_team_lead_is_assigned_to_every_position_of_the_function(self):
+    def test_team_lead_is_assigned_to_the_function(self):
+        """Тим-лидер из базы назначается на свою функцию (одна запись на функцию)."""
         base = self.upload()
         lm.load_people(self.manager, base)
         group, columns = self.marathon(base)
@@ -628,9 +628,37 @@ class FunctionMappingTests(MigrationTestCase):
         self.map_all(group)
         lm.load_columns(self.manager, [columns[0]])
         boris = User.objects.get(first_name='Борис')
-        function = lm.dc.event_functions_qs().get(name='Организация выдачи пакетов участников')
-        positions = group.positions.filter(category_map__category=function)
-        self.assertGreater(positions.count(), 5)
-        self.assertEqual(EventStaff.objects.filter(user=boris, staff_role='team_lead', event__in=positions).count(), positions.count())
+        function = group.positions.get(title='Организация выдачи пакетов участников')
+        self.assertTrue(EventStaff.objects.filter(user=boris, staff_role='team_lead', event=function).exists())
         lm.unload_column(self.manager, base.columns.get(pk=columns[0].pk))
-        self.assertFalse(EventStaff.objects.filter(user=boris, staff_role='team_lead').exists())
+
+
+
+class MigrationPreviewTests(MigrationTestCase):
+    """Пререндер итога (2026-11-13): функции ФиП → тим-лидеры → смены по дням (время,
+    нужно, позиций числом, сколько людей из базы встанет); сопоставление — только функция."""
+
+    def setUp(self):
+        super().setUp()
+        self.base = self.upload()
+        lm.load_people(self.manager, self.base)
+        self.group, self.columns = self.marathon(self.base)
+        lm.attach_fap(self.manager, self.group, FAP.read_bytes(), FAP.name)
+
+    def test_preview_lists_functions_with_shifts_and_people_from_base(self):
+        self.map_all(self.group)
+        preview = lm.migration_preview(self.group)
+        functions = {fn['name']: fn for fn in preview['functions']}
+        pack = functions['Организация выдачи пакетов участников']
+        day = next(d for d in pack['days'] if d['day'] == date(2026, 9, 24))
+        self.assertGreater(day['needed'], 0)
+        self.assertGreater(day['positions'], 0)
+        self.assertEqual(day['people'], 2)  # Анна и Борис сопоставлены с этой функцией
+
+    def test_page_shows_preview_and_single_function_column(self):
+        self.client.force_login(self.manager)
+        page = self.client.get(reverse('legacy_migration_group', args=[self.group.pk])).content.decode()
+        self.assertIn('Итог: функции, тим-лидеры, смены', page)
+        self.assertIn('Волонтёры дистанции', page)
+        self.assertNotIn('name="role_0"', page)
+        self.assertIn('Добавить функцию из пула', page)

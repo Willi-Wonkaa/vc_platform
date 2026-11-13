@@ -208,8 +208,39 @@ def _apply_plan(group, plan):
 
 def import_workbook(operator, group, content, name='Смены.xlsx'):
     _manager(operator)
-    plan = read_xlsx(content)
-    return import_plan(operator, group, plan, content, name)
+    return import_by_functions(operator, group, read_xlsx(content), content, name)
+
+
+def import_workbook_rows(operator, group, content, name='Смены.xlsx'):
+    """Прежний импорт «строка ФиП = позиция» — для мероприятий, загруженных до 2026-11-13
+    (их не трогаем) и обмена с Google Таблицей, который пока работает в старой модели."""
+    _manager(operator)
+    return import_plan(operator, group, read_xlsx(content), content, name)
+
+
+@transaction.atomic
+def import_by_functions(operator, group, plan, content, name, **link_values):
+    """ФиП → функции мероприятия (решение 2026-11-13, services/fap_import.py): функция на
+    блок колонки B, смена на день, тим-лидеры по людям и дням. Тот же файл повторно не
+    применяется; ненайденные тим-лидеры — в предупреждения связки (назначить вручную)."""
+    from .fap_functions import function_plan
+    from .fap_import import apply_functions
+    _manager(operator)
+    source_hash = hashlib.sha256(content).hexdigest()
+    link = dc.event_sheet_links_qs().filter(event_group=group).first()
+    if link and link.source_hash == source_hash and (link.baseline or {}).get('function_model') and not link_values:
+        return link
+    functions = function_plan(plan)
+    report = apply_functions(operator, group, functions)
+    warnings = list(functions['warnings']) + [
+        f'Тим-лидер «{name_}» не найден в базе однозначно — назначьте его в функции вручную.'
+        for name_ in report['leaders_missing']]
+    return dc.save_event_sheet_link(group, template=only_shifts_content(content),
+                                    baseline={'function_model': True, 'functions': [
+                                        {'name': fn['name'], 'code': fn.get('code', ''), 'rows': fn['rows']}
+                                        for fn in functions['functions']]},
+                                    source_hash=source_hash, source_name=name[:255], warnings=warnings,
+                                    synced_at=timezone.now(), **link_values)
 
 
 @transaction.atomic

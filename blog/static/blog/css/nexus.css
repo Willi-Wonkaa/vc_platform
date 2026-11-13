@@ -2096,3 +2096,9 @@ a.fn-tag:hover { filter: brightness(1.1); }
 /* Галочка-переключатель строк таблицы (data-toggle-rows, ui.js → initRowToggles). */
 .toggle-rows-label { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: .9rem; cursor: pointer; }
 .responsive-table tr[data-same][hidden] { display: none; }
+
+/* Миграция: пререндер итога по функциям (_migration_preview.html). */
+.migration-preview-function { padding: 10px 0; border-bottom: 1px solid var(--border-subtle); }
+.migration-preview-function:last-child { border-bottom: none; }
+.migration-preview-function h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.migration-preview-leaders { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; font-size: .9rem; }
