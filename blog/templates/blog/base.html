@@ -12,7 +12,7 @@
     {# Утилиты дат — единый источник истины для всех календарей; в <head>, т.к. нужны рано. #}
     <script src="{% versioned_static 'blog/js/calendar-utils.js' %}"></script>
 </head>
-<body class="{% if request.COOKIES.sidebar_collapsed == '1' %}sidebar-collapsed{% endif %}{% if not user.is_authenticated %} is-guest{% endif %}"{% if analytics_page_view_id %} data-page-view-id="{{ analytics_page_view_id }}"{% endif %}>
+<body class="{% if request.COOKIES.sidebar_collapsed == '1' %}sidebar-collapsed{% endif %}{% if not user.is_authenticated %} is-guest{% endif %}"{% if request.session.is_webapp_session %} data-webapp-session{% endif %}{% if analytics_page_view_id %} data-page-view-id="{{ analytics_page_view_id }}"{% endif %}>
 {% if active_appearance.decoration %}{% include active_appearance.decoration %}{% endif %}
 {% if user.is_authenticated %}
 <form hidden id="appearance-transport" data-dialog-url="{% url 'settings' %}?tab=appearance" action="{% url 'appearance_update' %}" method="post">{% csrf_token %}</form>
@@ -259,6 +259,9 @@
 
 <script src="{% versioned_static 'blog/js/companion.js' %}"></script>
 <script src="{% versioned_static 'blog/js/legacy-migration.js' %}"></script>
+{% if request.session.is_webapp_session %}{% comment %}Сайт внутри Telegram Mini App: кнопка «Назад», свайпы, внешние ссылки.{% endcomment %}
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="{% versioned_static 'blog/js/telegram-webapp.js' %}"></script>{% endif %}
 <script>
     // Глобальный сквозной компаньон-тур: гусь ведёт «за руку» по ВСЕМ страницам и
     // функциям — сам переходит по страницам (шаг с url → движок сохраняет прогресс в

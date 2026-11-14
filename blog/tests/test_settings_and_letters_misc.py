@@ -85,7 +85,15 @@ class WebappEntryTests(TestCase):
         session['is_webapp_session'] = True
         session.save()
         for name in ('dashboard', 'user_list'):
-            self.assertEqual(self.client.get(reverse(name))['X-Frame-Options'], 'ALLOWALL')
+            response = self.client.get(reverse(name))
+            self.assertEqual(response['X-Frame-Options'], 'ALLOWALL')
+            self.assertContains(response, 'blog/js/telegram-webapp')
+            self.assertContains(response, 'data-webapp-session')
+
+    def test_regular_site_has_no_telegram_sdk(self):
+        self.client.force_login(f.make_manager())
+        response = self.client.get(reverse('dashboard'))
+        self.assertNotContains(response, 'telegram-web-app.js')
 
     def test_cookie_samesite_none_for_https_mini_app(self):
         from django.conf import settings

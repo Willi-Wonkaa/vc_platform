@@ -47,6 +47,30 @@ if [ ! -f .env ]; then
   exit 1
 fi
 
+# --- Mini App: адрес и cookie (2026-11-14) ---------------------------------------------
+# Пустой WEBAPP_URL → в боте нет кнопки «Личный кабинет». Берём первый https-адрес из
+# CSRF_TRUSTED_ORIGINS (без него сайт по HTTPS не принимает формы). Заданный руками не трогаем.
+# Сайт внутри Telegram Desktop/Web живёт во фрейме — нужны Secure-cookie (SameSite=None,
+# myproject/settings.py); старый COOKIE_SECURE=False (до выпуска SSL) включаем, только если
+# nginx уже перенаправляет http → https.
+ENV_CHANGED=0
+env_get() { grep -E "^$1=" .env | tail -1 | cut -d= -f2- | tr -d "\"' " || true; }
+if [ -z "$(env_get WEBAPP_URL)" ]; then
+  origin=$(env_get CSRF_TRUSTED_ORIGINS | tr ',' '
+' | grep -m1 '^https://' || true)
+  if [ -n "$origin" ]; then
+    sed -i '/^WEBAPP_URL=/d' .env && echo "WEBAPP_URL=${origin%/}" >> .env
+    ENV_CHANGED=1
+  else
+    echo "Mini App: в CSRF_TRUSTED_ORIGINS нет https-адреса — WEBAPP_URL не задан" >&2
+  fi
+fi
+if [ "$(env_get COOKIE_SECURE | tr 'A-Z' 'a-z')" = "false" ] && grep -qs 'return 301 https' /etc/nginx/sites-available/vc-platform; then
+  sed -i 's/^COOKIE_SECURE=.*/COOKIE_SECURE=True/' .env
+  ENV_CHANGED=1
+fi
+echo "Mini App: WEBAPP_URL=$(env_get WEBAPP_URL) COOKIE_SECURE=$(env_get COOKIE_SECURE) COOKIE_SAMESITE=$(env_get COOKIE_SAMESITE) .env_изменён=$ENV_CHANGED"
+
 # --- Что изменилось -----------------------------------------------------------------
 WEB=0; BOT=0; OPS=0; DEPS=0; UNITS=0
 if [ -z "$OLD" ] || [ "$FORCE_ALL" = 1 ] || ! git cat-file -e "$OLD^{commit}" 2>/dev/null; then
@@ -83,6 +107,8 @@ fi
 
 # --- Юниты и nginx ------------------------------------------------------------------
 RESTART_WEB=0
+# .env поменялся — перечитать его должны и сайт, и бот (кнопка Mini App строится из WEBAPP_URL).
+if [ "$ENV_CHANGED" = 1 ]; then RESTART_WEB=1; BOT=1; fi
 if [ "$UNITS" = 1 ]; then
   for unit in vc-platform vc-bot vc-ops-bot; do
     if ! cmp -s "deploy/linux/$unit.service" "/etc/systemd/system/$unit.service"; then

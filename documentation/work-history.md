@@ -2724,3 +2724,12 @@ ID Добро.ру в профиле (необязательно, можно «�
 
 **Промт:** поднять Telegram Mini App с полным дублированием сайта; затем — что сделать в BotFather.
 **Итог:** код Mini App уже был (/webapp/ + проверка initData, кнопка «🖥 Личный кабинет» при WEBAPP_URL=https://…, фрейм разрешён сессиям Mini App). Добавлено: cookie SameSite=None (при HTTPS и WEBAPP_URL; переопределяется COOKIE_SAMESITE) — иначе во фрейме Telegram Web/Desktop вход терялся на второй странице; тест «весь сайт во фрейме только в сессии Mini App». Сервер (WEBAPP_URL в .env) — не настроен: SSH недоступен с этой машины (VPN, тот же сетевой сбой).
+
+## 2026-11-14 — выкатка в прод + Mini App «как приложение»
+
+**Промт:** выкатить всё в прод; серверное — по SSH; VPN-задачи снять; в BotFather сделан п.1 (Configure Mini App); Mini App должна нормально работать.
+**Итог:**
+- SSH с машины разработчика недоступен (сетевой путь) → серверная настройка через деплой: server_update.sh сам задаёт пустой WEBAPP_URL из https-адреса CSRF_TRUSTED_ORIGINS и включает COOKIE_SECURE, если nginx уже редиректит на https; при изменении .env — полный перезапуск сайта и бота.
+- blog/static/blog/js/telegram-webapp.js (только в сессии Mini App, base.html): кнопка «Назад» Telegram по истории сайта (вкл. мягкую навигацию и закрытие модалки), отключение закрытия свайпом, t.me — openTelegramLink, внешние сайты — openLink.
+- Тесты: SDK и скрипт есть только в сессии Mini App; на обычном сайте — нет.
+- Выкатка: main перемотан до dev (fast-forward), деплой — GitHub Actions.
