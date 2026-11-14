@@ -41,3 +41,31 @@ class FmtDtTests(TestCase):
 
     def test_non_date_falls_back_to_str(self):
         self.assertEqual(fmt_dt('—'), '—')
+
+
+class FmtNumTests(TestCase):
+    """Все дробные числа платформы — максимум 2 знака, без хвостовых нулей, запятая."""
+
+    def test_rounds_to_two_places_and_strips_zeros(self):
+        from decimal import Decimal
+        from blog.services.formatting import fmt_num
+        self.assertEqual(fmt_num(12.00003), '12')
+        self.assertEqual(fmt_num(Decimal('12.50')), '12,5')
+        self.assertEqual(fmt_num(Decimal('12.00')), '12')
+        self.assertEqual(fmt_num(3.14159), '3,14')
+        self.assertEqual(fmt_num(2.675), '2,68')  # половину — вверх, а не банковское
+        self.assertEqual(fmt_num(-0.001), '0')
+
+    def test_integers_and_non_numbers_pass_through(self):
+        from blog.services.formatting import fmt_num
+        self.assertEqual(fmt_num(12), '12')
+        self.assertIsNone(fmt_num(None))
+        self.assertEqual(fmt_num(''), '')
+        self.assertEqual(fmt_num('—'), '—')
+        self.assertIs(fmt_num(True), True)
+
+    def test_template_filter(self):
+        from django.template import Context, Template
+        out = Template('{% load custom_tags %}{{ x|num }}|{{ y|num|default:"—" }}').render(
+            Context({'x': 10.333333, 'y': None}))
+        self.assertEqual(out, '10,33|—')

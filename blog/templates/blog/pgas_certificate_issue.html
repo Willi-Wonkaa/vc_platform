@@ -1,4 +1,5 @@
 {% extends 'blog/base.html' %}
+{% load custom_tags %}
 {% comment %}Выдача справки ВЦ для ПГАС с выбором периода и конкретных мероприятий.
 Один шаблон и для менеджера (на любого волонтёра), и для самого волонтёра (на себя):
 - диапазон дат (стандартный data-datepicker) — GET-шаг, обновляет список мероприятий;
@@ -56,7 +57,7 @@
             </div>
             <select id="pgas-events-select" name="event_ids" multiple hidden>
                 {% for e in available_events %}
-                    <option value="{{ e.event_id }}" selected>{{ e.title }} · {{ e.dates }} · {{ e.total_hours }} ч</option>
+                    <option value="{{ e.event_id }}" selected>{{ e.title }} · {{ e.dates }} · {{ e.total_hours|num }} ч</option>
                 {% endfor %}
             </select>
         </div>

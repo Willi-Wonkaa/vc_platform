@@ -1,4 +1,5 @@
 """/start, регистрация, /help, общее меню (tg-bot.md §3)."""
+from blog.services.formatting import fmt_num
 from asgiref.sync import sync_to_async
 
 from aiogram import Router, F
@@ -378,7 +379,7 @@ async def cb_tgverify_yes(callback: CallbackQuery):
 
     text = render('common/verify_done')
     if err == 'merged':
-        hours = f'{float(user.total_hours or 0):g}'
+        hours = fmt_num(user.total_hours or 0)
         text = render('common/verify_merged', events=user.total_event_count, hours=hours)
     if err == 'conflict':
         text += '\n\n' + render('common/verify_conflict')

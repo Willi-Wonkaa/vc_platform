@@ -248,14 +248,20 @@
             var table = document.querySelector(bar.getAttribute('data-table'));
             if (!table) return;
             var headRow = table.querySelector('thead tr');
-            var tbody = table.querySelector('tbody');
-            if (!headRow || !tbody) return;
+            if (!headRow || !table.querySelector('tbody')) return;
             var headers = Array.prototype.filter.call(headRow.children, function (el) { return el.tagName === 'TH'; });
+            var showChips = !bar.hasAttribute('data-no-column-chips');
 
-            // Множества исключённых значений по индексу колонки (для фильтра).
-            var excluded = {}; // colIndex -> Set(values)
+            // Фильтры по индексу колонки. Тип — атрибут data-filterable у <th>:
+            //   ""/"values" — исключить отмеченные значения (как в Excel);
+            //   "number"    — диапазон от/до (число из data-filter-value или текста);
+            //   "set"       — значения через запятую: «есть любой из» / «нет ни одного из».
+            var filters = {};
 
+            // tbody подменяется подгрузкой (infinite-scroll) — берём актуальный.
             function dataRows() {
+                var tbody = table.querySelector('tbody');
+                if (!tbody) return [];
                 return Array.prototype.filter.call(tbody.querySelectorAll('tr'), function (tr) {
                     return tr.querySelector('td') && !tr.querySelector('td[colspan]');
                 });
@@ -265,8 +271,14 @@
                 if (!cell) return '';
                 return (cell.getAttribute('data-filter-value') || cell.textContent || '').trim();
             }
+            function cellNumber(row, index) {
+                var n = parseFloat(cellText(row, index).replace(/\s/g, '').replace(',', '.'));
+                return isNaN(n) ? null : n;
+            }
+            function cellSet(row, index) {
+                return cellText(row, index).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+            }
 
-            // --- Скрытие колонок ---
             function setColHidden(index, hidden) {
                 var th = headers[index];
                 if (th) th.classList.toggle('col-hidden', hidden);
@@ -275,110 +287,224 @@
                 });
             }
 
-            // --- Фильтрация строк по исключённым значениям ---
-            function applyFilters() {
-                dataRows().forEach(function (row) {
-                    var hide = false;
-                    Object.keys(excluded).forEach(function (idx) {
-                        if (excluded[idx].size && excluded[idx].has(cellText(row, +idx))) hide = true;
-                    });
-                    row.hidden = hide;
-                });
+            function passes(row, idx) {
+                var f = filters[idx];
+                if (f.type === 'number') {
+                    if (f.min === null && f.max === null) return true;
+                    var n = cellNumber(row, idx);
+                    if (n === null) return false;
+                    return (f.min === null || n >= f.min) && (f.max === null || n <= f.max);
+                }
+                if (f.type === 'set') {
+                    if (!f.picked.size) return true;
+                    var any = cellSet(row, idx).some(function (v) { return f.picked.has(v); });
+                    return f.mode === 'exclude' ? !any : any;
+                }
+                return !(f.excluded.size && f.excluded.has(cellText(row, idx)));
             }
+            function isActive(f) {
+                if (f.type === 'number') return f.min !== null || f.max !== null;
+                if (f.type === 'set') return f.picked.size > 0;
+                return f.excluded.size > 0;
+            }
+            var counter = document.createElement('span');
+            var resetBtn = document.createElement('button');
+            function applyFilters() {
+                var keys = Object.keys(filters);
+                var shown = 0;
+                dataRows().forEach(function (row) {
+                    var ok = keys.every(function (idx) { return passes(row, +idx); });
+                    row.classList.toggle('rtt-filtered', !ok);
+                    if (ok && !row.hidden) shown++;
+                });
+                headers.forEach(function (th, i) {
+                    var b = th.querySelector('.rtt-filter-btn');
+                    if (b) b.classList.toggle('rtt-filter-btn--on', !!(filters[i] && isActive(filters[i])));
+                });
+                var anyActive = keys.some(function (k) { return isActive(filters[k]); });
+                counter.textContent = anyActive ? 'По фильтрам: ' + shown : '';
+                resetBtn.hidden = !anyActive;
+            }
+            // Фильтр — по всем строкам: в постраничной таблице сначала подгружаем всё.
+            function ensureAllLoaded() {
+                var scope = table.closest('.card') || table.parentNode;
+                var loadAll = scope && scope.querySelector('[data-table-load-all]');
+                if (loadAll && !loadAll.hidden && !loadAll.disabled) loadAll.click();
+            }
+            table.addEventListener('table:rowschanged', applyFilters);
 
-            // Панель чипов-колонок.
             var chipWrap = document.createElement('div');
             chipWrap.className = 'rtt-cols';
-            var chipLabel = document.createElement('span');
-            chipLabel.className = 'rtt-label';
-            chipLabel.textContent = 'Колонки:';
-            chipWrap.appendChild(chipLabel);
+            if (showChips) {
+                var chipLabel = document.createElement('span');
+                chipLabel.className = 'rtt-label';
+                chipLabel.textContent = 'Колонки:';
+                chipWrap.appendChild(chipLabel);
+            }
 
             headers.forEach(function (th, index) {
                 var name = (th.getAttribute('data-col-name') || th.textContent || '').trim();
-                if (!name) return; // безымянные (действия) не переключаем
-                var chip = document.createElement('button');
-                chip.type = 'button';
-                chip.className = 'rtt-col-chip active';
-                chip.textContent = name;
-                chip.addEventListener('click', function () {
-                    var nowHidden = chip.classList.toggle('rtt-off');
-                    chip.classList.toggle('active', !nowHidden);
-                    setColHidden(index, nowHidden);
-                });
-                chipWrap.appendChild(chip);
-
-                // Кнопка фильтра-исключения значений в заголовке колонки.
+                if (!name) return;
+                if (showChips) {
+                    var chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'rtt-col-chip active';
+                    chip.textContent = name;
+                    chip.addEventListener('click', function () {
+                        var nowHidden = chip.classList.toggle('rtt-off');
+                        chip.classList.toggle('active', !nowHidden);
+                        setColHidden(index, nowHidden);
+                    });
+                    chipWrap.appendChild(chip);
+                }
                 if (th.hasAttribute('data-filterable')) {
                     var fbtn = document.createElement('button');
                     fbtn.type = 'button';
                     fbtn.className = 'rtt-filter-btn';
-                    fbtn.title = 'Фильтр значений';
+                    fbtn.title = 'Фильтр';
+                    fbtn.setAttribute('aria-label', 'Фильтр: ' + name);
                     fbtn.textContent = '▾';
                     fbtn.addEventListener('click', function (e) {
                         e.stopPropagation();
-                        openFilterMenu(index, fbtn, name);
+                        e.preventDefault();
+                        ensureAllLoaded();
+                        openFilterMenu(index, fbtn, name, th.getAttribute('data-filterable') || 'values');
                     });
                     th.appendChild(fbtn);
                 }
             });
+            counter.className = 'rtt-label';
+            counter.setAttribute('role', 'status');
+            resetBtn.type = 'button';
+            resetBtn.className = 'btn secondary btn-sm';
+            resetBtn.textContent = 'Сбросить фильтры';
+            resetBtn.hidden = true;
+            resetBtn.addEventListener('click', function () { filters = {}; applyFilters(); });
+            chipWrap.appendChild(counter);
+            chipWrap.appendChild(resetBtn);
             bar.appendChild(chipWrap);
 
-            // Меню фильтра значений (одно на таблицу, переиспользуется).
             var menu = null;
-            function openFilterMenu(index, anchor, name) {
-                closeFilterMenu();
-                var values = {};
-                dataRows().forEach(function (row) { values[cellText(row, index)] = true; });
-                var uniq = Object.keys(values).sort(function (a, b) { return a.localeCompare(b, 'ru'); });
-                excluded[index] = excluded[index] || new Set();
-
-                menu = document.createElement('div');
-                menu.className = 'rtt-filter-menu';
-                var head = document.createElement('div');
-                head.className = 'rtt-filter-head';
-                head.innerHTML = '<b>' + name + '</b>';
-                var actions = document.createElement('div');
-                actions.className = 'rtt-filter-actions';
-                var allBtn = document.createElement('button'); allBtn.type = 'button'; allBtn.textContent = 'Все';
-                var noneBtn = document.createElement('button'); noneBtn.type = 'button'; noneBtn.textContent = 'Снять все';
-                actions.appendChild(allBtn); actions.appendChild(noneBtn);
-                head.appendChild(actions);
-                menu.appendChild(head);
-
-                var list = document.createElement('div');
-                list.className = 'rtt-filter-list';
-                uniq.forEach(function (val) {
-                    var lab = document.createElement('label');
+            function el(tag, cls, text) {
+                var n = document.createElement(tag);
+                if (cls) n.className = cls;
+                if (text) n.textContent = text;
+                return n;
+            }
+            function button(text, onClick) {
+                var b = el('button', '', text);
+                b.type = 'button';
+                b.addEventListener('click', onClick);
+                return b;
+            }
+            function menuHead(name, actions) {
+                var head = el('div', 'rtt-filter-head');
+                head.appendChild(el('b', '', name));
+                var wrap = el('div', 'rtt-filter-actions');
+                actions.forEach(function (a) { wrap.appendChild(a); });
+                head.appendChild(wrap);
+                return head;
+            }
+            function checkList(values, isChecked, onToggle) {
+                var list = el('div', 'rtt-filter-list');
+                values.forEach(function (val) {
+                    var lab = el('label');
                     var cb = document.createElement('input');
                     cb.type = 'checkbox';
-                    cb.checked = !excluded[index].has(val);
-                    cb.addEventListener('change', function () {
-                        if (cb.checked) excluded[index].delete(val); else excluded[index].add(val);
-                        applyFilters();
-                    });
+                    cb.checked = isChecked(val);
+                    cb.addEventListener('change', function () { onToggle(val, cb.checked); applyFilters(); });
                     lab.appendChild(cb);
                     lab.appendChild(document.createTextNode(' ' + (val || '(пусто)')));
                     list.appendChild(lab);
                 });
-                menu.appendChild(list);
-                allBtn.addEventListener('click', function () {
-                    excluded[index].clear();
-                    list.querySelectorAll('input').forEach(function (c) { c.checked = true; });
-                    applyFilters();
-                });
-                noneBtn.addEventListener('click', function () {
-                    uniq.forEach(function (v) { excluded[index].add(v); });
-                    list.querySelectorAll('input').forEach(function (c) { c.checked = false; });
-                    applyFilters();
-                });
+                return list;
+            }
+            function setChecks(list, value) {
+                list.querySelectorAll('input').forEach(function (c) { c.checked = value; });
+            }
 
+            function openFilterMenu(index, anchor, name, type) {
+                closeFilterMenu();
+                menu = el('div', 'rtt-filter-menu');
+                if (type === 'number') buildNumber(index, name);
+                else if (type === 'set') buildSet(index, name);
+                else buildValues(index, name);
                 document.body.appendChild(menu);
                 var rect = anchor.getBoundingClientRect();
-                menu.style.left = Math.min(rect.left, window.innerWidth - 260) + 'px';
+                menu.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - 260)) + 'px';
                 menu.style.top = (rect.bottom + window.scrollY + 4) + 'px';
                 setTimeout(function () { document.addEventListener('click', outsideClose); }, 0);
             }
+
+            function buildValues(index, name) {
+                var f = filters[index] = filters[index] || { type: 'values', excluded: new Set() };
+                var values = {};
+                dataRows().forEach(function (row) { values[cellText(row, index)] = true; });
+                var uniq = Object.keys(values).sort(function (a, b) { return a.localeCompare(b, 'ru'); });
+                var list = checkList(uniq, function (v) { return !f.excluded.has(v); },
+                    function (v, on) { if (on) f.excluded.delete(v); else f.excluded.add(v); });
+                menu.appendChild(menuHead(name, [
+                    button('Все', function () { f.excluded.clear(); setChecks(list, true); applyFilters(); }),
+                    button('Снять все', function () { uniq.forEach(function (v) { f.excluded.add(v); }); setChecks(list, false); applyFilters(); })
+                ]));
+                menu.appendChild(list);
+            }
+
+            function buildNumber(index, name) {
+                var f = filters[index] = filters[index] || { type: 'number', min: null, max: null };
+                var inputs = [];
+                function field(key, label) {
+                    var lab = el('label', '', label + ' ');
+                    var inp = document.createElement('input');
+                    inp.type = 'number';
+                    inp.step = 'any';
+                    inp.value = f[key] === null ? '' : f[key];
+                    inp.addEventListener('input', function () {
+                        var v = parseFloat(String(inp.value).replace(',', '.'));
+                        f[key] = isNaN(v) ? null : v;
+                        applyFilters();
+                    });
+                    inputs.push(inp);
+                    lab.appendChild(inp);
+                    return lab;
+                }
+                var range = el('div', 'rtt-filter-range');
+                range.appendChild(field('min', 'от'));
+                range.appendChild(field('max', 'до'));
+                menu.appendChild(menuHead(name, [button('Сбросить', function () {
+                    f.min = f.max = null;
+                    inputs.forEach(function (i) { i.value = ''; });
+                    applyFilters();
+                })]));
+                menu.appendChild(range);
+            }
+
+            function buildSet(index, name) {
+                var f = filters[index] = filters[index] || { type: 'set', mode: 'include', picked: new Set() };
+                var values = {};
+                dataRows().forEach(function (row) { cellSet(row, index).forEach(function (v) { values[v] = true; }); });
+                var uniq = Object.keys(values).sort(function (a, b) { return a.localeCompare(b, 'ru'); });
+                var list = checkList(uniq, function (v) { return f.picked.has(v); },
+                    function (v, on) { if (on) f.picked.add(v); else f.picked.delete(v); });
+                menu.appendChild(menuHead(name, [button('Сбросить', function () {
+                    f.picked.clear(); setChecks(list, false); applyFilters();
+                })]));
+                var modes = el('div', 'rtt-filter-modes');
+                [['include', 'Есть любой из'], ['exclude', 'Нет ни одного из']].forEach(function (m) {
+                    var lab = el('label');
+                    var r = document.createElement('input');
+                    r.type = 'radio';
+                    r.name = 'rtt-mode-' + index;
+                    r.checked = f.mode === m[0];
+                    r.addEventListener('change', function () { f.mode = m[0]; applyFilters(); });
+                    lab.appendChild(r);
+                    lab.appendChild(document.createTextNode(' ' + m[1]));
+                    modes.appendChild(lab);
+                });
+                menu.appendChild(modes);
+                menu.appendChild(list);
+            }
+
             function outsideClose(e) { if (menu && !menu.contains(e.target)) closeFilterMenu(); }
             function closeFilterMenu() {
                 if (menu) { menu.remove(); menu = null; document.removeEventListener('click', outsideClose); }

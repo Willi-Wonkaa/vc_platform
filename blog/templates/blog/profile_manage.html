@@ -1,4 +1,5 @@
 {% extends 'blog/base.html' %}
+{% load custom_tags %}
 {% block title %}Профиль волонтёра{% endblock %}
 {% block content %}
 {% comment %}Страница профиля ГЛАЗАМИ МЕНЕДЖЕРА/ТИМ-ЛИДЕРА (смотрит ЧУЖОЙ профиль).
@@ -63,8 +64,8 @@
 </div>
 
 <div class="stat-grid" style="margin-top:1rem;">
-    <div class="stat-tile"><div class="value">{{ target.total_hours }}</div><div class="label">Часов всего</div></div>
-    <div class="stat-tile"><div class="value">{{ target.season_hours }}</div><div class="label">Часов за сезон</div></div>
+    <div class="stat-tile"><div class="value">{{ target.total_hours|num }}</div><div class="label">Часов всего</div></div>
+    <div class="stat-tile"><div class="value">{{ target.season_hours|num }}</div><div class="label">Часов за сезон</div></div>
     <div class="stat-tile"><div class="value">{{ target.total_event_count }}</div><div class="label">Мероприятий всего</div></div>
     <div class="stat-tile"><div class="value">{{ target.season_event_count }}</div><div class="label">Мероприятий за сезон</div></div>
     <div class="stat-tile"><div class="value">{{ target.external_experiences.count }}</div><div class="label">Внешние мероприятия</div></div>
@@ -102,7 +103,7 @@
     <p>Пол: {{ target.get_gender_display|default:"—" }}</p>
     {% if is_manager %}
     <p style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-subtle);">
-        Churn score: <span class="mono">{{ target.churn_score|floatformat:2 }}</span>
+        Churn score: <span class="mono">{{ target.churn_score|num }}</span>
     </p>
     {% if mgr_role %}<p>Менеджер с {{ mgr_role.assigned_at|date:"d.m.Y" }}</p>{% endif %}
     {% if tl_role %}<p>Тим-лидер с {{ tl_role.assigned_at|date:"d.m.Y" }} · мероприятий как ТЛ: {{ tl_event_count }}</p>{% endif %}
@@ -171,7 +172,7 @@
                     {% else %}<span class="pill warning"><span class="dot"></span>{{ a.get_status_display }}</span>{% endif %}
                 </td>
                 <td data-label="Присутствие" data-sort-value="{{ row.attendance_display|default:'' }}">{{ row.attendance_display|default:"—" }}</td>
-                <td data-label="Часы" class="num mono" data-sort-value="{{ row.total_hours }}">{{ row.total_hours }}</td>
+                <td data-label="Часы" class="num mono" data-sort-value="{{ row.total_hours }}">{{ row.total_hours|num }}</td>
                 {% endif %}
             </tr>
             {% endwith %}
@@ -219,7 +220,7 @@
                 <td data-label="Дата" class="mono">{{ l.created_at|date:"d.m.Y H:i" }}</td>
                 <td data-label="Причина">{{ l.get_reason_display }}</td>
                 <td data-label="Изменение" class="mono">{% if l.delta > 0 %}+{% endif %}{{ l.delta|floatformat:2 }}</td>
-                <td data-label="Стало" class="mono">{{ l.new_value|floatformat:2 }}</td>
+                <td data-label="Стало" class="mono">{{ l.new_value|num }}</td>
                 <td data-label="Кто/контекст">
                     {% if l.event %}{{ l.event.title }}{% endif %}
                     {% if l.actor %}{% if l.event %} · {% endif %}{{ l.actor.full_name }}{% endif %}

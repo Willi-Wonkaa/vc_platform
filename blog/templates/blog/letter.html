@@ -1,3 +1,4 @@
+{% load custom_tags %}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -56,7 +57,7 @@
             {% if event.organization %}(организатор — {{ event.organization.name }}){% endif %}
             и вклад в развитие волонтёрского движения.
             {% endif %}
-            <br><br>Отработано часов: <b>{{ hours }}</b>.
+            <br><br>Отработано часов: <b>{{ hours|num }}</b>.
         </div>
         <div class="meta">
             <span>{{ last_day|date:"d.m.Y" }}</span>

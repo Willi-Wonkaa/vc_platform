@@ -62,7 +62,7 @@ def person_report(user_id: int, date_from=None, date_to=None) -> dict:
 
     total_apps = applications.count()
     approved_apps = applications.filter(status='approved').count()
-    conversion = round(approved_apps / total_apps * 100, 1) if total_apps else 0
+    conversion = round(approved_apps / total_apps * 100, 2) if total_apps else 0
 
     active_applications = dc.applications_qs().filter(
         user=user, status__in=['new', 'approved'],
@@ -91,8 +91,8 @@ def person_report(user_id: int, date_from=None, date_to=None) -> dict:
             'season_events': user.season_event_count,
             'scoped_hours': hours_scoped if scoped else None,
             'scoped_events': events_scoped if scoped else None,
-            'avg_hours_per_event': round(hours_scoped / events_scoped, 1) if scoped and events_scoped else (
-                round(user.total_hours / user.total_event_count, 1) if user.total_event_count else 0
+            'avg_hours_per_event': round(hours_scoped / events_scoped, 2) if scoped and events_scoped else (
+                round(user.total_hours / user.total_event_count, 2) if user.total_event_count else 0
             ),
         },
         'top_categories': top_categories,
@@ -144,7 +144,7 @@ def _staff_role_block(user, role_record, staff_role: str, date_from=None, date_t
         (a.assigned_at - a.created_at).total_seconds()
         for a in processed if a.assigned_at
     ]
-    avg_hours = round(sum(durations) / len(durations) / 3600, 1) if durations else None
+    avg_hours = round(sum(durations) / len(durations) / 3600, 2) if durations else None
 
     return {
         'total_events': role_record.total_events,

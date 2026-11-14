@@ -1,3 +1,4 @@
+{% load custom_tags %}
 {% comment %}
 Тело формы организации (модалка/страница). Отличается от generic _modal_form.html тем,
 что поле «Организаторы» (M2M) рендерится единым chip-виджетом выбора «n из m»
@@ -29,7 +30,7 @@
         {% if form.organizers.errors %}<div class="field-error">{{ form.organizers.errors|striptags }}</div>{% endif %}
     </div>
 
-    <div class="field">{{ form.internal_rating.label_tag }}{{ form.internal_rating }}
+    <div class="field">{{ form.internal_rating.label_tag }}{{ form.internal_rating|num }}
         {% if form.internal_rating.errors %}<div class="field-error">{{ form.internal_rating.errors|striptags }}</div>{% endif %}</div>
 
     <div class="field">{{ form.comment.label_tag }}{{ form.comment }}

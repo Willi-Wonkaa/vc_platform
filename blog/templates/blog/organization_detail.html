@@ -9,7 +9,7 @@
 <div class="card">
     <p>{{ organization.description|default:"Без описания" }}</p>
     <p>Мероприятий: {{ organization.events_count }} · Волонтёров: {{ organization.volunteers_count }} · Смен: {{ organization.shifts_count }}</p>
-    <p>Рейтинг: {{ organization.internal_rating|default:"—" }}</p>
+    <p>Рейтинг: {{ organization.internal_rating|num|default:"—" }}</p>
     <p>Комментарий: {{ organization.comment|default:"—" }}</p>
 </div>
 

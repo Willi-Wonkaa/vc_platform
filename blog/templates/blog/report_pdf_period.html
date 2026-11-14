@@ -1,3 +1,4 @@
+{% load custom_tags %}
 <!-- PDF-отчёт за период (reports_template.md «Отчёт за период (общий)»): внешний
      (обезличенный) / внутренний (с именами и операционкой). Рендерится сервером
      через WeasyPrint (blog/services/pdf.py) — графики вставлены как PNG (matplotlib). -->
@@ -56,7 +57,7 @@
 <h2>1. Общие достижения сообщества</h2>
 <table class="kpi-grid">
     <tr>
-        <td class="kpi"><div class="v">{{ report.total_hours }}</div><div class="l">Всего часов</div></td>
+        <td class="kpi"><div class="v">{{ report.total_hours|num }}</div><div class="l">Всего часов</div></td>
         <td class="kpi"><div class="v">{{ report.total_events }}</div><div class="l">Мероприятий</div></td>
         <td class="kpi"><div class="v">{{ report.unique_volunteers }}</div><div class="l">Уникальных волонтёров</div></td>
     </tr>
@@ -88,7 +89,7 @@
     <thead><tr><th>Волонтёр</th><th class="num">Часы</th></tr></thead>
     <tbody>
     {% for v in report.top_volunteers %}
-        <tr><td>{{ v.name }} ({{ v.user__telegram_username|default:"—" }})</td><td class="num">{{ v.hours }}</td></tr>
+        <tr><td>{{ v.name }} ({{ v.user__telegram_username|default:"—" }})</td><td class="num">{{ v.hours|num }}</td></tr>
     {% empty %}<tr><td colspan="2">Нет данных.</td></tr>{% endfor %}
     </tbody>
 </table>
@@ -102,11 +103,11 @@
     <tr><td>Отклонено (резерв)</td><td class="num">{{ report.funnel.rejected }}</td></tr>
     <tr><td>Явка</td><td class="num">{{ report.funnel.attended }}</td></tr>
     <tr><td>Неявка без предупреждения</td><td class="num">{{ report.funnel.unexcused }}</td></tr>
-    <tr><td>Конверсия подал → явка</td><td class="num">{{ report.funnel.conversion_pct }}%</td></tr>
+    <tr><td>Конверсия подал → явка</td><td class="num">{{ report.funnel.conversion_pct|num }}%</td></tr>
 </table>
 
 <h2>3. Эффективность набора (по сменам)</h2>
-{% if efficiency.avg_recruit_days is not None %}<p class="note">Среднее время набора: {{ efficiency.avg_recruit_days }} дн.</p>{% endif %}
+{% if efficiency.avg_recruit_days is not None %}<p class="note">Среднее время набора: {{ efficiency.avg_recruit_days|num }} дн.</p>{% endif %}
 <table class="data">
     <thead><tr><th>Мероприятие</th><th>Смена</th><th class="num">Нужно</th><th class="num">Пришло</th><th class="num">% закрытия</th></tr></thead>
     <tbody>
@@ -123,7 +124,7 @@
     <thead><tr><th>ФИО</th><th class="num">Меро</th><th class="num">Заявок</th><th class="num">Ср. время, ч</th></tr></thead>
     <tbody>
     {% for m in staff.managers %}
-        <tr><td>{{ m.name }}</td><td class="num">{{ m.event_count }}</td><td class="num">{{ m.applications_processed }}</td><td class="num">{{ m.avg_processing_hours|default:"—" }}</td></tr>
+        <tr><td>{{ m.name }}</td><td class="num">{{ m.event_count }}</td><td class="num">{{ m.applications_processed }}</td><td class="num">{{ m.avg_processing_hours|num|default:"—" }}</td></tr>
     {% empty %}<tr><td colspan="4">Нет данных.</td></tr>{% endfor %}
     </tbody>
 </table>
@@ -132,18 +133,18 @@
     <thead><tr><th>ФИО</th><th class="num">Меро как ТЛ</th><th class="num">Заявок</th><th class="num">Ср. время, ч</th></tr></thead>
     <tbody>
     {% for t in staff.team_leads %}
-        <tr><td>{{ t.name }}</td><td class="num">{{ t.event_count }}</td><td class="num">{{ t.applications_processed }}</td><td class="num">{{ t.avg_processing_hours|default:"—" }}</td></tr>
+        <tr><td>{{ t.name }}</td><td class="num">{{ t.event_count }}</td><td class="num">{{ t.applications_processed }}</td><td class="num">{{ t.avg_processing_hours|num|default:"—" }}</td></tr>
     {% empty %}<tr><td colspan="4">Нет данных.</td></tr>{% endfor %}
     </tbody>
 </table>
 
 <h2>5. 🔒 Retention и churn</h2>
 <table class="data">
-    <tr><td>Churn rate</td><td class="num">{{ report.retention.churn_rate_pct }}%</td></tr>
+    <tr><td>Churn rate</td><td class="num">{{ report.retention.churn_rate_pct|num }}%</td></tr>
     <tr><td>Новых в blacklist за период</td><td class="num">{{ report.retention.new_blacklisted }}</td></tr>
 </table>
 {% if churn_chart %}
-<h3>Распределение churn_score (порог blacklist — {{ report.churn_threshold }})</h3>
+<h3>Распределение churn_score (порог blacklist — {{ report.churn_threshold|num }})</h3>
 <div class="chart-block"><img src="{{ churn_chart }}" alt="Распределение churn_score"></div>
 {% endif %}
 
@@ -153,7 +154,7 @@
     <thead><tr><th>Мероприятие</th><th class="num">Рейтинг</th><th class="num">Отзывов</th></tr></thead>
     <tbody>
     {% for e in report.problem_zones.low_rated_events %}
-        <tr><td>{{ e.title }}</td><td class="num">{{ e.avg_rating|floatformat:1 }}</td><td class="num">{{ e.fb_count }}</td></tr>
+        <tr><td>{{ e.title }}</td><td class="num">{{ e.avg_rating|num }}</td><td class="num">{{ e.fb_count }}</td></tr>
     {% empty %}<tr><td colspan="3">Нет данных.</td></tr>{% endfor %}
     </tbody>
 </table>
@@ -162,7 +163,7 @@
     <thead><tr><th>Волонтёр</th><th class="num">Churn</th></tr></thead>
     <tbody>
     {% for u in report.problem_zones.at_risk_users %}
-        <tr><td>{{ u.first_name }} {{ u.last_name }} ({{ u.telegram_username|default:"—" }})</td><td class="num">{{ u.churn_score|floatformat:2 }}</td></tr>
+        <tr><td>{{ u.first_name }} {{ u.last_name }} ({{ u.telegram_username|default:"—" }})</td><td class="num">{{ u.churn_score|num }}</td></tr>
     {% empty %}<tr><td colspan="2">Нет данных.</td></tr>{% endfor %}
     </tbody>
 </table>
@@ -175,10 +176,10 @@
 <table class="data">
     <thead><tr><th>Метрика</th><th class="num">Δ абс.</th><th class="num">Δ %</th></tr></thead>
     <tbody>
-        <tr><td>Часы</td><td class="num">{{ report.comparison.hours_delta }}</td><td class="num">{{ report.comparison.hours_delta_pct|default:"—" }}</td></tr>
-        <tr><td>Мероприятия</td><td class="num">{{ report.comparison.events_delta }}</td><td class="num">{{ report.comparison.events_delta_pct|default:"—" }}</td></tr>
-        <tr><td>Уникальных волонтёров</td><td class="num">{{ report.comparison.volunteers_delta }}</td><td class="num">{{ report.comparison.volunteers_delta_pct|default:"—" }}</td></tr>
-        <tr><td>Новых волонтёров</td><td class="num">{{ report.comparison.new_volunteers_delta }}</td><td class="num">{{ report.comparison.new_volunteers_delta_pct|default:"—" }}</td></tr>
+        <tr><td>Часы</td><td class="num">{{ report.comparison.hours_delta|num }}</td><td class="num">{{ report.comparison.hours_delta_pct|num|default:"—" }}</td></tr>
+        <tr><td>Мероприятия</td><td class="num">{{ report.comparison.events_delta }}</td><td class="num">{{ report.comparison.events_delta_pct|num|default:"—" }}</td></tr>
+        <tr><td>Уникальных волонтёров</td><td class="num">{{ report.comparison.volunteers_delta }}</td><td class="num">{{ report.comparison.volunteers_delta_pct|num|default:"—" }}</td></tr>
+        <tr><td>Новых волонтёров</td><td class="num">{{ report.comparison.new_volunteers_delta }}</td><td class="num">{{ report.comparison.new_volunteers_delta_pct|num|default:"—" }}</td></tr>
     </tbody>
 </table>
 {% endif %}

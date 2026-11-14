@@ -1,3 +1,4 @@
+{% load custom_tags %}
 {% comment %}
 Панель «Таблицы» (ERP) хаба отчётов: под-выбор таблицы (сегментированный переключатель) +
 панель инструментов НАД таблицей (переключатель колонок + фильтр значений, компонент
@@ -53,21 +54,21 @@ initReportTableTools в base.html — без перезагрузки) + сам�
                     <td data-label="ФИО"><a href="{% url 'profile_detail' r.user_id %}">{{ r.name }}</a></td>
                     <td data-label="Телефон" class="mono">{{ r.phone }}</td>
                     <td data-label="Telegram">{{ r.telegram }}</td>
-                    <td data-label="Часы (охват)" class="num mono" data-sort-value="{{ r.hours_total }}">{{ r.hours_total }}</td>
-                    <td data-label="Часы за сезон" class="num mono" data-sort-value="{{ r.hours_season }}">{{ r.hours_season }}</td>
-                    <td data-label="Часы за всё время" class="num mono" data-sort-value="{{ r.hours_total }}">{{ r.hours_total }}</td>
+                    <td data-label="Часы (охват)" class="num mono" data-sort-value="{{ r.hours_total }}">{{ r.hours_total|num }}</td>
+                    <td data-label="Часы за сезон" class="num mono" data-sort-value="{{ r.hours_season }}">{{ r.hours_season|num }}</td>
+                    <td data-label="Часы за всё время" class="num mono" data-sort-value="{{ r.hours_total }}">{{ r.hours_total|num }}</td>
                     <td data-label="Меро за сезон" class="num mono" data-sort-value="{{ r.events_season }}">{{ r.events_season }}</td>
                     <td data-label="Меро за всё время" class="num mono" data-sort-value="{{ r.events_attended }}">{{ r.events_attended }}</td>
-                    <td data-label="Ср. часов на меро" class="num mono" data-sort-value="{{ r.avg_hours_per_event }}">{{ r.avg_hours_per_event }}</td>
+                    <td data-label="Ср. часов на меро" class="num mono" data-sort-value="{{ r.avg_hours_per_event }}">{{ r.avg_hours_per_event|num }}</td>
                     <td data-label="Смен всего" class="num mono" data-sort-value="{{ r.shifts_total }}">{{ r.shifts_total }}</td>
                     <td data-label="Смен за сезон" class="num mono" data-sort-value="{{ r.shifts_season }}">{{ r.shifts_season }}</td>
-                    <td data-label="Ср. длит. смены" class="num mono" data-sort-value="{{ r.avg_shift_hours }}">{{ r.avg_shift_hours }}</td>
+                    <td data-label="Ср. длит. смены" class="num mono" data-sort-value="{{ r.avg_shift_hours }}">{{ r.avg_shift_hours|num }}</td>
                     <td data-label="Первое меро" class="mono">{{ r.first_event }}</td>
                     <td data-label="Дней с нами" class="num mono" data-sort-value="{{ r.days_with_us|default:-1 }}">{{ r.days_with_us|default:"—" }}</td>
                     <td data-label="Последнее меро" class="mono">{{ r.last_event }}</td>
                     <td data-label="Последняя заявка" class="mono">{{ r.last_application }}</td>
                     <td data-label="Дней с посл. меро" class="num mono" data-sort-value="{{ r.days_since_last_event|default:-1 }}">{{ r.days_since_last_event|default:"—" }}</td>
-                    <td data-label="Churn" class="num mono" data-sort-value="{{ r.churn }}" data-filter-value="{{ r.churn }}">{{ r.churn }}</td>
+                    <td data-label="Churn" class="num mono" data-sort-value="{{ r.churn }}" data-filter-value="{{ r.churn }}">{{ r.churn|num }}</td>
                 </tr>
             {% empty %}
                 <tr><td colspan="18">В охвате нет пришедших волонтёров.</td></tr>
@@ -172,15 +173,15 @@ initReportTableTools в base.html — без перезагрузки) + сам�
                     <td data-label="Дней с первого меро" class="num mono" data-sort-value="{{ r.role_days_since_first|default:-1 }}">{{ r.role_days_since_first|default:"—" }}</td>
                     <td data-label="Дней с последнего меро" class="num mono" data-sort-value="{{ r.role_days_since_last|default:-1 }}">{{ r.role_days_since_last|default:"—" }}</td>
                     <td data-label="Людей (сумма)" class="num mono" data-sort-value="{{ r.role_people_total }}">{{ r.role_people_total }}</td>
-                    <td data-label="Людей (среднее)" class="num mono" data-sort-value="{{ r.role_people_avg }}">{{ r.role_people_avg }}</td>
+                    <td data-label="Людей (среднее)" class="num mono" data-sort-value="{{ r.role_people_avg }}">{{ r.role_people_avg|num }}</td>
                     <td data-label="Заявок обработано" class="num mono" data-sort-value="{{ r.role_apps_processed }}">{{ r.role_apps_processed }}</td>
                     <td data-label="Принято" class="num mono" data-sort-value="{{ r.role_apps_approved }}">{{ r.role_apps_approved }}</td>
                     <td data-label="Отклонено" class="num mono" data-sort-value="{{ r.role_apps_rejected }}">{{ r.role_apps_rejected }}</td>
-                    <td data-label="Часы волонтёром (всё)" class="num mono" data-sort-value="{{ r.hours_total|default:0 }}">{{ r.hours_total|default:0 }}</td>
-                    <td data-label="Часы волонтёром (сезон)" class="num mono" data-sort-value="{{ r.hours_season|default:0 }}">{{ r.hours_season|default:0 }}</td>
+                    <td data-label="Часы волонтёром (всё)" class="num mono" data-sort-value="{{ r.hours_total|default:0 }}">{{ r.hours_total|num|default:0 }}</td>
+                    <td data-label="Часы волонтёром (сезон)" class="num mono" data-sort-value="{{ r.hours_season|default:0 }}">{{ r.hours_season|num|default:0 }}</td>
                     <td data-label="Меро волонтёром (всё)" class="num mono" data-sort-value="{{ r.events_attended|default:0 }}">{{ r.events_attended|default:0 }}</td>
                     <td data-label="Смен волонтёром" class="num mono" data-sort-value="{{ r.shifts_total|default:0 }}">{{ r.shifts_total|default:0 }}</td>
-                    <td data-label="Churn" class="num mono" data-sort-value="{{ r.churn|default:0 }}" data-filter-value="{{ r.churn|default:0 }}">{{ r.churn|default:0 }}</td>
+                    <td data-label="Churn" class="num mono" data-sort-value="{{ r.churn|default:0 }}" data-filter-value="{{ r.churn|default:0 }}">{{ r.churn|num|default:0 }}</td>
                 </tr>
             {% empty %}
                 <tr><td colspan="21">В охвате нет {% if active_table == 'teamleaders' %}тим-лидеров{% else %}менеджеров{% endif %}.</td></tr>
@@ -225,7 +226,7 @@ initReportTableTools в base.html — без перезагрузки) + сам�
                     <td data-label="Когда подал" class="mono">{{ r.submitted_at }}</td>
                     <td data-label="Кто обработал" data-filter-value="{{ r.assigned_by }}">{{ r.assigned_by }}</td>
                     <td data-label="Когда обработано" class="mono">{{ r.assigned_at }}</td>
-                    <td data-label="Ожидание, ч" class="num mono" data-sort-value="{{ r.wait_hours|default:-1 }}">{{ r.wait_hours }}</td>
+                    <td data-label="Ожидание, ч" class="num mono" data-sort-value="{{ r.wait_hours|default:-1 }}">{{ r.wait_hours|num }}</td>
                 </tr>
             {% empty %}
                 <tr><td colspan="13">В охвате нет заявок.</td></tr>

@@ -84,7 +84,29 @@ class TeamLeadSeesOverlapTests(TestCase):
         f.make_application(start, user=user, status='new', shifts=[s2])
         self.client.force_login(manager)
         from django.urls import reverse
-        self.assertContains(self.client.get(reverse('event_detail', args=[finish.pk])), 'Также подал(а) на это время')
+        import re
+        html = self.client.get(reverse('event_detail', args=[finish.pk])).content.decode()
+        # Только значок: список других смен — во всплывающей подсказке, не текстом в строке.
+        icon = re.search(r'<span[^>]*class="overlap-icon"[^>]*>', html)
+        self.assertIsNotNone(icon)
+        self.assertIn('Также подал(а) на это время', icon.group(0))
+        self.assertIn('Старт', icon.group(0))
+        visible = re.sub(r'<[^>]+>', '', html)
+        self.assertNotIn('Также подал(а) на это время', visible)
+
+    def test_age_next_to_name_in_recruitment_table(self):
+        import datetime
+        from django.urls import reverse
+        from django.utils import timezone
+        manager = f.make_manager()
+        today = timezone.localdate()
+        user = f.make_user(first_name='Пётр', birthday=today.replace(year=today.year - 30))
+        event = f.make_event(title='Финиш')
+        shift = f.make_shift(event)
+        f.make_application(event, user=user, status='new', shifts=[shift])
+        self.client.force_login(manager)
+        self.assertContains(self.client.get(reverse('event_detail', args=[event.pk])),
+                            '<span class="volunteer-age" title="Возраст">30</span>', html=False)
 
 
 class TeamLeadSeesOtherApplicationsTests(TestCase):

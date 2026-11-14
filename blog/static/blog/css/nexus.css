@@ -1504,6 +1504,14 @@ input:focus, select:focus, textarea:focus {
 }
 .rtt-filter-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
 .rtt-filter-list label { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 2px 0; }
+/* Типизированные фильтры: диапазон чисел и «есть любой / нет ни одного из». */
+.rtt-filter-btn--on { color: var(--accent); font-weight: 700; }
+.rtt-filter-range { display: flex; gap: 8px; }
+.rtt-filter-range label { display: flex; align-items: center; gap: 4px; flex: 1; }
+.rtt-filter-range input { width: 100%; min-width: 0; }
+.rtt-filter-modes { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border-subtle); }
+.rtt-filter-modes label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+tr.rtt-filtered { display: none !important; }
 
 /* Широкая таблица: всегда горизонтальный скролл, без сворачивания в карточки. */
 .wide-table { width: max-content; min-width: 100%; }
@@ -2086,6 +2094,10 @@ a.fn-tag:hover { filter: brightness(1.1); }
 .recruit-table .hours-input { width: 58px; text-align: right; padding: 3px 5px; }
 
 /* Пометка тим-лидеру: у человека есть заявки на это же время в других функциях. */
+.overlap-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 4px; border-radius: 50%; font-size: 11px; line-height: 1; cursor: help; vertical-align: middle; background: var(--warning-bg, #fff3cd); color: var(--warning-text, #9a6a00); }
+.overlap-icon--auto { background: var(--bg-card-hover); color: var(--text-secondary); }
+.overlap-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.volunteer-age { margin-left: 4px; font-size: 0.75rem; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
 .overlap-note { font-size: 0.72rem; line-height: 1.3; color: var(--warning-text, #9a6a00); margin-top: 2px; max-width: 260px; white-space: normal; }
 
 /* Профиль: заявки человека на смены (видят менеджер и тим-лидер). */

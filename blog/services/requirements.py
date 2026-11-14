@@ -20,6 +20,15 @@ def _age_on(birthday: datetime.date, today: datetime.date) -> int:
     return today.year - birthday.year - ((today.month, today.day) < (birthday.month, birthday.day))
 
 
+def age_of(birthday, today=None):
+    """Полных лет на сегодня (по Москве); None — дата не указана или в будущем."""
+    if not birthday:
+        return None
+    from django.utils import timezone
+    today = today or timezone.localdate()
+    return _age_on(birthday, today) if birthday <= today else None
+
+
 def check_application_requirements(event, user) -> dict:
     """Возвращает {'auto_reject': bool, 'reasons': [str, ...], 'unknown_age': bool}.
 

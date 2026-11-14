@@ -15,17 +15,20 @@
         <a href="{% querystring all=1 page=None %}" class="btn secondary btn-sm" data-table-load-all{% if page_obj|length == page_obj.paginator.count %} hidden{% endif %}>Подгрузить всё</a>
         <a href="{% if page_obj.has_next %}{% querystring page=page_obj.next_page_number all=None %}{% else %}#{% endif %}" class="btn secondary btn-sm" data-table-next{% if not page_obj.has_next %} hidden{% endif %}>Показать ещё</a>
     </div>
+    <div class="report-tools" data-report-tools data-no-column-chips data-table="#users-table"></div>
     <table class="responsive-table users-table" data-sortable data-hideable-columns data-infinite-scroll="{% url 'user_list' %}" data-table-cache-owner="{{ request.user.pk }}" id="users-table">
         <thead>
             <tr>
                 <th data-sort-key="surname">Фамилия</th>
                 <th data-sort-key="name">Имя</th>
-                <th data-sort-key="age">Возраст</th>
-                <th data-sort-key="role">Роль</th>
+                <th data-sort-key="middle">Отчество</th>
+                <th data-sort-key="age" data-filterable="number">Возраст</th>
+                <th data-sort-key="role" data-filterable>Роль</th>
                 <th data-sort-key="tg">Telegram</th>
+                <th data-sort-key="contacts" data-filterable="set">Способ связи</th>
                 <th data-sort-key="last-event">Посл.<br>мероприятие</th>
-                <th data-sort-key="hours" class="col-center" title="Часов за сезон / за всё время">Часов<br><span class="th-sub">сезон / всё время</span></th>
-                <th data-sort-key="events" class="col-center" title="Мероприятий за сезон / за всё время">Мероприятия<br><span class="th-sub">сезон / всё время</span></th>
+                <th data-sort-key="hours" class="col-center" data-filterable="number" data-col-name="Часов" title="Часов за сезон / за всё время; фильтр — по всему времени">Часов<br><span class="th-sub">сезон / всё время</span></th>
+                <th data-sort-key="events" class="col-center" data-filterable="number" data-col-name="Мероприятия" title="Мероприятий за сезон / за всё время; фильтр — по всему времени">Мероприятия<br><span class="th-sub">сезон / всё время</span></th>
             </tr>
         </thead>
         {% include 'blog/partials/_user_list_rows.html' %}

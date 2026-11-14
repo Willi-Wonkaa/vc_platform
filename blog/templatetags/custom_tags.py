@@ -140,3 +140,10 @@ def position_pool_datalist():
     """<datalist id="position-pool"> — типовые позиции пула как подсказки названия."""
     from blog.services.position_pool import pool_choices
     return {'position_pool': pool_choices()}
+
+
+@register.filter
+def num(value):
+    """Дробные числа на странице — до 2 знаков без хвостовых нулей (formatting.fmt_num)."""
+    from blog.services.formatting import fmt_num
+    return fmt_num(value)

@@ -1,4 +1,5 @@
 {% extends 'blog/base.html' %}
+{% load custom_tags %}
 {% load static %}
 {% block title %}Главная{% endblock %}
 {% block content %}
@@ -9,12 +10,12 @@
 <div class="stat-grid" style="margin-top:1rem;">
     <div class="stat-tile">
         {% if active_appearance.key == 'minecraft' %}<img class="mc-stat-icon" src="{% static 'blog/appearances/minecraft/scene/badge-heart.png' %}" alt="">{% endif %}
-        <div class="value">{{ user.total_hours }}</div>
+        <div class="value">{{ user.total_hours|num }}</div>
         <div class="label">Часов всего</div>
     </div>
     <div class="stat-tile">
         {% if active_appearance.key == 'minecraft' %}<img class="mc-stat-icon" src="{% static 'blog/appearances/minecraft/scene/badge-calendar.png' %}" alt="">{% endif %}
-        <div class="value">{{ user.season_hours }}</div>
+        <div class="value">{{ user.season_hours|num }}</div>
         <div class="label">Часов за сезон</div>
     </div>
     <div class="stat-tile">

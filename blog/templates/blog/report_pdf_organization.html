@@ -1,3 +1,4 @@
+{% load custom_tags %}
 <!-- PDF-отчёт по организации (reports_template.md «Отчёт по организации»): профиль,
      контакты, статистика, все мероприятия подряд, история взаимодействия. WeasyPrint. -->
 <meta charset="utf-8">
@@ -18,7 +19,7 @@
 <table class="kv">
     <tr><td class="k">Название</td><td>{{ organization.name }}</td></tr>
     <tr><td class="k">Описание</td><td>{{ organization.description|default:"—" }}</td></tr>
-    <tr><td class="k">Внутренний рейтинг</td><td>{% if organization.internal_rating is not None %}{{ organization.internal_rating }}/10{% else %}—{% endif %}</td></tr>
+    <tr><td class="k">Внутренний рейтинг</td><td>{% if organization.internal_rating is not None %}{{ organization.internal_rating|num }}/10{% else %}—{% endif %}</td></tr>
     <tr><td class="k">В базе с</td><td>{{ organization.created_at|date:"d.m.Y" }}</td></tr>
     <tr><td class="k">Категории/тематики</td><td>{{ categories|join:", "|default:"—" }}</td></tr>
     <tr><td class="k">Внутренние комментарии</td><td>{{ organization.comment|default:"—" }}</td></tr>
@@ -43,9 +44,9 @@
     <tr><td class="k">Мероприятий проведено</td><td>{{ stats.events_count }}</td></tr>
     <tr><td class="k">Уникальных волонтёров</td><td>{{ stats.unique_volunteers }}</td></tr>
     <tr><td class="k">Закрытых смен</td><td>{{ stats.closed_shifts }}</td></tr>
-    <tr><td class="k">Всего волонтёро-часов</td><td>{{ stats.total_hours }}</td></tr>
+    <tr><td class="k">Всего волонтёро-часов</td><td>{{ stats.total_hours|num }}</td></tr>
     <tr><td class="k">Людям помогли (сумма)</td><td>{{ stats.people_helped }}</td></tr>
-    <tr><td class="k">Средний рейтинг меро</td><td>{{ stats.avg_rating|default:"—" }}</td></tr>
+    <tr><td class="k">Средний рейтинг меро</td><td>{{ stats.avg_rating|num|default:"—" }}</td></tr>
 </table>
 
 {% if categories_chart %}<div class="chart-block"><img src="{{ categories_chart }}" alt="Меро по категориям"></div>{% endif %}
@@ -57,7 +58,7 @@
     {% for e in events %}
         <tr><td>{{ e.event.title }}</td>
             <td class="mono">{% if e.date_from %}{{ e.date_from|date:"d.m.Y" }}{% if e.date_to != e.date_from %}—{{ e.date_to|date:"d.m.Y" }}{% endif %}{% else %}—{% endif %}</td>
-            <td>{{ e.status }}</td><td class="num">{{ e.volunteers_count }}</td><td class="num">{{ e.rating|default:"—" }}</td></tr>
+            <td>{{ e.status }}</td><td class="num">{{ e.volunteers_count }}</td><td class="num">{{ e.rating|num|default:"—" }}</td></tr>
     {% empty %}<tr><td colspan="5">Мероприятий в охвате нет.</td></tr>{% endfor %}
     </tbody>
 </table>

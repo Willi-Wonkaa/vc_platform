@@ -1,4 +1,5 @@
 {% extends 'blog/base.html' %}
+{% load custom_tags %}
 {% block title %}Мероприятия{% endblock %}
 {% block content %}
 <div class="page-header">
@@ -26,13 +27,13 @@
                     <td data-label="Набор" data-sort-value="{{ group.recruit_percent }}">
                         <div class="recruit-cell">
                             <div class="recruit-bar" style="width:70px;"><span class="recruit-bar-fill {% if group.recruit_percent > 100 %}recruit-bar-fill--over{% endif %}" style="width:{% if group.recruit_percent > 100 %}100{% else %}{{ group.recruit_percent }}{% endif %}%; --pct:{{ group.recruit_percent }}"></span></div>
-                            <span class="recruit-pct" style="--pct:{{ group.recruit_percent }}">{{ group.approved }}/{{ group.needed }} · {{ group.recruit_percent }}%</span>
+                            <span class="recruit-pct" style="--pct:{{ group.recruit_percent }}">{{ group.approved }}/{{ group.needed }} · {{ group.recruit_percent|num }}%</span>
                         </div>
                     </td>
                     <td data-label="Заявки" data-sort-value="{{ group.applications_percent }}">
                         <div class="recruit-cell">
                             <div class="recruit-bar" style="width:70px;"><span class="recruit-bar-fill" style="width:{{ group.applications_percent }}%; --pct:{{ group.applications_percent }}"></span></div>
-                            <span class="recruit-pct" style="--pct:{{ group.applications_percent }}">{{ group.applications_processed }}/{{ group.applications_total }} · {{ group.applications_percent }}%</span>
+                            <span class="recruit-pct" style="--pct:{{ group.applications_percent }}">{{ group.applications_processed }}/{{ group.applications_total }} · {{ group.applications_percent|num }}%</span>
                         </div>
                     </td>
                     <td data-label="Добро.ру" data-sort-value="{{ group.dobro_status }}">

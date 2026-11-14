@@ -1,4 +1,5 @@
 {% extends 'blog/base.html' %}
+{% load custom_tags %}
 {% block title %}Профиль{% endblock %}
 {% block content %}
 {% comment %}Страница профиля ГЛАЗАМИ ВЛАДЕЛЬЦА (сам смотрит себя). Управленческий вид
@@ -21,8 +22,8 @@
 </div>
 
 <div class="stat-grid" style="margin-top:1rem;">
-    <div class="stat-tile"><div class="value">{{ target.total_hours }}</div><div class="label">Часов всего</div></div>
-    <div class="stat-tile"><div class="value">{{ target.season_hours }}</div><div class="label">Часов за сезон</div></div>
+    <div class="stat-tile"><div class="value">{{ target.total_hours|num }}</div><div class="label">Часов всего</div></div>
+    <div class="stat-tile"><div class="value">{{ target.season_hours|num }}</div><div class="label">Часов за сезон</div></div>
     <div class="stat-tile"><div class="value">{{ target.total_event_count }}</div><div class="label">Мероприятий всего</div></div>
     <div class="stat-tile"><div class="value">{{ target.season_event_count }}</div><div class="label">Мероприятий за сезон</div></div>
     <div class="stat-tile"><div class="value">{{ target.external_experiences.count }}</div><div class="label">Внешние мероприятия</div></div>
@@ -94,7 +95,7 @@
     <h3>{% include 'blog/partials/_appearance_icon.html' with name='guide' fallback='📄' %} Справка ВЦ для ПГАС</h3>
     <p style="color:var(--text-secondary); font-size:13px; margin-top:-8px;">
         Подтверждение от Волонтёрского центра о работе за текущий сезон. Учитываются часы
-        за сезон ({{ target.season_hours }} ч).
+        за сезон ({{ target.season_hours|num }} ч).
     </p>
     {% if pgas_eligible %}
         <a href="{% url 'pgas_certificate_issue' target.id %}" class="btn">{% include 'blog/partials/_appearance_icon.html' with name='guide' fallback='📄' %} Получить справку на ПГАС</a>

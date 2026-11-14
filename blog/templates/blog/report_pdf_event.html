@@ -1,3 +1,4 @@
+{% load custom_tags %}
 <!-- PDF-отчёт по одному мероприятию (reports_template.md §4), рендерится сервером
      через WeasyPrint (blog/services/pdf.py) — не печать браузером. -->
 <meta charset="utf-8">
@@ -59,7 +60,7 @@
         <thead><tr><th>Волонтёр</th><th>Подал</th><th>Статус заявки</th><th>Пришёл</th><th class="num">Часы</th></tr></thead>
         <tbody>
         {% for p in shift.participants %}
-            <tr><td>{{ p.name }}</td><td class="num">{% if p.submitted_at %}{{ p.submitted_at|date:"d.m.Y" }}{% else %}—{% endif %}</td><td>{{ p.app_status }}</td><td>{{ p.part_status }}</td><td class="num">{{ p.hours }}</td></tr>
+            <tr><td>{{ p.name }}</td><td class="num">{% if p.submitted_at %}{{ p.submitted_at|date:"d.m.Y" }}{% else %}—{% endif %}</td><td>{{ p.app_status }}</td><td>{{ p.part_status }}</td><td class="num">{{ p.hours|num }}</td></tr>
         {% empty %}
             <tr><td colspan="5">Нет участников.</td></tr>
         {% endfor %}
@@ -78,9 +79,9 @@
         <tr><td>Явка</td><td class="num">{{ totals.attended }}</td></tr>
         <tr><td>Нужно волонтёров</td><td class="num">{{ totals.needed }}</td></tr>
         <tr><td>% закрытия</td><td class="num">{{ totals.pct_closed }}%</td></tr>
-        <tr><td>Всего часов</td><td class="num">{{ totals.total_hours }}</td></tr>
+        <tr><td>Всего часов</td><td class="num">{{ totals.total_hours|num }}</td></tr>
         <tr><td>Людей получили помощь</td><td class="num">{{ totals.people_helped|default:"—" }}</td></tr>
-        <tr><td>Средний рейтинг</td><td class="num">{% if totals.rating is not None %}{{ totals.rating }} ({{ totals.rating_count }} отзывов){% else %}—{% endif %}</td></tr>
+        <tr><td>Средний рейтинг</td><td class="num">{% if totals.rating is not None %}{{ totals.rating|num }} ({{ totals.rating_count }} отзывов){% else %}—{% endif %}</td></tr>
     </table>
     {% if event.internal_comment %}<h3>Внутренние комментарии</h3><p>{{ event.internal_comment }}</p>{% endif %}
 </div>

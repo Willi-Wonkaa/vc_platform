@@ -1,3 +1,4 @@
+{% load custom_tags %}
 {% comment %}
 Карточка человека (блоки A-D «Отчёта по человеку», reports_template.md) — используется
 в отчёте по человеку, по волонтёрам и в комплексном. Ожидает переменную `rep`
@@ -21,10 +22,10 @@
     <!-- B. Волонтёрская статистика -->
     <table class="kv">
         <tr><td class="k">Часов (всего / сезон{% if rep.scope.scoped %} / охват{% endif %})</td>
-            <td>{{ rep.stats.total_hours }} / {{ rep.stats.season_hours }}{% if rep.scope.scoped %} / <b>{{ rep.stats.scoped_hours }}</b>{% endif %}</td></tr>
+            <td>{{ rep.stats.total_hours|num }} / {{ rep.stats.season_hours|num }}{% if rep.scope.scoped %} / <b>{{ rep.stats.scoped_hours|num }}</b>{% endif %}</td></tr>
         <tr><td class="k">Мероприятий (всего / сезон{% if rep.scope.scoped %} / охват{% endif %})</td>
             <td>{{ rep.stats.total_events }} / {{ rep.stats.season_events }}{% if rep.scope.scoped %} / <b>{{ rep.stats.scoped_events }}</b>{% endif %}</td></tr>
-        <tr><td class="k">Ср. часов на меро</td><td>{{ rep.stats.avg_hours_per_event }}</td></tr>
+        <tr><td class="k">Ср. часов на меро</td><td>{{ rep.stats.avg_hours_per_event|num }}</td></tr>
         <tr><td class="k">Любимые категории</td><td>{% for c in rep.top_categories %}{{ c.name }} ({{ c.count }}){% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td></tr>
     </table>
 
@@ -33,7 +34,7 @@
         <thead><tr><th>Мероприятие</th><th>Дата</th><th>Явка</th><th class="num">Часы</th></tr></thead>
         <tbody>
         {% for p in rep.participations %}
-            <tr><td>{{ p.event }}</td><td class="mono">{{ p.day|date:"d.m.Y" }}</td><td>{{ p.status }}</td><td class="num">{{ p.hours }}</td></tr>
+            <tr><td>{{ p.event }}</td><td class="mono">{{ p.day|date:"d.m.Y" }}</td><td>{{ p.status }}</td><td class="num">{{ p.hours|num }}</td></tr>
         {% endfor %}
         </tbody>
     </table>
@@ -41,7 +42,7 @@
 
     <!-- C. Заявки -->
     {% if rep.applications %}
-    <h3>Заявки (конверсия {{ rep.applications_summary.conversion_pct }}%)</h3>
+    <h3>Заявки (конверсия {{ rep.applications_summary.conversion_pct|num }}%)</h3>
     <table class="data">
         <thead><tr><th>Мероприятие</th><th>Подана</th><th>Статус</th><th>Обработана</th></tr></thead>
         <tbody>
@@ -54,7 +55,7 @@
 
     <!-- D. Внутреннее -->
     <table class="kv">
-        <tr><td class="k">Churn score (сейчас)</td><td>{{ rep.internal.churn_score|floatformat:2 }}</td></tr>
+        <tr><td class="k">Churn score (сейчас)</td><td>{{ rep.internal.churn_score|num }}</td></tr>
         <tr><td class="k">Неявок без предупреждения</td><td>{{ rep.internal.unexcused_count }}</td></tr>
         {% if rep.internal.exceptions %}
         <tr><td class="k">Исключения из требований</td><td>{% for ex in rep.internal.exceptions %}{{ ex.requirement.title }}{% if ex.reason %} ({{ ex.reason }}){% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</td></tr>
@@ -73,7 +74,7 @@
     <table class="kv">
         <tr><td class="k">Меро как ТЛ (всего / сезон)</td><td>{{ rep.team_leader.total_events }} / {{ rep.team_leader.season_events }}</td></tr>
         <tr><td class="k">Дата назначения</td><td>{{ rep.team_leader.assigned_at|date:"d.m.Y" }}</td></tr>
-        <tr><td class="k">Заявок обработано / ср. время</td><td>{{ rep.team_leader.applications_processed }} / {{ rep.team_leader.avg_processing_hours|default:"—" }} ч</td></tr>
+        <tr><td class="k">Заявок обработано / ср. время</td><td>{{ rep.team_leader.applications_processed }} / {{ rep.team_leader.avg_processing_hours|num|default:"—" }} ч</td></tr>
     </table>
     {% endif %}
     {% if rep.manager %}
@@ -81,7 +82,7 @@
     <table class="kv">
         <tr><td class="k">Меро под управлением (всего / сезон)</td><td>{{ rep.manager.total_events }} / {{ rep.manager.season_events }}</td></tr>
         <tr><td class="k">Дата назначения</td><td>{{ rep.manager.assigned_at|date:"d.m.Y" }}{% if rep.manager.assigned_by %} (назначил {{ rep.manager.assigned_by.full_name }}){% endif %}</td></tr>
-        <tr><td class="k">Заявок обработано / ср. время</td><td>{{ rep.manager.applications_processed }} / {{ rep.manager.avg_processing_hours|default:"—" }} ч</td></tr>
+        <tr><td class="k">Заявок обработано / ср. время</td><td>{{ rep.manager.applications_processed }} / {{ rep.manager.avg_processing_hours|num|default:"—" }} ч</td></tr>
     </table>
     {% endif %}
 

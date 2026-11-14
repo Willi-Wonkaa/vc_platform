@@ -1,4 +1,5 @@
 """Функции волонтёра: мероприятия, заявки, статистика, подписка, оценка (tg-bot.md §4)."""
+from blog.services.formatting import fmt_num
 from html import escape
 
 from asgiref.sync import sync_to_async
@@ -251,7 +252,7 @@ async def cb_application_edit_start(callback: CallbackQuery, state: FSMContext):
         user.id, application_id
     )
     if not can_cancel:
-        await callback.message.answer(render('volunteer/edit_too_late', hours=f'{late_cancel_hours:g}'))
+        await callback.message.answer(render('volunteer/edit_too_late', hours=fmt_num(late_cancel_hours)))
         return
 
     current_shift_ids = await sync_to_async(
@@ -306,7 +307,7 @@ async def cb_application_cancel_start(callback: CallbackQuery, state: FSMContext
 
     if not can_cancel:
         if reason_code == 'too_late':
-            await callback.message.answer(render('volunteer/cancel_too_late', hours=f'{late_cancel_hours:g}'))
+            await callback.message.answer(render('volunteer/cancel_too_late', hours=fmt_num(late_cancel_hours)))
         elif reason_code == 'not_found':
             await callback.message.answer(render('common/application_not_found'))
         else:
@@ -457,7 +458,7 @@ async def cb_myshift_confirm(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     if not can_cancel:
         if reason_code == 'too_late':
-            await callback.message.answer(render('volunteer/cancel_too_late', hours=f'{late_cancel_hours:g}'))
+            await callback.message.answer(render('volunteer/cancel_too_late', hours=fmt_num(late_cancel_hours)))
         else:
             await callback.message.answer(render('volunteer/app_inactive'))
         return
@@ -486,8 +487,8 @@ def stats_text(stats) -> str:
     blacklisted = '\n\n' + render('volunteer/stats_blacklisted') if stats['blacklisted'] else ''
     return render(
         'volunteer/stats', role=stats['role'],
-        season_hours=stats['season_hours'], season_events=stats['season_events'],
-        total_hours=stats['total_hours'], total_events=stats['total_events'],
+        season_hours=fmt_num(stats['season_hours']), season_events=stats['season_events'],
+        total_hours=fmt_num(stats['total_hours']), total_events=stats['total_events'],
         achievements=stats['achievements'], active=stats['active_applications'],
         since=since, blacklisted=blacklisted,
     )

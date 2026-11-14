@@ -86,7 +86,7 @@
                         <div class="recruit-cell shift-stack-item">
                             <span class="shift-recruit-letter shift-recruit-letter--{{ row.recruit_status }}" title="{% if row.recruit_status == 'open' %}Набор открыт{% else %}Набор закрыт{% endif %}">{% if row.recruit_status == 'open' %}О{% else %}З{% endif %}</span>
                             <div class="recruit-bar" style="width:70px;"><span class="recruit-bar-fill {% if row.recruit_overflow %}recruit-bar-fill--over{% endif %}" style="width:{% if row.recruit_overflow %}100{% else %}{{ row.recruit_percent }}{% endif %}%; --pct:{{ row.recruit_percent }}"></span></div>
-                            <span class="recruit-pct {% if row.recruit_overflow %}recruit-pct--over{% endif %}" style="--pct:{{ row.recruit_percent }}">{{ row.approved }}/{{ row.needed }} · {{ row.recruit_percent }}%</span>
+                            <span class="recruit-pct {% if row.recruit_overflow %}recruit-pct--over{% endif %}" style="--pct:{{ row.recruit_percent }}">{{ row.approved }}/{{ row.needed }} · {{ row.recruit_percent|num }}%</span>
                         </div>
                     {% empty %}
                         <span class="event-dash-muted">—</span>
@@ -112,7 +112,7 @@
                     {% for row in event.shift_rows %}
                         <div class="recruit-cell shift-stack-item">
                             <div class="recruit-bar" style="width:70px;"><span class="recruit-bar-fill" style="width:{{ row.applications_percent }}%; --pct:{{ row.applications_percent }}"></span></div>
-                            <span class="recruit-pct" style="--pct:{{ row.applications_percent }}">{{ row.applications_processed }}/{{ row.applications_total }} · {{ row.applications_percent }}%</span>
+                            <span class="recruit-pct" style="--pct:{{ row.applications_percent }}">{{ row.applications_processed }}/{{ row.applications_total }} · {{ row.applications_percent|num }}%</span>
                         </div>
                     {% empty %}
                         <span class="event-dash-muted">—</span>

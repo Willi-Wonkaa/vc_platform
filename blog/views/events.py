@@ -4,6 +4,7 @@
 dc=data_controller, logger, декораторы). Здесь только вьюхи этого домена.
 """
 from ._common import *  # noqa: F401,F403
+from blog.services.requirements import age_of
 
 
 def _published_active_events():
@@ -400,7 +401,8 @@ def event_detail(request, event_id):
                 app = decision.application
                 participation = parts_by_shift_user.get((shift.id, app.user_id)) if app.user_id else None
                 rows.append({'decision': decision, 'participation': participation,
-                             'meal': (app.user_id, shift.pk) in meals, 'badge': app.user_id in badges})
+                             'meal': (app.user_id, shift.pk) in meals, 'badge': app.user_id in badges,
+                             'age': age_of(app.user.birthday) if app.user_id else None})
                 if decision.status == 'approved':
                     shift_approved += 1
                 elif decision.status == 'new':

@@ -51,3 +51,23 @@ def fmt_time(value) -> str:
     if not value:
         return DASH
     return _local(value).strftime('%H:%M')
+
+
+def fmt_num(value):
+    """Дробное число платформы: до 2 знаков (половина — вверх), без хвостовых нулей,
+    десятичная запятая: 12.00003 → «12», 12.50 → «12,5». Целые — как есть; не-числа
+    (None, «—», строки, bool) возвращаются без изменений, чтобы работал `|default`."""
+    from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
+    if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+        return value
+    if isinstance(value, int):
+        return str(value)
+    try:
+        d = Decimal(repr(value) if isinstance(value, float) else value)
+        d = d.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+    except (InvalidOperation, ValueError):
+        return str(value)
+    text = format(d, 'f').rstrip('0').rstrip('.')
+    if text in ('-0', ''):
+        text = '0'
+    return text.replace('.', ',')

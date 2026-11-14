@@ -54,7 +54,7 @@ def organization_report(organization_id: int, date_from=None, date_to=None) -> d
             'date_to': max(days) if days else None,
             'status': event.get_event_status_display(),
             'volunteers_count': len(attended_ids),
-            'rating': round(rating, 1) if rating is not None else None,
+            'rating': round(rating, 2) if rating is not None else None,
         })
 
     contacts = list(org.organizer_links.select_related('organizer').all())
@@ -76,7 +76,7 @@ def organization_report(organization_id: int, date_from=None, date_to=None) -> d
             'closed_shifts': total_closed_shifts,
             'total_hours': total_hours,
             'people_helped': total_people_helped,
-            'avg_rating': round(sum(ratings) / len(ratings), 1) if ratings else None,
+            'avg_rating': round(sum(ratings) / len(ratings), 2) if ratings else None,
         },
         'events': events_table,
         'interactions': interactions,

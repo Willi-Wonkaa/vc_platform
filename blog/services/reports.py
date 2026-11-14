@@ -90,13 +90,13 @@ def period_report(date_from=None, date_to=None, prev_from=None, prev_to=None, ev
     applications_total = apps_all.count()
     applications_processed = apps_all.filter(assigned_at__isnull=False).count()
     # Средние: смен и часов на одного пришедшего волонтёра; людей помогли на меро.
-    avg_shifts_per_person = round(closed_shifts / unique_volunteers, 1) if unique_volunteers else 0
-    avg_hours_per_person = round(total_hours / unique_volunteers, 1) if unique_volunteers else 0
+    avg_shifts_per_person = round(closed_shifts / unique_volunteers, 2) if unique_volunteers else 0
+    avg_hours_per_person = round(total_hours / unique_volunteers, 2) if unique_volunteers else 0
     # «Людей помогли на меро» считаем только по меро, где people_helped проставлено
     # (иначе нули занизят среднее и оно потеряет смысл).
     helped_events = events.filter(people_helped__isnull=False).exclude(people_helped=0)
     helped_events_count = helped_events.count()
-    avg_people_helped = round(people_helped / helped_events_count, 1) if helped_events_count else 0
+    avg_people_helped = round(people_helped / helped_events_count, 2) if helped_events_count else 0
 
     top_volunteers = list(
         attended.values('user__id', 'user__telegram_username', 'user__first_name', 'user__last_name')
@@ -204,13 +204,13 @@ def period_report(date_from=None, date_to=None, prev_from=None, prev_to=None, ev
             'rejected': rejected,
             'attended': attended_count,
             'unexcused': unexcused,
-            'conversion_pct': round(conversion, 1),
+            'conversion_pct': round(conversion, 2),
         },
         'attendance': attendance,
         'ratings': ratings,
         # Ключи ниже — только для генераторов DOCX/Excel (на дашборде не рендерятся).
         'retention': {
-            'churn_rate_pct': round(churn_rate, 1),
+            'churn_rate_pct': round(churn_rate, 2),
             'new_blacklisted': new_blacklisted,
         },
         'churn_histogram': _churn_histogram(threshold_value),
@@ -233,7 +233,7 @@ def _ratings_distribution(events):
     buckets = [{'rating': r, 'count': by_value.get(r, 0)} for r in range(0, 11)]
     return {
         'buckets': buckets,
-        'avg': round(avg, 1) if avg is not None else None,
+        'avg': round(avg, 2) if avg is not None else None,
         'count': total,
         'max_count': max((b['count'] for b in buckets), default=0),
     }
@@ -248,7 +248,7 @@ def models_f(name):
 def _pct_delta(current, previous):
     if not previous:
         return None
-    return round((current - previous) / previous * 100, 1)
+    return round((current - previous) / previous * 100, 2)
 
 
 def _new_volunteers_count(date_from, date_to, event_ids):
@@ -412,7 +412,7 @@ def recruitment_efficiency(date_from=None, date_to=None, event_ids=None):
             'day': shift.day,
             'needed': needed,
             'attended': attended,
-            'pct_closed': round(pct, 1),
+            'pct_closed': round(pct, 2),
             'understaffed': needed > 0 and (attended / needed) < 0.8,
         })
 
@@ -424,7 +424,7 @@ def recruitment_efficiency(date_from=None, date_to=None, event_ids=None):
             if days >= 0:
                 avg_recruit_days.append(days)
 
-    avg_recruit_time = round(sum(avg_recruit_days) / len(avg_recruit_days), 1) if avg_recruit_days else None
+    avg_recruit_time = round(sum(avg_recruit_days) / len(avg_recruit_days), 2) if avg_recruit_days else None
 
     # Свёртка по МЕРОПРИЯТИЯМ (график 4 дашборда): при 1–2 меро в неделю частокол
     # столбиков по сменам нечитаем — агрегируем needed/attended до уровня меро, каждое
@@ -440,7 +440,7 @@ def recruitment_efficiency(date_from=None, date_to=None, event_ids=None):
         if e['needed'] <= 0:
             continue
         pct = e['attended'] / e['needed'] * 100
-        e['pct_closed'] = round(pct, 1)
+        e['pct_closed'] = round(pct, 2)
         e['understaffed'] = pct < 80
         events_rollup.append(e)
     events_rollup.sort(key=lambda x: x['pct_closed'])  # худшие сверху — на них смотрят первыми
@@ -493,7 +493,7 @@ def _volunteer_activity_metrics(user_ids):
             'hours_season': u['season_hours'] or 0,
             'events_total': u['total_event_count'] or 0,
             'events_season': u['season_event_count'] or 0,
-            'churn': round(u['churn_score'] or 0, 1),
+            'churn': round(u['churn_score'] or 0, 2),
         }
 
     # Все участия этих пользователей (attended) — для смен, длительностей, дат.
@@ -549,9 +549,9 @@ def _volunteer_activity_metrics(user_ids):
         m['shifts_total'] = a['shifts']
         m['shifts_season'] = season_shift_counts.get(uid, 0)
         m['events_attended'] = ev_by_user.get(uid, 0)
-        m['avg_shift_hours'] = round(a['dur_sum'] / a['dur_n'], 1) if a['dur_n'] else 0
+        m['avg_shift_hours'] = round(a['dur_sum'] / a['dur_n'], 2) if a['dur_n'] else 0
         # Среднее время на мероприятии (часы / число меро).
-        m['avg_hours_per_event'] = round(m['hours_total'] / m['events_attended'], 1) if m['events_attended'] else 0
+        m['avg_hours_per_event'] = round(m['hours_total'] / m['events_attended'], 2) if m['events_attended'] else 0
         m['first_event'] = _fmt_date(first_day)
         m['last_event'] = _fmt_date(last_day)
         m['days_with_us'] = _days_ago(first_day)  # с первого меро
@@ -695,7 +695,7 @@ def _role_table(role, date_from, date_to, event_ids):
         m['role_days_since_first'] = _days_ago(ev_days[0]) if ev_days else None
         m['role_days_since_last'] = _days_ago(ev_days[-1]) if ev_days else None
         m['role_people_total'] = people_sum
-        m['role_people_avg'] = round(people_sum / len(revents), 1) if revents else 0
+        m['role_people_avg'] = round(people_sum / len(revents), 2) if revents else 0
         # Заявки на его меро (в роли, за всё время его меро).
         his_events = [ev.id for ev in revents]
         his_apps = dc.applications_qs().filter(event_id__in=his_events)
@@ -747,7 +747,7 @@ def applications_table(date_from=None, date_to=None, event_ids=None):
         name = f"{app.last_name or ''} {app.first_name or ''} {app.middle_name or ''}".strip() or '—'
         wait_hours = None
         if app.assigned_at and app.created_at:
-            wait_hours = round((app.assigned_at - app.created_at).total_seconds() / 3600, 1)
+            wait_hours = round((app.assigned_at - app.created_at).total_seconds() / 3600, 2)
         rows.append({
             'id': app.id,
             'name': name,
@@ -802,7 +802,7 @@ def staff_load(date_from=None, date_to=None, event_ids=None):
             uid = row['user__id']
             row['applications_processed'] = counts_by_user.get(uid, 0)
             durations = processing_by_user.get(uid)
-            row['avg_processing_hours'] = round(sum(durations) / len(durations) / 3600, 1) if durations else None
+            row['avg_processing_hours'] = round(sum(durations) / len(durations) / 3600, 2) if durations else None
             row['name'] = f"{row['user__first_name'] or ''} {row['user__last_name'] or ''}".strip() or '—'
         return staff
 
@@ -851,7 +851,7 @@ def application_timing(date_from=None, date_to=None, event_ids=None, bucket_hour
     points.sort()
     cumulative = []
     for i, h in enumerate(points, start=1):
-        cumulative.append({'hours': round(h, 1), 'count': i})
+        cumulative.append({'hours': round(h, 2), 'count': i})
 
     bucket_edges = [0, *bucket_hours, math.inf]
     density = []
