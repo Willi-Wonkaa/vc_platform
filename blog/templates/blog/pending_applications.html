@@ -1,4 +1,5 @@
 {% extends 'blog/base.html' %}
+{% load custom_tags %}
 {% load static %}
 {% block title %}Заявки{% endblock %}
 {% block content %}
@@ -29,7 +30,7 @@
         <tbody>
         {% for application in applications %}
             <tr data-href="{% url 'event_detail' application.event_id %}#applications" data-search="{{ application.event.title }} {{ application.first_name }} {{ application.last_name }} {{ application.telegram_username }} {{ application.phone }}">
-                <td data-label="Мероприятие" data-sort-value="{{ application.event.title }}">{{ application.event.title }}</td>
+                <td data-label="Мероприятие" data-sort-value="{{ application.event.title }}">{{ application.event|position_title }}</td>
                 <td data-label="ФИО" data-sort-value="{{ application.first_name }} {{ application.last_name }}">{{ application.first_name }}{% if application.last_name %} {{ application.last_name }}{% endif %}</td>
                 <td data-label="Telegram" data-sort-value="{{ application.telegram_username }}">{{ application.telegram_username|default:"—" }}</td>
                 <td data-label="Телефон" class="mono" data-sort-value="{{ application.phone }}">{{ application.phone|default:"—" }}</td>

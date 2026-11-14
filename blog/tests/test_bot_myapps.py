@@ -25,7 +25,7 @@ class BotMyAppsTests(TestCase):
 
     def test_text_lists_shifts_with_time_and_status(self):
         text = myapps_text(services.my_active_applications(self.user.id))
-        self.assertIn('Кубок · Выдача пакетов', text)
+        self.assertIn('Кубок, Выдача пакетов', text)
         self.assertIn(f'{self.sat.day:%d.%m} 07:15–17:00 — принята', text)
         self.assertIn('— в резерве', text)
 

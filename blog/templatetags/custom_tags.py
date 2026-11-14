@@ -147,3 +147,10 @@ def num(value):
     """Дробные числа на странице — до 2 знаков без хвостовых нулей (formatting.fmt_num)."""
     from blog.services.formatting import fmt_num
     return fmt_num(value)
+
+
+@register.filter
+def position_title(event):
+    """«Мероприятие, функция, позиция» — position_pool.position_full_title."""
+    from blog.services.position_pool import position_full_title
+    return position_full_title(event)

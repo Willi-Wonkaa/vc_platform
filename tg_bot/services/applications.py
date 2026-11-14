@@ -74,11 +74,11 @@ def my_active_applications(user_id: int) -> list:
     from blog.services.applications import application_shift_list
     from blog.services.formatting import fmt_time
     from blog.services.shift_chats import chat_for
+    from blog.services.position_pool import position_full_title
     close_old_connections()
     result = []
     for a in dc.get_user_active_applications(user_id):
         decisions = {d.shift_id: d.status for d in a.shift_decisions.all()}
-        group = a.event.event_group.title if a.event.event_group_id else ''
         shifts = [{
             'id': s.id,
             'label': f'{s.day:%d.%m} {fmt_time(s.start_time)}–{fmt_time(s.end_time)}',
@@ -89,7 +89,8 @@ def my_active_applications(user_id: int) -> list:
         } for s in application_shift_list(a)]
         result.append({
             'id': a.id,
-            'event_title': f'{group} · {a.event.title}' if group and group != a.event.title else a.event.title,
+            # «Мероприятие, функция, позиция» — как в опыте и заявках на сайте.
+            'event_title': position_full_title(a.event),
             'status': a.status,
             'status_display': a.get_status_display(),
             'created_at': a.created_at,

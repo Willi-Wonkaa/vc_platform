@@ -5,6 +5,7 @@
 import datetime
 
 from blog.models import EventStaff, User
+from blog.services.position_pool import position_full_title
 
 _DATE_MIN = datetime.date.min
 
@@ -53,8 +54,8 @@ def build_experience(user: User) -> dict:
     upcoming_items = []
     active_applications = (
         user.applications.filter(status__in=['new', 'approved'])
-        .select_related('event')
-        .prefetch_related('selected_shifts', 'event__shifts')
+        .select_related('event', 'event__event_group')
+        .prefetch_related('selected_shifts', 'event__shifts', 'event__category_map__category')
     )
     status_labels = {'new': 'На рассмотрении', 'approved': 'Одобрена'}
     for app in active_applications:
@@ -64,7 +65,7 @@ def build_experience(user: User) -> dict:
         first_day = min((s.day for s in shifts), default=None)
         upcoming_items.append({
             'kind': 'upcoming',
-            'title': app.event.title,
+            'title': position_full_title(app.event),
             'date': first_day,
             'date_display': first_day.strftime('%d.%m.%y') if first_day else None,
             'description': status_labels.get(app.status, app.get_status_display()),
@@ -79,7 +80,8 @@ def build_experience(user: User) -> dict:
     # одна строка, дата = последний посещённый день этого меро).
     participations = (
         user.participations.filter(status='attended')
-        .select_related('event_day__event')
+        .select_related('event_day__event', 'event_day__event__event_group')
+        .prefetch_related('event_day__event__category_map__category')
     )
     by_event = {}
     for p in participations:
@@ -90,7 +92,7 @@ def build_experience(user: User) -> dict:
             role = ROLE_TEAM_LEAD if event.id in team_lead_event_ids else ROLE_VOLUNTEER
             by_event[event.id] = {
                 'kind': 'system',
-                'title': event.title,
+                'title': position_full_title(event),
                 'date': day,
                 'event_id': event.id,
                 'exp_id': None,

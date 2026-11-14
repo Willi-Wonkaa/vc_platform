@@ -202,6 +202,29 @@ def position_function(event):
     return link.category if link else None
 
 
+def position_full_title(event):
+    """Полная подпись позиции: «Мероприятие, функция, позиция» (опыт, заявки).
+
+    Пустые части и повтор соседней части (позиция названа как функция/мероприятие)
+    пропускаются. Если category_map уже предзагружен (prefetch_related), лишних
+    запросов нет."""
+    if event is None:
+        return ''
+    cache = getattr(event, '_prefetched_objects_cache', {})
+    if 'category_map' in cache:
+        links = sorted((l for l in cache['category_map'] if l.category.kind == 'function'), key=lambda l: l.pk)
+        function = links[0].category if links else None
+    else:
+        function = position_function(event)
+    group = event.event_group if event.event_group_id else None
+    parts = []
+    for part in (group.title if group else '', function.name if function else '', event.title):
+        part = (part or '').strip()
+        if part and not any(part.casefold() == p.casefold() for p in parts):
+            parts.append(part)
+    return ', '.join(parts)
+
+
 # --- Категории забегов (2026-11-11) --------------------------------------------
 # Тематические категории беговых мероприятий: по ним считаются достижения и отчёты.
 # Функция при выборе сама проставляет свои категории по умолчанию

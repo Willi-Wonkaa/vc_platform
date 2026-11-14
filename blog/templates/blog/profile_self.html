@@ -46,7 +46,7 @@
         {% for a in active_applications %}
             <tr {% if a.event_id %}data-href="{% url 'event_detail' a.event_id %}"{% endif %}>
                 <td data-label="Мероприятие" data-sort-value="{{ a.event.title }}">
-                    <a href="{% url 'event_detail' a.event_id %}">{{ a.event.title }}</a>
+                    <a href="{% url 'event_detail' a.event_id %}">{{ a.event|position_title }}</a>
                 </td>
                 <td data-label="Статус заявки" data-sort-value="{{ a.status }}">
                     {% if a.status == 'approved' %}<span class="pill success"><span class="dot"></span>{{ a.get_status_display }}</span>
