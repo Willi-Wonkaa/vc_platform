@@ -63,6 +63,11 @@ async def cmd_start(message: Message, state: FSMContext, command: CommandObject 
         await _send_web_login_link(message, user)
         return
 
+    # С сайта: «Уже наш волонтёр? Подтверди аккаунт в ТГ» — сначала «Продолжить».
+    if args == 'volunteer':
+        await message.answer(render('common/site_volunteer_intro'), reply_markup=kb.site_volunteer_continue())
+        return
+
     # Пришёл с сайта после регистрации, когда его Telegram уже был в базе: ставим
     # введённые там логин/пароль на профиль и присылаем вход (blog/services/web_credentials.py).
     if args.startswith('weblogin_'):
@@ -180,6 +185,19 @@ async def cmd_or_cb_tg_login(event, state: FSMContext):
     await message.answer(render('common/login_ask_name'), reply_markup=kb.remove_keyboard())
 
 
+@router.callback_query(F.data == 'site_volunteer_go')
+async def cb_site_volunteer_go(callback: CallbackQuery, state: FSMContext):
+    """«Продолжить» после перехода с сайта: знакомый аккаунт — сразу ссылка входа;
+    гость — узнавание по прошлым заявкам (/login), после «Да, это я» — тоже ссылка."""
+    user, _ = await sync_to_async(services.get_or_create_user)(callback.from_user.id, callback.from_user.username)
+    if not await sync_to_async(services.is_guest)(user):
+        await callback.answer()
+        await _send_web_login_link(callback.message, user)
+        return
+    await state.update_data(site_login=True)
+    await cmd_or_cb_tg_login(callback, state)
+
+
 async def _offer_recognized_candidate(message: Message, state: FSMContext, candidate, name: str):
     await state.update_data(tglogin_candidate_id=candidate.id)
     await state.set_state(TelegramLogin.waiting_confirm)
@@ -238,6 +256,8 @@ async def cb_tglogin_yes(callback: CallbackQuery, state: FSMContext):
     role = await sync_to_async(services.user_role_label)(account)
     await callback.message.edit_text(render('common/login_done', name=account.first_name, role=role))
     await callback.message.answer(render('common/login_whats_next'), reply_markup=kb.main_menu(is_tl, is_mgr))
+    if data.get('site_login'):
+        await _send_web_login_link(callback.message, account)
 
     pending = await state.get_data()
     pending_event_id = pending.get('pending_event_id')

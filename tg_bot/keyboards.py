@@ -429,3 +429,10 @@ def roll_call_star(entry_id: int, starred: bool = False) -> InlineKeyboardMarkup
     builder = InlineKeyboardBuilder()
     builder.button(text='Убрать ⭐' if starred else '⭐ Крутышка', callback_data=f'rc:star:{entry_id}')
     return builder.as_markup()
+
+
+def site_volunteer_continue() -> InlineKeyboardMarkup:
+    """Пришёл с сайта по «Уже наш волонтёр?» (?start=volunteer) — кнопка «Продолжить»."""
+    builder = InlineKeyboardBuilder()
+    builder.button(text='▶️ Продолжить', callback_data='site_volunteer_go')
+    return builder.as_markup()

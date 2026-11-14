@@ -15,5 +15,11 @@
     <div style="margin-top:12px; text-align:center;">
         <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="btn secondary" style="width:100%; justify-content:center;">Зарегистрироваться</a>
     </div>
+    {% if volunteer_bot_url %}
+    <div class="login-volunteer">
+        <p>Уже наш волонтёр? Подтверди аккаунт в Telegram — бот найдёт тебя и пришлёт ссылку для входа.</p>
+        <a href="{{ volunteer_bot_url }}" class="btn secondary" target="_blank" rel="noopener" style="width:100%; justify-content:center;">Уже наш волонтёр? Подтвердить в ТГ</a>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

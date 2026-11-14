@@ -2128,3 +2128,7 @@ a.fn-tag:hover { filter: brightness(1.1); }
 .shift-cell-inline form.inline { margin: 0; }
 .shift-cell-muted { color: var(--text-secondary); }
 @media (max-width: 768px) { .shift-cell-inline { flex-wrap: wrap; white-space: normal; } }
+
+/* Страница входа: третий путь — «Уже наш волонтёр? Подтвердить в ТГ». */
+.login-volunteer { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-subtle); text-align: center; }
+.login-volunteer p { margin: 0 0 8px; font-size: 13px; color: var(--text-secondary); }

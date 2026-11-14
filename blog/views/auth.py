@@ -50,6 +50,9 @@ def login_view(request):
         'form': form,
         'next': request.GET.get('next', ''),
         'tg_bot_username': settings.TG_BOT_USERNAME,
+        # «Уже наш волонтёр? Подтверди аккаунт в ТГ» — бот узнаёт и присылает вход.
+        'volunteer_bot_url': f"https://t.me/{(settings.TG_BOT_USERNAME or '').lstrip('@')}?start=volunteer"
+                             if settings.TG_BOT_USERNAME else '',
         # Абсолютный URL коллбэка Login Widget — Telegram шлёт данные на data-auth-url.
         'tg_widget_auth_url': request.build_absolute_uri(reverse('telegram_login_callback')),
     })
