@@ -18,8 +18,8 @@ DESCRIPTIONS = {
     'myapps': 'Мои активные заявки',
     'stats': 'Моя статистика: часы и мероприятия',
     'get_qr': 'Мой QR-код для отметки на сменах',
-    'checkin': 'Отметиться на смене: пришёл, обед, ухожу',
-    'rollcall': 'Провести чек-ин смены (тим-лидер)',
+    'checkin': '✋ Отметиться на смене: пришёл, обед, ухожу',
+    'rollcall': '📋 Чек-ин смены: отметить волонтёров',
     'subscribe': 'Уведомления о новых мероприятиях',
     'weblogin': 'Ссылка для входа на сайт',
     'webaccess': 'Логин и пароль для сайта',
@@ -35,8 +35,8 @@ DESCRIPTIONS = {
 }
 
 GUEST = ('start', 'events', 'get_qr', 'login', 'register', 'subscribe', 'weblogin', 'help')
-VOLUNTEER = ('start', 'events', 'myapps', 'stats', 'get_qr', 'checkin', 'subscribe', 'weblogin', 'webaccess', 'help')
-TEAM_LEADER = ('myevents', 'rollcall', 'wish', 'appnotify')
+VOLUNTEER = ('start', 'checkin', 'get_qr', 'events', 'myapps', 'stats', 'subscribe', 'weblogin', 'webaccess', 'help')
+TEAM_LEADER = ('rollcall', 'myevents', 'wish', 'appnotify')
 MANAGER = ('allapplications', 'publish', 'broadcast', 'wish', 'appnotify')
 
 

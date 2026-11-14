@@ -188,3 +188,50 @@ class TeamLeadScannerLinkTests(TestCase):
         token = TelegramAuthToken.objects.get(user=self.leader)
         self.assertTrue(token.reusable)
         self.assertAlmostEqual((token.expires_at - token.created_at).total_seconds(), 3600, delta=5)
+
+
+class CheckinInRemindersTests(TestCase):
+    """2026-11-15: перед сменой — упор на то, как удобно отметиться через бота.
+    Волонтёр: «✋ Отметиться на смене» (/checkin) у тим-лидера или в штабе, тем же — обед
+    и уход; QR — запасной путь. Тим-лидер: перекличка /rollcall, запросы волонтёров
+    подтверждаются кнопкой, сканер — по ссылке."""
+
+    def setUp(self):
+        self.event = f.make_event(title='Забег Весна')
+        start = msk(2030, 5, 10, 9, 0)
+        self.shift = f.make_shift(self.event, day=start.date(), start_time=start, end_time=start + timedelta(hours=4))
+        self.volunteer = f.make_user(telegram_id='555101')
+        f.make_application(self.event, user=self.volunteer, status='approved', shifts=[self.shift])
+        self.leader = f.make_team_leader(telegram_id='555102')
+        f.assign_team_leader(self.event, self.leader)
+
+    def text_at(self, chat_id, moment):
+        shift_reminders.enqueue_due_shift_reminders(now=moment)
+        return BotOutbox.objects.filter(chat_id=chat_id).order_by('-pk').first().text
+
+    def test_evening_tells_check_in_is_one_button(self):
+        text = self.text_at('555101', msk(2030, 5, 9, 20, 0))
+        self.assertIn('Отметиться на смене', text)
+
+    def test_morning_explains_how_to_check_in(self):
+        text = self.text_at('555101', msk(2030, 5, 10, 6, 0))
+        for part in ('✋ Отметиться на смене', '/checkin', 'обед', '/get_qr'):
+            self.assertIn(part, text)
+
+    def test_thirty_minutes_check_in_is_open(self):
+        text = self.text_at('555101', msk(2030, 5, 10, 8, 30))
+        self.assertIn('Отметка открыта', text)
+        self.assertIn('/checkin', text)
+
+    @override_settings(WEBAPP_URL='')
+    def test_leader_gets_roll_call_even_without_site_link(self):
+        text = self.text_at('555102', msk(2030, 5, 10, 8, 30))
+        self.assertIn('/rollcall', text)
+        self.assertIn('подтверди', text.lower())
+        self.assertNotIn('/get_qr', text)
+
+    @override_settings(WEBAPP_URL='https://vc.example.ru')
+    def test_leader_gets_roll_call_and_scanner(self):
+        text = self.text_at('555102', msk(2030, 5, 10, 8, 30))
+        self.assertIn('/rollcall', text)
+        self.assertIn('Открыть сканер QR', text)

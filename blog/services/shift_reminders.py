@@ -66,19 +66,27 @@ def _time(shift) -> str:
 
 def reminder_text(kind: str, shift, cfg, lead=None) -> str:
     """Тексты — tg_bot/templates_text/notify/reminder_*.txt. В каждом — время смены и
-    место со ссылкой, чтобы никто не перепутал точку. `lead` — тим-лидер функции: за
-    30 минут ему вместо своего QR — ссылка на сканер."""
-    event = shift.event
-    common = {'title': event.title, 'time': _time(shift), 'place': _place(shift)}
+    место со ссылкой, чтобы никто не перепутал точку, и как отметиться (2026-11-15):
+    волонтёру — «✋ Отметиться на смене» (/checkin), QR — запасной путь; `lead` —
+    тим-лидер функции: перекличка /rollcall, подтверждение запросов, за 30 минут —
+    ссылка на сканер (если у сайта есть HTTPS-адрес)."""
+    from html import escape
+    from blog.services.position_pool import position_full_title
+    common = {'title': escape(position_full_title(shift.event)), 'time': _time(shift), 'place': _place(shift)}
+    minutes = int(cfg['qr_minutes'])
     if kind == 'evening':
         return render('notify/reminder_evening', date=shift.day.strftime('%d.%m'), **common)
     if kind == 'morning':
-        return render('notify/reminder_morning', hours=_settings_hours(cfg['morning_hours']), **common)
+        hours = _settings_hours(cfg['morning_hours'])
+        if lead is not None:
+            return render('notify/reminder_morning_lead', hours=hours, minutes=minutes, **common)
+        window = int(dc.get_const('checkin_window_minutes', default=30))
+        return render('notify/reminder_morning', hours=hours, window=window, **common)
     if lead is not None:
         url = scanner_link(lead)
-        if url:
-            return render('notify/reminder_scanner', minutes=int(cfg['qr_minutes']), url=url, **common)
-    return render('notify/reminder_qr', minutes=int(cfg['qr_minutes']), **common)
+        scanner = render('notify/reminder_lead_scanner', url=url) if url else ''
+        return render('notify/reminder_lead', minutes=minutes, scanner=scanner, **common)
+    return render('notify/reminder_qr', minutes=minutes, **common)
 
 
 SCANNER_LINK_TTL = timedelta(hours=1)
@@ -139,15 +147,22 @@ def enqueue_due_shift_reminders(now=None) -> int:
             if kind not in done:
                 dc.create_shift_reminder(user, shift, kind, sent=False)
         dc.create_shift_reminder(user, shift, due[-1], sent=True)
-        lead = user if due[-1] == 'qr' and (user.id, shift.id) in leads else None
+        lead = user if due[-1] in ('morning', 'qr') and (user.id, shift.id) in leads else None
         notify_user(user, reminder_text(due[-1], shift, cfg, lead=lead))
         sent += 1
+    # Тим-лидеры, сами не записанные на смену: утром — как отмечать, за 30 мин — сканер.
     for key, (user, shift) in leads.items():
         if key in seen or not _has_telegram_chat(user):
             continue
-        if due_times(shift.start_time, cfg)['qr'] > now or 'qr' in dc.shift_reminder_kinds(user, shift):
+        times = due_times(shift.start_time, cfg)
+        due = [kind for kind in ('morning', 'qr') if times[kind] <= now]
+        done = dc.shift_reminder_kinds(user, shift)
+        if not due or due[-1] in done:
             continue
-        dc.create_shift_reminder(user, shift, 'qr', sent=True)
-        notify_user(user, reminder_text('qr', shift, cfg, lead=user))
+        for kind in due[:-1]:
+            if kind not in done:
+                dc.create_shift_reminder(user, shift, kind, sent=False)
+        dc.create_shift_reminder(user, shift, due[-1], sent=True)
+        notify_user(user, reminder_text(due[-1], shift, cfg, lead=user))
         sent += 1
     return sent
