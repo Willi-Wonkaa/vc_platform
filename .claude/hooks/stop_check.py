@@ -31,7 +31,7 @@ def is_prompt(rec):
             return False
         content = ' '.join(c.get('text', '') for c in content if isinstance(c, dict) and c.get('type') == 'text')
     text = (content or '').strip() if isinstance(content, str) else ''
-    return bool(text) and not text.startswith(('[Request interrupted', '<command-', '<local-command', 'Stop hook feedback'))
+    return bool(text) and not text.startswith(('[Request interrupted', '<command-', '<local-command', 'Stop hook feedback', '<task-notification', '<system-reminder', '[SYSTEM NOTIFICATION'))
 
 
 def edited_files(transcript):
