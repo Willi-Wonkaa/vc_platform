@@ -235,3 +235,17 @@ class CheckinInRemindersTests(TestCase):
         text = self.text_at('555102', msk(2030, 5, 10, 8, 30))
         self.assertIn('/rollcall', text)
         self.assertIn('Открыть сканер QR', text)
+
+    def test_qr_goes_first_then_telegram_check_in(self):
+        """2026-11-15: сначала вариант с QR-кодом, потом — через Telegram."""
+        morning = self.text_at('555101', msk(2030, 5, 10, 6, 0))
+        self.assertLess(morning.index('/get_qr'), morning.index('/checkin'))
+        soon = self.text_at('555101', msk(2030, 5, 10, 8, 30))
+        self.assertLess(soon.index('/get_qr'), soon.index('/checkin'))
+
+    @override_settings(WEBAPP_URL='https://vc.example.ru')
+    def test_leader_scanner_first_then_bot(self):
+        morning = self.text_at('555102', msk(2030, 5, 10, 6, 0))
+        self.assertLess(morning.index('сканер QR'), morning.index('/rollcall'))
+        soon = self.text_at('555102', msk(2030, 5, 10, 8, 30))
+        self.assertLess(soon.index('Открыть сканер QR'), soon.index('/rollcall'))

@@ -50,9 +50,9 @@ def guest_menu() -> ReplyKeyboardMarkup:
 
 def main_menu(is_team_leader: bool = False, is_manager: bool = False) -> ReplyKeyboardMarkup:
     builder = ReplyKeyboardBuilder()
-    # Первая строка — то, что нужно на смене: отметка в боте и запасной QR (2026-11-15).
-    builder.button(text=CHECKIN_BUTTON)
+    # Первая строка — то, что нужно на смене: QR и отметка в боте (2026-11-15).
     builder.button(text='📱 QR код')
+    builder.button(text=CHECKIN_BUTTON)
     builder.button(text='📅 Мероприятия')
     builder.button(text='📝 Мои заявки')
     builder.button(text='📊 Статистика')

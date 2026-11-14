@@ -35,7 +35,7 @@ DESCRIPTIONS = {
 }
 
 GUEST = ('start', 'events', 'get_qr', 'login', 'register', 'subscribe', 'weblogin', 'help')
-VOLUNTEER = ('start', 'checkin', 'get_qr', 'events', 'myapps', 'stats', 'subscribe', 'weblogin', 'webaccess', 'help')
+VOLUNTEER = ('start', 'get_qr', 'checkin', 'events', 'myapps', 'stats', 'subscribe', 'weblogin', 'webaccess', 'help')
 TEAM_LEADER = ('rollcall', 'myevents', 'wish', 'appnotify')
 MANAGER = ('allapplications', 'publish', 'broadcast', 'wish', 'appnotify')
 
