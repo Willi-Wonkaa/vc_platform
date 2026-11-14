@@ -871,7 +871,9 @@ class SeasonLabelTests(TestCase):
         self.assertIsNotNone(current_season_label())
 
     def test_season_label_none_without_season(self):
+        from blog.models import Season
         from blog.services.achievements import current_season_label
+        Season.objects.all().delete()  # миграция 0075 заводит сезон текущего года
         self.assertIsNone(current_season_label())
 
     def test_season_card_title_has_period(self):

@@ -55,7 +55,7 @@ def _is_prompt(rec):
         content = ' '.join(texts)
     if isinstance(content, str):
         text = content.strip()
-        return bool(text) and not text.startswith(('[Request interrupted', '<command-', '<local-command'))
+        return bool(text) and not text.startswith(('[Request interrupted', '<command-', '<local-command', 'Stop hook feedback'))
     return False
 
 
