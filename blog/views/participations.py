@@ -32,49 +32,15 @@ def participation_set_status(request, participation_id):
     if request.method != 'POST':
         return JsonResponse({'error': 'Метод не поддерживается.'}, status=405)
 
+    from blog.services.attendance import set_participation_status
     participation = get_object_or_404(
         dc.participations_qs().select_related('event_day__event', 'user'), pk=participation_id
     )
-    event = participation.event_day.event
-    if not can_process_applications(request.user, event.id):
-        raise PermissionDenied('Нет доступа к явке этого мероприятия.')
-    if event.event_status == 'finished':
-        return JsonResponse({'error': 'Мероприятие завершено — явку менять больше нельзя.'}, status=403)
-
-    new_status = request.POST.get('status')
-    if new_status not in dict(Participation.STATUS_CHOICES):
-        return JsonResponse({'error': 'Некорректный статус.'}, status=400)
-
-    old_status = participation.status
-    participation.status = new_status
-    # Смена статуса заново вычисляет часы из длительности смены и сбрасывает ручную
-    # корректировку (hours_overridden): переключение «Был/Не был» — это явное действие,
-    # после которого часы возвращаются к автоматическому значению, пока их снова не
-    # поправят вручную.
-    if new_status == 'attended':
-        day = participation.event_day
-        duration = day.end_time - day.start_time
-        participation.hours = max(0, round(duration.total_seconds() / 3600))
-        participation.full_shift = True
-    else:
-        participation.hours = 0
-        participation.full_shift = False
-    participation.hours_overridden = False
-    participation.save(update_fields=['status', 'hours', 'full_shift', 'hours_overridden'])
-    recalc_user_aggregates(participation.user)
-
-    if new_status == 'absent_unexcused' and old_status != 'absent_unexcused':
-        from blog.services.stats import apply_churn_no_show
-        apply_churn_no_show(participation.user, event=event, actor=request.user)
-    elif new_status == 'attended' and old_status != 'attended':
-        from blog.services.stats import apply_churn_activity_decay
-        apply_churn_activity_decay(participation.user, event=event)
-
-    logger.info(
-        'Явка проставлена (веб): participation=%s event=%s %s→%s by=%s subject=%s',
-        participation.id, event.id, old_status, new_status,
-        actor(request.user), actor(participation.user),
-    )
+    try:
+        set_participation_status(request.user, participation, request.POST.get('status'))
+    except ValidationError as e:
+        finished = participation.event_day.event.event_status == 'finished'
+        return JsonResponse({'error': e.messages[0]}, status=403 if finished else 400)
     return JsonResponse({
         'status': participation.status,
         'status_display': participation.get_status_display(),

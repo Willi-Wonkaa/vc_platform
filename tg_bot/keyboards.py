@@ -54,11 +54,13 @@ def main_menu(is_team_leader: bool = False, is_manager: bool = False) -> ReplyKe
     builder.button(text='📱 QR код')
     builder.button(text='📝 Мои заявки')
     builder.button(text='📊 Статистика')
+    builder.button(text=CHECKIN_BUTTON)
     builder.button(text='🔔 Подписка')
     builder.button(text='🌐 Перейти на сайт')
     builder.button(text=WEB_ACCESS_BUTTON)
     if is_team_leader:
         builder.button(text='👥 Мои мероприятия (ТЛ)')
+        builder.button(text=ROLL_CALL_BUTTON)
     if is_manager:
         builder.button(text='⚙️ Управление')
         builder.button(text='📢 Опубликовать меро')
@@ -379,4 +381,44 @@ def function_buttons(functions) -> InlineKeyboardMarkup:
     for fn in functions:
         builder.button(text=fn['title'][:64], callback_data=f"fn:{fn['id']}")
     builder.adjust(1)
+    return builder.as_markup()
+
+
+# ---------------------------------------------------------------------------
+# Отметка через бота (documentation/checkin.md)
+# ---------------------------------------------------------------------------
+CHECKIN_BUTTON = '✋ Отметиться на смене'
+ROLL_CALL_BUTTON = '📋 Провести чек-ин'
+
+
+def checkin_decision(request_id: int, can_mute: bool = False) -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    builder.button(text='✅ Подтвердить', callback_data=f'ci:ok:{request_id}')
+    builder.button(text='❌ Отклонить', callback_data=f'ci:no:{request_id}')
+    if can_mute:
+        builder.button(text='🔕 Не присылать мне запросы', callback_data='ci:mute')
+    builder.adjust(2, 1)
+    return builder.as_markup()
+
+
+def checkin_unmute() -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    builder.button(text='🔔 Снова присылать запросы', callback_data='ci:unmute')
+    return builder.as_markup()
+
+
+def roll_call_shifts(shifts) -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    for s in shifts:
+        builder.button(text=s['label'][:60], callback_data=f'rc:s:{s["id"]}')
+    builder.adjust(1)
+    return builder.as_markup()
+
+
+def roll_call_entry(entry_id: int) -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    builder.button(text='✅ Пришёл', callback_data=f'rc:m:{entry_id}:a')
+    builder.button(text='❌ Не пришёл', callback_data=f'rc:m:{entry_id}:u')
+    builder.button(text='🟡 Ув. прич.', callback_data=f'rc:m:{entry_id}:e')
+    builder.adjust(3)
     return builder.as_markup()

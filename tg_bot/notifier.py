@@ -115,6 +115,9 @@ async def run_notifier_loop(bot: Bot):
             await _process_outbox_batch(bot)
             await _process_feedback_requests(bot)
             await _process_button_removals(bot)
+            # Отметка через бота: карточки запросов и переклички догоняют БД (сайт, QR).
+            from tg_bot.checkin_sync import sync_all as sync_checkins
+            await sync_checkins(bot)
         except Exception:
             logger.exception('Ошибка в цикле диспетчера уведомлений.')
         await asyncio.sleep(POLL_INTERVAL_SECONDS)

@@ -1,0 +1,4 @@
+📋 <b>Чек-ин смены</b>
+{position}
+{shift}
+Всего: <b>{total}</b> · пришли: <b>{arrived}</b> · отмечено: {marked} · осталось: <b>{left}</b>

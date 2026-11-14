@@ -1,0 +1,4 @@
+🙋 <b>{name}</b> — {action}
+Футболка: {tshirt}
+Позиция: {position}
+Смена: {shift}

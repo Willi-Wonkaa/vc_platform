@@ -87,6 +87,8 @@ class User(AbstractBaseUser):
     about = models.TextField(blank=True, null=True)
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES, blank=True, null=True)
     instagram_url = models.CharField(max_length=255, blank=True, default='', verbose_name='Ссылка на вашу страницу в Инстаграме')
+    # Штаб может выключить себе запросы отметки от волонтёров (их отмечает кто-то другой).
+    checkin_requests_muted = models.BooleanField(default=False, verbose_name='Не присылать запросы отметки')
     preferred_contact_methods = models.JSONField(default=list, blank=True, validators=[validate_contact_methods], verbose_name='Наиболее удобный способ связи')
     weekday_daytime_available = models.BooleanField(null=True, blank=True, choices=YES_NO_CHOICES, verbose_name='Вы могли бы помогать нам в дневное время в будни?')
     volunteer_experience = models.CharField(max_length=255, blank=True, default='', verbose_name='Опыт волонтёрства')
@@ -1207,6 +1209,67 @@ class ShiftAttendance(models.Model):
             models.UniqueConstraint(fields=['user', 'shift'], name='one_attendance_per_user_shift'),
             models.CheckConstraint(condition=models.Q(exited_at__isnull=True) | (models.Q(entered_at__isnull=False) & models.Q(exited_at__gte=models.F('entered_at'))), name='attendance_exit_after_entry'),
         ]
+
+
+class CheckinRequest(models.Model):
+    """Запрос волонтёра из бота «пришёл / пообедал / ухожу» на смене (documentation/checkin.md).
+
+    Подтверждает тим-лидер позиции или волонтёр штаба этого дня; копии сообщения у
+    каждого получателя — CheckinRequestMessage (при решении правятся все)."""
+    KIND_CHOICES = [('arrival', 'Пришёл'), ('meal', 'Пообедал'), ('exit', 'Уходит')]
+    STATUS_CHOICES = [
+        ('pending', 'Ждёт подтверждения'), ('approved', 'Подтверждён'),
+        ('rejected', 'Отклонён'), ('closed', 'Уже отмечено иначе'),
+    ]
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='checkin_requests')
+    shift = models.ForeignKey(EventShift, on_delete=models.CASCADE, related_name='checkin_requests')
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending', db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decided_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='decided_checkin_requests')
+    # False — решение принято, но сообщения у получателей ещё не переписаны (цикл бота).
+    messages_synced = models.BooleanField(default=True, db_index=True)
+
+    class Meta:
+        db_table = 'checkin_requests'
+        ordering = ['-created_at']
+
+
+class CheckinRequestMessage(models.Model):
+    request = models.ForeignKey(CheckinRequest, on_delete=models.CASCADE, related_name='messages')
+    chat_id = models.CharField(max_length=50)
+    message_id = models.BigIntegerField()
+
+    class Meta:
+        db_table = 'checkin_request_messages'
+
+
+class RollCall(models.Model):
+    """Перекличка тим-лидера в боте: шапка со статистикой, строка на волонтёра."""
+    shift = models.ForeignKey(EventShift, on_delete=models.CASCADE, related_name='roll_calls')
+    operator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='roll_calls')
+    chat_id = models.CharField(max_length=50)
+    header_message_id = models.BigIntegerField(null=True, blank=True)
+    separator_message_id = models.BigIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'roll_calls'
+        ordering = ['-created_at']
+
+
+class RollCallEntry(models.Model):
+    """Строка переклички. shown_status — что сейчас показано в чате (pending = с кнопками)."""
+    roll_call = models.ForeignKey(RollCall, on_delete=models.CASCADE, related_name='entries')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='+')
+    message_id = models.BigIntegerField(null=True, blank=True)
+    shown_status = models.CharField(max_length=30, default='pending')
+
+    class Meta:
+        db_table = 'roll_call_entries'
+        constraints = [models.UniqueConstraint(fields=['roll_call', 'user'], name='unique_roll_call_user')]
 
 
 class ShiftMeal(models.Model):

@@ -317,3 +317,8 @@ __all__ += [
     'ops_subscriber_by_username', 'bind_ops_subscriber', 'allow_ops_username', 'deny_ops_username', 'recent_users',
     'recent_users_count',
 ]
+from .checkin import (  # noqa: F401
+    checkin_requests_qs, create_checkin_request, add_checkin_request_message, decide_checkin_request,
+    mark_checkin_messages_synced, set_checkin_requests_muted, roll_calls_qs, roll_call_entries_qs,
+    create_roll_call, save_roll_call, close_roll_calls, save_roll_call_entry,
+)
