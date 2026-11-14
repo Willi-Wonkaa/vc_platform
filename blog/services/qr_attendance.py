@@ -24,18 +24,31 @@ def personal_token(user):
 
 
 def qr_matrix(token):
-    """Строго version 2-L, byte mode; URL и ФИО внутрь не добавляются."""
-    qr = qrcode.QRCode(version=2, error_correction=qrcode.constants.ERROR_CORRECT_L, box_size=12, border=4)
+    """Строго version 5-H, byte mode; URL и ФИО внутрь не добавляются.
+
+    Коррекция H — под монограмму в центре (qr_style, айдентика Бегового сообщества);
+    версия 5 фиксирована: у неё нет выравнивающего узора в центре, под окном логотипа."""
+    qr = qrcode.QRCode(version=5, error_correction=qrcode.constants.ERROR_CORRECT_H, box_size=12, border=4)
     qr.add_data(QRData(token.encode('ascii'), mode=MODE_8BIT_BYTE))
     qr.make(fit=False)
     return qr
 
 
+def qr_modules(token):
+    """Матрица модулей без полей (рисунок полей задаёт qr_style)."""
+    qr = qr_matrix(token)
+    b = qr.border
+    return [row[b:len(row) - b] for row in qr.get_matrix()[b:len(qr.get_matrix()) - b]]
+
+
+def personal_qr_png_for_token(token):
+    from blog.services.qr_style import render_png
+    return render_png(qr_modules(token))
+
+
 def personal_qr_png(user):
-    """Генерирует PNG по токену: крупное изображение не хранится в строке пользователя."""
-    output = BytesIO()
-    qr_matrix(personal_token(user)).make_image(fill_color='black', back_color='white').save(output, format='PNG')
-    return output.getvalue()
+    """PNG по токену в айдентике (qr_style): изображение не хранится в строке пользователя."""
+    return personal_qr_png_for_token(personal_token(user))
 
 
 def can_scan(user):
