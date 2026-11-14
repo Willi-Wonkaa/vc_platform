@@ -43,6 +43,7 @@ def edited_files(transcript):
             except ValueError:
                 pass
     start = max((i for i, r in enumerate(records) if is_prompt(r)), default=0)
+    since = records[start].get('timestamp') if records else None
     files = set()
     for rec in records[start:]:
         if rec.get('type') != 'assistant':
@@ -52,7 +53,15 @@ def edited_files(transcript):
                 path = (block.get('input') or {}).get('file_path') or (block.get('input') or {}).get('notebook_path')
                 if path:
                     files.add(path)
-    return files
+    return files, since
+
+
+def history_committed_since(since):
+    """work-history дописан через Bash и закоммичен в рамках запроса — тоже считается."""
+    if not since:
+        return False
+    out = git('log', f'--since={since}', '--name-only', '--format=', '--', HISTORY)
+    return HISTORY in out
 
 
 def main():
@@ -73,7 +82,7 @@ def main():
         problems.append(f'Текущая ветка «{branch}», а работать нужно в dev (agent-workflow §1).')
 
     transcript = data.get('transcript_path')
-    files = edited_files(transcript) if transcript and os.path.exists(transcript) else set()
+    files, since = edited_files(transcript) if transcript and os.path.exists(transcript) else (set(), None)
     rel = set()
     for path in files:
         try:
@@ -89,7 +98,7 @@ def main():
             problems.append(f'Незакоммиченные файлы, которые ты правил: {names}. '
                             'Закоммить их поимённо и запушь dev (§2).')
         code = {r for r in rel if r != HISTORY and not r.startswith('.claude/')}
-        if code and HISTORY not in rel:
+        if code and HISTORY not in rel and not history_committed_since(since):
             problems.append('Правился код, но не дописан documentation/work-history.md: промт, тудушник, '
                             'итог, коммиты и токены по задачам + на весь запрос '
                             '(python .claude/scripts/tokens.py, §7).')
