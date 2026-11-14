@@ -88,6 +88,9 @@ async def _process_shift_reminders():
     count = await sync_to_async(enqueue_due_shift_reminders)()
     if count:
         logger.info('Напоминаний о сменах поставлено в очередь: %s', count)
+    # Сезон = календарный год: 1 января прошлый закрывается, открывается новый.
+    from blog.services.stats import ensure_calendar_season
+    await sync_to_async(ensure_calendar_season)()
     # Там же раз в минуту — окончательное удаление мероприятий, пролежавших в архиве сутки.
     from blog.services.event_archive import purge_expired
     purged = await sync_to_async(purge_expired)()

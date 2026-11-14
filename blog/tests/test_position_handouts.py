@@ -58,3 +58,35 @@ class PositionHandoutTests(TestCase):
         self.assertEqual(self.mark('lunch').status_code, 403)
         self.assertFalse(ShiftMeal.objects.exists())
         self.assertFalse(EventBadge.objects.exists())
+
+
+class ShiftPresenceStatsTests(TestCase):
+    """Сверху таблицы смены — сколько пришло из принятых и сколько поело (из пришедших)."""
+
+    def test_stats_counts_only_approved(self):
+        from blog.services.handouts import presence_stats
+        rows = [
+            {'decision': type('D', (), {'status': 'approved'})(), 'participation': type('P', (), {'status': 'attended'})(), 'meal': True},
+            {'decision': type('D', (), {'status': 'approved'})(), 'participation': type('P', (), {'status': 'attended'})(), 'meal': False},
+            {'decision': type('D', (), {'status': 'approved'})(), 'participation': type('P', (), {'status': 'absent_excused'})(), 'meal': False},
+            {'decision': type('D', (), {'status': 'approved'})(), 'participation': type('P', (), {'status': 'absent_unexcused'})(), 'meal': False},
+            {'decision': type('D', (), {'status': 'approved'})(), 'participation': None, 'meal': False},
+            {'decision': type('D', (), {'status': 'rejected'})(), 'participation': type('P', (), {'status': 'attended'})(), 'meal': True},
+        ]
+        self.assertEqual(presence_stats(rows), {
+            'expected': 5, 'arrived': 2, 'excused': 1, 'absent': 1, 'unmarked': 1, 'ate': 1,
+        })
+
+    def test_shown_on_event_page(self):
+        manager = f.make_manager()
+        event = f.make_event()
+        shift = f.make_shift(event, days_from_now=0)
+        came, missing = f.make_user(), f.make_user()
+        for user in (came, missing):
+            f.make_application(event, user=user, status='approved', shifts=[shift])
+        f.make_participation(came, shift, status='attended')
+        f.make_participation(missing, shift, status='pending')
+        self.client.force_login(manager)
+        html = self.client.get(reverse('event_detail', args=[event.pk])).content.decode()
+        self.assertIn('Пришли: 1 из 2', html)
+        self.assertIn('Обед: 0 из 1', html)

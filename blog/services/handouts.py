@@ -44,3 +44,26 @@ def set_participation_handout(operator, participation_id, kind, checked):
     change_handout(part.user, part.event_day, operator, kind, checked, timezone.now())
     return {'checked': checked, 'kind': kind, 'user_id': part.user_id,
             'shift_id': part.event_day_id, 'group_id': part.event_day.event.event_group_id}
+
+
+def presence_stats(rows) -> dict:
+    """Явка и обед смены по строкам таблицы набора (только принятые на смену).
+
+    expected — принято; arrived/excused/absent/unmarked — по статусу участия;
+    ate — поели среди пришедших (обед — чтобы никто не остался голодным и не поел дважды)."""
+    stats = dict(expected=0, arrived=0, excused=0, absent=0, unmarked=0, ate=0)
+    for row in rows:
+        if row['decision'].status != 'approved':
+            continue
+        stats['expected'] += 1
+        status = row['participation'].status if row['participation'] else 'pending'
+        if status == 'attended':
+            stats['arrived'] += 1
+            stats['ate'] += 1 if row.get('meal') else 0
+        elif status == 'absent_excused':
+            stats['excused'] += 1
+        elif status == 'absent_unexcused':
+            stats['absent'] += 1
+        else:
+            stats['unmarked'] += 1
+    return stats

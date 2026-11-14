@@ -141,8 +141,8 @@ def recruit_status_for_shift(shift):
 
 def close_season(season):
     """Закрытие сезона (правила 9/11): снимок ненулевого churn в churn_history,
-    carryover, обнуление season_*; авто-создание бессрочного сезона, если
-    следующий не задан. Возвращает созданный сезон или None."""
+    carryover, обнуление season_*; если следующий не задан — создаётся следующий
+    календарный год (сезон = 1 января — 31 декабря). Возвращает созданный сезон или None."""
     min_seasons = _const('churn_carryover_min_seasons', 2)
     for user in dc.users_qs().filter(churn_score__gt=0):
         dc.create_churn_history(user=user, season=season, churn_score=user.churn_score)
@@ -169,6 +169,30 @@ def close_season(season):
     has_next = dc.seasons_qs().filter(start_season__gte=next_start).exists()
     logger.info('Сезон закрыт: season=%s end=%s создан_следующий=%s', season.id, season.end_season, not has_next)
     if not has_next:
-        # Бессрочный сезон: end_season=NULL — плашка «нужно задать дату конца».
-        return dc.create_season(next_start, None)
+        return dc.create_season(next_start, next_start.replace(month=12, day=31))
     return None
+
+
+def ensure_calendar_season():
+    """Сезон = календарный год. Зовётся раз в минуту циклом бота (tg_bot/notifier.py).
+
+    Есть сезон на сегодня — ничего не делаем. Иначе прошлый сезон закрывается
+    обычным close_season (снимок churn, обнуление сезонных счётчиков) и открывается
+    следующий год; сезонов нет вовсе — создаётся текущий год. Возвращает текущий сезон."""
+    today = timezone.localdate()
+    season = current_season()
+    if season:
+        return season
+    last = dc.seasons_qs().filter(start_season__lte=today).order_by('-start_season').first()
+    if last is not None:
+        close_season(last)
+        season = current_season()
+        if season:
+            logger.info('Новый сезон по календарю: %s', season)
+            return season
+    start, end = today.replace(month=1, day=1), today.replace(month=12, day=31)
+    if dc.seasons_qs().filter(start_season__lte=end, end_season__gte=start).exists():
+        start = today  # не перекрываем вручную заведённый кусок года
+    season = dc.create_season(start, end)
+    logger.info('Создан сезон по календарю: %s', season)
+    return season

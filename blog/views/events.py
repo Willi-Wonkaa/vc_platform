@@ -418,9 +418,11 @@ def event_detail(request, event_id):
             # считаем смену укомплектованной (100%), иначе approved/needed — БЕЗ потолка
             # в 100%, перенабор должен быть виден как есть (напр. 17/5 -> 340%).
             pct = 100 if shift.volunteer_needed == 0 else round(shift_approved * 100 / shift.volunteer_needed)
+            from blog.services.handouts import presence_stats
             shifts_with_recruitment.append({
                 'shift': shift,
                 'rows': rows,
+                'presence': presence_stats(rows),
                 'approved_count': shift_approved,
                 'pending_count': shift_pending,
                 'needed': shift.volunteer_needed,

@@ -356,6 +356,13 @@
     <div class="shift-recruit-head" style="padding:20px 20px 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div>
         <h4 style="margin:0 0 4px;">Набор на смену «{{ entry.shift.day|date:"d.m.y" }}»: {{ entry.approved_count }} из {{ entry.needed }} (осталось {{ entry.remaining }})</h4>
+        {% with pr=entry.presence %}{% if pr.expected %}<div class="role-stats presence-stats" title="Явка среди принятых на смену; обед — среди пришедших">
+            <span class="role-stat{% if pr.arrived < pr.expected %} off{% endif %}">Пришли: {{ pr.arrived }} из {{ pr.expected }}</span>
+            {% if pr.unmarked %}<span class="role-stat">не отмечены — {{ pr.unmarked }}</span>{% endif %}
+            {% if pr.excused %}<span class="role-stat muted">ув. причина — {{ pr.excused }}</span>{% endif %}
+            {% if pr.absent %}<span class="role-stat off">не пришли — {{ pr.absent }}</span>{% endif %}
+            <span class="role-stat{% if pr.ate < pr.arrived %} off{% endif %}">Обед: {{ pr.ate }} из {{ pr.arrived }}</span>
+        </div>{% endif %}{% endwith %}
         <div class="role-stats" title="Роли среди одобренных: есть / по плану смены. Подсказка — ограничений нет">Роли: {% for r in entry.role_stats.roles %}<span class="role-stat{% if r.have != r.plan %} off{% endif %}">{{ r.role }} {{ r.have }}/{{ r.plan }}</span>{% endfor %}{% if entry.role_stats.without %}<span class="role-stat muted">без роли — {{ entry.role_stats.without }}</span>{% endif %}</div>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">

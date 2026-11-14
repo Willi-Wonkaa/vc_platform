@@ -29,6 +29,6 @@ class Command(BaseCommand):
         next_season = close_season(season)
         self.stdout.write(self.style.SUCCESS(f'Сезон {season} закрыт.'))
         if next_season:
-            self.stdout.write(self.style.WARNING(
-                f'Создан новый бессрочный сезон с {next_season.start_season} — задайте дату его окончания.'
+            self.stdout.write(self.style.SUCCESS(
+                f'Открыт новый сезон {next_season.start_season} — {next_season.end_season}.'
             ))
