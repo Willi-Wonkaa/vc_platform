@@ -22,6 +22,16 @@ def participation_handout(request, participation_id):
 
 
 @login_required
+@require_POST
+def participation_star(request, participation_id):
+    """«Крутышка» за смену: поставить/снять звезду (ТЛ позиции или менеджер)."""
+    from blog.services.stars import toggle_star
+    participation = get_object_or_404(dc.participations_qs().select_related('event_day__event', 'user'), pk=participation_id)
+    toggle_star(request.user, participation)
+    return redirect(_referer_or(request, default='dashboard'))
+
+
+@login_required
 def participation_set_status(request, participation_id):
     """Простановка явки прямо в таблице на странице мероприятия (AJAX), без отдельной
     формы/подтверждения: явка (был/не был) + при "не был" — причина (уважительно/без

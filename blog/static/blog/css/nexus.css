@@ -2097,6 +2097,11 @@ a.fn-tag:hover { filter: brightness(1.1); }
 .overlap-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 4px; border-radius: 50%; font-size: 11px; line-height: 1; cursor: help; vertical-align: middle; background: var(--warning-bg, #fff3cd); color: var(--warning-text, #9a6a00); }
 .overlap-icon--auto { background: var(--bg-card-hover); color: var(--text-secondary); }
 .overlap-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.volunteer-stars { margin-left: 4px; color: #e0a800; font-size: 0.8rem; letter-spacing: -1px; white-space: nowrap; }
+.star-form { display: inline; }
+.star-btn { border: none; background: transparent; cursor: pointer; padding: 0 2px; font-size: 0.95rem; line-height: 1; color: var(--text-tertiary); }
+.star-btn.on, .star-btn:hover { color: #e0a800; }
+.star-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 2px; }
 .volunteer-age { margin-left: 4px; font-size: 0.75rem; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
 .overlap-note { font-size: 0.72rem; line-height: 1.3; color: var(--warning-text, #9a6a00); margin-top: 2px; max-width: 260px; white-space: normal; }
 

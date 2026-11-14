@@ -2123,6 +2123,35 @@ class AchievementStat(models.Model):
         verbose_name_plural = 'Статистика достижений'
 
 
+class VolunteerStar(models.Model):
+    """«Крутышка»: тим-лидер отмечает волонтёра за конкретную смену (звезда + «рекомендую»).
+    В заявках видно число звёзд, в комментариях к волонтёру — запись (comment)."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='stars')
+    shift = models.ForeignKey(EventShift, on_delete=models.CASCADE, related_name='stars')
+    given_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='given_stars')
+    comment = models.ForeignKey('UserComment', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'volunteer_stars'
+        constraints = [models.UniqueConstraint(fields=['user', 'shift'], name='unique_star_user_shift')]
+
+
+class BirthdayNotice(models.Model):
+    """Отметка «про день рождения уже написали» — раз в год на человека и вид.
+    greeting — поздравление самому человеку (10:00); team — тим-лидерам его смены.
+    Логика — blog/services/birthdays.py."""
+    KIND_CHOICES = [('greeting', 'Поздравление'), ('team', 'Подсказка команде')]
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='birthday_notices')
+    year = models.PositiveIntegerField()
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'birthday_notices'
+        constraints = [models.UniqueConstraint(fields=['user', 'year', 'kind'], name='unique_birthday_notice')]
+
+
 class ShiftReminder(models.Model):
     """Отметка «напоминание о смене уже поставлено в очередь» — защита от дублей.
     kind: evening (накануне в 20:00), morning (за 3 часа), qr (за 30 минут, с QR).

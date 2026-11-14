@@ -84,3 +84,14 @@ async def cb_roll_mark(callback: CallbackQuery, bot: Bot):
         return
     await callback.answer()
     await checkin_sync.sync_roll_call(bot, outcome)
+
+
+@router.callback_query(F.data.startswith('rc:star:'))
+async def cb_roll_star(callback: CallbackQuery):
+    result = await sync_to_async(svc.roll_call_star)(callback.from_user.id, int(callback.data.split(':')[2]))
+    if result == 'forbidden':
+        await callback.answer(render('checkin/forbidden'), show_alert=True)
+        return
+    await callback.answer('⭐ Крутышка!' if result['starred'] else 'Звезда снята')
+    markup = kb.roll_call_star(int(callback.data.split(':')[2]), result['starred']) if result['status'] == 'attended' else None
+    await callback.message.edit_text(result['text'], reply_markup=markup)

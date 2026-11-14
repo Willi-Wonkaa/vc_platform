@@ -54,6 +54,7 @@ from .events import (  # noqa: F401
     shift_chat_link,
 )
 from .participations import (  # noqa: F401
+    participation_star,
     participation_set_status, participation_set_hours, participation_edit, participation_handout,
 )
 from .applications import (  # noqa: F401

@@ -52,3 +52,16 @@ def create_user_consent(user, source: str, document_url: str) -> UserConsent:
     if created:
         logger.info('INSERT user_consents: %s source=%s', actor(user), source)
     return consent
+
+
+def birthday_notice_exists(user, year, kind):
+    from blog.models import BirthdayNotice
+    return BirthdayNotice.objects.filter(user=user, year=year, kind=kind).exists()
+
+
+def create_birthday_notice(user, year, kind):
+    from blog.models import BirthdayNotice
+    row, created = BirthdayNotice.objects.get_or_create(user=user, year=year, kind=kind)
+    if created:
+        logger.info('INSERT birthday_notices: user=%s year=%s kind=%s', user.pk, year, kind)
+    return created

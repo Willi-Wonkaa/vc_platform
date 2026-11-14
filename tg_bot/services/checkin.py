@@ -160,8 +160,9 @@ def _header(view):
                   shift=f'{shift.day:%d.%m} {fmt_time(shift.start_time)}–{fmt_time(shift.end_time)}', **view['stats'])
 
 
-def roll_line(name, status):
-    return f'{ROLL_ICONS[status]} {escape(name)}' if status in ROLL_ICONS else escape(name)
+def roll_line(name, status, starred=False):
+    line = f'{ROLL_ICONS[status]} {escape(name)}' if status in ROLL_ICONS else escape(name)
+    return line + ' ⭐' if starred else line
 
 
 def roll_call_snapshot(roll_call_id):
@@ -170,12 +171,14 @@ def roll_call_snapshot(roll_call_id):
     from data_base import data_controller as dc
     rc = dc.roll_calls_qs().select_related('shift__event__event_group').get(pk=roll_call_id)
     view = ci.roll_call_view(rc)
+    starred = ci.starred_user_ids(rc)
     return {
         'chat_id': rc.chat_id,
         'header': _header(view),
         'separator': render('checkin/roll_separator', **view['stats']),
         'pending': [(i['entry'].pk, roll_line(i['name'], 'pending')) for i in view['pending']],
-        'marked': [(i['entry'].pk, roll_line(i['name'], i['status']), i['status']) for i in view['marked']],
+        'marked': [(i['entry'].pk, roll_line(i['name'], i['status'], i['entry'].user_id in starred), i['status'],
+                    i['entry'].user_id in starred) for i in view['marked']],
     }
 
 
@@ -188,6 +191,7 @@ def roll_call_plan(roll_call_id):
     if not changes:
         return None
     view = ci.roll_call_view(rc)
+    starred = ci.starred_user_ids(rc)
     return {
         'chat_id': rc.chat_id,
         'header_id': rc.header_message_id,
@@ -195,7 +199,8 @@ def roll_call_plan(roll_call_id):
         'header': _header(view),
         'separator': render('checkin/roll_separator', **view['stats']),
         'changes': [{'entry_id': c['entry'].pk, 'message_id': c['entry'].message_id, 'status': c['status'],
-                     'text': roll_line(c['name'], c['status'])} for c in changes],
+                     'starred': c['entry'].user_id in starred,
+                     'text': roll_line(c['name'], c['status'], c['entry'].user_id in starred)} for c in changes],
     }
 
 
@@ -235,3 +240,18 @@ def roll_call_mark(telegram_id, entry_id, status):
 def active_roll_call_ids():
     close_old_connections()
     return [rc.pk for rc in ci.active_roll_calls()]
+
+
+def roll_call_star(telegram_id, entry_id):
+    """{'text', 'starred', 'status'} для правки строки или 'forbidden'."""
+    close_old_connections()
+    from django.core.exceptions import PermissionDenied
+    from data_base import data_controller as dc
+    user = dc.get_user_by_telegram_id(str(telegram_id))
+    if not user:
+        return 'forbidden'
+    try:
+        starred, name, status = ci.roll_call_star(user, entry_id)
+    except PermissionDenied:
+        return 'forbidden'
+    return {'text': roll_line(name, status, starred), 'starred': starred, 'status': status}

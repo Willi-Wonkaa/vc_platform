@@ -422,3 +422,10 @@ def roll_call_entry(entry_id: int) -> InlineKeyboardMarkup:
     builder.button(text='🟡 Ув. прич.', callback_data=f'rc:m:{entry_id}:e')
     builder.adjust(3)
     return builder.as_markup()
+
+
+def roll_call_star(entry_id: int, starred: bool = False) -> InlineKeyboardMarkup:
+    """У отмеченных «пришёл» — «крутышка» за смену (звезда + запись в комментариях)."""
+    builder = InlineKeyboardBuilder()
+    builder.button(text='Убрать ⭐' if starred else '⭐ Крутышка', callback_data=f'rc:star:{entry_id}')
+    return builder.as_markup()

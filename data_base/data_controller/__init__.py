@@ -70,7 +70,7 @@ from .auth_tokens import (  # noqa: F401
 )
 from .reminders import (  # noqa: F401
     approved_shift_decisions_starting_between, shift_reminder_kinds, team_lead_shifts_starting_between,
-    create_shift_reminder, create_user_consent,
+    create_shift_reminder, create_user_consent, birthday_notice_exists, create_birthday_notice,
 )
 from .bot_queue import (  # noqa: F401
     create_outbox, fetch_pending_outbox, mark_outbox_sent, get_outbox, save_outbox,
@@ -322,3 +322,4 @@ from .checkin import (  # noqa: F401
     mark_checkin_messages_synced, set_checkin_requests_muted, roll_calls_qs, roll_call_entries_qs,
     create_roll_call, save_roll_call, close_roll_calls, save_roll_call_entry,
 )
+from .stars import volunteer_stars_qs, create_volunteer_star, delete_volunteer_star  # noqa: F401

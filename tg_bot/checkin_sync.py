@@ -24,6 +24,10 @@ def _roll_lock(roll_call_id):
     return _roll_locks.setdefault(roll_call_id, asyncio.Lock())
 
 
+def _star_markup(entry_id, status, starred):
+    return kb.roll_call_star(entry_id, starred) if status == 'attended' else None
+
+
 async def deliver_request(bot: Bot, result: dict):
     """Разослать карточку запроса подтверждающим и запомнить их сообщения."""
     for chat_id, text, can_mute in result['deliveries']:
@@ -64,8 +68,8 @@ async def send_roll_call(bot: Bot, roll_call_id: int):
             entries.append((entry_id, sent.message_id, 'pending'))
         if snap['marked']:
             separator_id = (await bot.send_message(chat, snap['separator'])).message_id
-            for entry_id, text, status in snap['marked']:
-                sent = await bot.send_message(chat, text)
+            for entry_id, text, status, starred in snap['marked']:
+                sent = await bot.send_message(chat, text, reply_markup=_star_markup(entry_id, status, starred))
                 entries.append((entry_id, sent.message_id, status))
         await sync_to_async(svc.save_roll_messages)(roll_call_id, header.message_id, separator_id, entries)
 
@@ -89,7 +93,8 @@ async def sync_roll_call(bot: Bot, roll_call_id: int):
             else:
                 if not separator_id:
                     separator_id = (await bot.send_message(chat, plan['separator'])).message_id
-                sent = await bot.send_message(chat, change['text'])
+                sent = await bot.send_message(chat, change['text'], reply_markup=_star_markup(
+                    change['entry_id'], change['status'], change['starred']))
             entries.append((change['entry_id'], sent.message_id, change['status']))
         await sync_to_async(svc.save_roll_messages)(roll_call_id, None, separator_id, entries)
         for message_id, text in ((plan['header_id'], plan['header']), (separator_id, plan['separator'])):

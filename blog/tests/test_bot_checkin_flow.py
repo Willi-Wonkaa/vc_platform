@@ -91,3 +91,18 @@ class RollCallFlowTests(CheckinBase):
         from blog.models import RollCallEntry
         entry = RollCallEntry.objects.filter(roll_call_id=rc_id).first()
         self.assertEqual(svc.roll_call_mark(333, entry.pk, 'attended'), 'forbidden')
+
+    def test_star_for_arrived_volunteer(self):
+        from blog.models import RollCallEntry, UserComment, VolunteerStar
+        bot = FakeBot()
+        rc_id = svc.start_roll_call(222, self.shift.pk, 222)
+        async_to_sync(checkin_sync.send_roll_call)(bot, rc_id)
+        entry = RollCallEntry.objects.get(roll_call_id=rc_id, user=self.second)
+        svc.roll_call_mark(222, entry.pk, 'attended')
+        async_to_sync(checkin_sync.sync_roll_call)(bot, rc_id)
+        self.assertEqual(labels(bot.sent[-1][2]), ['⭐ Крутышка'])
+        result = svc.roll_call_star(222, entry.pk)
+        self.assertEqual((result['starred'], result['text']), (True, '✅ Абрамов Пётр ⭐'))
+        self.assertTrue(VolunteerStar.objects.filter(user=self.second, shift=self.shift).exists())
+        self.assertTrue(UserComment.objects.filter(target_user=self.second, source='star').exists())
+        self.assertEqual(svc.roll_call_star(333, entry.pk), 'forbidden')

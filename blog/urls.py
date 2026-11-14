@@ -97,6 +97,7 @@ urlpatterns = [
 
     path('participations/<int:participation_id>/edit/', views.participation_edit, name='participation_edit'),
     path('participations/<int:participation_id>/handout/', views.participation_handout, name='participation_handout'),
+    path('participations/<int:participation_id>/star/', views.participation_star, name='participation_star'),
     path('participations/<int:participation_id>/set-status/', views.participation_set_status, name='participation_set_status'),
     path('participations/<int:participation_id>/set-hours/', views.participation_set_hours, name='participation_set_hours'),
 

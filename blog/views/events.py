@@ -407,6 +407,13 @@ def event_detail(request, event_id):
                     shift_approved += 1
                 elif decision.status == 'new':
                     shift_pending += 1
+            from blog.services.stars import star_counts
+            counts = star_counts(r['decision'].application.user_id for r in rows if r['decision'].application.user_id)
+            starred = set(dc.volunteer_stars_qs().filter(shift=shift).values_list('user_id', flat=True))
+            for r in rows:
+                uid = r['decision'].application.user_id
+                n = counts.get(uid, 0)
+                r['stars'], r['stars_str'], r['starred'] = n, '★' * min(n, 5) + ('+' if n > 5 else ''), uid in starred
             rows.sort(key=_row_sort_key)
             # Пометка тим-лидеру: у человека есть заявки на это же время в других функциях.
             from blog.services.shift_overlaps import overlap_notes

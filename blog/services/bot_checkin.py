@@ -259,6 +259,19 @@ def roll_call_mark(operator, entry_id, status):
     return entry
 
 
+def roll_call_star(operator, entry_id):
+    """«Крутышка» из переклички: (теперь_стоит, имя, статус)."""
+    from blog.services.stars import toggle_star
+    entry = dc.roll_call_entries_qs().select_related('roll_call__shift', 'user').get(pk=entry_id)
+    part = dc.participations_qs().select_related('event_day__event', 'user').get(
+        user_id=entry.user_id, event_day=entry.roll_call.shift)
+    return toggle_star(operator, part), _name(entry.user), part.status
+
+
+def starred_user_ids(roll_call):
+    return set(dc.volunteer_stars_qs().filter(shift=roll_call.shift).values_list('user_id', flat=True))
+
+
 def roll_call_changes(roll_call):
     """Строки, у которых показанный в чате статус разошёлся с реальным."""
     statuses = _statuses(roll_call)
