@@ -417,8 +417,7 @@
 ### 9.3 Хук проверки Python — `.claude/hooks/check_py.py`
 PostToolUse на Edit/Write: `py_compile` + `uvx ruff --select F821,F811,F823,F63,F7,E9`
 (только реальные ошибки: неопределённые имена, синтаксис). Ошибка возвращается агенту
-сразу. Подключается в `.claude/settings.json` (блок `hooks`; заготовка —
-`.claude/settings.proposed.json`, применяет пользователь).
+сразу. Подключён в `.claude/settings.json` (блок `hooks`).
 
 ### 9.4 Гигиена контекста (подписка, VS Code)
 - `/clear` между несвязанными задачами; `/compact <что сохранить>` в длинной.
@@ -426,6 +425,6 @@ PostToolUse на Edit/Write: `py_compile` + `uvx ruff --select F821,F811,F823,F6
 - Субагенты (Explore) — только для широкого поиска: экономят контекст, но тратят лимит.
 - Тесты — точечно по модулю, весь `blog.tests` — один раз перед коммитом.
 - Не читать: `staticfiles/`, `documentation/brandbook*`, превью, `*.zip`, `*.sqlite3`,
-  `logs/`, `work-history.md` (deny-правила в `settings.proposed.json`).
-- Опционально: MCP Serena (LSP-навигация `find_symbol`/`find_references`) — конфиг в
-  `settings.proposed.json` → `_mcp_json`, ставится в `.mcp.json` пользователем.
+  `logs/`, `work-history.md` (deny-правила в `.claude/settings.json`).
+- MCP Serena (LSP-навигация `find_symbol`/`find_references`) — `.mcp.json`; при первом запуске
+  VS Code спросит разрешение на сервер.
