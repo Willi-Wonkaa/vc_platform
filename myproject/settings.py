@@ -66,6 +66,16 @@ BACKUP_KEEP_DAYS = env.int('BACKUP_KEEP_DAYS', default=14)
 # (Telegram требует HTTPS; для локальной разработки — туннель вроде ngrok/cloudflared).
 WEBAPP_URL = env('WEBAPP_URL', default='')
 
+# Mini App = полный сайт внутри Telegram. В Telegram Web/Desktop он открыт во фрейме
+# (iframe) чужого домена: cookie с SameSite=Lax там не сохраняются — вход терялся бы на
+# второй странице. При HTTPS и заданном WEBAPP_URL — SameSite=None (только вместе с
+# Secure); CSRF по-прежнему защищён токеном и проверкой Origin. Переопределяется
+# COOKIE_SAMESITE в .env. Встраивание во фрейм разрешено только сессиям Mini App
+# (blog.middleware.TelegramWebAppFrameMiddleware).
+_samesite_default = 'None' if (SESSION_COOKIE_SECURE and WEBAPP_URL.startswith('https://')) else 'Lax'
+SESSION_COOKIE_SAMESITE = env('COOKIE_SAMESITE', default=_samesite_default)
+CSRF_COOKIE_SAMESITE = SESSION_COOKIE_SAMESITE
+
 # Секрет для webhook-эндпоинта Telegram (см. tg_bot/webhook.py). Входит в непубличный
 # путь `/tg/webhook/<secret>/` и в заголовок X-Telegram-Bot-Api-Secret-Token.
 # На shared-хостинге Beget бот работает через webhook, а не long polling.

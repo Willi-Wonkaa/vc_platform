@@ -74,6 +74,26 @@ class WebappEntryTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r['X-Frame-Options'], 'ALLOWALL')
 
+    def test_whole_site_frames_inside_mini_app_only(self):
+        """Mini App = полный сайт: в сессии Mini App любая страница открывается во фрейме
+        Telegram Web/Desktop; обычная веб-сессия по-прежнему защищена DENY."""
+        user = f.make_manager()
+        self.client.force_login(user)
+        for name in ('dashboard', 'user_list'):
+            self.assertEqual(self.client.get(reverse(name))['X-Frame-Options'], 'DENY')
+        session = self.client.session
+        session['is_webapp_session'] = True
+        session.save()
+        for name in ('dashboard', 'user_list'):
+            self.assertEqual(self.client.get(reverse(name))['X-Frame-Options'], 'ALLOWALL')
+
+    def test_cookie_samesite_none_for_https_mini_app(self):
+        from django.conf import settings
+        self.assertIn(settings.SESSION_COOKIE_SAMESITE, ('Lax', 'None'))
+        self.assertEqual(settings.CSRF_COOKIE_SAMESITE, settings.SESSION_COOKIE_SAMESITE)
+        if settings.SESSION_COOKIE_SAMESITE == 'None':
+            self.assertTrue(settings.SESSION_COOKIE_SECURE)
+
 
 class LetterTemplateDeleteTests(TestCase):
     def setUp(self):
