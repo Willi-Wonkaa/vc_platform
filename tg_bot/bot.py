@@ -31,10 +31,10 @@ def create_bot(token=None) -> Bot:
     if settings.TG_API_URL:
         from aiogram.client.telegram import TelegramAPIServer
         session = AiohttpSession(
-            api=TelegramAPIServer.from_base(settings.TG_API_URL.rstrip('/')), timeout=5,
+            api=TelegramAPIServer.from_base(settings.TG_API_URL.rstrip('/')), timeout=15,
         )
     elif settings.TG_PROXY:
-        session = AiohttpSession(proxy=settings.TG_PROXY, timeout=10)
+        session = AiohttpSession(proxy=settings.TG_PROXY, timeout=20)
     if session is not None:
         session._connector_init['force_close'] = True
     return Bot(
