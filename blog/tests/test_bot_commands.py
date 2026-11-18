@@ -102,7 +102,7 @@ class RefreshChatCommandsTests(TestCase):
         self.assertNotIn('register', names_)
 
     def test_guest_menu_and_errors_are_swallowed(self):
-        guest = f.make_user(registration_status='guest', phone=None)
+        guest = f.make_user(registration_status='guest', phone=None, first_name='')
         bot = self.FakeBot()
         async_to_sync(commands.refresh_chat_commands)(bot, 7, guest)
         self.assertIn('register', bot.calls[0][0])
@@ -131,7 +131,7 @@ class HelpTextTests(TestCase):
         self.assertEqual(text.count('/appnotify —'), 1)
 
     def test_guest_gets_guest_help(self):
-        text = commands.help_text_for(f.make_user(registration_status='guest', phone=None))
+        text = commands.help_text_for(f.make_user(registration_status='guest', phone=None, first_name=''))
         self.assertIn('/register', text)
         self.assertNotIn('/wish', text)
 

@@ -37,13 +37,13 @@ def application_create(request):
     if request.method == 'GET' and not is_ajax(request):
         return redirect('event_list')
 
-    # Подать заявку может только пользователь с «заполненным аккаунтом» (ФИО + Telegram +
-    # телефон). Если чего-то не хватает — НЕ грузим форму в модалку (иначе редирект внутри
+    # Подать заявку может только пользователь с ФИО и хотя бы одним способом связи
+    # (REQ-APP-002; Telegram подтверждать и телефон указывать не обязательно). Если чего-то не хватает — НЕ грузим форму в модалку (иначе редирект внутри
     # fetch ломался и «ничего не происходило»): отвечаем JSON с плашкой и ссылкой на
     # редактирование профиля. Модальный JS показывает плашку, а по повторному клику ведёт
     # на страницу заполнения профиля. Для не-AJAX (прямой заход) — обычный редирект.
-    if not account_is_complete(request.user):
-        missing = ', '.join(account_missing_fields(request.user))
+    if not can_apply(request.user):
+        missing = ', '.join(application_missing_fields(request.user))
         profile_url = reverse('profile_edit') + f'?next={quote(request.get_full_path())}'
         if is_ajax(request):
             return JsonResponse({

@@ -33,7 +33,7 @@
                 <td data-label="Мероприятие" data-sort-value="{{ application.event.title }}">{{ application.event|position_title }}</td>
                 <td data-label="ФИО" data-sort-value="{{ application.first_name }} {{ application.last_name }}">{{ application.first_name }}{% if application.last_name %} {{ application.last_name }}{% endif %}</td>
                 <td data-label="Telegram" data-sort-value="{{ application.telegram_username }}">{{ application.telegram_username|tg_link }}</td>
-                <td data-label="Телефон" class="mono" data-sort-value="{{ application.phone }}">{{ application.phone|default:"—" }}</td>
+                <td data-label="Телефон" class="mono" data-sort-value="{{ application.phone }}">{{ application.phone|default:application.user.email|default:"—" }}</td>
                 <td data-label="Подано" class="mono" data-sort-value="{{ application.submitted_at|default:application.created_at|date:'U' }}">{{ application.submitted_at|default:application.created_at }}</td>
                 <td data-label="">
                     <form method="post" action="{% url 'application_process' application.id %}" class="inline">

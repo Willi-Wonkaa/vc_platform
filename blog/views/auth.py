@@ -12,7 +12,7 @@ def _post_tg_login_redirect(request, user):
     ещё не «заполнен» (нет ФИО) — на дозаполнение профиля, сохранив исходный next,
     чтобы после заполнения вернуть человека туда, куда он шёл (напр. подача заявки)."""
     target = _safe_next(request)
-    if not account_is_complete(user):
+    if not can_apply(user):
         return reverse('complete_profile') + f'?next={quote(target)}'
     return target
 
