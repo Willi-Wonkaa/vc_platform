@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Волонтёрский центр</title>
+<!-- Вход по http (порт 80): у части сетей https на 443 до сервера не доходит (2026-11-18).
+     Страница параллельно проверяет https-порты (/port-probe → 204) и уводит на первый
+     ответивший, сохраняя путь и параметры. Порты 53/587 браузеры не открывают (ERR_UNSAFE_PORT),
+     поэтому их здесь нет. Отдаётся nginx'ом напрямую, без Django. -->
+<style>
+  :root { --bg:#FAFAFB; --fg:#2B2B33; --muted:#6b6b78; --link:#5b4bd6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#17171c; --fg:#e8e8ee; --muted:#a0a0ad; --link:#a99cff; } }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:420px; padding:24px 16px; text-align:center; }
+  h1 { font-size:1.15rem; margin:0 0 8px; }
+  p { color:var(--muted); margin:8px 0; }
+  a { color:var(--link); }
+  ul { list-style:none; padding:0; margin:12px 0; }
+  li { margin:6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Открываем Волонтёрский центр…</h1>
+  <p id="msg">Подбираем рабочий адрес — это пара секунд.</p>
+  <ul id="links" hidden></ul>
+  <p id="retry" hidden><a href="">Попробовать ещё раз</a></p>
+</main>
+<script>
+(function () {
+  var host = location.hostname;
+  var ports = [443, 8443];
+  var KEY = 'vc-port', TIMEOUT = 6000;
+  var rest = location.pathname + location.search + location.hash;
+
+  function base(port) { return 'https://' + host + (port === 443 ? '' : ':' + port); }
+
+  try {  // последний сработавший порт — первым
+    var saved = parseInt(localStorage.getItem(KEY), 10);
+    var i = ports.indexOf(saved);
+    if (i > 0) { ports.splice(i, 1); ports.unshift(saved); }
+  } catch (e) {}
+
+  function probe(port) {
+    return new Promise(function (ok, fail) {
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; fail(); } }, TIMEOUT);
+      fetch(base(port) + '/port-probe?t=' + Date.now(), { cache: 'no-store', mode: 'cors' })
+        .then(function (r) {
+          if (done) return;
+          done = true; clearTimeout(timer);
+          (r.ok || r.status === 204) ? ok(port) : fail();
+        })
+        .catch(function () { if (!done) { done = true; clearTimeout(timer); fail(); } });
+    });
+  }
+
+  var left = ports.length, won = false;
+  ports.forEach(function (port) {
+    probe(port).then(function (p) {
+      if (won) return;
+      won = true;
+      try { localStorage.setItem(KEY, String(p)); } catch (e) {}
+      location.replace(base(p) + rest);
+    }, function () {
+      left -= 1;
+      if (left === 0 && !won) showLinks();
+    });
+  });
+
+  function showLinks() {
+    document.getElementById('msg').textContent =
+      'Не получилось подключиться автоматически. Попробуйте адреса вручную или включите/выключите VPN:';
+    var list = document.getElementById('links');
+    [443, 8443].forEach(function (port) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = base(port) + rest;
+      a.textContent = base(port);
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    list.hidden = false;
+    document.getElementById('retry').hidden = false;
+  }
+})();
+</script>
+</body>
+</html>

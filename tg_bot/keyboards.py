@@ -109,7 +109,8 @@ def telegram_verify_prompt(token: str) -> InlineKeyboardMarkup:
 def back_to_site_button() -> InlineKeyboardMarkup:
     """Кнопка «Обратно на сайт» после успешного подтверждения Telegram."""
     url = (settings.WEBAPP_URL or '').strip()
-    if not url.startswith('https://'):
+    # http — тоже: с 2026-11-18 ссылки ведут на вход-переключатель портов (deploy.md).
+    if not url.startswith(('https://', 'http://')):
         return None
     builder = InlineKeyboardBuilder()
     builder.button(text='🌐 Обратно на сайт', url=url.rstrip('/') + '/')
