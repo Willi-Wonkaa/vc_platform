@@ -15,8 +15,19 @@
 
 ## Что это и как выглядит
 
+Сдвоенный календарь для выбора периода (отчёты): начало и конец выбираются на одном календаре.
+
 ## Как подключить (разметка)
+
+```django
+<div class="rs-cal-pair" data-range-pair>
+  <input type="text" data-range-start value="{{ date_from|date:'Y-m-d' }}" hidden>
+  <input type="text" data-range-end value="{{ date_to|date:'Y-m-d' }}" hidden>
+</div>
+```
+
+Готовый блок периода отчёта — `blog/partials/_report_scope.html`.
 
 ## Когда НЕ использовать
 
-## Подводные камни
+- Одна дата — [datepicker](datepicker.md).

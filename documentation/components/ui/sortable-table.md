@@ -32,8 +32,31 @@
 
 ## Что это и как выглядит
 
+Таблица-список с сортировкой по клику на заголовок, скрытием/возвратом колонок и
+адаптивной вёрсткой (`responsive-table`).
+
 ## Как подключить (разметка)
+
+```django
+<table class="responsive-table" data-sortable data-hideable-columns>
+  <thead><tr>
+    <th data-sort-key="name">ФИО</th>
+    <th data-sort-key="hours" data-sort-default="desc">Часы</th>  {# asc | desc #}
+  </tr></thead>
+  <tbody>
+    <tr><td>{{ u.full_name }}</td><td data-sort-value="{{ u.total_hours }}">{{ u.total_hours }}</td></tr>
+  </tbody>
+</table>
+```
+
+- `data-sort-key` на `th` — колонка сортируемая; `data-sort-default` — начальная сортировка.
+- `data-sort-value` на `td` — значение для сортировки, если отображаемый текст не годится (даты, числа с единицами).
+- Панель колонок и фильтров отчёта — `<div data-report-tools data-table="#id">`.
 
 ## Когда НЕ использовать
 
+- Тысячи строк — добавь [infinite-scroll](infinite-scroll.md) и серверный поиск ([table-search](table-search.md)).
+
 ## Подводные камни
+
+- Меняешь значение ячейки из JS — обнови и `data-sort-value` (как в `misc.js` для часов/явки).
