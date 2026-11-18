@@ -1,7 +1,7 @@
 # Экраны платформы
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Экранов: **86**, с описанием: **33**, вне путей CJM: **61**.
+Экранов: **86**, с описанием: **44**, вне путей CJM: **61**.
 
 | Раздел | Страница | Маршрут | В путях CJM | Описание |
 |---|---|---|---|---|
@@ -23,19 +23,19 @@
 | event_sheets | [/events/groups/<int:group_id>/sheet/link/](event_sheet_link.md) | `/events/groups/<int:group_id>/sheet/link/` | ⚠ 0 | — только паспорт |
 | event_sheets | [/events/sheet-leaders/<int:assignment_id>/bind/](sheet_team_leader_bind.md) | `/events/sheet-leaders/<int:assignment_id>/bind/` | ⚠ 0 | — только паспорт |
 | event_sheets | [/settings/google-sheets/](google_sheets_settings.md) | `/settings/google-sheets/` | ⚠ 0 | — только паспорт |
-| events | [/events/<int:event_id>/close/](event_close.md) | `/events/<int:event_id>/close/` | 4 | — только паспорт |
-| events | [/events/<int:event_id>/edit/](event_edit.md) | `/events/<int:event_id>/edit/` | 1 | — только паспорт |
-| events | [/events/<int:event_id>/shifts/<int:shift_id>/edit/](event_shift_edit.md) | `/events/<int:event_id>/shifts/<int:shift_id>/edit/` | ⚠ 0 | — только паспорт |
-| events | [/events/<int:event_id>/shifts/add/](event_shift_add.md) | `/events/<int:event_id>/shifts/add/` | 1 | — только паспорт |
-| events | [/events/groups/<int:group_id>/edit/](event_group_edit.md) | `/events/groups/<int:group_id>/edit/` | ⚠ 0 | — только паспорт |
-| events | [/events/groups/<int:group_id>/functions/new/](event_function_create.md) | `/events/groups/<int:group_id>/functions/new/` | ⚠ 0 | — только паспорт |
-| events | [/events/groups/new/](event_group_create.md) | `/events/groups/new/` | ⚠ 0 | — только паспорт |
-| events | [/events/new/](event_create.md) | `/events/new/` | 2 | — только паспорт |
 | events | [/settings/events-archive/](event_archive.md) | `/settings/events-archive/` | ⚠ 0 | — только паспорт |
 | events | [Актуальные мероприятия (публично)](public_event_list.md) | `/public/events/` | ⚠ 0 | ✅ |
+| events | [Завершение позиции](event_close.md) | `/events/<int:event_id>/close/` | 4 | ✅ |
 | events | [Мероприятие: функции и позиции](event_group_detail.md) | `/events/groups/<int:group_id>/` | ⚠ 0 | ✅ |
 | events | [Мероприятия](event_list.md) | `/events/` | 3 | ✅ |
+| events | [Новая позиция](event_create.md) | `/events/new/` | 2 | ✅ |
+| events | [Новая смена](event_shift_add.md) | `/events/<int:event_id>/shifts/add/` | 1 | ✅ |
+| events | [Новая функция мероприятия](event_function_create.md) | `/events/groups/<int:group_id>/functions/new/` | ⚠ 0 | ✅ |
+| events | [Новое мероприятие](event_group_create.md) | `/events/groups/new/` | ⚠ 0 | ✅ |
 | events | [Позиция мероприятия](event_detail.md) | `/events/<int:event_id>/` | 2 | ✅ |
+| events | [Правка мероприятия](event_group_edit.md) | `/events/groups/<int:group_id>/edit/` | ⚠ 0 | ✅ |
+| events | [Правка позиции](event_edit.md) | `/events/<int:event_id>/edit/` | 1 | ✅ |
+| events | [Правка смены](event_shift_edit.md) | `/events/<int:event_id>/shifts/<int:shift_id>/edit/` | ⚠ 0 | ✅ |
 | events | [Публичная витрина позиции](public_event_detail.md) | `/events/s/<uuid:token>/` | ⚠ 0 | ✅ |
 | events | [Чат смены](shift_chat_link.md) | `/events/<int:event_id>/shifts/<int:shift_id>/chat/` | ⚠ 0 | ✅ |
 | legacy_migration | [/settings/migration/](legacy_migration.md) | `/settings/migration/` | ⚠ 0 | — только паспорт |
@@ -86,10 +86,10 @@
 | settings_hub | [/settings/appearance/](appearance_update.md) | `/settings/appearance/` | ⚠ 0 | — только паспорт |
 | settings_hub | [/settings/const/<int:const_id>/edit/](const_edit.md) | `/settings/const/<int:const_id>/edit/` | ⚠ 0 | — только паспорт |
 | settings_hub | [/settings/deleted-accounts/](account_archive.md) | `/settings/deleted-accounts/` | ⚠ 0 | — только паспорт |
-| volunteer_wishes | [/wishes/<int:wish_id>/edit/](volunteer_wish_edit.md) | `/wishes/<int:wish_id>/edit/` | ⚠ 0 | — только паспорт |
-| volunteer_wishes | [/wishes/<int:wish_id>/take-shift/](volunteer_wish_take_shift.md) | `/wishes/<int:wish_id>/take-shift/` | ⚠ 0 | — только паспорт |
-| volunteer_wishes | [/wishes/](volunteer_wishes.md) | `/wishes/` | ⚠ 0 | — только паспорт |
 | volunteer_wishes | [/wishes/add/](volunteer_wish_add.md) | `/wishes/add/` | ⚠ 0 | — только паспорт |
+| volunteer_wishes | [Забрать желающего в смену](volunteer_wish_take_shift.md) | `/wishes/<int:wish_id>/take-shift/` | ⚠ 0 | ✅ |
+| volunteer_wishes | [Правка желающего](volunteer_wish_edit.md) | `/wishes/<int:wish_id>/edit/` | ⚠ 0 | ✅ |
+| volunteer_wishes | [Табличка желающих](volunteer_wishes.md) | `/wishes/` | ⚠ 0 | ✅ |
 | volunteers | [/users/](user_list.md) | `/users/` | 1 | — только паспорт |
 <!-- generated:end -->
 
