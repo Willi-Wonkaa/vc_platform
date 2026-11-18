@@ -7,9 +7,10 @@
     manage.py codemap --file blog/services/stats.py     # оглавление файла без чтения
     manage.py codemap --url event_detail                # URL-имя → вьюха → шаблоны
 
-Связи определяются по имени вызываемого (``foo()`` и ``obj.foo()``), поэтому для
-частых имён (``get``, ``save``) возможны ложные совпадения — отмечаются ``?``,
-когда вызывающий модуль не импортирует ни имя, ни модуль-определитель.
+Вызов подтверждается через импорты вызывающего файла: ``f()`` — если ``f`` импортирован
+из модуля-определителя; ``mod.f()`` / ``dc.f()`` — если ``mod`` указывает на этот модуль
+или на пакет-фасад над ним; учитываются относительные импорты и ``from M import *``.
+Остальное (``obj.save()`` у неизвестного объекта, частые имена) помечается ``?`` — проверь вручную.
 """
 import ast
 import os
@@ -29,19 +30,39 @@ def _rel(path):
     return os.path.relpath(path, settings.BASE_DIR).replace(os.sep, "/")
 
 
+def _dotted(expr):
+    """`a.b.c` → 'a.b.c'; что-то сложнее (вызов, индекс) → ''."""
+    parts = []
+    while isinstance(expr, ast.Attribute):
+        parts.append(expr.attr)
+        expr = expr.value
+    if isinstance(expr, ast.Name):
+        return ".".join([expr.id, *reversed(parts)])
+    return ""
+
+
 def _module_of(rel):
     mod = rel[:-3].replace("/", ".")
     return mod[: -len(".__init__")] if mod.endswith(".__init__") else mod
 
 
 class _Index:
-    def __init__(self):
+    """``sources`` — {rel: исходник} вместо обхода диска (для тестов)."""
+
+    def __init__(self, sources=None):
         self.defs = defaultdict(list)    # name -> [(rel, line, qual, sig, doc)]
-        self.calls = defaultdict(set)    # callee name -> {(rel, qual, line)}
+        self.calls = defaultdict(set)    # callee name -> {(rel, qual, line, receiver)}
         self.imports = defaultdict(set)  # rel -> {imported names and modules}
+        self.aliases = defaultdict(dict)  # rel -> {локальное имя: полное имя модуля/символа}
+        self.stars = defaultdict(list)   # rel -> [модули из `from M import *`]
+        self.mod_rel = {}                # полное имя модуля -> rel
         self.templates = defaultdict(set)  # (rel, qual) -> {'x.html'}
         self.file_syms = defaultdict(list)
         self.tests = []                  # (rel, source)
+        if sources is not None:
+            for rel, src in sources.items():
+                self._parse_source(rel, src)
+            return
         base = settings.BASE_DIR
         for root in ROOTS:
             for dirpath, dirs, files in os.walk(os.path.join(base, root)):
@@ -51,22 +72,40 @@ class _Index:
                         self._parse(os.path.join(dirpath, fn))
 
     def _parse(self, path):
-        rel = _rel(path)
         try:
             src = open(path, encoding="utf-8").read()
+        except UnicodeDecodeError:
+            return
+        self._parse_source(_rel(path), src)
+
+    def _parse_source(self, rel, src):
+        try:
             tree = ast.parse(src)
-        except (SyntaxError, UnicodeDecodeError):
+        except SyntaxError:
             return
         if "/tests/" in rel or os.path.basename(rel).startswith("test_"):
             self.tests.append((rel, src))
             return
+        pkg = _module_of(rel) if rel.endswith("__init__.py") else _module_of(rel).rpartition(".")[0]
+        self.mod_rel[_module_of(rel)] = rel
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 self.imports[rel].update(a.asname or a.name for a in node.names)
+                for a in node.names:
+                    self.aliases[rel][a.asname or a.name.split(".")[0]] = a.name if a.asname else a.name.split(".")[0]
             elif isinstance(node, ast.ImportFrom):
-                if node.module:
-                    self.imports[rel].add(node.module)
+                mod = node.module or ""
+                if node.level:  # относительный импорт: от пакета текущего файла
+                    base = pkg.rsplit(".", node.level - 1)[0] if node.level > 1 else pkg
+                    mod = f"{base}.{mod}" if mod else base
+                if mod:
+                    self.imports[rel].add(mod)
                 self.imports[rel].update(a.asname or a.name for a in node.names)
+                for a in node.names:
+                    if a.name == "*":
+                        self.stars[rel].append(mod)
+                    else:
+                        self.aliases[rel][a.asname or a.name] = f"{mod}.{a.name}"
         self._walk(tree.body, rel, "")
 
     def _walk(self, body, rel, prefix):
@@ -92,22 +131,59 @@ class _Index:
                 name = f.id if isinstance(f, ast.Name) else (
                     f.attr if isinstance(f, ast.Attribute) else None)
                 if name:
-                    self.calls[name].add((rel, qual, node.lineno))
+                    # получатель: None — голый вызов f(); 'a.b' — вызов a.b.f(); '' — неизвестный объект
+                    recv = None if isinstance(f, ast.Name) else _dotted(f.value)
+                    self.calls[name].add((rel, qual, node.lineno, recv))
             elif isinstance(node, ast.Constant) and isinstance(node.value, str) \
                     and node.value.endswith((".html", ".txt")) and "/" in node.value:
                 self.templates[(rel, qual)].add(node.value)
 
-    def callers(self, name):
-        def_mods = {_module_of(d[0]) for d in self.defs.get(name, [])}
-        def_files = {d[0] for d in self.defs.get(name, [])}
+    def callers(self, name, def_rel=None):
+        """[(rel, qual, line, sure)]. ``sure`` — вызов разрешён через импорты к определению.
+
+        ``def_rel`` — ограничиться определением в этом файле (если одноимённых несколько).
+        """
+        defs = [d for d in self.defs.get(name, []) if def_rel in (None, d[0])]
+        def_mods = {_module_of(d[0]) for d in defs}
+        def_files = {d[0] for d in defs}
         out = []
-        for rel, qual, line in sorted(self.calls.get(name, ())):
-            imps = self.imports.get(rel, set())
-            sure = rel in def_files or name in imps or any(
-                m in imps or any(i.startswith(m.rsplit(".", 1)[0]) for i in imps)
-                for m in def_mods)
+        for rel, qual, line, recv in sorted(self.calls.get(name, ()), key=lambda c: c[:3]):
+            sure = self._resolves(rel, name, recv, def_mods, def_files)
+            if def_rel and not sure and len(self.defs.get(name, [])) > 1:
+                continue  # вызов явно другого одноимённого определения — не наш
             out.append((rel, qual, line, sure))
         return out
+
+    def _aliases(self, rel, depth=0):
+        """Алиасы файла + пришедшие через `from M import *` (свои важнее)."""
+        out = {}
+        if depth < 4:
+            for mod in self.stars.get(rel, ()):
+                star_rel = self.mod_rel.get(mod)
+                if star_rel:
+                    out.update(self._aliases(star_rel, depth + 1))
+        out.update(self.aliases.get(rel, {}))
+        return out
+
+    def _resolves(self, rel, name, recv, def_mods, def_files):
+        def hits(target):  # target — полное имя модуля; фасад пакета реэкспортирует подмодули
+            return any(m == target or m.startswith(target + ".") for m in def_mods)
+
+        aliases = self._aliases(rel)
+        if recv is None:
+            if rel in def_files:
+                return True
+            full = aliases.get(name)
+            return bool(full) and hits(full.rpartition(".")[0])
+        if recv in ("self", "cls"):
+            return rel in def_files
+        if not recv:
+            return False
+        head, _, rest = recv.partition(".")
+        if head not in aliases:
+            return False
+        target = aliases[head] + (f".{rest}" if rest else "")
+        return hits(target)
 
 
 def _url_map():
