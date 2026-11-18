@@ -1,11 +1,11 @@
 # Экраны платформы
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Экранов: **86**, с описанием: **71**, вне путей CJM: **61**.
+Экранов: **86**, с описанием: **84**, вне путей CJM: **61**.
 
 | Раздел | Страница | Маршрут | В путях CJM | Описание |
 |---|---|---|---|---|
-| analytics | [/analytics/](analytics_dashboard.md) | `/analytics/` | ⚠ 0 | — только паспорт |
+| analytics | [Техническая аналитика](analytics_dashboard.md) | `/analytics/` | ⚠ 0 | ✅ |
 | applications | [Импорт заявок из Excel](import_preview.md) | `/applications/import/` | 2 | ✅ |
 | applications | [Необработанные заявки](pending_applications.md) | `/applications/pending/` | 2 | ✅ |
 | applications | [Отмена заявки](application_cancel.md) | `/applications/<int:application_id>/cancel/` | ⚠ 0 | ✅ |
@@ -19,10 +19,10 @@
 | auth | [Привязка к существующему профилю](account_link.md) | `/profile/link-account/` | ⚠ 0 | ✅ |
 | auth | [Регистрация на сайте](register.md) | `/register/` | 1 | ✅ |
 | dashboard | [Главная](dashboard.md) | `/` | 4 | ✅ |
-| event_sheets | [/events/groups/<int:group_id>/sheet/](event_sheet.md) | `/events/groups/<int:group_id>/sheet/` | ⚠ 0 | — только паспорт |
-| event_sheets | [/events/groups/<int:group_id>/sheet/link/](event_sheet_link.md) | `/events/groups/<int:group_id>/sheet/link/` | ⚠ 0 | — только паспорт |
-| event_sheets | [/events/sheet-leaders/<int:assignment_id>/bind/](sheet_team_leader_bind.md) | `/events/sheet-leaders/<int:assignment_id>/bind/` | ⚠ 0 | — только паспорт |
-| event_sheets | [/settings/google-sheets/](google_sheets_settings.md) | `/settings/google-sheets/` | ⚠ 0 | — только паспорт |
+| event_sheets | [Подключение Google Таблиц](google_sheets_settings.md) | `/settings/google-sheets/` | ⚠ 0 | ✅ |
+| event_sheets | [Привязка тимлида из таблицы](sheet_team_leader_bind.md) | `/events/sheet-leaders/<int:assignment_id>/bind/` | ⚠ 0 | ✅ |
+| event_sheets | [Связать таблицу смен](event_sheet_link.md) | `/events/groups/<int:group_id>/sheet/link/` | ⚠ 0 | ✅ |
+| event_sheets | [Таблица смен мероприятия](event_sheet.md) | `/events/groups/<int:group_id>/sheet/` | ⚠ 0 | ✅ |
 | events | [Актуальные мероприятия (публично)](public_event_list.md) | `/public/events/` | ⚠ 0 | ✅ |
 | events | [Архив мероприятий](event_archive.md) | `/settings/events-archive/` | ⚠ 0 | ✅ |
 | events | [Завершение позиции](event_close.md) | `/events/<int:event_id>/close/` | 4 | ✅ |
@@ -38,11 +38,11 @@
 | events | [Правка смены](event_shift_edit.md) | `/events/<int:event_id>/shifts/<int:shift_id>/edit/` | ⚠ 0 | ✅ |
 | events | [Публичная витрина позиции](public_event_detail.md) | `/events/s/<uuid:token>/` | ⚠ 0 | ✅ |
 | events | [Чат смены](shift_chat_link.md) | `/events/<int:event_id>/shifts/<int:shift_id>/chat/` | ⚠ 0 | ✅ |
-| legacy_migration | [/settings/migration/](legacy_migration.md) | `/settings/migration/` | ⚠ 0 | — только паспорт |
-| legacy_migration | [/settings/migration/bases/<int:base_id>/](legacy_migration_base.md) | `/settings/migration/bases/<int:base_id>/` | ⚠ 0 | — только паспорт |
-| legacy_migration | [/settings/migration/events/<int:group_id>/](legacy_migration_group.md) | `/settings/migration/events/<int:group_id>/` | ⚠ 0 | — только паспорт |
-| letters | [/letters/templates/<int:template_id>/editor/](letter_template_editor.md) | `/letters/templates/<int:template_id>/editor/` | ⚠ 0 | — только паспорт |
-| letters | [/letters/templates/new/](letter_template_create.md) | `/letters/templates/new/` | ⚠ 0 | — только паспорт |
+| legacy_migration | [Миграция старой базы](legacy_migration.md) | `/settings/migration/` | ⚠ 0 | ✅ |
+| legacy_migration | [Миграция: база](legacy_migration_base.md) | `/settings/migration/bases/<int:base_id>/` | ⚠ 0 | ✅ |
+| legacy_migration | [Миграция: мероприятие](legacy_migration_group.md) | `/settings/migration/events/<int:group_id>/` | ⚠ 0 | ✅ |
+| letters | [Новый шаблон письма](letter_template_create.md) | `/letters/templates/new/` | ⚠ 0 | ✅ |
+| letters | [Редактор письма](letter_template_editor.md) | `/letters/templates/<int:template_id>/editor/` | ⚠ 0 | ✅ |
 | organizations | [Карточка организатора](organizer_detail.md) | `/organizers/<int:organizer_id>/` | ⚠ 0 | ✅ |
 | organizations | [Карточка организации](organization_detail.md) | `/organizations/<int:org_id>/` | ⚠ 0 | ✅ |
 | organizations | [Новая локация](location_create.md) | `/locations/new/` | ⚠ 0 | ✅ |
@@ -73,19 +73,19 @@
 | role_invitations | [Приглашения на роль](role_invitation_list.md) | `/management/invitations/` | ⚠ 0 | ✅ |
 | role_invitations | [Принятие приглашения на роль](role_invitation_accept.md) | `/join/<str:token>/` | ⚠ 0 | ✅ |
 | role_invitations | [Создать приглашение на роль](role_invitation_create.md) | `/management/invitations/new/` | ⚠ 0 | ✅ |
-| settings_hub | [/settings/account-merge/](account_merge_admin.md) | `/settings/account-merge/` | ⚠ 0 | — только паспорт |
-| settings_hub | [/settings/appearance/](appearance_update.md) | `/settings/appearance/` | ⚠ 0 | — только паспорт |
-| settings_hub | [/settings/deleted-accounts/](account_archive.md) | `/settings/deleted-accounts/` | ⚠ 0 | — только паспорт |
 | settings_hub | [Настройки](settings.md) | `/settings/` | 3 | ✅ |
 | settings_hub | [Новая плюшка](perk_create.md) | `/perks/new/` | ⚠ 0 | ✅ |
 | settings_hub | [Новая позиция пула](position_template_create.md) | `/categories/positions/new/` | ⚠ 0 | ✅ |
 | settings_hub | [Новая функция или категория](category_create.md) | `/categories/new/` | ⚠ 0 | ✅ |
 | settings_hub | [Новое требование](requirement_create.md) | `/requirements/new/` | ⚠ 0 | ✅ |
+| settings_hub | [Объединение аккаунтов](account_merge_admin.md) | `/settings/account-merge/` | ⚠ 0 | ✅ |
 | settings_hub | [Правка константы](const_edit.md) | `/settings/const/<int:const_id>/edit/` | ⚠ 0 | ✅ |
 | settings_hub | [Правка плюшки](perk_edit.md) | `/perks/<int:perk_id>/edit/` | ⚠ 0 | ✅ |
 | settings_hub | [Правка позиции пула](position_template_edit.md) | `/categories/positions/<int:template_id>/edit/` | ⚠ 0 | ✅ |
 | settings_hub | [Правка требования](requirement_edit.md) | `/requirements/<int:requirement_id>/edit/` | ⚠ 0 | ✅ |
 | settings_hub | [Правка функции или категории](category_edit.md) | `/categories/<int:category_id>/edit/` | ⚠ 0 | ✅ |
+| settings_hub | [Сохранение оформления](appearance_update.md) | `/settings/appearance/` | ⚠ 0 | ✅ |
+| settings_hub | [Удалённые аккаунты](account_archive.md) | `/settings/deleted-accounts/` | ⚠ 0 | ✅ |
 | volunteer_wishes | [/wishes/add/](volunteer_wish_add.md) | `/wishes/add/` | ⚠ 0 | — только паспорт |
 | volunteer_wishes | [Забрать желающего в смену](volunteer_wish_take_shift.md) | `/wishes/<int:wish_id>/take-shift/` | ⚠ 0 | ✅ |
 | volunteer_wishes | [Правка желающего](volunteer_wish_edit.md) | `/wishes/<int:wish_id>/edit/` | ⚠ 0 | ✅ |
