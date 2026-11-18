@@ -15,7 +15,9 @@
                             <input type="hidden" name="day" value="{{ row.day|date:'Y-m-d' }}"><input type="hidden" name="user" value="{{ u.id }}">
                             <span class="pill info">{{ u.full_name }} <button type="submit" class="cat-chip-x" aria-label="Снять">×</button></span>
                         </form>
-                    {% empty %}<span class="muted">—</span>{% endfor %}
+                    {% endfor %}
+                    {% for u in row.auto_users %}<span class="pill">{{ u.full_name }} <span class="muted">по функции</span></span> {% endfor %}
+                    {% if not row.users and not row.auto_users %}<span class="muted">—</span>{% endif %}
                 </td>
             </tr>
         {% empty %}<tr><td colspan="2" class="muted">У мероприятия пока нет смен.</td></tr>{% endfor %}

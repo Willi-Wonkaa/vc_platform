@@ -277,8 +277,10 @@ def event_group_detail(request, group_id):
 def _hq_days(group):
     from blog.services import hq
     assigned = dict(hq.group_hq(group))
+    by_function = hq.group_hq_by_function(group)  # «по функции» (REQ-ROLE-004), без кнопки снятия
     days = sorted({s.day for s in dc.event_shifts_qs().filter(event__event_group=group)} | set(assigned))
-    return [{'day': d, 'users': assigned.get(d, [])} for d in days]
+    return [{'day': d, 'users': assigned.get(d, []),
+             'auto_users': [u for u in by_function.get(d, []) if u not in assigned.get(d, [])]} for d in days]
 
 @login_required
 def event_detail(request, event_id):
