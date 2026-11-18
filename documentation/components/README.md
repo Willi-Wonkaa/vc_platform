@@ -43,6 +43,7 @@
 | [`services.bot_checkin`](py/services.bot_checkin.md) | Отметка на смене через бота: запросы волонтёров и перекличка тим-лидера. |
 | [`services.charts`](py/services.charts.md) | Рендер графиков в PNG (matplotlib) для встраивания в PDF-отчёты как <img data:...> |
 | [`services.consents`](py/services.consents.md) | Согласие на обработку персональных данных: документ и фиксация согласия |
+| [`services.dobro`](py/services.dobro.md) | Добро.ру: отметка «часы выставлены» и рассылка об этом (REQ-NTF-001). |
 | [`services.docx_report`](py/services.docx_report.md) | Генерация отчётов в DOCX (python-docx) — заменяет прежний PDF-рендер. |
 | [`services.event_archive`](py/services.event_archive.md) | Удаление мероприятия менеджером — через архив на сутки (решение 2026-11-12). |
 | [`services.event_functions`](py/services.event_functions.md) | Функции мероприятия при ручном создании: мероприятие → функции → позиции. |

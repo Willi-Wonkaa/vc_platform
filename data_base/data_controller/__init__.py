@@ -71,6 +71,7 @@ from .auth_tokens import (  # noqa: F401
 from .reminders import (  # noqa: F401
     approved_shift_decisions_starting_between, shift_reminder_kinds, team_lead_shifts_starting_between,
     create_shift_reminder, create_user_consent, birthday_notice_exists, create_birthday_notice,
+    create_dobro_hours_notice, save_dobro_hours_logged,
 )
 from .bot_queue import (  # noqa: F401
     create_outbox, fetch_pending_outbox, mark_outbox_sent, get_outbox, save_outbox,

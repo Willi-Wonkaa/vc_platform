@@ -48,7 +48,7 @@ def test_incomplete_profile_cannot_apply(self):
 ## Трассировка
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Требований: **9** · реализовано: **9** · без тестов: **0**.
+Требований: **10** · реализовано: **10** · без тестов: **0**.
 
 | Требование | Статус | Спека | Тесты |
 |---|---|---|---|
@@ -56,6 +56,7 @@ def test_incomplete_profile_cannot_apply(self):
 | `REQ-BOT-002` QR, если фото не отправилось | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
 | `REQ-BOT-003` QR загружается в Telegram один раз | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
 | `REQ-EVT-001` Эмодзи у функций — только в списке формы позиции | реализовано | [events.md](events.md) | `blog/tests/test_function_emoji.py` |
+| `REQ-NTF-001` «Часы на Добро.ру выставлены» | реализовано | [notifications.md](notifications.md) | `blog/tests/test_dobro_hours_notice.py` |
 | `REQ-STAT-001` Мероприятия и смены — раздельно | реализовано | [stats.md](stats.md) | `blog/tests/test_event_and_shift_counts.py` |
 | `REQ-ACH-001` Достижения считают забеги, а не позиции | реализовано | [stats.md](stats.md) | `blog/tests/test_achievement_race_counts.py` |
 | `REQ-ACH-002` Одно число достижений везде | реализовано | [stats.md](stats.md) | `blog/tests/test_achievement_earned_count.py` |

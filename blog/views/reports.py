@@ -657,9 +657,8 @@ def report_dobro_toggle(request, event_id):
         return JsonResponse({'error': 'Статус доступен только после завершения мероприятия.'}, status=400)
     if event.dobro_ru_link_kind == 'none':
         return JsonResponse({'error': 'У мероприятия учёт часов на Добро.ру не ведётся.'}, status=400)
-    event.dobro_ru_hours_logged = not event.dobro_ru_hours_logged
-    event.dobro_ru_logged_by = request.user if event.dobro_ru_hours_logged else None
-    event.save(update_fields=['dobro_ru_hours_logged', 'dobro_ru_logged_by'])
+    from blog.services.dobro import set_hours_logged
+    set_hours_logged(event, request.user, not event.dobro_ru_hours_logged)  # REQ-NTF-001
     return JsonResponse({'logged': event.dobro_ru_hours_logged})
 
 @manager_required

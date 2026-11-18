@@ -65,3 +65,20 @@ def create_birthday_notice(user, year, kind):
     if created:
         logger.info('INSERT birthday_notices: user=%s year=%s kind=%s', user.pk, year, kind)
     return created
+
+
+def create_dobro_hours_notice(user, event):
+    """Отметить, что о часах на Добро.ру по позиции написали. True — отметка новая (слать)."""
+    from blog.models import DobroHoursNotice
+    row, created = DobroHoursNotice.objects.get_or_create(user=user, event=event)
+    if created:
+        logger.info('INSERT dobro_hours_notices: user=%s event=%s', user.pk, event.pk)
+    return created
+
+
+def save_dobro_hours_logged(event, logged, operator):
+    """Флаг «часы на Добро.ру выставлены» у позиции."""
+    event.dobro_ru_hours_logged = logged
+    event.dobro_ru_logged_by = operator if logged else None
+    event.save(update_fields=['dobro_ru_hours_logged', 'dobro_ru_logged_by'])
+    logger.info('UPDATE events: dobro_ru_hours_logged=%s event=%s by=%s', logged, event.pk, actor(operator))

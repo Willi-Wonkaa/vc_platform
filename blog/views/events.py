@@ -824,12 +824,11 @@ def event_dobro_toggle(request, event_id):
         elif event.dobro_ru_link_kind == 'none':
             messages.error(request, 'У этого мероприятия учёт часов на Добро.ру не ведётся.')
         else:
-            event.dobro_ru_hours_logged = not event.dobro_ru_hours_logged
-            if event.dobro_ru_hours_logged:
-                event.dobro_ru_logged_by = request.user
-            event.save(update_fields=['dobro_ru_hours_logged', 'dobro_ru_logged_by'])
+            from blog.services.dobro import set_hours_logged
+            sent = set_hours_logged(event, request.user, not event.dobro_ru_hours_logged)  # REQ-NTF-001
             label = 'выставлены' if event.dobro_ru_hours_logged else 'не выставлены'
-            messages.success(request, f'Часы на Добро.ру отмечены как {label}.')
+            messages.success(request, f'Часы на Добро.ру отмечены как {label}.'
+                                      + (f' Сообщений волонтёрам: {sent}.' if sent else ''))
     return redirect('event_detail', event_id=event.id)
 
 @manager_required

@@ -14,6 +14,8 @@
 | `create_user_consent(user, source, document_url)` | 48 |  |
 | `birthday_notice_exists(user, year, kind)` | 57 |  |
 | `create_birthday_notice(user, year, kind)` | 62 |  |
+| `create_dobro_hours_notice(user, event)` | 70 | Отметить, что о часах на Добро.ру по позиции написали. True — отметка новая (слать). |
+| `save_dobro_hours_logged(event, logged, operator)` | 79 | Флаг «часы на Добро.ру выставлены» у позиции. |
 <!-- generated:end -->
 
 ## Когда использовать

@@ -2318,3 +2318,15 @@ class InteractionLog(models.Model):
         db_table = 'interaction_log'
         indexes = [models.Index(fields=['user', 'source', 'created_at']),
                    models.Index(fields=['source', 'created_at'])]
+
+
+class DobroHoursNotice(models.Model):
+    """REQ-NTF-001: «часы на Добро.ру выставлены» по позиции уже отправлено этому человеку —
+    повторное переключение галочки менеджером не шлёт сообщение второй раз."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='dobro_hours_notices')
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='dobro_hours_notices')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'dobro_hours_notices'
+        constraints = [models.UniqueConstraint(fields=['user', 'event'], name='one_dobro_notice_per_user_event')]
