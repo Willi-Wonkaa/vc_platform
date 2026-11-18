@@ -1,4 +1,4 @@
-# text:🔔 Подписка
+# Кнопка «🔔 Подписка»
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
 | | |
@@ -13,8 +13,16 @@
 
 ## Зачем
 
+Кнопка меню, дублирующая [/subscribe](cmd.subscribe.md).
+
 ## Что видит пользователь
+
+То же, что [/subscribe](cmd.subscribe.md).
 
 ## Бизнес-правила
 
+См. [/subscribe](cmd.subscribe.md).
+
 ## UX: известные проблемы и идеи
+
+- Нет.
