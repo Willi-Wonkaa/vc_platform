@@ -1,6 +1,6 @@
 """Тонкий CRUD личных QR, прав сканирования и фактических отметок."""
 from django.utils import timezone
-from blog.models import UserQRCode, ScannerGrant, ShiftAttendance, ShiftMeal, EventBadge
+from blog.models import UserQRCode, ScannerGrant, ShiftAttendance, ShiftMeal, ShiftMealSlot, EventBadge
 from ._base import logger, actor
 
 
@@ -87,10 +87,10 @@ def save_shift_attendance(row, entered_at, exited_at, operator):
     return row
 
 
-def revoke_shift_meal(user, shift, operator):
-    deleted, _ = ShiftMeal.objects.filter(user=user, shift=shift).delete()
+def revoke_shift_meal(user, shift, operator, slot):
+    deleted, _ = ShiftMeal.objects.filter(user=user, shift=shift, slot=slot).delete()
     if deleted:
-        logger.info('DELETE shift_meals: user=%s shift=%s by=%s', user.pk, shift.pk, actor(operator))
+        logger.info('DELETE shift_meals: user=%s shift=%s slot=%s by=%s', user.pk, shift.pk, slot.pk, actor(operator))
 
 
 def revoke_event_badge(user, group, operator):
@@ -107,11 +107,44 @@ def event_badges_qs():
     return EventBadge.objects.all()
 
 
-def issue_shift_meal(user, shift, operator, at):
-    record, created = ShiftMeal.objects.get_or_create(user=user, shift=shift, defaults={'issued_by': operator, 'issued_at': at})
+def issue_shift_meal(user, shift, operator, at, slot):
+    record, created = ShiftMeal.objects.get_or_create(user=user, slot=slot, defaults={'shift': shift, 'issued_by': operator, 'issued_at': at})
     if created:
-        logger.info('INSERT shift_meals: user=%s shift=%s by=%s', user.pk, shift.pk, actor(operator))
+        logger.info('INSERT shift_meals: user=%s shift=%s slot=%s by=%s', user.pk, shift.pk, slot.pk, actor(operator))
     return record
+
+
+def shift_meal_slots_qs():
+    return ShiftMealSlot.objects.all()
+
+
+def default_meal_slot(shift):
+    """Слот «Обед» по умолчанию: создаётся лениво, если у смены слотов ещё нет (REQ-EVT-004)."""
+    slot = ShiftMealSlot.objects.filter(shift=shift).first()
+    if slot:
+        return slot
+    slot = ShiftMealSlot.objects.create(shift=shift, title='Обед', position=0)
+    logger.info('INSERT shift_meal_slots: shift=%s title=default', shift.pk)
+    return slot
+
+
+def create_meal_slot(shift, title, position, operator):
+    slot = ShiftMealSlot.objects.create(shift=shift, title=title, position=position)
+    logger.info('INSERT shift_meal_slots: shift=%s slot=%s by=%s', shift.pk, slot.pk, actor(operator))
+    return slot
+
+
+def save_meal_slot_position(slot, position):
+    if slot.position != position:
+        slot.position = position
+        slot.save(update_fields=['position'])
+        logger.info('UPDATE shift_meal_slots: slot=%s position=%s', slot.pk, position)
+
+
+def delete_meal_slot(slot, operator):
+    pk, shift_id = slot.pk, slot.shift_id
+    slot.delete()
+    logger.info('DELETE shift_meal_slots: slot=%s shift=%s by=%s', pk, shift_id, actor(operator))
 
 
 def issue_event_badge(user, group, operator, at):

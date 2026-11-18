@@ -294,6 +294,7 @@
                 var checked = checkbox.checked;
                 var peers = Array.from(document.querySelectorAll('[data-handout-kind]')).filter(function (other) {
                     return other.dataset.handoutKind === kind && other.dataset.handoutUser === checkbox.dataset.handoutUser
+                        && (other.dataset.handoutSlot || '') === (checkbox.dataset.handoutSlot || '')
                         && (kind === 'badge' ? other.dataset.handoutGroup === checkbox.dataset.handoutGroup : other.dataset.handoutShift === checkbox.dataset.handoutShift);
                 });
                 var disabled = peers.map(function (other) { return other.disabled; });
@@ -304,7 +305,7 @@
                     var response = await fetch(checkbox.dataset.handoutUrl, {
                         method: 'POST', credentials: 'same-origin',
                         headers: {'X-CSRFToken': getCsrfToken(), 'X-Requested-With': 'XMLHttpRequest'},
-                        body: new URLSearchParams({kind: kind, checked: JSON.stringify(checked)})
+                        body: new URLSearchParams({kind: kind, checked: JSON.stringify(checked), slot: checkbox.dataset.handoutSlot || ''})
                     });
                     if (!response.ok) {
                         var message = 'Не удалось сохранить выдачу.';
@@ -315,7 +316,8 @@
                     if (typeof saved.checked !== 'boolean') throw new Error('Войдите в систему заново.');
                     peers.forEach(function (other) {
                         other.checked = saved.checked;
-                        other.closest('td').dataset.sortValue = saved.checked ? '1' : '0';
+                        var cell = other.closest('td');
+                        cell.dataset.sortValue = cell.querySelector('input:checked') ? '1' : '0';
                     });
                 } catch (failure) {
                     peers.forEach(function (other) { other.checked = !checked; });

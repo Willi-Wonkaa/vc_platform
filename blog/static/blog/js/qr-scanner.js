@@ -136,7 +136,7 @@ function initQrScanner(root) {
                 }
             }
             card.querySelectorAll('[data-qr-mark]').forEach(function (checkbox) {
-                var key = checkbox.dataset.qrMark + ':' + checkbox.dataset.shiftId;
+                var key = markKey(checkbox);
                 checkbox.dataset.savedChecked = checkbox.checked ? '1' : '0';
                 if (checkbox.disabled) delete pending[key];
                 else if (Object.prototype.hasOwnProperty.call(pending, key)) {
@@ -156,15 +156,19 @@ function initQrScanner(root) {
                     showDraft();
                 });
             });
+            function markKey(checkbox) {
+                return checkbox.dataset.qrMark + ':' + checkbox.dataset.shiftId + ':' + (checkbox.dataset.slotId || '');
+            }
             function trackChoice(checkbox) {
-                var key = checkbox.dataset.qrMark + ':' + checkbox.dataset.shiftId;
+                var key = markKey(checkbox);
                 if (checkbox.disabled || checkbox.checked === (checkbox.dataset.savedChecked === '1')) delete pending[key];
                 else pending[key] = {kind: checkbox.dataset.qrMark, shift_id: Number(checkbox.dataset.shiftId), checked: checkbox.checked};
+                if (pending[key] && checkbox.dataset.slotId) pending[key].slot_id = Number(checkbox.dataset.slotId);
             }
             function showDraft() {
                 card.querySelectorAll('[data-qr-mark]').forEach(function (checkbox) {
-                    var key = checkbox.dataset.qrMark + ':' + checkbox.dataset.shiftId;
-                    checkbox.closest('td').classList.toggle('qr-mark-pending', !!pending[key]);
+                    var key = markKey(checkbox);
+                    (checkbox.closest('label') || checkbox.closest('td')).classList.toggle('qr-mark-pending', !!pending[key]);
                     var preview = checkbox.parentElement.querySelector('[data-qr-pending-time]');
                     if (preview) preview.remove();
                     checkbox.parentElement.querySelectorAll('time:not([data-qr-pending-time])').forEach(function (time) { time.hidden = !!pending[key]; });

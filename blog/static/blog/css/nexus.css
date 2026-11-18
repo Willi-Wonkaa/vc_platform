@@ -614,6 +614,9 @@ th.has-reveal, td.has-reveal { position: relative; }
 .qr-shirt-size { margin: 5px 0 0; font-size: 14px; }
 .qr-mark-cell input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .qr-mark-cell input:disabled { cursor: default; }
+.qr-meal-slot { display: inline-flex; align-items: center; gap: 6px; margin: 2px 6px; font-size: 0.85rem; }
+.handout-slots { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; }
+.handout-slot { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; white-space: nowrap; }
 .qr-mark-time { display: block; margin-top: 4px; font-size: 11px; color: var(--text-secondary); }
 .qr-mark-help { margin: -6px 0 0; font-size: 12px; line-height: 1.5; }
 .qr-empty-state { text-align: center; color: var(--text-secondary); }

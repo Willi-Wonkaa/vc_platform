@@ -386,8 +386,9 @@ def event_detail(request, event_id):
         # Порядок сортировки задаём на сервере, а строки резерва помечаем data-reserve
         # в шаблоне — скрытие/показ полностью клиентское.
         parts_by_shift_user = {}
-        from blog.services.handouts import position_handouts
+        from blog.services.handouts import position_handouts, meal_cells, meal_slots_map
         meals, badges = position_handouts(event)
+        slots_by_shift = meal_slots_map(shift.pk for shift in shifts)
         for p in dc.participations_qs().filter(event_day__in=shifts).select_related('user'):
             parts_by_shift_user[(p.event_day_id, p.user_id)] = p
 
@@ -418,8 +419,9 @@ def event_detail(request, event_id):
             for decision in decisions:
                 app = decision.application
                 participation = parts_by_shift_user.get((shift.id, app.user_id)) if app.user_id else None
+                cells = meal_cells(app.user_id, slots_by_shift[shift.pk], meals)
                 rows.append({'decision': decision, 'participation': participation,
-                             'meal': (app.user_id, shift.pk) in meals, 'badge': app.user_id in badges,
+                             'meal_cells': cells, 'meal': any(c['checked'] for c in cells), 'badge': app.user_id in badges,
                              'age': age_of(app.user.birthday) if app.user_id else None})
                 if decision.status == 'approved':
                     shift_approved += 1
@@ -447,6 +449,7 @@ def event_detail(request, event_id):
             shifts_with_recruitment.append({
                 'shift': shift,
                 'rows': rows,
+                'meal_slots': slots_by_shift[shift.pk],
                 'presence': presence_stats(rows),
                 'approved_count': shift_approved,
                 'pending_count': shift_pending,
@@ -458,6 +461,10 @@ def event_detail(request, event_id):
                 'reserve_count': sum(1 for r in rows if r['decision'].status == 'rejected'),
                 'role_stats': shift_roles.role_stats(shift, [r['decision'] for r in rows]),
             })
+
+        from blog.services.position_stats import can_view_position_stats, position_stats
+        if can_view_position_stats(request.user, event):
+            context['position_stats'] = position_stats(event, shifts, slots_by_shift)
 
         # Общий процент набора по меро (для мини-дашборда наверху) — тоже без потолка.
         recruit_percent = 100 if needed == 0 else round(approved_total * 100 / needed)
@@ -894,6 +901,31 @@ def shift_chat_link(request, event_id, shift_id):
     return modal_form_response(
         request, 'blog/category_form.html',
         {'form': form, 'title': f'Чат смены {shift.day:%d.%m}: {event.title}', 'submit_label': 'Сохранить'},
+    )
+
+
+@login_required
+def shift_meal_slots(request, event_id, shift_id):
+    """REQ-EVT-004: приёмы пищи смены — менеджер или тимлид позиции (модалка)."""
+    from blog.forms import ShiftMealSlotsForm
+    from blog.services.handouts import meal_slots_map, set_meal_slots
+    event = get_object_or_404(Event, pk=event_id)
+    shift = get_object_or_404(dc.event_shifts_qs().select_related("event"), pk=shift_id, event=event)
+    if not can_process_applications(request.user, event.id):
+        raise PermissionDenied('Приёмы пищи правит менеджер или тимлид этой позиции.')
+    form = ShiftMealSlotsForm(request.POST or None, initial={
+        'titles': chr(10).join(slot['title'] for slot in meal_slots_map([shift.pk])[shift.pk])})
+    if request.method == 'POST' and form.is_valid():
+        try:
+            set_meal_slots(request.user, shift, form.cleaned_titles())
+        except ValidationError as error:
+            form.add_error('titles', error.messages[0])
+        else:
+            messages.success(request, f'Приёмы пищи смены {shift.day:%d.%m} сохранены.')
+            return modal_form_response(request, None, None, success_redirect=reverse('event_detail', args=[event.id]))
+    return modal_form_response(
+        request, 'blog/category_form.html',
+        {'form': form, 'title': f'Приёмы пищи {shift.day:%d.%m}: {event.title}', 'submit_label': 'Сохранить'},
     )
 
 

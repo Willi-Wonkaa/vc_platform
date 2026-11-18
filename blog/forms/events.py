@@ -602,6 +602,19 @@ class ShiftChatLinkForm(forms.Form):
     )
 
 
+class ShiftMealSlotsForm(forms.Form):
+    """Приёмы пищи смены (REQ-EVT-004): по одному названию в строке."""
+    titles = forms.CharField(
+        label='Приёмы пищи', required=False,
+        widget=forms.Textarea(attrs={'rows': 5, 'placeholder': 'Обед 1, Обед 2, Ужин (каждый с новой строки)'}),
+        help_text='По одному названию в строке, не больше 8. Пусто — один «Обед». '
+                  'Убранный из списка приём пищи удаляется вместе с отметками о выдаче.',
+    )
+
+    def cleaned_titles(self):
+        return self.cleaned_data['titles'].splitlines()
+
+
 class EventCommentForm(forms.ModelForm):
     """Комментарий к мероприятию (менеджеры/тим-лидеры) — в UI показывается
     без подписи автора, только текст и дата."""

@@ -1325,16 +1325,32 @@ class RollCallEntry(models.Model):
         constraints = [models.UniqueConstraint(fields=['roll_call', 'user'], name='unique_roll_call_user')]
 
 
+class ShiftMealSlot(models.Model):
+    """Приём пищи смены (обед 1, обед 2, ужин…) — REQ-EVT-004.
+
+    У смены без слотов действует один «Обед» по умолчанию: слот создаётся лениво при первой
+    выдаче либо при первой правке списка (см. services/handouts.py)."""
+    shift = models.ForeignKey(EventShift, on_delete=models.CASCADE, related_name='meal_slots')
+    title = models.CharField(max_length=40)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        db_table = 'shift_meal_slots'
+        ordering = ['position', 'id']
+        constraints = [models.UniqueConstraint(fields=['shift', 'title'], name='one_meal_slot_title_per_shift')]
+
+
 class ShiftMeal(models.Model):
-    """Один выданный обед на человека и смену."""
+    """Одна выдача приёма пищи на человека и слот смены (REQ-EVT-004)."""
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='shift_meals')
     shift = models.ForeignKey(EventShift, on_delete=models.CASCADE, related_name='meal_issues')
+    slot = models.ForeignKey(ShiftMealSlot, on_delete=models.CASCADE, null=True, related_name='issues')
     issued_at = models.DateTimeField(default=timezone.now)
     issued_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='+')
 
     class Meta:
         db_table = 'shift_meals'
-        constraints = [models.UniqueConstraint(fields=['user', 'shift'], name='one_meal_per_user_shift')]
+        constraints = [models.UniqueConstraint(fields=['user', 'slot'], name='one_meal_per_user_slot')]
 
 
 class EventBadge(models.Model):

@@ -15,7 +15,7 @@ from django.utils import timezone
 from data_base import data_controller as dc
 from blog.services.roles import has_manager_access, is_team_leader
 from blog.services.stats import recalc_user_aggregates
-from blog.services.handouts import change_handout
+from blog.services.handouts import change_handout, meal_cells, meal_slots_map
 
 
 def personal_token(user):
@@ -136,16 +136,17 @@ def scan_context(operator, token, *, scan_ticket=None):
     user = _scanned_user(operator, token)
     ticket, scanned_at = _scan_ticket(operator, user, scan_ticket)
     records = {row.shift_id: row for row in dc.shift_attendance_qs().filter(user=user).select_related('shift__event__event_group')}
-    meals = {row.shift_id: row for row in dc.shift_meals_qs().filter(user=user)}
+    meals = {(user.pk, slot_id) for slot_id in dc.shift_meals_qs().filter(user=user).values_list('slot_id', flat=True)}
     badges = {row.event_group_id: row for row in dc.event_badges_qs().filter(user=user)}
     now = timezone.now()
     shifts = sorted(_available_shifts(user), key=lambda shift: (shift.end_time < now, shift.start_time, shift.pk))
+    slots = meal_slots_map(shift.pk for shift in shifts)
     rows = []
     groups = {}
     for shift in shifts:
         record = records.get(shift.pk)
         rows.append({'shift': shift, 'attendance': record,
-                     'meal': meals.get(shift.pk),
+                     'meal_cells': meal_cells(user.pk, slots[shift.pk], meals),
                      'action': 'out' if record and record.entered_at else 'in',
                      'can_mark': shift.event.event_status != 'finished' and can_mark_shift(operator, shift)})
         if shift.event.event_group_id:
@@ -304,7 +305,7 @@ def commit_scan(operator, token, scan_ticket, changes):
         if kind in ('in', 'out'):
             attendance.setdefault(shift_id, {})[kind] = checked
         else:
-            change_handout(user, shift, operator, kind, checked, at)
+            change_handout(user, shift, operator, kind, checked, at, item.get('slot_id'))
     for shift_id, choices in attendance.items():
         _set_attendance(operator, user, shifts[shift_id], choices, at)
 

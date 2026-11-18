@@ -116,6 +116,31 @@
 </div>
 {% endif %}
 
+{% comment %}REQ-EVT-005: «Ситуация» — менеджер, тимлид позиции, штаб дня (position_stats задаёт сервис).{% endcomment %}
+{% if position_stats %}
+<div class="card position-situation" data-tour="event-situation">
+    <h3 style="margin:0 0 12px;">Ситуация</h3>
+    {% with total=position_stats.total %}
+    <div class="stat-grid">
+        <div class="stat-tile"><div class="label">Набор: одобрено / нужно</div><div class="value">{{ total.approved }}/{{ total.needed }}</div><div class="delta">новых заявок: {{ total.new }}</div></div>
+        <div class="stat-tile"><div class="label">Пришли</div><div class="value">{{ total.arrived }}</div><div class="delta">из {{ total.people }} одобренных</div></div>
+        <div class="stat-tile"><div class="label">Сейчас на смене</div><div class="value">{{ total.on_shift }}</div></div>
+        <div class="stat-tile"><div class="label">Значки выданы</div><div class="value">{{ total.badges }}</div></div>
+        {% for meal in total.meals %}<div class="stat-tile"><div class="label">{{ meal.title }}: выдано</div><div class="value">{{ meal.issued }}</div></div>{% endfor %}
+    </div>
+    {% endwith %}
+    <div class="hbar-list" style="margin-top:14px;">
+        {% for row in position_stats.shifts %}
+        <div class="hbar-row" title="{{ row.shift.day|date:'d.m.y' }}: одобрено {{ row.approved }} из {{ row.needed }}, пришли {{ row.arrived }}, на смене {{ row.on_shift }}, значки {{ row.badges }}, новых заявок {{ row.new }}">
+            <span class="hbar-label">{{ row.shift.day|date:'d.m' }} {{ row.shift.start_time|date:'H:i' }}</span>
+            <span class="hbar-track"><span class="hbar-fill" style="width:{{ row.arrived_pct }}%;"></span></span>
+            <span class="hbar-val mono">пришли {{ row.arrived }}/{{ row.approved }}{% for meal in row.meals %} · {{ meal.title }} {{ meal.issued }}{% endfor %} · на смене {{ row.on_shift }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
 {% comment %}Часы на Добро.ру — статус и переключатель, только менеджеру и только после
 завершения позиции. Для меро без учёта Добро.ру (kind='none') блок не показываем.{% endcomment %}
 {% if is_manager and is_finished and event.dobro_ru_link_kind != 'none' %}
@@ -392,6 +417,7 @@
             {% elif entry.shift.attendance_confirmed %}
                 <span class="pill success"><span class="dot"></span>✅ Можно забирать</span>
             {% endif %}
+            {% if can_edit_applications %}<a href="{% url 'shift_meal_slots' event.id entry.shift.id %}" class="btn secondary btn-sm" data-modal data-modal-title="Приёмы пищи {{ entry.shift.day|date:'d.m' }}">Приёмы пищи ({{ entry.meal_slots|length }})</a>{% endif %}
             {% if entry.pending_count and can_edit_applications %}
             <form method="post" action="{% url 'shift_applications_approve_all' event.id entry.shift.id %}" class="inline" data-confirm="Принять все заявки ({{ entry.pending_count }}) на смену «{{ entry.shift.day|date:'d.m.y' }}»?">
                 {% csrf_token %}
@@ -412,7 +438,7 @@
             <th data-sort-key="phone">Телефон</th>
             <th data-sort-key="role" title="Роль человека в смене — подсказка для планирования, без ограничений">Роль ⓘ</th>
             <th data-sort-key="attendance">Явка</th>
-            <th data-sort-key="lunch">Обед</th>
+            <th data-sort-key="lunch">Питание</th>
             <th data-sort-key="badge" title="Один жетон на человека на всё мероприятие, общий для всех его смен и позиций">Жетон ⓘ</th>
             <th data-sort-key="hours" class="num">Часы</th>
         </tr></thead>
@@ -484,8 +510,8 @@
                         {% else %}{{ p.get_status_display }}{% endif %}
                     {% else %}—{% endif %}
                 </td>
-                <td data-label="Обед" data-sort-value="{{ row.meal|yesno:'1,0' }}">
-                    {% if p %}<input type="checkbox" data-handout-kind="lunch" data-handout-url="{% url 'participation_handout' p.pk %}" data-handout-user="{{ p.user_id }}" data-handout-shift="{{ entry.shift.pk }}" aria-label="Выдан обед: {{ application.first_name }}, {{ entry.shift.start_time|date:'d.m.Y H:i' }}" {% if row.meal %}checked{% endif %} {% if not can_edit_applications %}disabled{% endif %}>{% else %}—{% endif %}
+                <td data-label="Питание" data-sort-value="{{ row.meal|yesno:'1,0' }}">
+                    {% if p %}<span class="handout-slots">{% for cell in row.meal_cells %}<label class="handout-slot"><input type="checkbox" data-handout-kind="lunch" data-handout-url="{% url 'participation_handout' p.pk %}" data-handout-user="{{ p.user_id }}" data-handout-shift="{{ entry.shift.pk }}" data-handout-slot="{{ cell.slot.id|default_if_none:'' }}" aria-label="Выдано «{{ cell.slot.title }}»: {{ application.first_name }}, {{ entry.shift.start_time|date:'d.m.Y H:i' }}" {% if cell.checked %}checked{% endif %} {% if not can_edit_applications %}disabled{% endif %}>{% if entry.meal_slots|length > 1 or cell.slot.id %}<span>{{ cell.slot.title }}</span>{% endif %}</label>{% endfor %}</span>{% else %}—{% endif %}
                 </td>
                 <td data-label="Жетон" data-sort-value="{{ row.badge|yesno:'1,0' }}">
                     {% if p and event.event_group_id %}<input type="checkbox" data-handout-kind="badge" data-handout-url="{% url 'participation_handout' p.pk %}" data-handout-user="{{ p.user_id }}" data-handout-group="{{ event.event_group_id }}" aria-label="Выдан жетон на всё мероприятие: {{ application.first_name }}" title="Общий для всех смен и позиций человека в этом мероприятии" {% if row.badge %}checked{% endif %} {% if not can_edit_applications %}disabled{% endif %}>{% else %}—{% endif %}
