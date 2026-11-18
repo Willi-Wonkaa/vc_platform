@@ -3,6 +3,7 @@ from blog.services.formatting import fmt_num
 from asgiref.sync import sync_to_async
 
 from aiogram import Router, F
+from aiogram.exceptions import TelegramAPIError
 from aiogram.filters import CommandStart, Command, CommandObject
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
@@ -12,6 +13,9 @@ from tg_bot.states import Registration, PendingApplication, TelegramLogin
 from tg_bot.templates_loader import render
 from tg_bot.commands import refresh_chat_commands, help_text_for
 from tg_bot.ui import answer_with_expiring_keyboard
+from blog.logging_utils import get_bot_logger
+
+logger = get_bot_logger(__name__)
 
 router = Router(name='common')
 
@@ -25,7 +29,15 @@ async def cmd_get_qr(message: Message):
     if png is None:
         await message.answer(render('common/qr_need_start'))
         return
-    await message.answer_photo(BufferedInputFile(png, filename='qr.png'), caption=render('common/qr_caption'))
+    try:
+        await message.answer_photo(BufferedInputFile(png, filename='qr.png'), caption=render('common/qr_caption'))
+    except TelegramAPIError:
+        # Загрузка фото через прокси/воркер иногда не проходит — даём QR на сайте.
+        logger.warning('QR-фото не отправлено user_tg=%s, отдаём ссылку на сайт', message.from_user.id, exc_info=True)
+        from django.conf import settings
+        from django.urls import reverse
+        url = (settings.WEBAPP_URL or '').rstrip('/') + reverse('personal_qr')
+        await message.answer(render('common/qr_send_failed', url=url))
 
 
 async def _menu_for(user) -> tuple:

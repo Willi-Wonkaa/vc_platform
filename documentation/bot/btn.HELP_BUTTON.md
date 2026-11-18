@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | Триггер | `btn:HELP_BUTTON` |
-| Хендлер | `cmd_help` (`tg_bot/handlers/common.py:133`) |
+| Хендлер | `cmd_help` (`tg_bot/handlers/common.py:145`) |
 | Тексты | — |
 | Проверки доступа | — |
 | Кнопки ведут в | — |

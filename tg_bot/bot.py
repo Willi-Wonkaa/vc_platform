@@ -8,6 +8,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from django.conf import settings
 
 from tg_bot.handlers import common, volunteer, web_access, team_leader, manager, wishes, checkin
+from tg_bot.errors import on_error
 from tg_bot.middlewares import ActivityMiddleware
 from blog.logging_utils import get_bot_logger
 
@@ -49,6 +50,8 @@ def create_dispatcher() -> Dispatcher:
     # Аналитика: перехватывает все сообщения/callback до хендлеров (heartbeat + клики).
     dp.message.outer_middleware(ActivityMiddleware())
     dp.callback_query.outer_middleware(ActivityMiddleware())
+    # Упавший хендлер → отбивка пользователю вместо молчания (tg_bot/errors.py).
+    dp.errors.register(on_error)
     # Более специфичные роутеры (ТЛ/менеджер) — раньше общих, чтобы их callback_data
     # не перехватывались хендлерами волонтёра.
     # Табличка желающих — первой: её FSM-состояние ждёт свободный текст, а кнопка меню

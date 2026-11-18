@@ -48,5 +48,10 @@ def test_incomplete_profile_cannot_apply(self):
 ## Трассировка
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Требований: **0** · реализовано: **0** · без тестов: **0**.
+Требований: **2** · реализовано: **2** · без тестов: **0**.
+
+| Требование | Статус | Спека | Тесты |
+|---|---|---|---|
+| `REQ-BOT-001` Отбивка при ошибке | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
+| `REQ-BOT-002` QR, если фото не отправилось | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
 <!-- generated:end -->

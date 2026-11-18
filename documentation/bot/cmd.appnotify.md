@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | Триггер | `/appnotify` |
-| Хендлер | `cmd_appnotify` (`tg_bot/handlers/common.py:365`) |
+| Хендлер | `cmd_appnotify` (`tg_bot/handlers/common.py:377`) |
 | Тексты | `templates_text/common/no_access.txt`<br>`templates_text/team_leader/appnotify_off.txt`<br>`templates_text/team_leader/appnotify_on.txt` |
 | Проверки доступа | — |
 | Кнопки ведут в | — |

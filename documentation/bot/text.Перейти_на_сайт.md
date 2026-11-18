@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | Триггер | `text:🌐 Перейти на сайт` |
-| Хендлер | `cmd_weblogin` (`tg_bot/handlers/common.py:120`) |
+| Хендлер | `cmd_weblogin` (`tg_bot/handlers/common.py:132`) |
 | Тексты | — |
 | Проверки доступа | — |
 | Кнопки ведут в | — |
