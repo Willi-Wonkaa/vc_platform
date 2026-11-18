@@ -44,6 +44,8 @@ validation:
 nav:
   - Главная: README.md
   - Система документации: docs-system.md
+  - Спецификации (SDD): specs/README.md
+  - Как писать описания: docs-writing-guide.md
   - Пути пользователей (CJM): journeys/overview.md
   - Экраны: pages/README.md
   - Экраны бота: bot/README.md

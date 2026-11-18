@@ -80,6 +80,9 @@ LLM-задачах (Claude/Anthropic API) — сверяйся со skill `claud
 | **Правами (ACL)** | `blog/services/roles.py`, [access-control.md](documentation/access-control.md) |
 | **Логированием** | [logging.md](documentation/logging.md) (каналы `vc.web`/`vc.bot`/`vc.db`) |
 | **Форматом дат** | `blog/services/formatting.py` (`fmt_date`/`fmt_dt`) — не заводи новую копию |
+| **Готовым UI/сервисом** (прежде чем писать своё) | [`documentation/components/`](documentation/components/README.md) — «задача → компонент», устаревшее запрещено тестом |
+| **Экранами, путями (CJM), оповещениями, доступом ролей** | [docs-system.md](documentation/docs-system.md): тронул экран/доступ/переходы/бот — обнови `pages/*.md`, `journeys/*.json`, затем `manage.py docs sync` (Stop-хук проверяет) |
+| **Требованиями (SDD)** | [`documentation/specs/`](documentation/specs/README.md): новая функциональность — сначала `REQ-…` в спеке, тест ссылается на него, потом код |
 
 > Каждый из пакетов выше — бывший монолит, распиленный по доменам, с **фасадом**
 > (`__init__.py` реэкспортит публичные имена) — импорты снаружи не менялись. Прежде чем

@@ -10,7 +10,7 @@ from pathlib import Path
 from django.conf import settings
 from django.test import SimpleTestCase
 
-from blog.devdocs import bot, components, journeys, notifications, pages
+from blog.devdocs import bot, components, journeys, notifications, pages, specs
 from blog.devdocs.markers import merge_generated
 
 BASE = Path(settings.BASE_DIR)
@@ -78,6 +78,7 @@ class GeneratedDocsAreFreshTests(SimpleTestCase):
 
     def test_sync_has_nothing_to_change(self):
         stale = (pages.sync(dry_run=True) + components.sync(dry_run=True) + notifications.sync(dry_run=True) + bot.sync(dry_run=True)
+                 + specs.sync(dry_run=True)
                  + journeys.build(BASE / "documentation" / "journeys", dry_run=True))
         self.assertEqual(stale, [], "устарели: " + ", ".join(stale))
 
