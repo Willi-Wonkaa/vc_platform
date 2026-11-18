@@ -73,6 +73,7 @@ from .reminders import (  # noqa: F401
     create_shift_reminder, create_user_consent, birthday_notice_exists, create_birthday_notice,
     create_dobro_hours_notice, save_dobro_hours_logged,
 )
+from .hq import hq_qs, create_hq, delete_hq  # noqa: F401
 from .bot_queue import (  # noqa: F401
     create_outbox, fetch_pending_outbox, mark_outbox_sent, get_outbox, save_outbox,
     create_button_removal, fetch_due_button_removals, delete_button_removal,

@@ -186,6 +186,9 @@ def profile_detail(request, user_id):
 
     # Публичный блок ТЛ/менеджера (reports.md: кол-во меро как ТЛ, дата назначения).
     tl_role = target.team_leader_roles.filter(revoked_at__isnull=True).first()
+    from blog.services.roles import is_temp_team_leader
+    if not tl_role and has_manager_access(request.user) and is_temp_team_leader(target):
+        context['temp_tl'] = True  # «временный» видят только менеджеры и техадмин (REQ-ROLE-001)
     if tl_role:
         context['tl_role'] = tl_role
         context['tl_event_count'] = dc.event_staff_qs().filter(
@@ -599,3 +602,14 @@ def profile_comment_add(request, user_id):
         {'form': form, 'target': target, 'title': f'Комментарий: {target.full_name}',
          'submit_label': 'Добавить комментарий'},
     )
+
+
+@manager_required
+@require_POST
+def profile_make_team_leader(request, user_id):
+    """Сделать временного тимлида постоянным (REQ-ROLE-001) — выдать роль «тимлид»."""
+    target = get_object_or_404(User, pk=user_id)
+    from blog.services.roles import assign_role
+    assign_role('team_lead', [target], assigned_by=request.user)
+    messages.success(request, 'Теперь это полноценный тим-лидер.')
+    return redirect('profile_detail', user_id=target.id)

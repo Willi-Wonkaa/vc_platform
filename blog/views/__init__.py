@@ -30,7 +30,7 @@ from .auth import (  # noqa: F401
     logout_view, webapp_entry, webapp_auth, verify_telegram_start, account_link,
 )
 from .profiles import (  # noqa: F401
-    profile_edit, complete_profile, profile_detail, profile_achievements, profile_stats, profile_comment_add,
+    profile_edit, complete_profile, profile_detail, profile_achievements, profile_stats, profile_comment_add, profile_make_team_leader,
     letter_view, letters_download_all, external_experience_add, external_experience_edit, external_experience_delete,
     public_experience, profile_admin_edit, profile_admin_delete,
 )
@@ -45,7 +45,7 @@ from .dashboard import (  # noqa: F401
     dashboard, incident_resolve,
 )
 from .events import (  # noqa: F401
-    event_group_create, event_group_edit, event_group_detail, event_group_delete, event_group_open_recruitment, event_archive, event_archive_restore, event_group_roster_export, position_roster_export,
+    event_group_create, event_group_edit, event_group_detail, event_group_delete, event_group_open_recruitment, event_group_hq_add, event_group_hq_remove, event_archive, event_archive_restore, event_group_roster_export, position_roster_export,
     public_event_list, public_event_detail, event_list, event_detail,
     event_comment_add, event_change_log_mark_read, event_feedback_add, event_create,
     event_edit, event_delete, event_publish, event_broadcast,

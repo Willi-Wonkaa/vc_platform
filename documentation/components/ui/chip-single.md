@@ -8,10 +8,11 @@
 | Поведение | `blog/static/blog/js/selects.js` |
 | Признак в шаблоне | `data-chip-single\b` |
 
-**Где используется** (4):
+**Где используется** (5):
 
 - `blog/account_merge_admin.html`
 - `blog/partials/_event_form_body.html`
+- `blog/partials/_event_group_hq.html`
 - `blog/partials/_settings_requirements.html`
 - `blog/partials/_volunteer_wish_form.html`
 <!-- generated:end -->

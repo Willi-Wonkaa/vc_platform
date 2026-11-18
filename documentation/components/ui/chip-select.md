@@ -8,7 +8,7 @@
 | Поведение | `blog/static/blog/js/selects.js::initChipSelects` |
 | Признак в шаблоне | `data-chip-select\b` |
 
-**Где используется** (13):
+**Где используется** (14):
 
 - `blog/account_merge_admin.html`
 - `blog/legacy_migration_base.html`
@@ -16,6 +16,7 @@
 - `blog/partials/_application_manual_form_body.html`
 - `blog/partials/_event_form_body.html`
 - `blog/partials/_event_group_form.html`
+- `blog/partials/_event_group_hq.html`
 - `blog/partials/_function_pool_form.html`
 - `blog/partials/_organization_form_body.html`
 - `blog/partials/_organizer_form_body.html`

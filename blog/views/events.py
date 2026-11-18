@@ -269,7 +269,16 @@ def event_group_detail(request, group_id):
             group, request.user, hide_taken=request.GET.get('wishes_hide_taken') == '1',
         ) if volunteer_wishes.can_manage_wishes(request.user) else None,
         'wishes_hide_taken': request.GET.get('wishes_hide_taken') == '1',
+        # Штаб по дням (REQ-ROLE-002) — назначает менеджер.
+        'hq_days': _hq_days(group) if has_manager_access(request.user) else None,
     })
+
+
+def _hq_days(group):
+    from blog.services import hq
+    assigned = dict(hq.group_hq(group))
+    days = sorted({s.day for s in dc.event_shifts_qs().filter(event__event_group=group)} | set(assigned))
+    return [{'day': d, 'users': assigned.get(d, [])} for d in days]
 
 @login_required
 def event_detail(request, event_id):
@@ -971,3 +980,38 @@ def event_group_open_recruitment(request, group_id):
     messages.success(request, f'Набор открыт: смен — {result["opened"]}, опубликовано функций — {result["published"]}. '
                               'Уже укомплектованные смены не открывались.')
     return redirect('event_group_detail', group.pk)
+
+
+def _hq_request(request, group_id):
+    import datetime as _dt
+    group = get_object_or_404(dc.event_groups_qs(), pk=group_id)
+    user = get_object_or_404(User, pk=request.POST.get('user') or 0)
+    try:
+        day = _dt.date.fromisoformat(request.POST.get('day', ''))
+    except ValueError:
+        day = None
+    return group, user, day
+
+
+@manager_required
+@require_POST
+def event_group_hq_add(request, group_id):
+    """Назначить штаб на день мероприятия (REQ-ROLE-002)."""
+    from blog.services import hq
+    group, user, day = _hq_request(request, group_id)
+    if day is None:
+        messages.error(request, 'Выберите день.')
+    else:
+        hq.assign(group, day, user, request.user)
+        messages.success(request, f'{user.full_name} — штаб на {day:%d.%m}.')
+    return redirect('event_group_detail', group_id=group.id)
+
+
+@manager_required
+@require_POST
+def event_group_hq_remove(request, group_id):
+    from blog.services import hq
+    group, user, day = _hq_request(request, group_id)
+    if day is not None:
+        hq.revoke(group, day, user, request.user)
+    return redirect('event_group_detail', group_id=group.id)

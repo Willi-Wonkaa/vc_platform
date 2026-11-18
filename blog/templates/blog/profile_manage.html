@@ -21,6 +21,8 @@
     {% comment %}Роль в центре как статус.{% endcomment %}
     {% if mgr_role %}<span class="pill info"><span class="dot"></span>Менеджер</span>
     {% elif tl_role %}<span class="pill info"><span class="dot"></span>Тим-лидер</span>
+    {% elif temp_tl %}<span class="pill warning"><span class="dot"></span>Тим-лидер (временный)</span>
+        <form method="post" action="{% url 'profile_make_team_leader' target.id %}" style="display:inline" data-confirm="Сделать полноценным тим-лидером?">{% csrf_token %}<button type="submit" class="btn secondary btn-sm">Сделать постоянным</button></form>
     {% else %}<span class="pill neutral"><span class="dot"></span>Волонтёр</span>{% endif %}
 
     {% if is_manager %}

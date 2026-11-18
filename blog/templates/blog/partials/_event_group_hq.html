@@ -1,0 +1,40 @@
+{% comment %}Штаб по дням мероприятия (REQ-ROLE-002): назначает менеджер. Штаб в свой день видит все
+позиции и набор, сканирует QR, получает запросы чек-ина. Выбор человека — общий user-picker.{% endcomment %}
+<div class="card" style="margin-top:1rem;">
+    <h2 style="margin:0 0 .5rem;">Штаб по дням</h2>
+    <p class="muted" style="margin-top:0;">В свой день штаб видит все позиции и набор, сканирует QR, выдаёт обеды и значки и получает запросы чек-ина волонтёров. Заявки не обрабатывает.</p>
+    <table class="responsive-table">
+        <thead><tr><th>День</th><th>Штаб</th></tr></thead>
+        <tbody>
+        {% for row in hq_days %}
+            <tr>
+                <td data-label="День">{{ row.day|date:"d.m.Y" }}</td>
+                <td data-label="Штаб">
+                    {% for u in row.users %}
+                        <form method="post" action="{% url 'event_group_hq_remove' event_group.id %}" class="inline" data-confirm="Снять {{ u.full_name }} со штаба {{ row.day|date:'d.m' }}?">{% csrf_token %}
+                            <input type="hidden" name="day" value="{{ row.day|date:'Y-m-d' }}"><input type="hidden" name="user" value="{{ u.id }}">
+                            <span class="pill info">{{ u.full_name }} <button type="submit" class="cat-chip-x" aria-label="Снять">×</button></span>
+                        </form>
+                    {% empty %}<span class="muted">—</span>{% endfor %}
+                </td>
+            </tr>
+        {% empty %}<tr><td colspan="2" class="muted">У мероприятия пока нет смен.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    {% if hq_days %}
+    <form method="post" action="{% url 'event_group_hq_add' event_group.id %}" class="event-form" style="margin-top:.75rem;">{% csrf_token %}
+        <div class="field">
+            <label for="hq-day">День</label>
+            <select id="hq-day" name="day">{% for row in hq_days %}<option value="{{ row.day|date:'Y-m-d' }}">{{ row.day|date:"d.m.Y" }}</option>{% endfor %}</select>
+        </div>
+        <div class="field">
+            <label>Кто</label>
+            <div class="category-chips" data-chip-select data-chip-single data-select-remote="users" data-field-name="user" data-empty-text="Не выбран">
+                <div class="cat-chips-search"><input type="text" placeholder="Начните вводить имя или фамилию…" data-chips-search readonly></div>
+                <div class="cat-chips-row" data-chips-selected></div>
+            </div>
+        </div>
+        <button type="submit" class="btn secondary">Назначить штабом</button>
+    </form>
+    {% endif %}
+</div>

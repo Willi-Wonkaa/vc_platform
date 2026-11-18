@@ -5,9 +5,9 @@
 
 | Задача | Компонент | Использований |
 |---|---|---|
-| выбрать **несколько** значений из известного списка | [Выбор нескольких значений (чипы)](ui/chip-select.md) | 13 |
-| выбрать **одно** значение из короткого списка чипами | [Выбор одного значения чипами](ui/chip-single.md) | 4 |
-| выбрать **людей** (поиск по всей базе на сервере) | [Выбор людей из всей базы](ui/user-picker.md) | 5 |
+| выбрать **несколько** значений из известного списка | [Выбор нескольких значений (чипы)](ui/chip-select.md) | 14 |
+| выбрать **одно** значение из короткого списка чипами | [Выбор одного значения чипами](ui/chip-single.md) | 5 |
+| выбрать **людей** (поиск по всей базе на сервере) | [Выбор людей из всей базы](ui/user-picker.md) | 6 |
 | открыть карточку, форму или подтверждение поверх страницы | [Модальное окно / bottom-sheet](ui/modal.md) | 27 |
 | отправить форму без ухода со страницы | [Форма в модалке](ui/modal-form.md) | 27 |
 | список/таблица с сортировкой и скрытием колонок | [Сортируемая таблица](ui/sortable-table.md) | 18 |
@@ -16,7 +16,7 @@
 | ввести одну дату | [Выбор даты](ui/datepicker.md) | 4 |
 | ввести период «с — по» | [Диапазон дат](ui/date-range.md) | 1 |
 | ввести время | [Выбор времени](ui/timepicker.md) | 1 |
-| спросить «точно?» перед опасным действием | [Подтверждение действия](ui/confirm.md) | 11 |
+| спросить «точно?» перед опасным действием | [Подтверждение действия](ui/confirm.md) | 12 |
 | скопировать ссылку/текст по кнопке | [Копирование в буфер](ui/copy-text.md) | 2 |
 | сканировать QR камерой или фото | [QR-сканер](ui/qr-scanner.md) | 1 |
 | собрать в форме список **новых смен** (дата, время, сколько нужно) | [Ввод списка смен чипами](ui/shift-chips.md) | 1 |
@@ -58,6 +58,7 @@
 | [`services.formatting`](py/services.formatting.md) | Единые форматтеры даты/времени для отчётов, экспортов и справок. |
 | [`services.google_sheets`](py/services.google_sheets.md) | Google Sheets REST: только разрешённые Google URL, ключи не попадают в HTML/логи. |
 | [`services.handouts`](py/services.handouts.md) | Общие операции выдачи для QR и таблицы позиции; данные только через контроллер. |
+| [`services.hq`](py/services.hq.md) | Штаб на день мероприятия (REQ-ROLE-002): назначение менеджером и проверка. |
 | [`services.import_applications`](py/services.import_applications.md) | Импорт заявок из Excel (архитектура.md 4.2, db.md раздел applications). |
 | [`services.incidents`](py/services.incidents.md) | Инциденты для раздела «Главное» менеджера — чек-лист того, что требует внимания |
 | [`services.legacy_import`](py/services.legacy_import.md) | Идентичность людей старой базы: отпечатки контактов и сопоставление с аккаунтами. |
@@ -114,6 +115,7 @@
 | [`data_controller.event_groups`](py/data_controller.event_groups.md) | Тонкий доступ к мероприятиям верхнего уровня; позиции остаются в events.py. |
 | [`data_controller.event_sheets`](py/data_controller.event_sheets.md) | CRUD связи FaP, планов, назначений и зашифрованной Google-интеграции. |
 | [`data_controller.events`](py/data_controller.events.md) | Доступ к данным: мероприятия, смены, категории, staff, публикация и рассылка. |
+| [`data_controller.hq`](py/data_controller.hq.md) | Доступ к данным: штаб на день мероприятия (`EventDayStaff`, REQ-ROLE-002). |
 | [`data_controller.legacy_import`](py/data_controller.legacy_import.md) | Тонкий CRUD загрузки старой базы; все изменения аудируются. |
 | [`data_controller.legacy_migration`](py/data_controller.legacy_migration.md) | Тонкий CRUD поэтапной миграции старых баз, версий ФиП, пула позиций и |
 | [`data_controller.letters`](py/data_controller.letters.md) | Доступ к данным: шаблоны благодарственных писем и шрифты для них |

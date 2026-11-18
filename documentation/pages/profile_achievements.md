@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `profile_achievements` → `/profile/<int:user_id>/achievements/` |
-| Вьюха | `blog.views.profiles.profile_achievements` (`blog/views/profiles.py:298`) |
+| Вьюха | `blog.views.profiles.profile_achievements` (`blog/views/profiles.py:301`) |
 | Шаблоны | `blog/profile_achievements.html`<br>`blog/partials/_appearance_icon.html` |
 | Доступ | `login_required`, `has_extended_access_to_profile` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |

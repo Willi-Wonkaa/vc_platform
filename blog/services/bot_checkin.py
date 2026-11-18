@@ -96,12 +96,15 @@ def checkin_target(user, now=None):
 def _hq_users(shift):
     if not shift.event.event_group_id:
         return []
+    from blog.services import hq
+    assigned = hq.hq_users(shift.event.event_group_id, shift.day)  # назначенный штаб дня (REQ-ROLE-002)
     ids = dc.participations_qs().filter(
         event_day__day=shift.day, event_day__event__event_group_id=shift.event.event_group_id,
         event_day__event__category_map__category__kind='function',
         event_day__event__category_map__category__name=HQ_FUNCTION,
     ).values_list('user_id', flat=True)
-    return list(dc.users_qs().filter(pk__in=ids))
+    by_function = list(dc.users_qs().filter(pk__in=ids))
+    return assigned + [u for u in by_function if u.pk not in {a.pk for a in assigned}]
 
 
 def _team_leads(shift):

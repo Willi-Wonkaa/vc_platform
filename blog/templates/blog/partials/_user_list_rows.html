@@ -11,6 +11,7 @@
         <td data-label="Роль" data-sort-value="{% if u.table_role == 'manager' %}2{% elif u.table_role == 'team_lead' %}1{% else %}0{% endif %}">
             {% if u.table_role == 'manager' %}<span class="pill info"><span class="dot"></span>Менеджер</span>
             {% elif u.table_role == 'team_lead' %}<span class="pill warning"><span class="dot"></span>Тим-лидер</span>
+            {% elif u.table_role == 'temp_team_lead' %}<span class="pill warning"><span class="dot"></span>Тим-лидер (временный)</span>
             {% else %}<span class="pill neutral"><span class="dot"></span>Волонтёр</span>{% endif %}
             {% if u.status == 'blacklisted' %}<span class="pill danger">Чёрный список</span>{% endif %}
         </td>

@@ -94,7 +94,7 @@ class UserTableTests(TestCase):
 
     def test_full_table_has_no_query_per_user(self):
         from blog.services.user_table import user_table_context
-        with self.assertNumQueries(3):
+        with self.assertNumQueries(4):  # +1 постоянный: временные тимлиды (REQ-ROLE-001)
             context = user_table_context(full=True, owner_id=self.manager.pk)
             list(context['page_obj'])
 

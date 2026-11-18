@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `event_edit` → `/events/<int:event_id>/edit/` |
-| Вьюха | `blog.views.events.event_edit` (`blog/views/events.py:566`) |
+| Вьюха | `blog.views.events.event_edit` (`blog/views/events.py:575`) |
 | Шаблоны | `blog/event_form.html`<br>`blog/partials/_event_form_body.html`<br>`blog/partials/_role_plan_editor.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |

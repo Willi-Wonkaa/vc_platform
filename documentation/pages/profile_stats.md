@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `profile_stats` → `/profile/<int:user_id>/stats/` |
-| Вьюха | `blog.views.profiles.profile_stats` (`blog/views/profiles.py:322`) |
+| Вьюха | `blog.views.profiles.profile_stats` (`blog/views/profiles.py:325`) |
 | Шаблоны | `blog/profile_stats.html`<br>`blog/partials/_appearance_icon.html`<br>`blog/partials/_stat_card.html` |
 | Доступ | `login_required`, `has_extended_access_to_profile` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |

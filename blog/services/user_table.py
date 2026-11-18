@@ -68,6 +68,8 @@ def user_table_context(*, full=False, page_number=None, owner_id, query='', role
     role = role if role in ('manager', 'team_lead', 'volunteer') else ''
     manager_ids = set(dc.managers_qs().filter(revoked_at__isnull=True).values_list('user_id', flat=True))
     team_leader_ids = set(dc.team_leaders_qs().filter(revoked_at__isnull=True).values_list('user_id', flat=True))
+    temp_ids = set(dc.event_staff_qs().filter(staff_role='team_lead').exclude(event__event_status='finished')
+                   .values_list('user_id', flat=True)) - team_leader_ids - manager_ids
     last_event = (
         dc.participations_qs().filter(user=OuterRef('pk'), status='attended', hours__gt=0)
         .order_by('-event_day__day').values('event_day__day')[:1]
@@ -76,7 +78,7 @@ def user_table_context(*, full=False, page_number=None, owner_id, query='', role
     users = dc.users_qs().only(
         'id', 'first_name', 'last_name', 'middle_name', 'telegram_username', 'telegram_id',
         'birthday', 'status', 'season_hours', 'total_hours', 'preferred_contact_methods',
-        'season_event_count', 'total_event_count',
+        'season_event_count', 'total_event_count', 'season_shift_count', 'total_shift_count',
     ).annotate(last_attended_day=Subquery(last_event)).order_by('-created_at', '-pk')
     users = search_users(users, query)
     if role == 'manager':
@@ -94,7 +96,8 @@ def user_table_context(*, full=False, page_number=None, owner_id, query='', role
     for user in page:
         user.table_age = _age_on(user.birthday, today) if user.birthday and user.birthday <= today else None
         user.table_role = ('manager' if user.pk in manager_ids else
-                           'team_lead' if user.pk in team_leader_ids else 'volunteer')
+                           'team_lead' if user.pk in team_leader_ids else
+                           'temp_team_lead' if user.pk in temp_ids else 'volunteer')  # REQ-ROLE-001
         if full:
             revision.append([
                 user.pk, user.first_name, user.last_name, user.middle_name,
@@ -104,7 +107,7 @@ def user_table_context(*, full=False, page_number=None, owner_id, query='', role
             ])
     # Version changes whenever the row markup changes. Local day also refreshes ages.
     digest = hashlib.sha256(json.dumps(
-        ['user-table-v5', owner_id, today, query, role, revision], default=str, ensure_ascii=False,
+        ['user-table-v6', owner_id, today, query, role, revision], default=str, ensure_ascii=False,
     ).encode()).hexdigest() if full else None
     return {'page_obj': page, 'manager_ids': manager_ids, 'team_leader_ids': team_leader_ids,
             'table_etag': '"' + digest + '"' if digest else None,

@@ -2330,3 +2330,17 @@ class DobroHoursNotice(models.Model):
     class Meta:
         db_table = 'dobro_hours_notices'
         constraints = [models.UniqueConstraint(fields=['user', 'event'], name='one_dobro_notice_per_user_event')]
+
+
+class EventDayStaff(models.Model):
+    """REQ-ROLE-002: «штаб» — человек, назначенный менеджером на конкретный день мероприятия.
+    В этот день видит все позиции и набор, сканирует QR, получает запросы чек-ина."""
+    event_group = models.ForeignKey(EventGroup, on_delete=models.CASCADE, related_name='day_staff')
+    day = models.DateField(db_index=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='hq_days')
+    assigned_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'event_day_staff'
+        constraints = [models.UniqueConstraint(fields=['event_group', 'day', 'user'], name='one_hq_per_group_day_user')]

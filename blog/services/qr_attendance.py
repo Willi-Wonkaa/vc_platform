@@ -55,18 +55,33 @@ def can_scan(user):
     """Право открыть сканер: менеджер, ТЛ либо отдельный активный доступ."""
     if not user or not user.is_authenticated:
         return False
-    return has_manager_access(user) or is_team_leader(user) or dc.scanner_grants_qs().filter(user=user, revoked_at=None).exists()
+    from blog.services import hq
+    from blog.services.roles import is_temp_team_leader
+    return (has_manager_access(user) or is_team_leader(user) or is_temp_team_leader(user)
+            or dc.scanner_grants_qs().filter(user=user, revoked_at=None).exists()
+            or hq.is_hq_today_anywhere(user))  # штаб в свой день (REQ-ROLE-002)
 
 
 def can_mark_shift(user, shift):
     """Просмотр всех смен не расширяет право отмечать чужие мероприятия."""
+    from blog.services import hq
     if has_manager_access(user):
         return True
+    if hq.is_hq(user, shift.event.event_group_id, shift.day):  # штаб — только свой день (REQ-ROLE-002)
+        return True
     if not dc.get_const('qr_scanner_scoped_access', default=0):
-        return can_scan(user)
-    if is_team_leader(user) and dc.event_staff_qs().filter(event=shift.event, user=user, staff_role='team_lead').exists():
+        # Штаб без иных прав сканера отмечает лишь свой день — это проверено выше.
+        return _scan_without_hq(user)
+    # Тимлид позиции (в т. ч. временный, REQ-ROLE-001) — смены своей позиции.
+    if dc.event_staff_qs().filter(event=shift.event, user=user, staff_role='team_lead').exists():
         return True
     return bool(shift.event.event_group_id and dc.scanner_grants_qs().filter(user=user, event_group_id=shift.event.event_group_id, revoked_at=None).exists())
+
+
+def _scan_without_hq(user):
+    from blog.services.roles import is_temp_team_leader
+    return (is_team_leader(user) or is_temp_team_leader(user)
+            or dc.scanner_grants_qs().filter(user=user, revoked_at=None).exists())
 
 
 def _scanned_user(operator, token):

@@ -44,6 +44,15 @@ def is_team_leader(user: User) -> bool:
     return user.team_leader_roles.filter(revoked_at__isnull=True).exists()
 
 
+def is_temp_team_leader(user: User) -> bool:
+    """REQ-ROLE-001: временный тимлид — назначен тимлидом на незавершённую позицию, но без
+    роли «тимлид». На своей позиции — полный функционал тимлида, за её пределами — волонтёр."""
+    if not user or not user.is_authenticated or is_team_leader(user):
+        return False
+    return dc.event_staff_qs().filter(user=user, staff_role='team_lead').exclude(
+        event__event_status='finished').exists()
+
+
 def is_team_leader_of_event(user: User, event_id: int) -> bool:
     """Является ли user активным тим-лидером конкретного мероприятия."""
     if not user or not user.is_authenticated:
@@ -62,6 +71,8 @@ def is_team_lead_in_event_group(user: User, event_group_id) -> bool:
     """Тим-лидер хотя бы одной функции этого мероприятия (верхнего уровня)."""
     if not user or not user.is_authenticated or not event_group_id:
         return False
+    if not is_team_leader(user):  # временный тимлид за пределами своей позиции — волонтёр (REQ-ROLE-001)
+        return False
     return dc.event_staff_qs().filter(event__event_group_id=event_group_id, user=user, staff_role='team_lead').exists()
 
 
@@ -69,7 +80,9 @@ def can_view_event_staff_data(user: User, event) -> bool:
     """Видеть набор, людей в сменах и тим-лидеров функции (только просмотр): менеджер,
     тим-лидер этой функции и тим-лидеры других функций того же мероприятия
     (решение 2026-11-13). Менять — только can_process_applications."""
-    return can_process_applications(user, event.id) or is_team_lead_in_event_group(user, event.event_group_id)
+    from blog.services import hq
+    return (can_process_applications(user, event.id) or is_team_lead_in_event_group(user, event.event_group_id)
+            or hq.is_hq(user, event.event_group_id))  # штаб в свой день (REQ-ROLE-002)
 
 
 def can_manage_event(user: User) -> bool:
@@ -145,11 +158,15 @@ def account_missing_fields(user: User) -> list:
     return missing
 
 
-def role_label(user: User) -> str:
+def role_label(user: User, viewer: User = None) -> str:
+    """Подпись роли. Временный тимлид (REQ-ROLE-001) для себя и волонтёров — «Тим-лидер»,
+    для менеджеров и техадмина (`viewer`) — «Тим-лидер (временный)»."""
     if is_manager(user):
         return 'Менеджер'
     if is_team_leader(user):
         return 'Тим-лидер'
+    if is_temp_team_leader(user):
+        return 'Тим-лидер (временный)' if viewer is not None and has_manager_access(viewer) else 'Тим-лидер'
     return 'Волонтёр'
 
 
