@@ -4,12 +4,18 @@ import time
 
 from django.utils import timezone
 
+# Кто может встраивать Mini App во фрейм (Telegram Web/Desktop открывают его в <iframe>).
+TELEGRAM_FRAME_ANCESTORS = "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
+WEBAPP_ENTRY_PATH = '/webapp/'
+
 ANALYTICS_EXCLUDED_PREFIXES = ('/static/', '/analytics/', '/admin/', '/join/')
 
 
 class TelegramWebAppFrameMiddleware:
     """Разрешает встраивание сайта в `<iframe>` только для сессий, вошедших через
-    Mini App (`views.webapp_auth` ставит `request.session['is_webapp_session'] = True`).
+    Mini App (`views.webapp_auth` ставит `request.session['is_webapp_session'] = True`)
+    и странице входа `/webapp/`: убирает X-Frame-Options, ставит CSP `frame-ancestors`
+    только для доменов Telegram.
     Обычный веб-вход по логину/паролю по-прежнему защищён `XFrameOptionsMiddleware`
     (DENY) — этот middleware должен идти позже него в `MIDDLEWARE`, чтобы иметь
     возможность переопределить уже выставленный заголовок.
@@ -20,8 +26,16 @@ class TelegramWebAppFrameMiddleware:
 
     def __call__(self, request):
         response = self.get_response(request)
-        if getattr(request, 'session', None) and request.session.get('is_webapp_session'):
-            response['X-Frame-Options'] = 'ALLOWALL'
+        in_mini_app = bool(getattr(request, 'session', None) and request.session.get('is_webapp_session'))
+        if in_mini_app or request.path == WEBAPP_ENTRY_PATH:
+            # Нестандартный `ALLOWALL` браузеры трактуют по-разному; современный способ —
+            # CSP frame-ancestors (только Telegram) без X-Frame-Options.
+            # XFrameOptionsMiddleware стоит снаружи (обрабатывает ответ позже нас) и
+            # дописал бы DENY — флаг exempt отключает его для этого ответа.
+            response.xframe_options_exempt = True
+            if 'X-Frame-Options' in response:
+                del response['X-Frame-Options']
+            response['Content-Security-Policy'] = TELEGRAM_FRAME_ANCESTORS
         return response
 
 

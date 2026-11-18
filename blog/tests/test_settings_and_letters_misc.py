@@ -62,10 +62,25 @@ class VerifyTelegramStartTests(TestCase):
 
 
 class WebappEntryTests(TestCase):
-    def test_renders_with_allowall_frame_header(self):
+    def test_entry_allows_telegram_frame_via_csp(self):
+        """REQ-BOT-005: /webapp/ — frame-ancestors Telegram, без X-Frame-Options."""
         r = self.client.get(reverse('webapp_entry'))
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r['X-Frame-Options'], 'ALLOWALL')
+        self.assertNotIn('X-Frame-Options', r)
+        self.assertIn("frame-ancestors 'self' https://web.telegram.org https://*.telegram.org",
+                      r['Content-Security-Policy'])
+        self.assertContains(r, 'blog/js/webapp-entry')
+        self.assertContains(r, 'telegram-web-app.js')
+
+    def test_entry_repeat_login_ok(self):
+        """REQ-BOT-005: повторный вход через Mini App проходит без ошибок."""
+        from unittest import mock
+        payload = {'user': {'id': 777, 'first_name': 'A'}}
+        with mock.patch('blog.services.telegram_auth.validate_init_data', return_value=payload):
+            for _ in range(2):
+                r = self.client.post(reverse('webapp_auth'), {'init_data': 'x'})
+                self.assertEqual(r.status_code, 200)
+                self.assertIn('redirect', r.json())
 
     def test_whole_site_frames_inside_mini_app_only(self):
         """Mini App = полный сайт: в сессии Mini App любая страница открывается во фрейме
@@ -73,13 +88,16 @@ class WebappEntryTests(TestCase):
         user = f.make_manager()
         self.client.force_login(user)
         for name in ('dashboard', 'user_list'):
-            self.assertEqual(self.client.get(reverse(name))['X-Frame-Options'], 'DENY')
+            plain = self.client.get(reverse(name))
+            self.assertEqual(plain['X-Frame-Options'], 'DENY')
+            self.assertNotIn('Content-Security-Policy', plain)
         session = self.client.session
         session['is_webapp_session'] = True
         session.save()
         for name in ('dashboard', 'user_list'):
             response = self.client.get(reverse(name))
-            self.assertEqual(response['X-Frame-Options'], 'ALLOWALL')
+            self.assertNotIn('X-Frame-Options', response)
+            self.assertIn("frame-ancestors 'self' https://web.telegram.org", response['Content-Security-Policy'])
             self.assertContains(response, 'blog/js/telegram-webapp')
             self.assertContains(response, 'data-webapp-session')
 

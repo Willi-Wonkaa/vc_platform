@@ -261,7 +261,7 @@
 <script src="{% versioned_static 'blog/js/legacy-migration.js' %}"></script>
 {% if request.session.is_webapp_session %}{% comment %}Сайт внутри Telegram Mini App: кнопка «Назад», свайпы, внешние ссылки.{% endcomment %}
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="{% versioned_static 'blog/js/telegram-webapp.js' %}"></script>{% endif %}
+<script src="{% versioned_static 'blog/js/telegram-webapp.js' %}" data-sdk-fallback="{% versioned_static 'blog/js/vendor/telegram-web-app.js' %}"></script>{% endif %}
 <script>
     // Глобальный сквозной компаньон-тур: гусь ведёт «за руку» по ВСЕМ страницам и
     // функциям — сам переходит по страницам (шаг с url → движок сохраняет прогресс в

@@ -1,4 +1,4 @@
-<!doctype html>
+{% load custom_tags %}<!doctype html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -12,39 +12,6 @@
 </head>
 <body>
 <div class="msg" id="msg">Открываем Волонтёрский центр…</div>
-<script>
-(function () {
-    var tg = window.Telegram && window.Telegram.WebApp;
-    if (!tg) {
-        document.getElementById('msg').textContent = 'Откройте это приложение через кнопку в Telegram-боте.';
-        return;
-    }
-    tg.ready();
-    tg.expand();
-
-    var initData = tg.initData || '';
-    if (!initData) {
-        document.getElementById('msg').textContent = 'Не удалось получить данные Telegram. Попробуйте закрыть и открыть приложение заново.';
-        return;
-    }
-
-    fetch('{% url "webapp_auth" %}', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'init_data=' + encodeURIComponent(initData),
-    })
-    .then(function (r) { return r.json(); })
-    .then(function (data) {
-        if (data.redirect) {
-            window.location.href = data.redirect;
-        } else {
-            document.getElementById('msg').textContent = data.error || 'Не удалось войти. Попробуйте ещё раз.';
-        }
-    })
-    .catch(function () {
-        document.getElementById('msg').textContent = 'Ошибка сети. Попробуйте ещё раз.';
-    });
-})();
-</script>
+<script src="{% versioned_static 'blog/js/webapp-entry.js' %}" data-auth-url="{% url 'webapp_auth' %}" data-sdk-fallback="{% versioned_static 'blog/js/vendor/telegram-web-app.js' %}"></script>
 </body>
 </html>

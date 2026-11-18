@@ -48,7 +48,7 @@ def test_incomplete_profile_cannot_apply(self):
 ## Трассировка
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Требований: **14** · реализовано: **14** · без тестов: **0**.
+Требований: **15** · реализовано: **15** · без тестов: **0**.
 
 | Требование | Статус | Спека | Тесты |
 |---|---|---|---|
@@ -56,6 +56,7 @@ def test_incomplete_profile_cannot_apply(self):
 | `REQ-BOT-001` Отбивка при ошибке | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
 | `REQ-BOT-002` QR, если фото не отправилось | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
 | `REQ-BOT-003` QR загружается в Telegram один раз | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
+| `REQ-BOT-005` Telegram Mini App открывается и входит | реализовано | [bot.md](bot.md) | `blog/tests/test_settings_and_letters_misc.py`<br>`blog/tests/test_webapp_menu_button.py` |
 | `REQ-EVT-001` Эмодзи у функций — только в списке формы позиции | реализовано | [events.md](events.md) | `blog/tests/test_function_emoji.py` |
 | `REQ-NTF-001` «Часы на Добро.ру выставлены» | реализовано | [notifications.md](notifications.md) | `blog/tests/test_dobro_hours_notice.py` |
 | `REQ-ROLE-001` Временный тимлид | реализовано | [roles.md](roles.md) | `blog/tests/test_roles_v2.py`<br>`blog/tests/test_user_table.py` |

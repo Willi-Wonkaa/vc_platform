@@ -34,7 +34,6 @@ SCRIPT_BASELINE = {
     "blog/templates/blog/register.html": 1,
     "blog/templates/blog/report_period.html": 1,
     "blog/templates/blog/settings.html": 2,
-    "blog/templates/blog/webapp_entry.html": 1,
     "blog/templates/demo/cabinet.html": 1,
     "blog/templates/demo/fest.html": 1,
     "blog/templates/demo/market.html": 1,

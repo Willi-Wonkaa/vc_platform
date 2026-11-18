@@ -7,6 +7,23 @@
 //    (в webview они застревают без способа вернуться).
 (function () {
     var tg = window.Telegram && window.Telegram.WebApp;
+    if (!tg) {
+        // SDK с telegram.org не загрузился — подхватываем локальную копию и перезапускаемся.
+        var self = document.currentScript;
+        var fallback = self && self.getAttribute('data-sdk-fallback');
+        if (fallback && !window.__vcSdkRetry) {
+            window.__vcSdkRetry = true;
+            var sdk = document.createElement('script');
+            sdk.src = fallback;
+            sdk.onload = function () {
+                var again = document.createElement('script');
+                again.src = self.src;
+                document.head.appendChild(again);
+            };
+            document.head.appendChild(sdk);
+        }
+        return;
+    }
     if (!tg || !tg.initData && !document.body.hasAttribute('data-webapp-session')) return;
     try { tg.ready(); tg.expand(); } catch (e) { /* старый клиент */ }
     try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) { /* Bot API < 7.7 */ }

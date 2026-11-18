@@ -28,7 +28,7 @@ class Command(BaseCommand):
             pass
 
     async def _run(self):
-        from tg_bot.commands import set_default_commands
+        from tg_bot.commands import set_default_commands, set_webapp_menu_button
 
         bot = create_bot()
         notifier_task = None
@@ -43,6 +43,7 @@ class Command(BaseCommand):
             dp = create_dispatcher()
             # Общее меню «/» (команды гостя); личное по роли ставится в чате при /start.
             await set_default_commands(bot)
+            await set_webapp_menu_button(bot)
             notifier_task = asyncio.create_task(run_notifier_loop(bot))
             await dp.start_polling(bot, close_bot_session=False)
         finally:
