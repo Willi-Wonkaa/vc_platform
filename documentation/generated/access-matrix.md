@@ -20,13 +20,13 @@
 | [`application_create`](../pages/application_create.md) `/applications/new/` | 🔒 | ↪ | ↪ | ↪ | ↪ | ↪ | ↪ |
 | [`application_edit`](../pages/application_edit.md) `/applications/<int:application_id>/edit/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ |
 | [`application_manual_create`](../pages/application_manual_create.md) `/applications/manual-create/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
-| [`application_process_all`](../pages/application_process_all.md) `/applications/process-all/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ↪ | ↪ |
+| [`application_process_all`](../pages/application_process_all.md) `/applications/process-all/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ |
 | [`category_create`](../pages/category_create.md) `/categories/new/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
 | [`category_edit`](../pages/category_edit.md) `/categories/<int:category_id>/edit/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
 | [`complete_profile`](../pages/complete_profile.md) `/profile/complete/` | 🔒 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [`const_edit`](../pages/const_edit.md) `/settings/const/<int:const_id>/edit/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
 | [`dashboard`](../pages/dashboard.md) `/` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [`event_application_process_all`](../pages/event_application_process_all.md) `/events/<int:event_id>/applications/process-all/` | 🔒 | ⛔ | ⛔ | ⛔ | ↪ | ↪ | ↪ |
+| [`event_application_process_all`](../pages/event_application_process_all.md) `/events/<int:event_id>/applications/process-all/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ |
 | [`event_archive`](../pages/event_archive.md) `/settings/events-archive/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
 | [`event_close`](../pages/event_close.md) `/events/<int:event_id>/close/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
 | [`event_create`](../pages/event_create.md) `/events/new/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
