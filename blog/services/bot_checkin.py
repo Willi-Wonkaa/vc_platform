@@ -22,11 +22,11 @@ from django.utils import timezone
 
 from data_base import data_controller as dc
 from blog.logging_utils import get_web_logger
+from blog.services.hq import HQ_FUNCTION  # noqa: F401 — константа живёт в hq.py (REQ-ROLE-004)
 from blog.services.roles import has_manager_access, is_team_leader_of_event
 
 logger = get_web_logger(__name__)
 
-HQ_FUNCTION = 'Реализация волонтёрской программы и организация работы волонтёров'
 KIND_ORDER = ('arrival', 'meal', 'exit')
 ROLL_STATUSES = ('attended', 'absent_unexcused', 'absent_excused')
 
@@ -97,14 +97,7 @@ def _hq_users(shift):
     if not shift.event.event_group_id:
         return []
     from blog.services import hq
-    assigned = hq.hq_users(shift.event.event_group_id, shift.day)  # назначенный штаб дня (REQ-ROLE-002)
-    ids = dc.participations_qs().filter(
-        event_day__day=shift.day, event_day__event__event_group_id=shift.event.event_group_id,
-        event_day__event__category_map__category__kind='function',
-        event_day__event__category_map__category__name=HQ_FUNCTION,
-    ).values_list('user_id', flat=True)
-    by_function = list(dc.users_qs().filter(pk__in=ids))
-    return assigned + [u for u in by_function if u.pk not in {a.pk for a in assigned}]
+    return hq.hq_users(shift.event.event_group_id, shift.day)  # вручную + по функции (REQ-ROLE-002/004)
 
 
 def _team_leads(shift):
