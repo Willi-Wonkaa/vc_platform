@@ -8,7 +8,7 @@
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from asgiref.sync import async_to_sync
-from django.test import SimpleTestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from tg_bot import errors
 
@@ -24,7 +24,7 @@ def _event(kind):
     return MagicMock(update=update, exception=RuntimeError("boom"))
 
 
-class ErrorReplyTests(SimpleTestCase):
+class ErrorReplyTests(TestCase):  # лог ERROR пишет событие ops в БД
     """REQ-BOT-001."""
 
     def test_failed_message_handler_gets_reply(self):

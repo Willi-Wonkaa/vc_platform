@@ -16,7 +16,7 @@ def qr_photo_for_telegram(telegram_id):
 
     Есть file_id для текущего оформления — PNG не строим, Telegram отдаст уже загруженное фото.
     """
-    from blog.services.qr_style import STYLE_VERSION
+    from blog.services.qr_attendance import QR_IMAGE_VERSION as STYLE_VERSION
     close_old_connections()
     user = dc.get_user_by_telegram_id(telegram_id)
     if not user:
@@ -28,7 +28,7 @@ def qr_photo_for_telegram(telegram_id):
 
 
 def remember_qr_file_id(user_id, file_id):
-    from blog.services.qr_style import STYLE_VERSION
+    from blog.services.qr_attendance import QR_IMAGE_VERSION as STYLE_VERSION
     close_old_connections()
     user = dc.get_user_by_id(user_id)
     if user and file_id:

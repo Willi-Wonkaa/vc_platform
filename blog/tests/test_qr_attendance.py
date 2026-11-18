@@ -32,34 +32,14 @@ class PersonalQRTests(TestCase):
         self.assertEqual(UserQRCode.objects.filter(user=first).count(), 1)
         png = qr.personal_qr_png(first)
         self.assertEqual(Image.open(BytesIO(png)).size, (720, 720))
-        # Айдентика Бегового сообщества (documentation/qr_concepts/qr_1_lines.png): в центре
-        # монограмма — нужен запас коррекции H; версия 5 (37×37), окно 9×9 ≈ 6% площади.
-        self.assertEqual(len(qr.qr_modules(token)), 37)
-        self.assertEqual(qr.qr_matrix(token).version, 5)
-        self.assertEqual(qr.qr_matrix(token).modules_count, 37)
-        self.assertEqual(qr.qr_matrix(token).error_correction, qrcode.constants.ERROR_CORRECT_H)
+        # Обычный QR без оформления (2026-11-18): version 3-M, 29×29 модулей.
+        self.assertEqual(qr.qr_matrix(token).version, 3)
+        self.assertEqual(len(qr.qr_modules(token)), 29)
+        self.assertEqual(qr.qr_matrix(token).error_correction, qrcode.constants.ERROR_CORRECT_M)
 
-    def test_styled_qr_matches_matrix_outside_logo_window(self):
-        """Линии и монограмма — только оформление: в центре каждого модуля вне окна под
-        логотип цвет совпадает с матрицей, «глаза» дают узор 1:1:3:1:1 для сканера."""
-        from blog.services.qr_style import HOLE, QUIET
-        token = qr.personal_token(f.make_user())
-        matrix = qr.qr_modules(token)
-        img = Image.open(BytesIO(qr.personal_qr_png_for_token(token))).convert('L')
-        n = len(matrix)
-        px = img.size[0] / (n + 2 * QUIET)
-        dark = lambda r, c: img.getpixel((int((QUIET + c + .5) * px), int((QUIET + r + .5) * px))) < 128
-        lo, hi = (n - HOLE) // 2, (n + HOLE) // 2
-        eye = lambda r, c: (r < 7 and c < 7) or (r < 7 and c >= n - 7) or (r >= n - 7 and c < 7)
-        wrong = [(r, c) for r in range(n) for c in range(n)
-                 if not eye(r, c) and not (lo <= r < hi and lo <= c < hi) and dark(r, c) != bool(matrix[r][c])]
-        self.assertEqual(wrong, [])
-        for r0, c0 in ((0, 0), (0, n - 7), (n - 7, 0)):
-            self.assertEqual([dark(r0 + 3, c0 + i) for i in range(7)], [True, False, True, True, True, False, True])
-            self.assertEqual([dark(r0 + i, c0 + 3) for i in range(7)], [True, False, True, True, True, False, True])
-
-    def test_styled_qr_is_read_by_site_scanner(self):
-        """Тем же jsQR, что в сканере сайта (vendor/jsQR.js): в т.ч. уменьшенная копия."""
+    def test_qr_is_read_by_site_scanner(self):
+        """Тем же jsQR, что в сканере сайта (vendor/jsQR.js), в т.ч. уменьшенная копия —
+        на нескольких токенах: оформленный QR не читался у ~8% токенов, один случайный это не ловил."""
         import json
         import shutil
         import subprocess
@@ -70,8 +50,6 @@ class PersonalQRTests(TestCase):
         if not node:
             self.skipTest('нет node')
         jsqr = Path(settings.BASE_DIR) / 'blog/static/blog/js/vendor/jsQR.js'
-        token = qr.personal_token(f.make_user())
-        img = Image.open(BytesIO(qr.personal_qr_png_for_token(token))).convert('RGBA')
         tmp = Path(tempfile.mkdtemp())
         decoder = tmp / 'decode.js'
         decoder.write_text("const jsQR=require(process.argv[2]);const fs=require('fs');"
@@ -79,7 +57,8 @@ class PersonalQRTests(TestCase):
                            "const r=jsQR(new Uint8ClampedArray(fs.readFileSync(process.argv[3])),w,h);"
                            "process.stdout.write(r?r.data:'');", encoding='utf-8')
         try:
-            for side in (720, 240):
+            for token, side in [(qr.personal_token(f.make_user()), side) for _ in range(8) for side in (720, 240)]:
+                img = Image.open(BytesIO(qr.personal_qr_png_for_token(token))).convert('RGBA')
                 frame = img.resize((side, side), Image.LANCZOS)
                 raw = tmp / f'{side}.rgba'
                 raw.write_bytes(frame.tobytes())
