@@ -26,15 +26,49 @@ class ApplicationCreateTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertTrue(Application.objects.filter(event=self.event, user=self.volunteer).exists())
 
-    def test_incomplete_profile_blocked_with_json_hint(self):
-        incomplete = f.make_user(first_name='', telegram_username='', phone='')
-        self.client.force_login(incomplete)
-        r = self.client.post(reverse('application_create'), {
+    def _apply(self, user):
+        self.client.force_login(user)
+        return self.client.post(reverse('application_create'), {
             'event': self.event.id,
         }, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+
+    def test_no_contacts_blocked_with_json_hint(self):
+        """REQ-APP-002: без единого способа связи заявку не принять — ведём на заполнение профиля."""
+        incomplete = f.make_user(telegram_username='', phone='', email='', telegram_id='web:nocontact')
+        r = self._apply(incomplete)
         self.assertEqual(r.status_code, 200)
         self.assertTrue(r.json().get('profile_incomplete'))
+        self.assertIn('способ связи', r.json()['message'])
         self.assertFalse(Application.objects.filter(event=self.event, user=incomplete).exists())
+
+    def test_phone_only_unverified_telegram_can_apply(self):
+        """REQ-APP-002: телефон без подтверждённого Telegram — заявка принимается."""
+        u = f.make_user(telegram_username='', telegram_id='web:phoneonly', telegram_verified=False)
+        self._apply(u)
+        self.assertTrue(Application.objects.filter(event=self.event, user=u).exists())
+
+    def test_telegram_username_only_can_apply(self):
+        """REQ-APP-002: только ник Telegram (без телефона) — заявка принимается."""
+        u = f.make_user(phone='', telegram_id='web:tgonly')
+        self._apply(u)
+        self.assertTrue(Application.objects.filter(event=self.event, user=u).exists())
+
+    def test_email_only_can_apply(self):
+        """REQ-APP-002: только email — заявка принимается."""
+        u = f.make_user(phone='', telegram_username='', telegram_id='web:mailonly', email='a@example.com')
+        self._apply(u)
+        self.assertTrue(Application.objects.filter(event=self.event, user=u).exists())
+
+    def test_approve_application_of_user_without_telegram_does_not_fail(self):
+        """REQ-APP-002: одобрение заявки пользователя без Telegram-чата не падает на уведомлениях."""
+        from blog.services.applications import process_application
+        u = f.make_user(telegram_username='', telegram_id='web:mailonly2', email='b@example.com', phone='')
+        self._apply(u)
+        app = Application.objects.get(event=self.event, user=u)
+        manager = f.make_manager()
+        process_application(app, 'approved', manager)
+        app.refresh_from_db()
+        self.assertEqual(app.status, 'approved')
 
     def test_duplicate_application_redirects_to_edit(self):
         existing = f.make_application(self.event, user=self.volunteer, shifts=[self.shift], status='new')

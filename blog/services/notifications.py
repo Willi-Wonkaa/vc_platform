@@ -76,6 +76,10 @@ def notify_application_submitted(application, unknown_age: bool = False):
         username=(render('common/username_suffix', username=application.telegram_username.lstrip('@'))
                   if application.telegram_username else ''),
     )
+    if not application.telegram_username:  # REQ-APP-002: без ника — показываем другой контакт
+        contact = application.phone or (application.user.email if application.user_id else '')
+        if contact:
+            text += chr(10) + render('notify/new_application_contact', contact=contact)
     if application.user_id:  # опыт человека — сразу в уведомлении (REQ-TL-001)
         from blog.services.volunteer_card import summary_line, volunteer_summary
         text += '\n' + summary_line(volunteer_summary(application.user))

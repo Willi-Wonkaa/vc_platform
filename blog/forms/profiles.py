@@ -29,7 +29,7 @@ class QuickVolunteerForm(forms.Form):
 
 class ProfileForm(forms.ModelForm):
     """Личный кабинет: редактирование своих данных пользователем. Обязательны для
-    подачи заявки — ФИО (имя), Telegram и телефон (см. roles.account_is_complete);
+    подачи заявки — ФИО (имя) и хотя бы один способ связи (REQ-APP-002, roles.can_apply);
     остальное (юзернейм для системы, почта, дата рождения, о себе, ссылка на ВК) —
     по желанию.
 
@@ -96,8 +96,10 @@ class ProfileForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         # Обязательные для подачи заявки поля помечаем required на форме — визуально
         # (звёздочка) и на уровне валидации.
-        self.fields['phone'].required = True
-        self.fields['telegram_username'].required = True
+        # REQ-APP-002: телефон и Telegram по отдельности не обязательны — нужен хотя бы
+        # один способ связи (clean ниже).
+        self.fields['phone'].required = False
+        self.fields['telegram_username'].required = False
         for field in self.fields.values():
             field.widget.attrs['data-counter-mode'] = 'limit'
 
@@ -112,6 +114,22 @@ class ProfileForm(forms.ModelForm):
             self.errors  # Вычисляем cleaned_data: ошибочные ответы не считаются заполненными.
             return profile_completion(self.cleaned_data)
         return profile_completion(self.instance)
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.errors.get('phone') or self.errors.get('telegram_username'):
+            return cleaned
+        from blog.services.roles import has_contact_method
+        probe = type('Probe', (), {})()
+        probe.telegram_id = getattr(self.instance, 'telegram_id', '') or ''
+        probe.phone = cleaned.get('phone')
+        probe.telegram_username = cleaned.get('telegram_username')
+        probe.email = cleaned.get('email')
+        probe.VK_username = cleaned.get('VK_username')
+        probe.instagram_url = cleaned.get('instagram_url')
+        if not has_contact_method(probe):
+            raise forms.ValidationError('Заполните хотя бы один способ связи: телефон, Telegram, email, ВК или Инстаграм.')
+        return cleaned
 
     def clean_preferred_contact_methods(self):
         return list(dict.fromkeys(self.cleaned_data['preferred_contact_methods']))

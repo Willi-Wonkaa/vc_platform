@@ -32,14 +32,14 @@ def get_user(user_id: int):
 def is_guest(user) -> bool:
     """Гость бота — не прошёл /register И без роли И аккаунт не заполнен.
 
-    Тим-лидер/менеджер или человек с ФИО + Telegram + телефоном (заполнил анкету на
+    Тим-лидер/менеджер или человек с ФИО и любым способом связи (REQ-APP-002) (заполнил анкету на
     сайте, пришёл из старой базы) — не гость, даже если флаг registration_status так и
     остался 'guest': иначе ТЛ видел справку и меню гостя без своих функций."""
     if user.registration_status == 'registered':
         return False
     if roles_service.is_team_leader(user) or roles_service.has_manager_access(user):
         return False
-    return not roles_service.account_is_complete(user)
+    return not roles_service.can_apply(user)
 
 def complete_registration(user_id: int, first_name: str, last_name: str = None,
                           phone: str = None, middle_name: str = None):

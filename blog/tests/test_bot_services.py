@@ -17,7 +17,7 @@ class BotUsersServiceTests(TestCase):
         self.assertEqual(services.get_user(u.id), u)
 
     def test_is_guest(self):
-        guest = f.make_user(registration_status='guest', phone=None)
+        guest = f.make_user(registration_status='guest', phone=None, first_name='')
         member = f.make_user(registration_status='registered')
         self.assertTrue(services.is_guest(guest))
         self.assertFalse(services.is_guest(member))

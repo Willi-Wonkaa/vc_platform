@@ -16,7 +16,7 @@ def profile_edit(request):
     `next` сохраняется сквозь сабмит: если пользователь пришёл сюда с попытки подать
     заявку, после сохранения его вернёт туда же."""
     next_url = request.POST.get('next') or request.GET.get('next') or ''
-    was_complete = account_is_complete(request.user)
+    was_complete = can_apply(request.user)
 
     form = ProfileForm(request.POST or None, instance=request.user)
     if request.method == 'POST' and form.is_valid():
@@ -28,7 +28,7 @@ def profile_edit(request):
         if revoke_verification_if_changed(request.user):
             messages.warning(request, 'Данные изменены — верификация для справки ПГАС снята, '
                                       'потребуется повторное подтверждение менеджером.')
-        if account_is_complete(request.user):
+        if can_apply(request.user):
             # Заполненность профиля — источник достижения «Профиль заполнен на 100%».
             from blog.services.achievements import recalc_user_achievements
             recalc_user_achievements(request.user)
@@ -43,13 +43,13 @@ def profile_edit(request):
                     return redirect(next_url)
             return redirect('profile_detail', user_id=request.user.id)
         else:
-            missing = ', '.join(account_missing_fields(request.user))
+            missing = ', '.join(application_missing_fields(request.user))
             messages.warning(request, f'Чтобы подавать заявки, заполните: {missing}.')
 
     return render(request, 'blog/profile_edit.html', {
         'form': form,
         'next': next_url,
-        'missing_fields': account_missing_fields(request.user),
+        'missing_fields': application_missing_fields(request.user),
     })
 
 complete_profile = profile_edit

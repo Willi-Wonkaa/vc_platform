@@ -142,6 +142,34 @@ def account_is_complete(user: User) -> bool:
     return has_name and has_tg and has_phone
 
 
+def has_contact_method(user: User) -> bool:
+    """REQ-APP-002: заполнен ли хотя бы один способ связи — телефон, ник Telegram,
+    реальный telegram_id (служебный `web:*` не считается), email, ВК или Инстаграм."""
+    if not user:
+        return False
+    real_tg_id = bool(user.telegram_id) and str(user.telegram_id).isdigit()
+    values = (user.phone, user.telegram_username, user.email, user.VK_username, user.instagram_url)
+    return real_tg_id or any((v or '').strip() for v in values)
+
+
+def can_apply(user: User) -> bool:
+    """REQ-APP-002: можно ли подать заявку — известно имя и есть хотя бы один способ
+    связи. Подтверждение Telegram и именно телефон не требуются."""
+    if not user or not getattr(user, 'is_authenticated', False):
+        return False
+    return bool((user.first_name or '').strip()) and has_contact_method(user)
+
+
+def application_missing_fields(user: User) -> list:
+    """Что заполнить, чтобы подать заявку (для плашки/сообщения)."""
+    missing = []
+    if not user or not (user.first_name or '').strip():
+        missing.append('ФИО')
+    if not has_contact_method(user):
+        missing.append('хотя бы один способ связи')
+    return missing
+
+
 def account_missing_fields(user: User) -> list:
     """Список человекочитаемых названий обязательных для заявки полей, которых не
     хватает в профиле (для плашки «заполните …, чтобы подать заявку»)."""

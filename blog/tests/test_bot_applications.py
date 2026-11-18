@@ -43,9 +43,15 @@ class ApplyToEventTests(TestCase):
         self.assertEqual(err, 'blacklisted')
 
     def test_apply_guest_needs_registration(self):
-        guest = f.make_user(registration_status='guest', phone=None)  # гость = анкета не заполнена
+        guest = f.make_user(registration_status='guest', phone=None, first_name='')  # гость = анкета не заполнена
         app, err = services.apply_to_event(guest.id, self.event.id)
         self.assertEqual(err, 'need_registration')
+
+    def test_apply_telegram_only_user_without_phone_allowed(self):
+        """REQ-APP-002: в боте телефон не обязателен — хватает любого способа связи."""
+        u = f.make_user(registration_status='guest', phone=None)
+        app, err = services.apply_to_event(u.id, self.event.id)
+        self.assertIsNone(err)
 
     def test_apply_already_applied_returns_existing(self):
         first, _ = services.apply_to_event(self.user.id, self.event.id)
