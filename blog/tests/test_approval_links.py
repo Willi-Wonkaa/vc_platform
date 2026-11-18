@@ -6,7 +6,7 @@
 """
 from django.test import TestCase
 
-from blog.models import BotOutbox, Application
+from blog.models import BotOutbox
 from blog.services.applications import process_application
 from blog.services.notifications import send_pending_approval_links
 from . import factories as f

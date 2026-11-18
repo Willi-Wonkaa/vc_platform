@@ -39,13 +39,6 @@ class ConstEditTests(TestCase):
         self.const.refresh_from_db()
         self.assertEqual(self.const.value, 48)
 
-    def test_forbidden_for_volunteer(self):
-        volunteer = f.make_user()
-        self.client.force_login(volunteer)
-        r = self.client.get(reverse('const_edit', args=[self.const.id]))
-        self.assertEqual(r.status_code, 403)
-
-
 @override_settings(TG_BOT_USERNAME='test_vc_bot')
 class VerifyTelegramStartTests(TestCase):
     def test_authenticated_user_redirected_to_bot(self):

@@ -31,7 +31,7 @@ class TeamLeadEventViewTests(TestCase):
         self.assertNotIn(reverse('application_shift_process', args=[self.app.pk, self.other_shift.pk]), page)
 
     def test_cannot_change_other_function(self):
-        response = self.client.post(reverse('application_shift_process', args=[self.app.pk, self.other_shift.pk]), {'status': 'approved'})
+        self.client.post(reverse('application_shift_process', args=[self.app.pk, self.other_shift.pk]), {'status': 'approved'})
         self.app.refresh_from_db()
         self.assertNotEqual(self.app.shift_decisions.get(shift=self.other_shift).status, 'approved')
 

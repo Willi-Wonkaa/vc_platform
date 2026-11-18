@@ -10,7 +10,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from tg_bot import services
-from blog.models import Application, UserRequirementException, Participation
+from blog.models import UserRequirementException, Participation
 from . import factories as f
 
 

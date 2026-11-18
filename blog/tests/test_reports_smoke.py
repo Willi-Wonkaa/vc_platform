@@ -80,13 +80,6 @@ class ReportPeriodHubTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertTrue(any(o['name'] == 'Поисковая орг' for o in r.json()['organizations']))
 
-    def test_forbidden_for_volunteer(self):
-        volunteer = f.make_user()
-        self.client.force_login(volunteer)
-        r = self.client.get(reverse('report_period'))
-        self.assertEqual(r.status_code, 403)
-
-
 class ReportExportsTests(TestCase):
     """Экспорты за период — с данными и на пустом охвате."""
 
@@ -96,7 +89,7 @@ class ReportExportsTests(TestCase):
         self.event = f.make_event()
         self.shift = f.make_shift(self.event, days_from_now=1)
         self.volunteer = f.make_user()
-        app = f.make_application(self.event, user=self.volunteer, shifts=[self.shift], status='approved')
+        f.make_application(self.event, user=self.volunteer, shifts=[self.shift], status='approved')
         f.make_participation(self.volunteer, self.shift, status='attended', hours=4)
 
     def test_period_export_xlsx(self):

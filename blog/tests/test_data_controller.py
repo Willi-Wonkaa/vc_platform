@@ -4,10 +4,8 @@
 проверяет, что публичные функции контроллера читают/пишут ровно то, что должны.
 """
 from django.test import TestCase
-from django.utils import timezone
 
 from data_base import data_controller as dc
-from blog.models import Application, Participation
 from . import factories as f
 
 

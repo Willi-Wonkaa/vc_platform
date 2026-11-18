@@ -1,5 +1,4 @@
 """Импорт сохраняет свободный текст, пропускает строгие типы и не склеивает unnamed."""
-from copy import deepcopy
 from django.test import TestCase
 from django.urls import reverse
 from blog.forms import ProfileForm

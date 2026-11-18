@@ -14,9 +14,9 @@ from django.utils import timezone
 import qrcode
 from PIL import Image
 
-from blog.models import EventGroup, EventStaff, UserQRCode, ScannerGrant, ShiftAttendance, Participation, Const
+from blog.models import EventGroup, UserQRCode, ScannerGrant, ShiftAttendance, Participation, Const
 from blog.services import qr_attendance as qr
-from blog.services.applications import process_application, process_shift_decision
+from blog.services.applications import process_application
 from blog.services.applications import event_closing_checklist
 from blog.services.formatting import fmt_dt, fmt_date
 from . import factories as f
@@ -52,19 +52,29 @@ class PersonalQRTests(TestCase):
         jsqr = Path(settings.BASE_DIR) / 'blog/static/blog/js/vendor/jsQR.js'
         tmp = Path(tempfile.mkdtemp())
         decoder = tmp / 'decode.js'
+        # Один запуск node на все картинки (список [путь, ширина, высота] в JSON) — быстрее 16 запусков.
         decoder.write_text("const jsQR=require(process.argv[2]);const fs=require('fs');"
-                           "const [w,h]=JSON.parse(process.argv[4]);"
-                           "const r=jsQR(new Uint8ClampedArray(fs.readFileSync(process.argv[3])),w,h);"
-                           "process.stdout.write(r?r.data:'');", encoding='utf-8')
+                           "const list=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));"
+                           "process.stdout.write(JSON.stringify(list.map(([p,w,h])=>{"
+                           "const r=jsQR(new Uint8ClampedArray(fs.readFileSync(p)),w,h);return r?r.data:'';})));",
+                           encoding='utf-8')
         try:
-            for token, side in [(qr.personal_token(f.make_user()), side) for _ in range(8) for side in (720, 240)]:
+            cases, items = [], []
+            for i in range(8):
+                token = qr.personal_token(f.make_user())
                 img = Image.open(BytesIO(qr.personal_qr_png_for_token(token))).convert('RGBA')
-                frame = img.resize((side, side), Image.LANCZOS)
-                raw = tmp / f'{side}.rgba'
-                raw.write_bytes(frame.tobytes())
-                out = subprocess.run([node, str(decoder), str(jsqr), str(raw), json.dumps(frame.size)],
-                                     capture_output=True, text=True, timeout=60)
-                self.assertEqual(out.stdout, token, f'{side}px: {out.stderr[:200]}')
+                for side in (720, 240):
+                    raw = tmp / f'{i}_{side}.rgba'
+                    raw.write_bytes(img.resize((side, side), Image.LANCZOS).tobytes())
+                    cases.append((token, side))
+                    items.append([str(raw), side, side])
+            (tmp / 'list.json').write_text(json.dumps(items), encoding='utf-8')
+            out = subprocess.run([node, str(decoder), str(jsqr), str(tmp / 'list.json')],
+                                 capture_output=True, text=True, timeout=120)
+            decoded = json.loads(out.stdout or '[]')
+            self.assertEqual(len(decoded), len(cases), out.stderr[:200])
+            failed = [(t, side) for (t, side), got in zip(cases, decoded) if got != t]
+            self.assertEqual(failed, [])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

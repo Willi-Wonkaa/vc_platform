@@ -57,13 +57,6 @@ class ImportPreviewTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn('обязательные колонки', ' '.join(self.client.session.get('import_rows') and [] or r.context['errors']))
 
-    def test_forbidden_for_volunteer(self):
-        volunteer = f.make_user()
-        self.client.force_login(volunteer)
-        r = self.client.get(reverse('import_preview'))
-        self.assertEqual(r.status_code, 403)
-
-
 class ImportCommitTests(TestCase):
     def setUp(self):
         self.manager = f.make_manager()

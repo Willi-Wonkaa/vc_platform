@@ -81,7 +81,11 @@ class AccessMatrixTests(TestCase):
             "const_id": f.make_const("access_matrix_probe", "1").id,
         }
 
+    _rows = None  # обход всех экранов дорогой (~10 с) — один раз на класс, общий для тестов
+
     def _measure(self):
+        if AccessMatrixTests._rows is not None:
+            return AccessMatrixTests._rows
         rows = []
         for s in pages.screens():
             names = re.findall(r"<(?:\w+:)?(\w+)>", s["route"])
@@ -99,6 +103,7 @@ class AccessMatrixTests(TestCase):
                 except Exception:  # noqa: BLE001 — падение экрана тоже факт для матрицы
                     cells.append("error")
             rows.append((s["name"], s["route"], cells))
+        AccessMatrixTests._rows = rows
         return rows
 
     def _render(self, rows):
@@ -133,6 +138,6 @@ class AccessMatrixTests(TestCase):
 
     def test_no_screen_crashes_for_any_role(self):
         """Экран может быть запрещён роли, но не должен падать с 500."""
-        crashed = [(n, ROLES[i][0]) for n, _, cells in self._measure()
+        crashed = [(n, ROLES[i][0]) for n, _, cells in self._measure()  # тот же обход, что для снимка
                    for i, c in enumerate(cells) if c == "error"]
         self.assertEqual(crashed, [])

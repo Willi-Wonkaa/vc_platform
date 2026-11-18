@@ -5,10 +5,9 @@
 data_controller (техдолг Фазы 5) — ловят регрессии в путях данных.
 """
 from django.test import TestCase
-from django.utils import timezone
 
 from tg_bot import services
-from blog.models import Participation, UserComment, Manager
+from blog.models import UserComment
 from . import factories as f
 
 

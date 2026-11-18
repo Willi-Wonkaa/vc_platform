@@ -560,7 +560,6 @@ class WishSplitAndDedupeMigrationTests(TestCase):
 
     def test_forward_function(self):
         import importlib
-        from django.apps import apps
         module = importlib.import_module('blog.migrations.0057_wish_one_day_links')
         tl, other = f.make_team_leader(), f.make_team_leader()
         group = EventGroup.objects.create(title='Скорость 2026')

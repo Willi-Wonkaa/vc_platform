@@ -36,13 +36,6 @@ class EventEditTests(TestCase):
         r = self.client.get(reverse('event_edit', args=[self.event.id]))
         self.assertEqual(r.status_code, 403)
 
-    def test_forbidden_for_volunteer(self):
-        volunteer = f.make_user()
-        self.client.force_login(volunteer)
-        r = self.client.get(reverse('event_edit', args=[self.event.id]))
-        self.assertEqual(r.status_code, 403)
-
-
 class EventDeleteTests(TestCase):
     def setUp(self):
         self.manager = f.make_manager()
@@ -186,7 +179,7 @@ class EventReopenTests(TestCase):
 
     def test_wrong_captcha_stays_finished(self):
         self._prime_captcha(answer=3)
-        r = self.client.post(reverse('event_reopen', args=[self.event.id]), {'captcha_answer': '999'})
+        self.client.post(reverse('event_reopen', args=[self.event.id]), {'captcha_answer': '999'})
         self.event.refresh_from_db()
         self.assertEqual(self.event.event_status, 'finished')
 

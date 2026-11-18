@@ -10,11 +10,9 @@ import hmac
 import time
 from urllib.parse import urlencode
 
-from django.conf import settings
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from blog.models import TelegramAuthToken
 from blog.services.web_auth import issue_auth_token
 from . import factories as f
 
@@ -66,7 +64,7 @@ class WebappAuthTests(TestCase):
         self.assertEqual(r.status_code, 405)
 
     def test_blacklisted_user_rejected(self):
-        user = f.make_user(telegram_id='999003', status='blacklisted')
+        f.make_user(telegram_id='999003', status='blacklisted')
         r = self.client.post(reverse('webapp_auth'), {'init_data': _webapp_init_data(999003)})
         self.assertEqual(r.status_code, 403)
 
@@ -156,7 +154,7 @@ class LoginPasswordTests(TestCase):
     def test_blacklisted_user_cannot_login(self):
         self.user.status = 'blacklisted'
         self.user.save(update_fields=['status'])
-        r = self.client.post(reverse('login'), {'login': 'ivanov', 'password': 'correct-pass'})
+        self.client.post(reverse('login'), {'login': 'ivanov', 'password': 'correct-pass'})
         self.assertFalse('_auth_user_id' in self.client.session)
 
 

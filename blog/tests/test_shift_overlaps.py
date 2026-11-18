@@ -95,7 +95,6 @@ class TeamLeadSeesOverlapTests(TestCase):
         self.assertNotIn('Также подал(а) на это время', visible)
 
     def test_age_next_to_name_in_recruitment_table(self):
-        import datetime
         from django.urls import reverse
         from django.utils import timezone
         manager = f.make_manager()

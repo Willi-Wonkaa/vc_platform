@@ -88,13 +88,6 @@ class TechAdminGetsManagerAccessTests(TestCase):
         # роль в UI по-прежнему «Волонтёр», не «Менеджер»
         self.assertEqual(r.context['role_label'], 'Волонтёр')
 
-    def test_manager_only_view_accessible_to_tech_admin_volunteer(self):
-        volunteer = f.make_user(telegram_id='444')
-        self.client.force_login(volunteer)
-        r = self.client.get(reverse('user_list'))
-        self.assertEqual(r.status_code, 200)
-
-
 class TeamLeaderFinishedEventLosesRightsTests(TestCase):
     """access-control.md различает два разных правила для завершённого меро:
     - обработка заявок (правило §57): контекст "своё меро" — не зависит от finished,

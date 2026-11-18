@@ -67,22 +67,6 @@ class ManagerPagesSmokeTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn('redirect', r.json())
 
-    def test_pending_applications(self):
-        r = self.client.get(reverse('pending_applications'))
-        self.assertEqual(r.status_code, 200)
-
-    def test_user_list(self):
-        r = self.client.get(reverse('user_list'))
-        self.assertEqual(r.status_code, 200)
-
-    def test_profile_detail(self):
-        r = self.client.get(reverse('profile_detail', args=[self.volunteer.id]))
-        self.assertEqual(r.status_code, 200)
-
-    def test_settings(self):
-        r = self.client.get(reverse('settings'))
-        self.assertEqual(r.status_code, 200)
-
     def test_reference_lists_redirect_to_settings_hub(self):
         # Справочники стали панелями хаба настроек (agent-workflow §4): прямой заход
         # редиректит в /settings, а контент отдаётся только по AJAX (X-Requested-With).
@@ -101,10 +85,6 @@ class ManagerPagesSmokeTests(TestCase):
         self.assertEqual(r.status_code, 302)
         self.assertIn('view=dobro', r['Location'])
 
-    def test_report_period(self):
-        r = self.client.get(reverse('report_period'))
-        self.assertEqual(r.status_code, 200)
-
     def test_users_picker_data_json(self):
         r = self.client.get(reverse('users_picker_data'))
         self.assertEqual(r.status_code, 200)
@@ -114,22 +94,10 @@ class ManagerPagesSmokeTests(TestCase):
 class AccessControlSmokeTests(TestCase):
     """Менеджерские страницы закрыты для волонтёра, гость — на публичный дашборд."""
 
-    def test_manager_page_forbidden_for_volunteer(self):
-        volunteer = f.make_user()
-        self.client.force_login(volunteer)
-        r = self.client.get(reverse('user_list'))
-        self.assertEqual(r.status_code, 403)
-
     def test_guest_dashboard_is_public(self):
         r = self.client.get(reverse('dashboard'))
         self.assertEqual(r.status_code, 200)
         self.assertTrue(r.context.get('is_public'))
-
-    def test_login_required_redirects_guest(self):
-        r = self.client.get(reverse('event_list'))
-        self.assertEqual(r.status_code, 302)
-        self.assertIn('/login', r['Location'])
-
 
 class VolunteerPagesSmokeTests(TestCase):
     def setUp(self):
@@ -138,9 +106,4 @@ class VolunteerPagesSmokeTests(TestCase):
 
     def test_own_profile(self):
         r = self.client.get(reverse('profile_detail', args=[self.volunteer.id]))
-        self.assertEqual(r.status_code, 200)
-
-    def test_event_list_for_volunteer(self):
-        f.make_event(title='Открытое')
-        r = self.client.get(reverse('event_list'))
         self.assertEqual(r.status_code, 200)

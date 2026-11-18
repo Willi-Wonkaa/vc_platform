@@ -8,7 +8,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from blog.models import Application, Participation
+from blog.models import Application
 from . import factories as f
 
 

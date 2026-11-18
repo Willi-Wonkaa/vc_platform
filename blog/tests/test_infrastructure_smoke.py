@@ -5,13 +5,11 @@
 `manage.py test`, а не только памятью агента.
 """
 import io
-from contextlib import redirect_stdout
 
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import get_resolver, reverse
 
-from . import factories as f
 
 
 class SystemCheckTests(TestCase):
@@ -25,7 +23,7 @@ class SystemCheckTests(TestCase):
         out = io.StringIO()
         try:
             call_command('makemigrations', '--check', '--dry-run', stdout=out, stderr=out)
-        except SystemExit as e:
+        except SystemExit:
             self.fail(f'Есть несделанные миграции моделей:\n{out.getvalue()}')
 
 

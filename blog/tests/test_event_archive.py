@@ -4,7 +4,6 @@
 переносит его в архив — оно пропадает из списков, бота и рассылок; в «Настройки → Архив
 мероприятий» его можно вернуть. Через 24 часа архив очищается окончательно."""
 from datetime import timedelta
-from unittest.mock import patch
 
 from django.test import TestCase
 from django.urls import reverse

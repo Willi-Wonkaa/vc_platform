@@ -163,7 +163,7 @@ class FaPWorkbookTests(SimpleTestCase):
             read_xlsx(stream.getvalue())
 
     def test_generated_two_seven_and_thirty_one_days_round_trip(self):
-        from blog.services.fap_workbook import read_xlsx, write_xlsx, new_id, day_shifts
+        from blog.services.fap_workbook import read_xlsx, write_xlsx, day_shifts
         from copy import deepcopy
         template = (EXAMPLES / 'one-day.xlsx').read_bytes()
         for days in (2, 7, 31):
@@ -300,7 +300,6 @@ class FaPImportTests(TestCase):
             self.assertEqual(len(days), len(set(days)), event.title)
 
     def test_legacy_import_repair_preserves_first_event_and_shift_ids(self):
-        import hashlib, uuid
         from datetime import datetime
         from django.utils import timezone
         from blog.models import EventGroup, EventDirection, SheetPosition, SheetPositionDay, SheetShift, EventSheetLink

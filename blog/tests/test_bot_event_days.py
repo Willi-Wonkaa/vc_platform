@@ -1,9 +1,7 @@
 """Карточка мероприятия в боте показывает все дни с открытым набором, а не только
 ближайший: иначе записавшиеся на 15.11 думали, что регистрации на 15.11 ещё нет."""
-from datetime import timedelta
 
 from django.test import TestCase
-from django.utils import timezone
 
 from blog.models import EventGroup
 from tg_bot import services

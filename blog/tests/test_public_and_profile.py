@@ -182,7 +182,7 @@ class TechAdminProfileManagementTests(TestCase):
 
     def test_delete_requires_reason(self):
         self.client.force_login(self.admin)
-        r = self.client.post(reverse('profile_admin_delete', args=[self.target.id]), {
+        self.client.post(reverse('profile_admin_delete', args=[self.target.id]), {
             'reason': '', 'captcha_answer': '1',
         })
         self.assertTrue(User.objects.filter(id=self.target.id).exists())

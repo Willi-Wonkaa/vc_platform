@@ -123,13 +123,6 @@ class EventGroupTests(TestCase):
         self.assertEqual(group.title, 'Обновлённый фестиваль')
         self.assertFalse(group.managers.exists())
 
-    def test_volunteer_cannot_create_or_edit_parent(self):
-        self.client.force_login(f.make_user())
-        for url in (reverse('event_group_create'), reverse('event_group_edit', args=[self.group.pk])):
-            self.assertEqual(self.client.get(url).status_code, 403)
-        self.assertEqual(self.client.get(reverse('event_list')).status_code, 200)
-        self.assertEqual(self.client.get(reverse('event_group_detail', args=[self.group.pk])).status_code, 200)
-
     def test_position_creation_keeps_parent_and_existing_shift_flow(self):
         day = (timezone.localdate() + timedelta(days=7)).isoformat()
         response = self.client.post(reverse('event_create'), {
