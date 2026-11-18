@@ -29,7 +29,8 @@ WISHES_BUTTON = '🙋 Желающие'
 
 HELP_BUTTON = 'ℹ️ Помощь'
 LOGIN_BUTTON = '🔑 Войти'
-WEB_ACCESS_BUTTON = '🔐 Доступ к сайту'
+WEB_ACCESS_BUTTON = '🔑 Изменить пароль'
+WEB_ACCESS_BUTTON_OLD = '🔐 Доступ к сайту'  # старые клавиатуры у людей ещё висят
 
 
 def guest_menu() -> ReplyKeyboardMarkup:
@@ -331,6 +332,23 @@ MENU_BUTTONS = {
     '📝 Мои заявки', '📊 Статистика', '🌐 Перейти на сайт', '👥 Мои мероприятия (ТЛ)', '⚙️ Управление',
     '📢 Опубликовать меро', '📨 Сделать рассылку', '🔔 Заявки: уведомления', WISHES_BUTTON, '🖥 Личный кабинет',
 }
+
+
+def is_menu_text(text: str) -> bool:
+    """Текст — кнопка нижнего меню (в т.ч. устаревшая): в сценарии ввода это выход, не ответ."""
+    return text in MENU_BUTTONS or text in {
+        HELP_BUTTON, LOGIN_BUTTON, WEB_ACCESS_BUTTON, WEB_ACCESS_BUTTON_OLD, CHECKIN_BUTTON, ROLL_CALL_BUTTON,
+    }
+
+
+def webaccess_cancel(change_login_button: bool = False) -> InlineKeyboardMarkup:
+    """Под запросами «Изменить пароль»: отмена на каждом шаге (+ «Сменить и логин»)."""
+    builder = InlineKeyboardBuilder()
+    if change_login_button:
+        builder.button(text='✏️ Сменить и логин', callback_data='webaccess_login')
+    builder.button(text='✖️ Отмена', callback_data='webaccess_cancel')
+    builder.adjust(1)
+    return builder.as_markup()
 
 
 def cancel_shift_choice(application_id: int, choices) -> InlineKeyboardMarkup:

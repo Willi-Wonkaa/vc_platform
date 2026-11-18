@@ -174,6 +174,22 @@ def validate_login(login: str, user_id: int):
         return render('common/webaccess_login_taken')
     return None
 
+MIN_PASSWORD_LENGTH = 6
+
+def current_web_login(user_id: int) -> str:
+    """Логин для сайта, если он уже задан, иначе пустая строка."""
+    return (get_user(user_id).login or '').strip()
+
+def validate_password(password: str, login: str = ''):
+    """None, если пароль годится; иначе — текст ошибки (не пустой, от 6 символов, не равен логину)."""
+    from tg_bot.templates_loader import render
+    password = (password or '').strip()
+    if len(password) < MIN_PASSWORD_LENGTH:
+        return render('common/webaccess_password_weak', min=MIN_PASSWORD_LENGTH)
+    if login and password.lower() == login.strip().lower():
+        return render('common/webaccess_password_same_as_login')
+    return None
+
 def set_web_credentials(user_id: int, login: str, password: str):
     """Первичная установка или сброс веб-кредов + инвалидация активных веб-сессий."""
     close_old_connections()

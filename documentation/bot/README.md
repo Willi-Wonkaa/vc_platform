@@ -1,7 +1,7 @@
 # Экраны Telegram-бота
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Триггеров: **74**.
+Триггеров: **75**.
 
 | Триггер | Хендлер | Описание | В путях CJM |
 |---|---|---|---|
@@ -28,7 +28,6 @@
 | [`btn:HELP_BUTTON`](btn.HELP_BUTTON.md) | `cmd_help` | — | — |
 | [`btn:LOGIN_BUTTON`](btn.LOGIN_BUTTON.md) | `cmd_or_cb_tg_login` | «Вход через Telegram» — узнавание гостя по прошлым заявкам (bot-update.md §2.1.B, узел `login`). Сначала пробуем найти к | — |
 | [`btn:ROLL_CALL_BUTTON`](btn.ROLL_CALL_BUTTON.md) | `cmd_roll_call` | — | — |
-| [`btn:WEB_ACCESS_BUTTON`](btn.WEB_ACCESS_BUTTON.md) | `cmd_webaccess` | — | — |
 | [`btn:WISHES_BUTTON`](btn.WISHES_BUTTON.md) | `cmd_wish` | — | — |
 | `cb:app_approve:` | `cb_approve` | — | 3 |
 | `cb:app_cancel:` | `cb_application_cancel_start` | Отмена заявки — сначала проверяем срок (`late_cancel_hours`), затем спрашиваем обязательную причину (tg-bot.md §4.3.3). | — |
@@ -66,6 +65,8 @@
 | `cb:tg_login` | `cmd_or_cb_tg_login` | «Вход через Telegram» — узнавание гостя по прошлым заявкам (bot-update.md §2.1.B, узел `login`). Сначала пробуем найти к | 1 |
 | `cb:tgverify_no:` | `cb_tgverify_no` | «Нет, это не я» — гасим токен и разлогиниваем инициатора на сайте. | — |
 | `cb:tgverify_yes:` | `cb_tgverify_yes` | «Да, это я» — верифицируем Telegram и (если был web:*) привязываем реальный id. bot-update.md §2.1.A.0: пользователь при | — |
+| `cb:webaccess_cancel` | `cb_webaccess_cancel` | — | — |
+| `cb:webaccess_login` | `cb_webaccess_change_login` | — | — |
 | `cb:wish_undo:` | `cb_wish_undo` | — | — |
 | [`text:⚙️ Управление`](text.Управление.md) | `cmd_allapplications` | — | — |
 | [`text:🌐 Перейти на сайт`](text.Перейти_на_сайт.md) | `cmd_weblogin` | Прислать одноразовую ссылку для входа на сайт (действует 5 минут). Работает сразу после /start — не важно, зарегистриров | — |
