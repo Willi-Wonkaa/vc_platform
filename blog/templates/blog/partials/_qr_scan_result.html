@@ -23,7 +23,7 @@
     <div class="qr-shifts-heading"><h3>Смены участника</h3><span class="event-dash-muted">{{ shift_rows|length }}</span></div>
     <div class="table-scroll">
         <table class="qr-shifts-table" data-qr-shifts-table>
-            <thead><tr><th scope="col">Смена</th><th scope="col">Вход</th><th scope="col">Выход</th><th scope="col">Обед</th></tr></thead>
+            <thead><tr><th scope="col">Смена</th><th scope="col">Вход</th><th scope="col">Выход</th><th scope="col">Питание</th></tr></thead>
             <tbody>
             {% for row in shift_rows %}
                 <tr{% if forloop.first %} class="qr-nearest-shift"{% endif %}>
@@ -43,7 +43,7 @@
                         {% if row.attendance.exited_at %}<time class="qr-mark-time">{{ row.attendance.exited_at|date:'H:i' }}</time>{% endif %}
                     </td>
                     <td class="qr-mark-cell">
-                        <input type="checkbox" data-qr-mark="lunch" data-shift-id="{{ row.shift.pk }}" aria-label="Выдан обед: {{ row.shift.event.title }}" {% if row.meal %}checked{% endif %} {% if not row.can_mark %}disabled{% endif %}>
+                        {% for cell in row.meal_cells %}<label class="qr-meal-slot"><input type="checkbox" data-qr-mark="lunch" data-shift-id="{{ row.shift.pk }}" data-slot-id="{{ cell.slot.id|default_if_none:'' }}" aria-label="Выдан приём пищи «{{ cell.slot.title }}»: {{ row.shift.event.title }}" {% if cell.checked %}checked{% endif %} {% if not row.can_mark %}disabled{% endif %}> <span>{{ cell.slot.title }}</span></label>{% endfor %}
                     </td>
                 </tr>
             {% empty %}<tr><td colspan="4" class="qr-empty-state">Нет доступных смен</td></tr>{% endfor %}
@@ -55,7 +55,7 @@
     {% for row in badge_rows %}<tr><td>{{ row.group.title }}<span class="qr-shift-meta">Один значок на всё мероприятие</span></td><td class="qr-mark-cell"><input type="checkbox" data-qr-mark="badge" data-shift-id="{{ row.shift.pk }}" aria-label="Выдан значок: {{ row.group.title }}" {% if row.badge %}checked{% endif %} {% if not row.can_mark %}disabled{% endif %}></td></tr>{% endfor %}
     </tbody></table></div>
     {% endif %}
-    <p class="qr-mark-help event-dash-muted">Галочки сохранятся при закрытии окна. Отметки можно менять и при повторном открытии. Время отметок: {{ scanned_at|date:'H:i:s' }} МСК. Обед — на каждую смену, значок — один на мероприятие.</p>
+    <p class="qr-mark-help event-dash-muted">Галочки сохранятся при закрытии окна. Отметки можно менять и при повторном открытии. Время отметок: {{ scanned_at|date:'H:i:s' }} МСК. Каждый приём пищи смены выдаётся один раз, значок — один на мероприятие.</p>
     <details class="qr-enrollment">
         <summary>＋ Записать на смену</summary>
         {% if enrollment_shifts %}

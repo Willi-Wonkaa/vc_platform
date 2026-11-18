@@ -23,6 +23,7 @@ from django.utils import timezone
 from data_base import data_controller as dc
 from blog.logging_utils import get_web_logger
 from blog.services.roles import has_manager_access, is_team_leader_of_event
+from blog.services.handouts import has_default_meal
 
 logger = get_web_logger(__name__)
 
@@ -47,7 +48,7 @@ def _state(user, shift):
     part = dc.participations_qs().filter(user=user, event_day=shift).first()
     record = dc.shift_attendance_qs().filter(user=user, shift=shift).first()
     arrived = bool(part and part.status == 'attended')
-    ate = dc.shift_meals_qs().filter(user=user, shift=shift).exists()
+    ate = has_default_meal(user, shift)
     exited = bool(record and record.exited_at)
     return arrived, ate, exited, bool(record and record.entered_at)
 

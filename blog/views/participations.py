@@ -15,7 +15,8 @@ def participation_handout(request, participation_id):
     from blog.services.handouts import set_participation_handout
     try:
         result = set_participation_handout(request.user, participation_id,
-                                          request.POST.get('kind'), json.loads(request.POST.get('checked', 'null')))
+                                          request.POST.get('kind'), json.loads(request.POST.get('checked', 'null')),
+                                          request.POST.get('slot') or None)
     except (ValidationError, ValueError) as error:
         return JsonResponse({'error': error.messages[0] if isinstance(error, ValidationError) else 'Некорректная отметка.'}, status=400)
     return JsonResponse(result)
