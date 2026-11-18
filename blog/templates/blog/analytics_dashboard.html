@@ -1,4 +1,4 @@
-{% extends 'blog/base.html' %}
+{% extends 'blog/base.html' %}{% load custom_tags %}
 {% block title %}Техническая аналитика{% endblock %}
 {% block extra_head %}
 <script src="https://cdn.jsdelivr.net/npm/apexcharts@3"></script>
@@ -24,6 +24,22 @@
     .log-viewer { height: 560px; overflow-y: auto; background: #0d1117; color: #c9d1d9; font-family: monospace; font-size: 0.8rem; padding: 0.75rem; border-radius: 6px; white-space: pre-wrap; word-break: break-all; }
     .log-viewer .log-loading { text-align: center; color: #8b949e; padding: 0.5rem; }
     .log-actions { display: flex; justify-content: flex-end; margin-bottom: 0.5rem; }
+    .jg-form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; margin-bottom: 0.75rem; }
+    .jg-form .field { min-width: 220px; }
+    .jg-form .field > label { display: block; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.25rem; }
+    .jg-form select[multiple] { display: none; }
+    .jg-canvas { overflow: auto; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-card); min-height: 120px; }
+    .jg-canvas svg { display: block; }
+    .jg-node rect { fill: var(--bg-card-hover); stroke-width: 2; }
+    .jg-node--web rect { stroke: var(--info); }
+    .jg-node--bot rect { stroke: var(--success); }
+    .jg-node text { fill: var(--text-primary); font-size: 11px; }
+    .jg-edge { fill: none; stroke: var(--text-tertiary); opacity: 0.7; }
+    .jg-edge--cross { stroke: var(--warning); opacity: 1; }
+    .jg-arrow { fill: var(--text-tertiary); } .jg-arrow--cross { fill: var(--warning); }
+    .jg-empty { padding: 1rem; color: var(--text-secondary); }
+    .jg-legend { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem; }
+    .jg-person { margin: 0.5rem 0 0; padding-left: 1.2rem; font-size: 0.85rem; }
 </style>
 {% endblock %}
 {% block content %}
@@ -137,6 +153,50 @@
         </div>
     </div>
 
+    <div class="card analytics-card" id="journey-graph" data-journey-graph
+         data-url-graph="{% url 'analytics_journey_data' %}" data-url-person="{% url 'analytics_journey_person' %}"
+         data-url-refresh="{% url 'analytics_journey_refresh' %}">
+        <h2>Граф путей</h2>
+        <p class="hint">Шаг — экран сайта (имя URL) или действие в боте. Ребро — переход подряд в одной сессии (пауза более 30 минут разрывает), толщина по числу переходов. Роль — текущая роль человека. Оранжевое — переход из бота на сайт. Данные пересчитываются раз в 10 минут.</p>
+        <form class="jg-form" data-jg-form>
+            <div class="field">
+                <label>Роль</label>
+                <div class="category-chips" data-chip-select="jg-role" data-chip-empty="Не выбрано — все">
+                    <div class="cat-chips-row" data-chips-selected></div>
+                    <div class="cat-chips-available-wrap"><div class="cat-chips-row" data-chips-available></div></div>
+                </div>
+                <select multiple name="role" id="jg-role">{% for k, v in journey_roles %}<option value="{{ k }}"{% if k in journey_default_roles %} selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+            </div>
+            <div class="field">
+                <label>Площадка</label>
+                <div class="category-chips" data-chip-select="jg-source" data-chip-empty="Не выбрано — все">
+                    <div class="cat-chips-row" data-chips-selected></div>
+                    <div class="cat-chips-available-wrap"><div class="cat-chips-row" data-chips-available></div></div>
+                </div>
+                <select multiple name="source" id="jg-source">{% for k, v in journey_sources %}<option value="{{ k }}"{% if k in journey_default_sources %} selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+            </div>
+            <div class="field"><label>С</label><input type="text" name="date_from" data-datepicker data-dp-popup autocomplete="off"></div>
+            <div class="field"><label>По</label><input type="text" name="date_to" data-datepicker data-dp-popup autocomplete="off"></div>
+            <div class="field"><label>&nbsp;</label>
+                <button type="submit" class="btn">Показать</button>
+                <button type="button" class="btn secondary" data-jg-refresh>Пересчитать новые логи</button>
+                <span data-jg-status class="hint"></span></div>
+        </form>
+        <div class="jg-canvas" data-jg-canvas><div class="jg-empty">Загрузка…</div></div>
+        <div class="jg-legend"><span style="color:var(--info)">■</span> сайт &nbsp; <span style="color:var(--success)">■</span> бот &nbsp; <span style="color:var(--warning)">→</span> бот → сайт. Показаны самые частые переходы.</div>
+        <h3 style="margin-top:1.25rem;">Путь конкретного человека</h3>
+        <form class="jg-form" data-jg-person-form>
+            <div class="field">
+                <div class="category-chips" data-chip-select data-chip-single data-select-remote="users" data-field-name="user" data-empty-text="Человек не выбран">
+                    <div class="cat-chips-search"><input type="text" placeholder="Начните вводить имя или фамилию…" data-chips-search readonly></div>
+                    <div class="cat-chips-row" data-chips-selected></div>
+                </div>
+            </div>
+            <div class="field"><button type="submit" class="btn secondary">Показать путь</button></div>
+        </form>
+        <ol class="jg-person" data-jg-person></ol>
+    </div>
+
     <div class="card analytics-card">
         <h2>Логи</h2>
         <p class="hint">Полная последовательность событий из файловых логов (см. logs/*.log) — для восстановления цепочки действий пользователя и диагностики сбоев.</p>
@@ -155,6 +215,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% versioned_static 'blog/js/journey-graph.js' %}"></script>
 <script>
 (function () {
     'use strict';

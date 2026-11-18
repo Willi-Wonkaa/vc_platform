@@ -179,6 +179,24 @@ def role_slug(user: User) -> str:
     return 'volunteer'
 
 
+def full_role_slug(user) -> str:
+    """Подробная роль для графа путей (REQ-STAT-002): guest/volunteer/temp_team_lead/team_leader/
+    hq/manager/tech_admin. Наивысшая из действующих СЕЙЧАС."""
+    if user is None:
+        return 'guest'
+    if is_tech_admin(user):
+        return 'tech_admin'
+    if is_manager(user):
+        return 'manager'
+    if is_team_leader(user):
+        return 'team_leader'
+    if is_temp_team_leader(user):
+        return 'temp_team_lead'
+    if dc.hq_qs().filter(user=user).exists():
+        return 'hq'
+    return 'volunteer'
+
+
 # ---------------------------------------------------------------------------
 # Назначение/снятие ролей (настройки, только менеджер — см. settings_view)
 # ---------------------------------------------------------------------------

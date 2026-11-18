@@ -8,8 +8,9 @@
 | Поведение | `blog/static/blog/js/calendar.js` |
 | Признак в шаблоне | `data-datepicker\b` |
 
-**Где используется** (4):
+**Где используется** (5):
 
+- `blog/analytics_dashboard.html`
 - `blog/legacy_migration_base.html`
 - `blog/legacy_migration_group.html`
 - `blog/partials/_event_form_body.html`

@@ -5,15 +5,15 @@
 
 | Задача | Компонент | Использований |
 |---|---|---|
-| выбрать **несколько** значений из известного списка | [Выбор нескольких значений (чипы)](ui/chip-select.md) | 15 |
-| выбрать **одно** значение из короткого списка чипами | [Выбор одного значения чипами](ui/chip-single.md) | 6 |
-| выбрать **людей** (поиск по всей базе на сервере) | [Выбор людей из всей базы](ui/user-picker.md) | 7 |
+| выбрать **несколько** значений из известного списка | [Выбор нескольких значений (чипы)](ui/chip-select.md) | 16 |
+| выбрать **одно** значение из короткого списка чипами | [Выбор одного значения чипами](ui/chip-single.md) | 7 |
+| выбрать **людей** (поиск по всей базе на сервере) | [Выбор людей из всей базы](ui/user-picker.md) | 8 |
 | открыть карточку, форму или подтверждение поверх страницы | [Модальное окно / bottom-sheet](ui/modal.md) | 27 |
 | отправить форму без ухода со страницы | [Форма в модалке](ui/modal-form.md) | 27 |
 | список/таблица с сортировкой и скрытием колонок | [Сортируемая таблица](ui/sortable-table.md) | 18 |
 | поиск по строкам таблицы (все слова, ё/е, без регистра) | [Поиск по таблице](ui/table-search.md) | 11 |
 | длинный список с «Показать ещё» / «Подгрузить всё» | [Подгрузка таблицы порциями](ui/infinite-scroll.md) | 1 |
-| ввести одну дату | [Выбор даты](ui/datepicker.md) | 4 |
+| ввести одну дату | [Выбор даты](ui/datepicker.md) | 5 |
 | ввести период «с — по» | [Диапазон дат](ui/date-range.md) | 1 |
 | ввести время | [Выбор времени](ui/timepicker.md) | 1 |
 | спросить «точно?» перед опасным действием | [Подтверждение действия](ui/confirm.md) | 12 |
@@ -61,6 +61,7 @@
 | [`services.hq`](py/services.hq.md) | Штаб на день мероприятия (REQ-ROLE-002): назначение менеджером и проверка. |
 | [`services.import_applications`](py/services.import_applications.md) | Импорт заявок из Excel (архитектура.md 4.2, db.md раздел applications). |
 | [`services.incidents`](py/services.incidents.md) | Инциденты для раздела «Главное» менеджера — чек-лист того, что требует внимания |
+| [`services.journey_graph`](py/services.journey_graph.md) | REQ-STAT-002: граф пользовательских путей (теханалитика). |
 | [`services.legacy_import`](py/services.legacy_import.md) | Идентичность людей старой базы: отпечатки контактов и сопоставление с аккаунтами. |
 | [`services.legacy_migration`](py/services.legacy_migration.md) | Поэтапная миграция старых баз (documentation/legacy-migration.md). |
 | [`services.legacy_workbook`](py/services.legacy_workbook.md) | Чтение листа «База» без обращений к БД и без исполнения формул Excel. |
@@ -116,6 +117,7 @@
 | [`data_controller.event_sheets`](py/data_controller.event_sheets.md) | CRUD связи FaP, планов, назначений и зашифрованной Google-интеграции. |
 | [`data_controller.events`](py/data_controller.events.md) | Доступ к данным: мероприятия, смены, категории, staff, публикация и рассылка. |
 | [`data_controller.hq`](py/data_controller.hq.md) | Доступ к данным: штаб на день мероприятия (`EventDayStaff`, REQ-ROLE-002). |
+| [`data_controller.journey`](py/data_controller.journey.md) | Доступ к данным: граф пользовательских путей (REQ-STAT-002). Техническая аналитика — |
 | [`data_controller.legacy_import`](py/data_controller.legacy_import.md) | Тонкий CRUD загрузки старой базы; все изменения аудируются. |
 | [`data_controller.legacy_migration`](py/data_controller.legacy_migration.md) | Тонкий CRUD поэтапной миграции старых баз, версий ФиП, пула позиций и |
 | [`data_controller.letters`](py/data_controller.letters.md) | Доступ к данным: шаблоны благодарственных писем и шрифты для них |

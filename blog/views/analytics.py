@@ -88,7 +88,35 @@ def _analytics_period(request):
 
 @tech_admin_required
 def analytics_dashboard(request):
-    return render(request, 'blog/analytics_dashboard.html', {})
+    from blog.services import journey_graph
+    return render(request, 'blog/analytics_dashboard.html', {
+        'journey_roles': journey_graph.ROLES, 'journey_sources': journey_graph.SOURCES,
+        'journey_default_roles': ['volunteer'], 'journey_default_sources': ['web'],
+    })
+
+@tech_admin_required
+def analytics_journey_data(request):
+    """REQ-STAT-002: узлы/рёбра графа путей по выбранным ролям и площадкам."""
+    from blog.services import journey_graph
+    d_from, d_to = journey_graph.parse_range(request.GET.get('date_from'), request.GET.get('date_to'))
+    return JsonResponse(journey_graph.graph_data(request.GET.getlist('role'), request.GET.getlist('source'), d_from, d_to))
+
+@tech_admin_required
+def analytics_journey_person(request):
+    """REQ-STAT-002: лента шагов одного человека за период."""
+    from blog.services import journey_graph
+    d_from, d_to = journey_graph.parse_range(request.GET.get('date_from'), request.GET.get('date_to'))
+    uid = request.GET.get('user', '')
+    if not uid.isdigit():
+        return JsonResponse({'steps': []})
+    return JsonResponse({'steps': journey_graph.person_path(int(uid), d_from, d_to)})
+
+@tech_admin_required
+@require_POST
+def analytics_journey_refresh(request):
+    """REQ-STAT-002: ручной пересчёт новых логов (кнопка техадмина)."""
+    from blog.services import journey_graph
+    return JsonResponse({'ok': True, 'processed': journey_graph.update_new_logs()})
 
 @tech_admin_required
 def analytics_online_data(request):

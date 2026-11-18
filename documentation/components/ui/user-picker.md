@@ -8,9 +8,10 @@
 | Поведение | `blog/static/blog/js/selects.js::initRemoteSelect` |
 | Признак в шаблоне | `data-select-remote\b` |
 
-**Где используется** (7):
+**Где используется** (8):
 
 - `blog/account_merge_admin.html`
+- `blog/analytics_dashboard.html`
 - `blog/partials/_application_manual_form_body.html`
 - `blog/partials/_event_group_hq.html`
 - `blog/partials/_role_section.html`
