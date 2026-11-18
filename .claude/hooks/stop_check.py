@@ -10,6 +10,7 @@
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -56,6 +57,26 @@ def edited_files(transcript):
     return files, since
 
 
+DOCS_SKIP = re.compile(r'docs-skip|без\s+(?:обновления\s+)?док|пропусти\s+док', re.I)
+
+
+def user_skipped_docs(transcript):
+    """Пользователь в текущем промте разрешил не обновлять доки («без доков», docs-skip)."""
+    last = ''
+    with open(transcript, encoding='utf-8') as fh:
+        for line in fh:
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            if is_prompt(rec):
+                content = (rec.get('message') or {}).get('content')
+                if isinstance(content, list):
+                    content = ' '.join(c.get('text', '') for c in content if isinstance(c, dict))
+                last = content or ''
+    return bool(DOCS_SKIP.search(last))
+
+
 def history_committed_since(since):
     """work-history дописан через Bash и закоммичен в рамках запроса — тоже считается."""
     if not since:
@@ -99,7 +120,7 @@ def main():
                             'Закоммить их поимённо и запушь dev (§2).')
         docs_inputs = {r for r in rel if r.startswith(('blog/', 'data_base/', 'tg_bot/', 'documentation/journeys/'))
                        and r.endswith(('.py', '.html', '.json'))}
-        if docs_inputs:
+        if docs_inputs and not user_skipped_docs(transcript):
             # Документация, связанная с кодом (documentation/docs-system.md): паспорта экранов,
             # каталог компонентов и HTML путей CJM должны совпадать с кодом.
             py = os.path.join(root, '.venv', 'Scripts', 'python.exe')

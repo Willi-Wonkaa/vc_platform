@@ -28,9 +28,6 @@ exclude_docs: |
   qr_concepts/
   appearance-previews/
   fest_platform/
-  cjm/
-  cjm-bot/
-  cjm-volunteer/
   work-history.md
   dev_credentials.md
   todo_.md
@@ -40,15 +37,15 @@ not_in_nav: |
   components/ui/*.md
   components/py/*.md
   companion-guide/
-  cjm*/
 validation:
   links: {not_found: info, anchors: ignore, unrecognized_links: ignore}
   omitted_files: info
 nav:
   - Главная: README.md
   - Система документации: docs-system.md
-  - Пути пользователей (CJM): journeys/README.md
+  - Пути пользователей (CJM): journeys/overview.md
   - Экраны: pages/README.md
+  - Оповещения: notifications.md
   - Компоненты: components/README.md
   - Правила и архитектура:
       - CLAUDE-конституция: coding-principles.md

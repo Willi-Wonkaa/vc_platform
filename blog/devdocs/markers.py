@@ -25,7 +25,8 @@ def write_if_changed(path, text, dry_run, changed):
     """Записать файл, если содержимое изменилось; имя — в ``changed``."""
     old = path.read_text(encoding="utf-8") if path.exists() else None
     if old != text:
-        changed.append(Path(path).resolve().relative_to(Path(settings.BASE_DIR).resolve()).as_posix())
+        full, base = Path(path).resolve(), Path(settings.BASE_DIR).resolve()
+        changed.append(full.relative_to(base).as_posix() if full.is_relative_to(base) else str(full))
         if not dry_run:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")

@@ -56,6 +56,32 @@ class ValidateTests(SimpleTestCase):
         self.assertEqual(len([e for e in errs if "alien" in e or "fax" in e]), 2)
 
 
+class SchemaExtensionsTests(SimpleTestCase):
+    def test_staff_volunteer_role_and_notifications_channel_are_allowed(self):
+        """Волонтёр штаба — роль внутри мероприятия; оповещения — отдельный канал путей."""
+        self.assertEqual(journeys.validate(_tree(role="staff_volunteer", channel="notify"), {"login"}), [])
+
+
+class NavigationTests(SimpleTestCase):
+    """Между деревьями можно перемещаться: индекс и меню на каждой странице дерева."""
+
+    def test_build_writes_index_and_cross_tree_menu(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for slug, role, ch in (("volunteer-web", "volunteer", "web"), ("manager-bot", "manager", "bot")):
+                (tmp / f"{slug}.json").write_text(json.dumps(_tree(role=role, channel=ch, title=slug)),
+                                                  encoding="utf-8")
+            journeys.build(tmp)
+            index = (tmp / "index.html").read_text(encoding="utf-8")
+            self.assertIn('href="volunteer-web.html"', index)
+            self.assertIn('href="manager-bot.html"', index)
+            page = (tmp / "volunteer-web.html").read_text(encoding="utf-8")
+            self.assertIn('href="manager-bot.html"', page)   # меню ведёт и в деревья других ролей
+            self.assertIn('href="index.html"', page)
+
+
 class LegacyConversionTests(SimpleTestCase):
     def test_old_web_tree_moves_edge_emotion_to_target_screen(self):
         old = {"title": "CJM — Менеджер", "subtitle": "s",

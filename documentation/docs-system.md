@@ -49,11 +49,15 @@ python manage.py docs build   # sync + собрать портал → docs_site
 - Если описание экрана существует, узел получает ссылку на него автоматически.
 - `emo` — только `fuck` | `ok` | `wow`.
 - После правки JSON запусти `docs sync`: пересоберутся HTML и сводка
-  [journeys/README.md](journeys/README.md), включая таблицу «где болит».
+  [journeys/overview.md](journeys/overview.md), включая таблицу «где болит», и навигация
+  `journeys/index.html`. В шапке каждого дерева есть меню со всеми деревьями.
 
 Движок дерева — `journeys/engine/cjm-tree.js`. Он общий для всех деревьев, данные в нём
-не хранятся. Старые папки `cjm/`, `cjm-bot/`, `cjm-volunteer/` — архив до решения
-(см. [вопросы](docs-system-questions.md)).
+не хранятся. Старые папки `cjm/`, `cjm-bot/`, `cjm-volunteer/` удалены 2026-11-18 (они остались в истории git).
+
+Роли: `guest`, `volunteer`, `staff_volunteer` (волонтёр штаба, роль внутри мероприятия),
+`team_leader`, `manager`, `tech_admin`, `event`. Каналы: `web`, `bot`, `notify` —
+оповещения, которые приходят пользователю (каталог — [notifications.md](notifications.md)).
 
 ## Описания экранов
 
@@ -86,7 +90,8 @@ python manage.py docs build   # sync + собрать портал → docs_site
 |---|---|
 | `blog.tests.test_devdocs_journeys` | невалидные деревья: несуществующий URL, битые переходы, неизвестные эмоции и роли |
 | `blog.tests.test_devdocs_pages::GeneratedDocsAreFreshTests` | сгенерированные части устарели относительно кода (= забыли `docs sync`); описание экрана без маршрута; расползание устаревших компонентов |
-| Stop-хук `.claude/hooks/stop_check.py` | агент изменил код, но не запустил `docs sync` → ход не завершается, пока документация не синхронизирована |
+| Stop-хук `.claude/hooks/stop_check.py` | агент изменил код, но не запустил `docs sync` → ход не завершается, пока документация не синхронизирована. Пользователь может разрешить пропуск: «без доков» / «пропусти доки» / `docs-skip` в сообщении |
+| `blog.tests.test_devdocs_notifications` | каталог оповещений ([notifications.md](notifications.md)) собирается из кода; новое оповещение попадает в него автоматически |
 
 Ручной текст при изменении кода не перегенерируется. Но паспорт над ним меняется, и в
 diff коммита видно, что изменилось рядом с описанием (доступ, компоненты, ссылки).

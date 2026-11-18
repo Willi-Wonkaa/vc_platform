@@ -18,8 +18,10 @@ from pathlib import Path
 from django.urls import Resolver404, resolve
 
 EMOTIONS = ("fuck", "ok", "wow")
-ROLES = ("guest", "volunteer", "team_leader", "manager", "tech_admin", "event")
-CHANNELS = ("web", "bot")
+ROLES = ("guest", "volunteer", "staff_volunteer", "team_leader", "manager", "tech_admin", "event")
+# notify — оповещения, которые приходят пользователю (бот, письма), как отдельный путь.
+CHANNELS = ("web", "bot", "notify")
+CHANNEL_LABELS = {"web": "сайт", "bot": "Telegram-бот", "notify": "оповещения"}
 _WORST = {"fuck": 0, "ok": 1, "wow": 2}
 
 
@@ -152,12 +154,13 @@ _PAGE = """<!DOCTYPE html>
 </html>
 """
 
-ROLE_LABELS = {"guest": "Гость", "volunteer": "Волонтёр", "team_leader": "Тимлид",
+ROLE_LABELS = {"guest": "Гость", "volunteer": "Волонтёр", "staff_volunteer": "Волонтёр штаба",
+               "team_leader": "Тимлид",
                "manager": "Менеджер", "tech_admin": "Техадмин", "event": "Мероприятие"}
 
 
 def build(src_dir, out_dir=None, dry_run=False):
-    """JSON → data/<slug>.js, <slug>.html и README.md (индекс; в портале — journeys/index.html).
+    """JSON → data/<slug>.js, <slug>.html, index.html (навигация) и overview.md (страница портала).
 
     Возвращает список изменённых файлов (при ``dry_run`` ничего не пишет).
     """
@@ -176,10 +179,10 @@ def build(src_dir, out_dir=None, dry_run=False):
         write_if_changed(out_dir / "data" / f"{slug}.js",
                          "// СГЕНЕРИРОВАНО из ../" + slug + ".json — не редактировать\nwindow.CJM_DATA = "
                          + json.dumps(data, ensure_ascii=False, indent=1) + ";\n", dry_run, changed)
-        sib = [(s, d) for s, d in trees if d.get("role") == data.get("role")]
         nav = "".join(
             f'<a href="{s}.html"{" class=\"active\"" if s == slug else ""}>'
-            f'{"бот" if d.get("channel") == "bot" else "сайт"}</a>' for s, d in sib)
+            f'{ROLE_LABELS.get(d.get("role"), d.get("role"))} · {CHANNEL_LABELS.get(d.get("channel"), "")}</a>'
+            for s, d in trees)
         write_if_changed(out_dir / f"{slug}.html",
                          _PAGE.format(title=data.get("title", slug), slug=slug, nav=nav), dry_run, changed)
     md_rows, pains, unanchored = [], [], 0
@@ -187,7 +190,7 @@ def build(src_dir, out_dir=None, dry_run=False):
         nodes = d.get("nodes", [])
         emos = [n.get("emo") for n in nodes]
         role = ROLE_LABELS.get(d.get("role"), d.get("role"))
-        channel = "Telegram-бот" if d.get("channel") == "bot" else "сайт"
+        channel = CHANNEL_LABELS.get(d.get("channel"), d.get("channel"))
         bound = sum(1 for n in nodes if n.get("anchor"))
         unanchored += len(nodes) - bound
         md_rows.append(f"| {role} | {channel} | [{d.get('title', slug)}]({slug}.html) | {len(nodes)} "
@@ -207,5 +210,22 @@ def build(src_dir, out_dir=None, dry_run=False):
           "автоматически, привяжи `anchor`.", "",
           "## 😤 Где болит — все экраны с эмоцией fuck", "",
           "| Дерево | Экран | Почему | Как сделать wow |", "|---|---|---|---|", *pains, ""]
-    write_if_changed(out_dir / "README.md", "\n".join(md), dry_run, changed)
+    write_if_changed(out_dir / "overview.md", "\n".join(md), dry_run, changed)
+    links = "".join(
+        f'<tr><td>{ROLE_LABELS.get(d.get("role"), d.get("role"))}</td>'
+        f'<td>{CHANNEL_LABELS.get(d.get("channel"), "")}</td>'
+        f'<td><a href="{s}.html">{d.get("title", s)}</a></td>'
+        f'<td>{len(d.get("nodes", []))}</td>'
+        f'<td>{sum(1 for n in d.get("nodes", []) if n.get("emo") == "fuck")}</td></tr>' for s, d in trees)
+    write_if_changed(
+        out_dir / "index.html",
+        '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<title>Пути пользователей</title><link rel="stylesheet" href="engine/cjm-tree.css"></head>'
+        '<body class="cjm-index"><!-- СГЕНЕРИРОВАНО `manage.py docs sync` — не редактировать -->'
+        '<h1>Пути пользователей (CJM)</h1>'
+        '<p>Сводка «где болит» и привязка к коду — <a href="overview.md">overview.md</a> '
+        '(в портале — раздел «Пути пользователей»).</p>'
+        '<table><thead><tr><th>Роль</th><th>Канал</th><th>Дерево</th><th>Экранов</th><th>😤</th></tr></thead>'
+        '<tbody>' + links + '</tbody></table></body></html>\n', dry_run, changed)
     return changed

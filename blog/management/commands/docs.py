@@ -14,7 +14,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from blog.devdocs import components, journeys, pages
+from blog.devdocs import components, journeys, notifications, pages
 from blog.devdocs.surface import url_names
 
 JOURNEYS = Path(settings.BASE_DIR) / "documentation" / "journeys"
@@ -37,7 +37,7 @@ class Command(BaseCommand):
             for e in errs:
                 self.stderr.write(f"CJM {f}: {e}")
         dry = action == "check"
-        changed = (pages.sync(dry_run=dry) + components.sync(dry_run=dry)
+        changed = (pages.sync(dry_run=dry) + components.sync(dry_run=dry) + notifications.sync(dry_run=dry)
                    + journeys.build(JOURNEYS, dry_run=dry))
         verb = "устарело" if dry else "обновлено"
         self.stdout.write(f"{verb}: {len(changed)}")
