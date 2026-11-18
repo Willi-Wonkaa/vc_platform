@@ -108,7 +108,7 @@ def catalog():
                 continue
             fn = fns[name]
             keys = _render_keys(fn)
-            for helper in calls[name] & notifying:
+            for helper in sorted(calls[name] & notifying, key=lambda h: fns[h].lineno):
                 keys += [k for k in _render_keys(fns[helper]) if k not in keys]
             doc = (ast.get_docstring(fn) or "").strip().split("\n\n")[0].replace("\n", " ")
             found.append({"name": name, "file": rel, "line": fn.lineno, "doc": doc, "texts": keys,
