@@ -20,6 +20,8 @@ def role_flags(request):
         'is_team_leader': is_team_leader(user) if authenticated else False,
         'role_label': role_label(user) if authenticated else None,
         'is_tech_admin': is_tech_admin(user) if authenticated else False,
+        # REQ-ADM-001: сессия «под пользователем» — плашка с кнопкой возврата.
+        'impersonating': bool(authenticated and request.session.get('impersonator_id')),
         # Расхождения анкеты со старыми базами: при входе просим актуализировать данные.
         'profile_conflicts_pending': _has_profile_conflicts(user) if authenticated else False,
         # Идущие фоновые загрузки миграции — строка состояния на всех страницах менеджера.

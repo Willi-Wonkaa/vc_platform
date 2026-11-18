@@ -215,6 +215,9 @@ urlpatterns = [
 
     # Аналитика
     path('analytics/', views.analytics_dashboard, name='analytics_dashboard'),
+    path('tech/special/', views.tech_special, name='tech_special'),
+    path('tech/impersonate/', views.tech_impersonate_start, name='tech_impersonate_start'),
+    path('tech/impersonate/stop/', views.tech_impersonate_stop, name='tech_impersonate_stop'),
     path('analytics/ping/', views.analytics_ping, name='analytics_ping'),
     path('analytics/leave/', views.analytics_leave, name='analytics_leave'),
     path('analytics/perf/', views.analytics_perf, name='analytics_perf'),

@@ -77,6 +77,8 @@ def request_info(request, response=None, duration_ms=None):
         'webapp': bool(session is not None and session.get('is_webapp_session')),
         'response_bytes': len(getattr(response, 'content', b'') or b'') if response is not None and not getattr(response, 'streaming', False) else None,
     }
+    if session is not None and session.get('impersonator_id'):
+        info['impersonated_by'] = session['impersonator_id']  # REQ-ADM-002
     if request.method == 'POST':
         info['form_fields'] = sorted(k for k in request.POST.keys() if not k.startswith('csrf'))[:40]
         info['form_action'] = request.POST.get('action', '')[:100]
@@ -153,6 +155,16 @@ def login(user, request=None, method=''):
         payload.update(request_info(request))
     ip = f', IP {payload.get("ip")}' if payload.get('ip') else ''
     emit('login', f'🔑 Вход на сайт{f" ({method})" if method else ""}: {who(user)}{ip}', payload)
+
+
+def impersonation(kind, admin, target, request=None):
+    """Начало/конец входа техадмина под пользователем (REQ-ADM-002) → техбот."""
+    payload = {'type': f'impersonation_{kind}', 'admin_id': admin.pk, 'user_id': target.pk}
+    if request is not None:
+        payload.update(request_info(request))
+    text = ('🕵️ Вход под пользователем: {a} → {t}' if kind == 'start'
+            else '🕵️ Возврат в свой аккаунт: {a} ← {t}').format(a=who(admin), t=who(target))
+    emit('login', text, payload)
 
 
 # --- основной бот -------------------------------------------------------------------

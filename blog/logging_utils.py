@@ -16,6 +16,7 @@
 но канал (web/bot/db) определяется префиксом и потому попадает в нужный файл.
 """
 import logging
+from contextvars import ContextVar
 
 WEB = 'vc.web'
 BOT = 'vc.bot'
@@ -44,6 +45,20 @@ def get_db_logger(name: str | None = None) -> logging.Logger:
     return _logger_for(DB, name)
 
 
+# «Вход под пользователем» (REQ-ADM-002): (id человека, id техадмина) текущего запроса;
+# заполняет blog.middleware.ImpersonationMiddleware из сессии.
+_impersonation: ContextVar = ContextVar('vc_impersonation', default=None)
+
+
+def set_impersonation(user_id, admin_id):
+    """Включает пометку в actor() для запроса; возвращает токен для reset_impersonation."""
+    return _impersonation.set((user_id, admin_id))
+
+
+def reset_impersonation(token) -> None:
+    _impersonation.reset(token)
+
+
 def actor(user) -> str:
     """Единообразная краткая метка «кто совершил действие» для логов.
 
@@ -65,4 +80,8 @@ def actor(user) -> str:
         or getattr(user, 'telegram_username', None)
         or getattr(user, 'system_username', None)
     )
-    return f'user={uid}({handle})' if handle else f'user={uid}'
+    label = f'user={uid}({handle})' if handle else f'user={uid}'
+    marker = _impersonation.get()
+    if marker and marker[0] == uid:
+        label += f' [via admin={marker[1]}]'
+    return label
