@@ -1,0 +1,25 @@
+# /organizations/new/
+
+<!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
+| | |
+|---|---|
+| URL | `organization_create` → `/organizations/new/` |
+| Вьюха | `blog.views.organizations.organization_create` (`blog/views/organizations.py:61`) |
+| Шаблоны | `blog/organization_form.html`<br>`blog/partials/_organization_form_body.html` |
+| Доступ | `manager_required` |
+| Компоненты | [chip-select](../components/ui/chip-select.md), [modal-form](../components/ui/modal-form.md), [select-multiple](../components/ui/select-multiple.md) ⛔ |
+| Сервисы и данные | — |
+| Пути CJM | ⚠ экран не входит ни в один путь CJM |
+| Откуда ведут ссылки | — |
+| Куда ведёт | — |
+<!-- generated:end -->
+
+## Зачем страница
+
+## Что видит пользователь
+
+## Действия и куда они ведут
+
+## Бизнес-правила
+
+## UX: известные проблемы и идеи

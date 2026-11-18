@@ -1,0 +1,25 @@
+# /settings/const/<int:const_id>/edit/
+
+<!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
+| | |
+|---|---|
+| URL | `const_edit` → `/settings/const/<int:const_id>/edit/` |
+| Вьюха | `blog.views.settings_hub.const_edit` (`blog/views/settings_hub.py:58`) |
+| Шаблоны | `blog/const_form.html`<br>`blog/partials/_const_form_body.html` |
+| Доступ | `manager_required` |
+| Компоненты | [modal-form](../components/ui/modal-form.md) |
+| Сервисы и данные | — |
+| Пути CJM | ⚠ экран не входит ни в один путь CJM |
+| Откуда ведут ссылки | — |
+| Куда ведёт | — |
+<!-- generated:end -->
+
+## Зачем страница
+
+## Что видит пользователь
+
+## Действия и куда они ведут
+
+## Бизнес-правила
+
+## UX: известные проблемы и идеи

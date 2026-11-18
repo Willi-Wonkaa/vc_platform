@@ -1,0 +1,32 @@
+# `services.roles`
+
+<!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
+Файл: `blog/services/roles.py`
+
+> Резолвинг ролей и контекстных прав тим-лидера (access-control.md).
+
+| Публичное имя | Строка | Описание |
+|---|---|---|
+| `is_manager(user)` | 12 |  |
+| `is_tech_admin(user)` | 18 | Технический администратор — не бизнес-роль, а закрытый список telegram_id |
+| `has_manager_access(user)` | 28 | Есть ли у пользователя фактические права менеджера — реальная роль ИЛИ |
+| `is_team_leader(user)` | 41 |  |
+| `is_team_leader_of_event(user, event_id)` | 47 | Является ли user активным тим-лидером конкретного мероприятия. |
+| `can_process_applications(user, event_id)` | 56 | Менеджер (и тех.админ) — на всех меро; тим-лидер — только на своих (правило 3 db.md). |
+| `is_team_lead_in_event_group(user, event_group_id)` | 61 | Тим-лидер хотя бы одной функции этого мероприятия (верхнего уровня). |
+| `can_view_event_staff_data(user, event)` | 68 | Видеть набор, людей в сменах и тим-лидеров функции (только просмотр): менеджер, |
+| `can_manage_event(user)` | 75 | CRUD мероприятий, назначение персонала — менеджер (и тех.админ). |
+| `has_extended_access_to_profile(viewer, target)` | 80 | Расширенный + внутренний профиль чужого волонтёра (access-control.md, правило 5): |
+| `account_is_complete(user)` | 112 | «Заполненный аккаунт» — минимум, при котором пользователь может подать заявку: |
+| `account_missing_fields(user)` | 132 | Список человекочитаемых названий обязательных для заявки полей, которых не |
+| `role_label(user)` | 148 |  |
+| `role_slug(user)` | 156 | Машиночитаемый слаг роли (аналитика/фильтры) — 'manager'/'team_leader'/'volunteer'. |
+| `users_without_role(kind)` | 169 | Волонтёры, у которых сейчас НЕТ активной роли `kind` ('team_lead'/'manager') — |
+| `users_with_role(kind)` | 176 | Пользователи с активной ролью `kind` — кандидаты для снятия роли. |
+| `assign_role(kind, users, assigned_by)` | 183 | Выдаёт роль `kind` каждому из `users`, у кого её ещё нет. Возвращает список |
+| `revoke_role(kind, users, revoked_by)` | 216 | Снимает активную роль `kind` у каждого из `users`. Возвращает список |
+<!-- generated:end -->
+
+## Когда использовать
+
+## Заметки
