@@ -86,3 +86,13 @@ def tg_handle(value) -> str:
     """Ник для показа: всегда с `@` ('@ivan'), пустая строка, если ника нет."""
     name = tg_username(value)
     return f'@{name}' if name else ''
+
+
+_WEEKDAYS = ('пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс')
+
+
+def fmt_day_short(value) -> str:
+    """Короткий день с днём недели: «21.11 (пт)» — для выбора дней в пуле заявок и в боте."""
+    if not value:
+        return DASH
+    return f'{value:%d.%m} ({_WEEKDAYS[value.weekday()]})'

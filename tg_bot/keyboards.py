@@ -403,6 +403,38 @@ def function_buttons(functions) -> InlineKeyboardMarkup:
     return builder.as_markup()
 
 
+def pool_days_keyboard(group_id: int, days, selected_isos, request_id: int = None) -> InlineKeyboardMarkup:
+    """/events (REQ-BOT-006): переключатели по дням (отмеченные — ✅), «Подать заявку» /
+    «Сохранить дни» и, если заявка в пул уже есть, «Отменить заявку»."""
+    from blog.services.formatting import fmt_day_short
+    builder = InlineKeyboardBuilder()
+    for day in days:
+        label = fmt_day_short(day)
+        if day.isoformat() in selected_isos:
+            label = f'✅ {label}'
+        builder.button(text=label, callback_data=f'pl_d:{group_id}:{day.isoformat()}')
+    builder.adjust(2)
+    submit = InlineKeyboardBuilder()
+    submit.button(text='💾 Сохранить дни' if request_id else '✅ Подать заявку', callback_data=f'pl_go:{group_id}')
+    if request_id:
+        submit.button(text='❌ Отменить заявку', callback_data=f'pl_cancel:{request_id}')
+    submit.adjust(1)
+    builder.attach(submit)
+    return builder.as_markup()
+
+
+def pool_skip_comment() -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    builder.button(text='Пропустить', callback_data='pl_skip')
+    return builder.as_markup()
+
+
+def pool_open_button(group_id: int) -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    builder.button(text='📅 Открыть мероприятие', callback_data=f'pl_open:{group_id}')
+    return builder.as_markup()
+
+
 # ---------------------------------------------------------------------------
 # Отметка через бота (documentation/checkin.md)
 # ---------------------------------------------------------------------------

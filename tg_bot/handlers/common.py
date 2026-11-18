@@ -290,6 +290,7 @@ async def cb_tglogin_yes(callback: CallbackQuery, state: FSMContext):
                 callback.message, render('common/pending_application', title=title),
                 kb.confirm_pending_application(pending_event_id),
             )
+    await _offer_pending_pool(callback.message, pending)
 
 
 @router.callback_query(TelegramLogin.waiting_confirm, F.data == 'tglogin_no')
@@ -349,6 +350,7 @@ async def _finish_registration(message: Message, state: FSMContext, phone: str =
                 message, render('common/pending_application', title=title),
                 kb.confirm_pending_application(pending_event_id),
             )
+    await _offer_pending_pool(message, pending)
 
 
 @router.message(Registration.waiting_phone, F.contact)
@@ -454,6 +456,14 @@ async def cb_tgverify_no(callback: CallbackQuery):
 # роутерах — common подключается последним, см. tg_bot/bot.py). Без этого бот на любой
 # "не команде" просто молчал — теперь показывает меню/подсказку вместо тишины.
 # ---------------------------------------------------------------------------
+
+async def _offer_pending_pool(message, pending: dict):
+    """Гость нажал «Подать заявку» на мероприятии (пул) до входа/регистрации - после входа
+    предлагаем открыть это мероприятие (REQ-BOT-006)."""
+    group_id = pending.get('pending_pool_group_id')
+    if group_id:
+        await answer_with_expiring_keyboard(message, render('volunteer/pool_pending'), kb.pool_open_button(group_id))
+
 
 @router.message()
 async def fallback_message(message: Message, state: FSMContext):

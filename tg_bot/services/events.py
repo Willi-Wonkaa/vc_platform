@@ -158,7 +158,7 @@ def open_event_groups(user_id: int = None) -> list:
             continue
         key = event.event_group_id or f'single-{event.id}'
         title = event.event_group.title if event.event_group_id else event.title
-        group = groups.setdefault(key, {'title': title, 'functions': []})
+        group = groups.setdefault(key, {'title': title, 'functions': [], 'single': not event.event_group_id})
         group['functions'].append({'id': event.id, 'title': event.title, 'days': item['days'] or [],
                                    'applied': bool(item['my_application_id'])})
     return list(groups.values())

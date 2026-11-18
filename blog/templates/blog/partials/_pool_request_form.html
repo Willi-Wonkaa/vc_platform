@@ -1,0 +1,25 @@
+<form method="post" data-modal-form class="event-form" id="pool-request-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <p class="muted">Мероприятие «{{ group.title }}». Отметьте дни, когда можете прийти, — тимлид сам выберет для вас позицию.</p>
+    <div class="field">
+        <label>Удобные дни</label>
+        <div class="category-chips" data-chip-select="{{ form.days.id_for_label }}" data-chip-empty="Дни не выбраны">
+            <div class="cat-chips-row" data-chips-selected></div>
+            <div class="cat-chips-available-wrap">
+                <div class="cat-chips-available-label">Доступные дни — нажмите, чтобы добавить:</div>
+                <div class="cat-chips-row" data-chips-available></div>
+            </div>
+        </div>
+        {{ form.days }}
+        {% if form.days.errors %}<div class="field-error">{{ form.days.errors|striptags }}</div>{% endif %}
+    </div>
+    <div class="field">
+        {{ form.comment.label_tag }}
+        {{ form.comment }}
+        {% if form.comment.errors %}<div class="field-error">{{ form.comment.errors|striptags }}</div>{% endif %}
+    </div>
+    <div class="event-form-actions" style="justify-content:flex-end;">
+        <button type="submit" class="btn">{% if pool_request %}Сохранить{% else %}Отправить заявку{% endif %}</button>
+    </div>
+</form>
