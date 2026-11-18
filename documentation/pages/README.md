@@ -1,7 +1,7 @@
 # Экраны платформы
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Экранов: **86**, с описанием: **54**, вне путей CJM: **61**.
+Экранов: **86**, с описанием: **71**, вне путей CJM: **61**.
 
 | Раздел | Страница | Маршрут | В путях CJM | Описание |
 |---|---|---|---|---|
@@ -43,14 +43,14 @@
 | legacy_migration | [/settings/migration/events/<int:group_id>/](legacy_migration_group.md) | `/settings/migration/events/<int:group_id>/` | ⚠ 0 | — только паспорт |
 | letters | [/letters/templates/<int:template_id>/editor/](letter_template_editor.md) | `/letters/templates/<int:template_id>/editor/` | ⚠ 0 | — только паспорт |
 | letters | [/letters/templates/new/](letter_template_create.md) | `/letters/templates/new/` | ⚠ 0 | — только паспорт |
-| organizations | [/locations/<int:location_id>/edit/](location_edit.md) | `/locations/<int:location_id>/edit/` | ⚠ 0 | — только паспорт |
-| organizations | [/locations/new/](location_create.md) | `/locations/new/` | ⚠ 0 | — только паспорт |
-| organizations | [/organizations/<int:org_id>/](organization_detail.md) | `/organizations/<int:org_id>/` | ⚠ 0 | — только паспорт |
-| organizations | [/organizations/<int:org_id>/edit/](organization_edit.md) | `/organizations/<int:org_id>/edit/` | ⚠ 0 | — только паспорт |
-| organizations | [/organizations/new/](organization_create.md) | `/organizations/new/` | ⚠ 0 | — только паспорт |
-| organizations | [/organizers/<int:organizer_id>/](organizer_detail.md) | `/organizers/<int:organizer_id>/` | ⚠ 0 | — только паспорт |
-| organizations | [/organizers/<int:organizer_id>/edit/](organizer_edit.md) | `/organizers/<int:organizer_id>/edit/` | ⚠ 0 | — только паспорт |
-| organizations | [/organizers/new/](organizer_create.md) | `/organizers/new/` | ⚠ 0 | — только паспорт |
+| organizations | [Карточка организатора](organizer_detail.md) | `/organizers/<int:organizer_id>/` | ⚠ 0 | ✅ |
+| organizations | [Карточка организации](organization_detail.md) | `/organizations/<int:org_id>/` | ⚠ 0 | ✅ |
+| organizations | [Новая локация](location_create.md) | `/locations/new/` | ⚠ 0 | ✅ |
+| organizations | [Новая организация](organization_create.md) | `/organizations/new/` | ⚠ 0 | ✅ |
+| organizations | [Новый организатор](organizer_create.md) | `/organizers/new/` | ⚠ 0 | ✅ |
+| organizations | [Правка локации](location_edit.md) | `/locations/<int:location_id>/edit/` | ⚠ 0 | ✅ |
+| organizations | [Правка организатора](organizer_edit.md) | `/organizers/<int:organizer_id>/edit/` | ⚠ 0 | ✅ |
+| organizations | [Правка организации](organization_edit.md) | `/organizations/<int:org_id>/edit/` | ⚠ 0 | ✅ |
 | participations | [Правка явки](participation_edit.md) | `/participations/<int:participation_id>/edit/` | ⚠ 0 | ✅ |
 | pgas | [Справка для ПГАС](pgas_certificate_issue.md) | `/profile/<int:user_id>/pgas-certificate/issue/` | ⚠ 0 | ✅ |
 | profile_actualize | [Уточнение данных профиля](profile_actualize.md) | `/profile/actualize/` | ⚠ 0 | ✅ |
@@ -73,19 +73,19 @@
 | role_invitations | [Приглашения на роль](role_invitation_list.md) | `/management/invitations/` | ⚠ 0 | ✅ |
 | role_invitations | [Принятие приглашения на роль](role_invitation_accept.md) | `/join/<str:token>/` | ⚠ 0 | ✅ |
 | role_invitations | [Создать приглашение на роль](role_invitation_create.md) | `/management/invitations/new/` | ⚠ 0 | ✅ |
-| settings_hub | [/categories/<int:category_id>/edit/](category_edit.md) | `/categories/<int:category_id>/edit/` | ⚠ 0 | — только паспорт |
-| settings_hub | [/categories/new/](category_create.md) | `/categories/new/` | ⚠ 0 | — только паспорт |
-| settings_hub | [/categories/positions/<int:template_id>/edit/](position_template_edit.md) | `/categories/positions/<int:template_id>/edit/` | ⚠ 0 | — только паспорт |
-| settings_hub | [/categories/positions/new/](position_template_create.md) | `/categories/positions/new/` | ⚠ 0 | — только паспорт |
-| settings_hub | [/perks/<int:perk_id>/edit/](perk_edit.md) | `/perks/<int:perk_id>/edit/` | ⚠ 0 | — только паспорт |
-| settings_hub | [/perks/new/](perk_create.md) | `/perks/new/` | ⚠ 0 | — только паспорт |
-| settings_hub | [/requirements/<int:requirement_id>/edit/](requirement_edit.md) | `/requirements/<int:requirement_id>/edit/` | ⚠ 0 | — только паспорт |
-| settings_hub | [/requirements/new/](requirement_create.md) | `/requirements/new/` | ⚠ 0 | — только паспорт |
 | settings_hub | [/settings/account-merge/](account_merge_admin.md) | `/settings/account-merge/` | ⚠ 0 | — только паспорт |
 | settings_hub | [/settings/appearance/](appearance_update.md) | `/settings/appearance/` | ⚠ 0 | — только паспорт |
-| settings_hub | [/settings/const/<int:const_id>/edit/](const_edit.md) | `/settings/const/<int:const_id>/edit/` | ⚠ 0 | — только паспорт |
 | settings_hub | [/settings/deleted-accounts/](account_archive.md) | `/settings/deleted-accounts/` | ⚠ 0 | — только паспорт |
 | settings_hub | [Настройки](settings.md) | `/settings/` | 3 | ✅ |
+| settings_hub | [Новая плюшка](perk_create.md) | `/perks/new/` | ⚠ 0 | ✅ |
+| settings_hub | [Новая позиция пула](position_template_create.md) | `/categories/positions/new/` | ⚠ 0 | ✅ |
+| settings_hub | [Новая функция или категория](category_create.md) | `/categories/new/` | ⚠ 0 | ✅ |
+| settings_hub | [Новое требование](requirement_create.md) | `/requirements/new/` | ⚠ 0 | ✅ |
+| settings_hub | [Правка константы](const_edit.md) | `/settings/const/<int:const_id>/edit/` | ⚠ 0 | ✅ |
+| settings_hub | [Правка плюшки](perk_edit.md) | `/perks/<int:perk_id>/edit/` | ⚠ 0 | ✅ |
+| settings_hub | [Правка позиции пула](position_template_edit.md) | `/categories/positions/<int:template_id>/edit/` | ⚠ 0 | ✅ |
+| settings_hub | [Правка требования](requirement_edit.md) | `/requirements/<int:requirement_id>/edit/` | ⚠ 0 | ✅ |
+| settings_hub | [Правка функции или категории](category_edit.md) | `/categories/<int:category_id>/edit/` | ⚠ 0 | ✅ |
 | volunteer_wishes | [/wishes/add/](volunteer_wish_add.md) | `/wishes/add/` | ⚠ 0 | — только паспорт |
 | volunteer_wishes | [Забрать желающего в смену](volunteer_wish_take_shift.md) | `/wishes/<int:wish_id>/take-shift/` | ⚠ 0 | ✅ |
 | volunteer_wishes | [Правка желающего](volunteer_wish_edit.md) | `/wishes/<int:wish_id>/edit/` | ⚠ 0 | ✅ |
