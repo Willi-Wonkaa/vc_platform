@@ -129,7 +129,8 @@ def profile_detail(request, user_id):
 
     # Достижения вынесены на отдельную страницу (profile_achievements) — тут только
     # счётчик полученных для кнопки-перехода «🏅 Достижения».
-    achievement_earned_count = dc.user_achievements_qs().filter(user=target).count()
+    from blog.services.achievements import earned_achievements_count
+    achievement_earned_count = earned_achievements_count(target)  # как на странице (REQ-ACH-002)
 
     context = {
         'can_view_questionnaire': can_view_questionnaire(request.user, target),

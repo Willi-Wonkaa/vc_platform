@@ -740,3 +740,11 @@ def build_profile_achievements(user, *, viewer_is_owner=False):
     for grp in ordered:
         grp['items'].sort(key=_sort_key)
     return ordered
+
+
+def earned_achievements_count(user) -> int:
+    """Сколько достижений у человека — ровно как на странице «Мои достижения» (REQ-ACH-002).
+
+    Не по строкам выдачи: выключенные достижения и исчезнувшие ступени серий не считаются.
+    """
+    return sum(1 for grp in build_profile_achievements(user) for c in grp['items'] if c['earned'])

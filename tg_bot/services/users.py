@@ -205,7 +205,7 @@ def user_stats(user_id: int) -> dict:
         'season_shifts': user.season_shift_count,
         'blacklisted': user.status == 'blacklisted',
         'active_applications': len(dc.get_user_active_applications(user_id)),
-        'achievements': len(dc.get_user_achievements(user)),
+        'achievements': _earned_achievements(user),  # как на странице «Мои достижения» (REQ-ACH-002)
         'registered_at': _tz.localtime(user.created_at) if user.created_at else None,
     }
 
@@ -222,3 +222,8 @@ def get_user_by_telegram(telegram_id):
     """Пользователь по telegram_id без создания (None, если в базе нет)."""
     close_old_connections()
     return dc.get_user_by_telegram_id(str(telegram_id))
+
+
+def _earned_achievements(user):
+    from blog.services.achievements import earned_achievements_count
+    return earned_achievements_count(user)
