@@ -1,0 +1,4 @@
+<blockquote>Чат: {chat}
+Добро.ру: {dobro}
+Время: {time}
+Место: {place}</blockquote>

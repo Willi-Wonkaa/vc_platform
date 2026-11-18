@@ -549,6 +549,22 @@ def _myapps_shift_line(shift) -> str:
     return render('volunteer/myapps_shift_new', label=shift['label'], status=shift['status'])
 
 
+def _myapps_info_text(info) -> str:
+    """REQ-BOT-007: цитата под принятой заявкой — чат, Добро.ру, время, место; пусто — «Будет позже»."""
+    later = render('volunteer/myapps_info_later')
+
+    def link(url, label):
+        return f'<a href="{escape(url, quote=True)}">{label}</a>'
+
+    chat = ', '.join(link(url, 'чат') for url in info['chats']) or later
+    dobro = link(info['dobro'], 'ссылка') if info['dobro'] else later
+    place = ', '.join(
+        f"{escape(p['name'])} ({link(p['map'], 'карта')})" if p['map'] else escape(p['name'])
+        for p in info['places']) or later
+    return render('volunteer/myapps_info', chat=chat, dobro=dobro,
+                  time='; '.join(info['times']) or later, place=place)
+
+
 def myapps_text(apps) -> str:
     """/myapps одним сообщением: заявка → смены с датой, временем и статусом."""
     blocks = []
@@ -556,6 +572,8 @@ def myapps_text(apps) -> str:
         lines = [_myapps_shift_line(s) for s in a['shifts']]
         if a.get('post_link'):
             lines.append(render('volunteer/myapps_post', url=escape(a['post_link'], quote=True)))
+        if a.get('info'):
+            lines.append(_myapps_info_text(a['info']))
         blocks.append(render('volunteer/myapps_application', title=a['event_title'], shifts='\n'.join(lines)))
     return render('volunteer/myapps', applications='\n\n'.join(blocks))
 

@@ -178,7 +178,7 @@
         <a href="{% url 'event_group_pool' event_group.pk %}" class="btn secondary btn-sm">Пул: фильтры по дням</a>
     </div>
     {% url 'event_group_detail' event_group.pk as event_group_url %}
-    {% include 'blog/partials/_pool_table.html' with rows=pool_rows pool_view='request' positions=pool_positions is_manager=is_manager viewer=user table_id='group-pool-table' next_url=event_group_url|add:'#pool' empty_text='Заявок на это мероприятие пока нет.' %}
+    {% include 'blog/partials/_pool_table.html' with rows=pool_rows pool_view='day' positions=pool_positions is_manager=is_manager viewer=user table_id='group-pool-table' next_url=event_group_url|add:'#pool' empty_text='Заявок на это мероприятие пока нет.' %}
 </div>
 {% endif %}
 

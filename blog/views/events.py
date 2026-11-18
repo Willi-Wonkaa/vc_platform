@@ -265,7 +265,7 @@ def event_group_detail(request, group_id):
         # Пул заявок (REQ-APP-003/004): подача — волонтёру, таблица — менеджеру/тимлидам.
         'pool_can_view': pool_can_view,
         # Карточка «Заявки» под желающими (REQ-APP-005) — та же таблица, что на странице пула.
-        'pool_rows': application_pool.pool_rows(group, 'request', viewer=request.user) if pool_can_view else None,
+        'pool_rows': application_pool.pool_rows(group, 'day', viewer=request.user) if pool_can_view else None,
         'pool_positions': application_pool.viewer_positions(request.user, group) if pool_can_view else [],
         'pool_my_request': application_pool.my_request(request.user, group),
         'pool_has_open_days': bool(application_pool.open_days(group)),

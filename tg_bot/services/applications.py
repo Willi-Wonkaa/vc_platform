@@ -87,8 +87,10 @@ def my_active_applications(user_id: int) -> list:
             # Чат смены — только тем, кого на неё одобрили (services/shift_chats.py).
             'chat_link': chat_for(s) if decisions.get(s.id) == 'approved' else '',
         } for s in application_shift_list(a)]
+        approved = [s for s in application_shift_list(a) if decisions.get(s.id) == 'approved']
         result.append({
             'id': a.id,
+            'info': _approved_info(a.event, approved, chat_for) if approved else None,
             # «Мероприятие, функция, позиция» — как в опыте и заявках на сайте.
             'event_title': position_full_title(a.event),
             'status': a.status,
@@ -98,6 +100,33 @@ def my_active_applications(user_id: int) -> list:
             'post_link': a.event.post_in_chanel_link or None,
         })
     return result
+
+
+def _dobro_url(event) -> str:
+    """Ссылка Добро.ру позиции: общая (shared), своя (unique) или мероприятия верхнего уровня."""
+    if event.dobro_ru_link_kind == 'shared' and event.dobro_ru_shared_link_id:
+        return event.dobro_ru_shared_link.url or ''
+    if event.dobro_ru_link:
+        return event.dobro_ru_link
+    return (event.event_group.dobro_ru_link or '') if event.event_group_id else ''
+
+
+def _approved_info(event, shifts, chat_for) -> dict:
+    """REQ-BOT-007: основная информация по принятым сменам для /myapps — чаты, Добро.ру,
+    время, место (пустое значение шаблон показывает как «Будет позже»)."""
+    from blog.services.formatting import fmt_time
+    chats = list(dict.fromkeys(link for link in (chat_for(s) for s in shifts) if link))
+    places = []
+    for s in shifts:
+        loc = s.location if s.location_id else event.location
+        if loc and loc.name not in [p['name'] for p in places]:
+            places.append({'name': loc.name, 'map': loc.map_link or ''})
+    return {
+        'chats': chats,
+        'dobro': _dobro_url(event),
+        'times': [f'{s.day:%d.%m} {fmt_time(s.start_time)}–{fmt_time(s.end_time)}' for s in shifts],
+        'places': places,
+    }
 
 
 def my_shift_choices(user_id: int) -> list:

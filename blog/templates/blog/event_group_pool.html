@@ -5,15 +5,10 @@
 <div class="page-header">
     <div><a href="{% url 'event_group_detail' event_group.pk %}">{{ event_group.title }}</a><h1>Пул заявок</h1></div>
 </div>
-<p class="muted">Волонтёры, подавшие заявку на всё мероприятие. «Забрать» создаёт заявку на вашу позицию и одобряет смены в выбранные дни.</p>
+<p class="muted">Волонтёры, подавшие заявку на всё мероприятие: строка на каждый день. Выберите несколько дней — человек соберётся в одну строку со счётчиком совпавших дней. «Забрать» создаёт заявку на вашу позицию и одобряет смены в эти дни.</p>
 
-<nav class="tabs" aria-label="Вид таблицы">
-    <a href="?pool_view=request{% for d in selected_days %}&amp;days={{ d }}{% endfor %}{% if hide_taken %}&amp;hide_taken=1{% endif %}{% if query %}&amp;q={{ query|urlencode }}{% endif %}" class="{% if pool_view == 'request' %}active{% endif %}">По заявке</a>
-    <a href="?pool_view=day{% for d in selected_days %}&amp;days={{ d }}{% endfor %}{% if hide_taken %}&amp;hide_taken=1{% endif %}{% if query %}&amp;q={{ query|urlencode }}{% endif %}" class="{% if pool_view == 'day' %}active{% endif %}">По дням</a>
-</nav>
 
 <form method="get" class="card" style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
-    <input type="hidden" name="pool_view" value="{{ pool_view }}">
     <div class="field" style="min-width:260px; flex:1;">
         <label>Дни</label>
         <div class="category-chips" data-chip-select="pool-days-filter" data-chip-empty="Все дни">

@@ -146,18 +146,27 @@ class PoolTableTests(PoolBase):
         self.submit(self.second, days=[self.a2.day])
         self.client.force_login(self.tl)
 
-    def test_request_view_one_row_per_request(self):
-        """REQ-APP-004: вид «по заявке» - строка на заявку."""
-        response = self.client.get(self.url(), {'pool_view': 'request'})
-        self.assertEqual(len(response.context['rows']), 2)
+    def test_default_is_row_per_day(self):
+        """REQ-APP-004: по умолчанию — строка на каждый день заявки (удобно забирать по дню)."""
+        response = self.client.get(self.url())
+        self.assertEqual(response.context['pool_view'], 'day')
+        self.assertEqual(len(response.context['rows']), 3)
         self.assertContains(response, 'все дни')
 
-    def test_day_view_row_per_day_and_filter(self):
-        """REQ-APP-004: вид «по дням» - строка на день, фильтр по дню."""
-        response = self.client.get(self.url(), {'pool_view': 'day'})
-        self.assertEqual(len(response.context['rows']), 3)
-        response = self.client.get(self.url(), {'pool_view': 'day', 'days': self.a1.day.isoformat()})
+    def test_single_day_filter_keeps_rows_per_day(self):
+        """REQ-APP-004: один выбранный день — по-прежнему строки по дням, только этот день."""
+        response = self.client.get(self.url(), {'days': self.a1.day.isoformat()})
+        self.assertEqual(response.context['pool_view'], 'day')
         self.assertEqual(len(response.context['rows']), 1)
+
+    def test_range_of_days_groups_person_into_one_row(self):
+        """REQ-APP-004: только при выборе нескольких дней (диапазона) человек — одной строкой
+        со счётчиком совпавших дней; кто может больше выбранных дней — выше."""
+        response = self.client.get(self.url(), {'days': [self.a1.day.isoformat(), self.a2.day.isoformat()]})
+        self.assertEqual(response.context['pool_view'], 'request')
+        rows = response.context['rows']
+        self.assertEqual(len(rows), 2)
+        self.assertEqual([r['match'] for r in rows], [2, 1])
 
     def url(self):
         return reverse('event_group_pool', args=[self.group.pk])

@@ -9,7 +9,7 @@
 | Доступ | `login_required`, `can_view_pool`, `has_manager_access` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [chip-select](../components/ui/chip-select.md), [sortable-table](../components/ui/sortable-table.md) |
-| Сервисы и данные | `can_view_pool` ([services.application_pool](../components/py/services.application_pool.md))<br>`fmt_day_short` ([services.formatting](../components/py/services.formatting.md))<br>`has_manager_access` ([services.roles](../components/py/services.roles.md))<br>`pool_rows` ([services.application_pool](../components/py/services.application_pool.md))<br>`viewer_positions` ([services.application_pool](../components/py/services.application_pool.md)) |
+| Сервисы и данные | `can_view_pool` ([services.application_pool](../components/py/services.application_pool.md))<br>`fmt_day_short` ([services.formatting](../components/py/services.formatting.md))<br>`has_manager_access` ([services.roles](../components/py/services.roles.md))<br>`pool_rows` ([services.application_pool](../components/py/services.application_pool.md))<br>`view_for_days` ([services.application_pool](../components/py/services.application_pool.md))<br>`viewer_positions` ([services.application_pool](../components/py/services.application_pool.md)) |
 | Пути CJM | [CJM — Тим-лидер](../journeys/team-leader-web.html) — «Пул заявок мероприятия» |
 | Откуда ведут ссылки | [`event_group_detail`](event_group_detail.md), [`pending_applications`](pending_applications.md) |
 | Куда ведёт | [`event_group_detail`](event_group_detail.md), `pool_return`, `pool_take`, [`profile_detail`](profile_detail.md) |

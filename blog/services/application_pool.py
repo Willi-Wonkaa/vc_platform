@@ -101,6 +101,12 @@ def _day_info(pd):
             'taken_event': pd.taken_event, 'taken_label': taken_label(pd), 'match': False}
 
 
+def view_for_days(days) -> str:
+    """REQ-APP-004: вид таблицы пула по фильтру дней — «по дням» по умолчанию и для одного дня,
+    «по заявке» (человек одной строкой, счётчик совпавших дней) — только для нескольких дней."""
+    return 'request' if len(set(days or [])) >= 2 else 'day'
+
+
 def pool_rows(group, view='request', days=None, hide_taken=False, query='', viewer=None):
     """Строки таблицы пула. `view`: 'request' — строка на заявку, 'day' — на каждый день.
     `days` — выбранные даты (фильтр; в виде «по заявке» ещё и счётчик «совпало дней»)."""
@@ -152,14 +158,14 @@ def pool_rows(group, view='request', days=None, hide_taken=False, query='', view
 
 def pending_overview(viewer) -> list:
     """Страница «Заявки» (REQ-APP-005): мероприятия, где в пуле есть незабранные дни, —
-    [{'group', 'rows', 'positions'}]; строки — вид «по заявке» без полностью забранных."""
+    [{'group', 'rows', 'positions'}]; строки — по дню, без забранных дней."""
     group_ids = (dc.pool_requests_qs().filter(status='active', days__taken_at__isnull=True)
                  .values_list('event_group_id', flat=True).distinct())
     out = []
     for group in dc.event_groups_qs().filter(pk__in=list(group_ids)).order_by('title'):
         if not can_view_pool(viewer, group.pk):
             continue
-        rows = pool_rows(group, 'request', hide_taken=True, viewer=viewer)
+        rows = pool_rows(group, 'day', hide_taken=True, viewer=viewer)
         if rows:
             out.append({'group': group, 'rows': rows, 'positions': viewer_positions(viewer, group),
                         'table_id': f'pool-table-{group.pk}'})

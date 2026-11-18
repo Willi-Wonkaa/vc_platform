@@ -84,13 +84,15 @@ def event_group_pool(request, group_id):
     group = _group_or_404(group_id)
     if not pool.can_view_pool(request.user, group.pk):
         raise PermissionDenied('Пул заявок доступен менеджерам и тимлидам этого мероприятия.')
-    view = request.GET.get('pool_view') if request.GET.get('pool_view') in pool.VIEWS else 'request'
     day_filter = []
     for raw in request.GET.getlist('days'):
         try:
             day_filter.append(datetime.date.fromisoformat(raw))
         except ValueError:
             continue
+    # REQ-APP-004: по умолчанию строка на каждый день (удобно забирать); человек одной строкой —
+    # только при выборе нескольких дней (диапазона).
+    view = pool.view_for_days(day_filter)
     hide_taken = request.GET.get('hide_taken') == '1'
     query = request.GET.get('q', '').strip()
     rows = pool.pool_rows(group, view, day_filter, hide_taken, query, request.user)

@@ -70,7 +70,7 @@
         <a href="{% url 'event_group_pool' item.group.pk %}" class="btn secondary btn-sm">Пул: фильтры по дням</a>
     </div>
     {% url 'pending_applications' as pending_url %}
-    {% include 'blog/partials/_pool_table.html' with rows=item.rows pool_view='request' event_group=item.group positions=item.positions is_manager=True viewer=user table_id=item.table_id next_url=pending_url %}
+    {% include 'blog/partials/_pool_table.html' with rows=item.rows pool_view='day' event_group=item.group positions=item.positions is_manager=True viewer=user table_id=item.table_id next_url=pending_url %}
 </div>
 {% endfor %}
 {% endif %}
