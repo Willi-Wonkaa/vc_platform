@@ -9,7 +9,7 @@
 | Доступ | `login_required`, `can_process_applications`, `has_manager_access` |
 | Компоненты | — |
 | Сервисы и данные | `can_process_applications` ([services.roles](../components/py/services.roles.md))<br>`has_manager_access` ([services.roles](../components/py/services.roles.md))<br>`process_application` ([services.applications](../components/py/services.applications.md)) |
-| Пути CJM | ⚠ экран не входит ни в один путь CJM |
+| Пути CJM | [CJM — Менеджер](../journeys/manager-web.html) — «Все / необработанные» |
 | Откуда ведут ссылки | [`pending_applications`](pending_applications.md) |
 | Куда ведёт | — |
 <!-- generated:end -->

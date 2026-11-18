@@ -9,7 +9,7 @@
 | Доступ | `manager_required` |
 | Компоненты | [date-range](../components/ui/date-range.md) |
 | Сервисы и данные | — |
-| Пути CJM | ⚠ экран не входит ни в один путь CJM |
+| Пути CJM | [CJM — Менеджер](../journeys/manager-web.html) — «Отчёты»<br>[CJM — Менеджер](../journeys/manager-web.html) — «Отчёт за период» |
 | Откуда ведут ссылки | [`dashboard`](dashboard.md) |
 | Куда ведёт | — |
 <!-- generated:end -->

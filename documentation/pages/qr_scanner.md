@@ -9,7 +9,7 @@
 | Доступ | `login_required`, `has_manager_access` |
 | Компоненты | [modal](../components/ui/modal.md), [qr-scanner](../components/ui/qr-scanner.md) |
 | Сервисы и данные | `can_scan` ([services.qr_attendance](../components/py/services.qr_attendance.md))<br>`has_manager_access` ([services.roles](../components/py/services.roles.md))<br>`scanner_grants_qs` ([data_controller.qr_attendance](../components/py/data_controller.qr_attendance.md)) |
-| Пути CJM | ⚠ экран не входит ни в один путь CJM |
+| Пути CJM | [CJM — Жизненный цикл мероприятия](../journeys/event-web.html) — «Проходит» |
 | Откуда ведут ссылки | [`profile_detail`](profile_detail.md) |
 | Куда ведёт | [`qr_scanner_grant`](qr_scanner_grant.md), `qr_scanner_revoke` |
 <!-- generated:end -->

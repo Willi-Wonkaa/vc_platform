@@ -9,7 +9,7 @@
 | Доступ | `login_required`, `has_extended_access_to_profile`, `has_manager_access`, `is_team_leader` |
 | Компоненты | — |
 | Сервисы и данные | `events_qs` ([data_controller.querysets](../components/py/data_controller.querysets.md))<br>`has_extended_access_to_profile` ([services.roles](../components/py/services.roles.md))<br>`has_manager_access` ([services.roles](../components/py/services.roles.md))<br>`is_team_leader` ([services.roles](../components/py/services.roles.md)) |
-| Пути CJM | ⚠ экран не входит ни в один путь CJM |
+| Пути CJM | [CJM — Тим-лидер](../journeys/team-leader-web.html) — «Комментарий» |
 | Откуда ведут ссылки | [`profile_detail`](profile_detail.md) |
 | Куда ведёт | — |
 <!-- generated:end -->

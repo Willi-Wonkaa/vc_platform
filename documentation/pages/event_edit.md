@@ -9,7 +9,7 @@
 | Доступ | `manager_required` |
 | Компоненты | [chip-select](../components/ui/chip-select.md), [chip-single](../components/ui/chip-single.md), [datepicker](../components/ui/datepicker.md), [modal-form](../components/ui/modal-form.md), [shift-chips](../components/ui/shift-chips.md), [timepicker](../components/ui/timepicker.md) |
 | Сервисы и данные | `send_pending_approval_links` ([services.notifications](../components/py/services.notifications.md)) |
-| Пути CJM | ⚠ экран не входит ни в один путь CJM |
+| Пути CJM | [CJM — Менеджер](../journeys/manager-web.html) — «Назначить персонал» |
 | Откуда ведут ссылки | [`event_detail`](event_detail.md) |
 | Куда ведёт | — |
 <!-- generated:end -->

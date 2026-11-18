@@ -9,7 +9,7 @@
 | Доступ | `manager_required` |
 | Компоненты | [chip-select](../components/ui/chip-select.md), [chip-single](../components/ui/chip-single.md), [datepicker](../components/ui/datepicker.md), [modal-form](../components/ui/modal-form.md), [shift-chips](../components/ui/shift-chips.md), [timepicker](../components/ui/timepicker.md) |
 | Сервисы и данные | `event_groups_qs` ([data_controller.event_groups](../components/py/data_controller.event_groups.md)) |
-| Пути CJM | ⚠ экран не входит ни в один путь CJM |
+| Пути CJM | [CJM — Жизненный цикл мероприятия](../journeys/event-web.html) — «Черновик»<br>[CJM — Менеджер](../journeys/manager-web.html) — «Создать меро» |
 | Откуда ведут ссылки | [`dashboard`](dashboard.md), [`event_group_detail`](event_group_detail.md), [`import_preview`](import_preview.md) |
 | Куда ведёт | — |
 <!-- generated:end -->

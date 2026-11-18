@@ -9,7 +9,7 @@
 | Доступ | `manager_required` |
 | Компоненты | [modal-form](../components/ui/modal-form.md) |
 | Сервисы и данные | — |
-| Пути CJM | ⚠ экран не входит ни в один путь CJM |
+| Пути CJM | [CJM — Менеджер](../journeys/manager-web.html) — «Смены» |
 | Откуда ведут ссылки | [`event_detail`](event_detail.md) |
 | Куда ведёт | — |
 <!-- generated:end -->

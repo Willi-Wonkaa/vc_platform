@@ -9,7 +9,7 @@
 | Доступ | `manager_required` |
 | Компоненты | [modal](../components/ui/modal.md) |
 | Сервисы и данные | `get_event_by_id` ([data_controller.events](../components/py/data_controller.events.md))<br>`parse_excel` ([services.import_applications](../components/py/services.import_applications.md))<br>`refresh_missing_events` ([services.import_applications](../components/py/services.import_applications.md)) |
-| Пути CJM | ⚠ экран не входит ни в один путь CJM |
+| Пути CJM | [CJM — Жизненный цикл мероприятия](../journeys/event-web.html) — «Excel-импорт»<br>[CJM — Менеджер](../journeys/manager-web.html) — «Excel-импорт» |
 | Откуда ведут ссылки | [`dashboard`](dashboard.md), [`event_detail`](event_detail.md), [`pending_applications`](pending_applications.md) |
 | Куда ведёт | [`event_create`](event_create.md), [`event_detail`](event_detail.md), `import_commit`, [`pending_applications`](pending_applications.md) |
 <!-- generated:end -->
