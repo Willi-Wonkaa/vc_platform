@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.settings_hub.position_template_edit` (`blog/views/settings_hub.py:435`) |
 | Шаблоны | `blog/category_form.html`<br>`blog/partials/_modal_form.html` |
 | Доступ | `manager_required` |
+| Доступ по ролям (измерено) | Гость · · Волонтёр без профиля · · Волонтёр · · Тимлид (чужое меро) · · Тимлид (своё меро) · · Менеджер · · Техадмин · |
 | Компоненты | [modal-form](../components/ui/modal-form.md) |
 | Сервисы и данные | `position_templates_qs` ([data_controller.legacy_migration](../components/py/data_controller.legacy_migration.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |

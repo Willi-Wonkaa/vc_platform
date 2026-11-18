@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.applications.application_edit` (`blog/views/applications.py:194`) |
 | Шаблоны | `blog/application_form.html`<br>`blog/partials/_application_form_body.html` |
 | Доступ | `login_required` |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ⛔ |
 | Компоненты | [chip-select](../components/ui/chip-select.md), [modal](../components/ui/modal.md), [modal-form](../components/ui/modal-form.md) |
 | Сервисы и данные | — |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |

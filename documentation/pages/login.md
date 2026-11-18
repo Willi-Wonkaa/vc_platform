@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.auth.login_view` (`blog/views/auth.py:19`) |
 | Шаблоны | `blog/login.html` |
 | Доступ | без проверок в коде вьюхи |
+| Доступ по ролям (измерено) | Гость ✅ · Волонтёр без профиля ↪ · Волонтёр ↪ · Тимлид (чужое меро) ↪ · Тимлид (своё меро) ↪ · Менеджер ↪ · Техадмин ↪ |
 | Компоненты | — |
 | Сервисы и данные | `find_web_login_users` ([data_controller.auth_tokens](../components/py/data_controller.auth_tokens.md)) |
 | Пути CJM | [Волонтёр — сайт](../journeys/volunteer-web.html) — «Страница входа» |

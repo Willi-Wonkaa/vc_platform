@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.dashboard.dashboard` (`blog/views/dashboard.py:12`) |
 | Шаблоны | `blog/dashboard.html`<br>`blog/partials/_minecraft_welcome.html`<br>`blog/partials/_appearance_icon.html`<br>`blog/public_event_list.html` |
 | Доступ | `has_manager_access`, `is_team_leader` |
+| Доступ по ролям (измерено) | Гость ✅ · Волонтёр без профиля ✅ · Волонтёр ✅ · Тимлид (чужое меро) ✅ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [modal](../components/ui/modal.md) |
 | Сервисы и данные | `count_applications` ([data_controller.applications](../components/py/data_controller.applications.md))<br>`count_events_with_open_recruitment` ([data_controller.applications](../components/py/data_controller.applications.md))<br>`get_open_incidents` ([services.incidents](../components/py/services.incidents.md))<br>`has_manager_access` ([services.roles](../components/py/services.roles.md))<br>`is_team_leader` ([services.roles](../components/py/services.roles.md))<br>`role_label` ([services.roles](../components/py/services.roles.md)) |
 | Пути CJM | [CJM — Менеджер](../journeys/manager-web.html) — «Вход менеджера»<br>[CJM — Тим-лидер](../journeys/team-leader-web.html) — «Назначен тим-лидером»<br>[Волонтёр — сайт](../journeys/volunteer-web.html) — «Сайт без входа»<br>[Волонтёр — сайт](../journeys/volunteer-web.html) — «Главная» |

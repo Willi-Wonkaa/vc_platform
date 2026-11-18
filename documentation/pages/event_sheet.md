@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.event_sheets.event_sheet` (`blog/views/event_sheets.py:8`) |
 | Шаблоны | `blog/event_sheet.html`<br>`blog/partials/_sheet_help.html` |
 | Доступ | `manager_required` |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [modal](../components/ui/modal.md) |
 | Сервисы и данные | `event_groups_qs` ([data_controller.event_groups](../components/py/data_controller.event_groups.md))<br>`event_sheet_links_qs` ([data_controller.event_sheets](../components/py/data_controller.event_sheets.md))<br>`google_sheets_connection` ([data_controller.event_sheets](../components/py/data_controller.event_sheets.md))<br>`sheet_leaders_qs` ([data_controller.event_sheets](../components/py/data_controller.event_sheets.md))<br>`zone_responsibles_qs` ([data_controller.event_sheets](../components/py/data_controller.event_sheets.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |

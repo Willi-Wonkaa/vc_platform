@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.volunteer_wishes.volunteer_wishes` (`blog/views/volunteer_wishes.py:23`) |
 | Шаблоны | `blog/volunteer_wishes.html`<br>`blog/partials/_table_search.html`<br>`blog/partials/_volunteer_wishes_table.html` |
 | Доступ | `login_required` |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ✅ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [confirm](../components/ui/confirm.md), [modal](../components/ui/modal.md), [sortable-table](../components/ui/sortable-table.md), [table-search](../components/ui/table-search.md) |
 | Сервисы и данные | `hide_days` ([services.volunteer_wishes](../components/py/services.volunteer_wishes.md))<br>`wishes_list` ([services.volunteer_wishes](../components/py/services.volunteer_wishes.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |

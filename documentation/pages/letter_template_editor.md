@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.letters.letter_template_editor` (`blog/views/letters.py:47`) |
 | Шаблоны | `blog/letter_template_editor.html` |
 | Доступ | `manager_required` |
+| Доступ по ролям (измерено) | Гость · · Волонтёр без профиля · · Волонтёр · · Тимлид (чужое меро) · · Тимлид (своё меро) · · Менеджер · · Техадмин · |
 | Компоненты | — |
 | Сервисы и данные | `ensure_builtin_fonts` ([services.letter_render](../components/py/services.letter_render.md))<br>`get_letter_fonts` ([data_controller.letters](../components/py/data_controller.letters.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |

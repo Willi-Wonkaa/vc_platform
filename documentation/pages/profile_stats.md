@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.profiles.profile_stats` (`blog/views/profiles.py:321`) |
 | Шаблоны | `blog/profile_stats.html`<br>`blog/partials/_appearance_icon.html`<br>`blog/partials/_stat_card.html` |
 | Доступ | `login_required`, `has_extended_access_to_profile` |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | — |
 | Сервисы и данные | `build_period_stats` ([services.stats_cards](../components/py/services.stats_cards.md))<br>`has_extended_access_to_profile` ([services.roles](../components/py/services.roles.md)) |
 | Пути CJM | [Волонтёр — сайт](../journeys/volunteer-web.html) — «Статистика» |

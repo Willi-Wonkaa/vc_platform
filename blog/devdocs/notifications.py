@@ -131,6 +131,8 @@ def catalog():
                             t = f"{rel}::{fn.name}"
                             if t not in item["triggers"]:
                                 item["triggers"].append(t)
+    for item in found:  # множества итерируются в случайном порядке — сортируем для стабильного diff
+        item["triggers"].sort()
     found.sort(key=lambda i: (i["file"], i["line"]))
     return found
 

@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.auth.register_view` (`blog/views/auth.py:60`) |
 | Шаблоны | `blog/register.html`<br>`blog/account_link.html` |
 | Доступ | без проверок в коде вьюхи |
+| Доступ по ролям (измерено) | Гость ✅ · Волонтёр без профиля ↪ · Волонтёр ↪ · Тимлид (чужое меро) ↪ · Тимлид (своё меро) ↪ · Менеджер ↪ · Техадмин ↪ |
 | Компоненты | — |
 | Сервисы и данные | `create_user` ([data_controller.users](../components/py/data_controller.users.md))<br>`find_matching_user` ([services.applications](../components/py/services.applications.md))<br>`record_pd_consent` ([services.consents](../components/py/services.consents.md))<br>`registration` ([services.ops_events](../components/py/services.ops_events.md))<br>`remember` ([services.web_credentials](../components/py/services.web_credentials.md))<br>`users_by_telegram_username` ([data_controller.account_merge](../components/py/data_controller.account_merge.md)) |
 | Пути CJM | [Волонтёр — сайт](../journeys/volunteer-web.html) — «Регистрация на сайте» |

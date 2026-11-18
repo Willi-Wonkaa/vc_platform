@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.legacy_migration.legacy_migration` (`blog/views/legacy_migration.py:81`) |
 | Шаблоны | `blog/legacy_migration_hub.html`<br>`blog/partials/_modal_form.html` |
 | Доступ | `manager_required` |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [modal-form](../components/ui/modal-form.md) |
 | Сервисы и данные | `hub_overview` ([services.legacy_migration](../components/py/services.legacy_migration.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |

@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.events.event_shift_edit` (`blog/views/events.py:858`) |
 | Шаблоны | `blog/event_shift_form.html`<br>`blog/partials/_event_shift_form_body.html`<br>`blog/partials/_role_plan_editor.html` |
 | Доступ | `manager_required` |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [modal-form](../components/ui/modal-form.md) |
 | Сервисы и данные | — |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |

@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.role_invitations.role_invitation_list` (`blog/views/role_invitations.py:9`) |
 | Шаблоны | `blog/role_invitations.html` |
 | Доступ | `manager_required` |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [modal](../components/ui/modal.md), [sortable-table](../components/ui/sortable-table.md) |
 | Сервисы и данные | `invitation_rows` ([services.role_invitations](../components/py/services.role_invitations.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |

@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.profiles.profile_admin_edit` (`blog/views/profiles.py:502`) |
 | Шаблоны | `blog/profile_edit.html`<br>`blog/partials/_profile_completion.html`<br>`blog/partials/_profile_form_field.html`<br>`blog/partials/_tshirt_size_guide.html` |
 | Доступ | `tech_admin_required` |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ✅ |
 | Компоненты | — |
 | Сервисы и данные | `account_missing_fields` ([services.roles](../components/py/services.roles.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |

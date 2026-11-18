@@ -46,6 +46,7 @@ nav:
   - Пути пользователей (CJM): journeys/overview.md
   - Экраны: pages/README.md
   - Оповещения: notifications.md
+  - Доступ по ролям: generated/access-matrix.md
   - Компоненты: components/README.md
   - Правила и архитектура:
       - CLAUDE-конституция: coding-principles.md

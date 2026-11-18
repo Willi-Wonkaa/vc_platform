@@ -164,6 +164,27 @@ def screens():
     return out
 
 
+ACCESS_MATRIX = BASE / "documentation" / "generated" / "access-matrix.md"
+
+
+def measured_access():
+    """url-name → «Гость 🔒 · Волонтёр ⛔ · …» из снимка blog/tests/test_access_matrix.py."""
+    if not ACCESS_MATRIX.exists():
+        return {}
+    lines = ACCESS_MATRIX.read_text(encoding="utf-8").splitlines()
+    head = next((ln for ln in lines if ln.startswith("| Экран |")), None)
+    if not head:
+        return {}
+    roles = [c.strip() for c in head.strip("|").split("|")[1:]]
+    out = {}
+    for ln in lines:
+        m = re.match(r"\| \[`([^`]+)`\]", ln)
+        if m:
+            cells = [c.strip() for c in ln.strip("|").split("|")[1:]]
+            out[m.group(1)] = " · ".join(f"{r} {c}" for r, c in zip(roles, cells))
+    return out
+
+
 def _incoming(all_screens):
     inc = {}
     for s in all_screens:
@@ -176,7 +197,7 @@ def _link(name, known):
     return f"[`{name}`]({name.replace(':', '.')}.md)" if name in known else f"`{name}`"
 
 
-def _block(s, known, incoming):
+def _block(s, known, incoming, measured=None):
     comp = ", ".join(
         f"[{c}](../components/ui/{c}.md)" + (" ⛔" if components.REGISTRY[c].status == "deprecated" else "")
         for c in s["components"]) or "—"
@@ -191,6 +212,8 @@ def _block(s, known, incoming):
         f"| Вьюха | `{s['view']}` (`{s['file']}:{s['line']}`) |",
         f"| Шаблоны | " + "<br>".join(f"`{t}`" for t in s["closure"]) + " |",
         f"| Доступ | " + (", ".join(f"`{a}`" for a in s["access"]) or "без проверок в коде вьюхи") + " |",
+        f"| Доступ по ролям (измерено) | " + ((measured or {}).get(s["name"])
+                                             or "нет в [матрице](../generated/access-matrix.md)") + " |",
         f"| Компоненты | {comp} |",
         f"| Сервисы и данные | {svc} |",
         f"| Пути CJM | {jour} |",
@@ -213,11 +236,12 @@ def sync(dry_run=False):
     all_screens = screens()
     known = {s["name"] for s in all_screens}
     incoming = _incoming(all_screens)
+    measured = measured_access()
     index_rows = []
     for s in all_screens:
         path = doc_path(s["name"])
         text = path.read_text(encoding="utf-8") if path.exists() else SKELETON.format(title=s["route"])
-        new = merge_generated(text, _block(s, known, incoming))
+        new = merge_generated(text, _block(s, known, incoming, measured))
         write_if_changed(path, new, dry_run, changed)
         title = new.split("\n", 1)[0].lstrip("# ").strip()
         area = (s["file"] or "").replace("blog/views/", "").replace(".py", "")

@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.events.public_event_detail` (`blog/views/events.py:39`) |
 | Шаблоны | `blog/public_event_detail.html` |
 | Доступ | без проверок в коде вьюхи |
+| Доступ по ролям (измерено) | Гость · · Волонтёр без профиля · · Волонтёр · · Тимлид (чужое меро) · · Тимлид (своё меро) · · Менеджер · · Техадмин · |
 | Компоненты | [modal](../components/ui/modal.md) |
 | Сервисы и данные | `events_qs` ([data_controller.querysets](../components/py/data_controller.querysets.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |

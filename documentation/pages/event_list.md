@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.events.event_list` (`blog/views/events.py:56`) |
 | Шаблоны | `blog/event_list.html` |
 | Доступ | `login_required` |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ✅ · Волонтёр ✅ · Тимлид (чужое меро) ✅ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [modal](../components/ui/modal.md), [sortable-table](../components/ui/sortable-table.md), [table-search](../components/ui/table-search.md) |
 | Сервисы и данные | `event_group_rows` ([services.event_groups](../components/py/services.event_groups.md)) |
 | Пути CJM | [CJM — Менеджер](../journeys/manager-web.html) — «Мероприятия»<br>[CJM — Тим-лидер](../journeys/team-leader-web.html) — «Мои мероприятия»<br>[Волонтёр — сайт](../journeys/volunteer-web.html) — «Мероприятия» |

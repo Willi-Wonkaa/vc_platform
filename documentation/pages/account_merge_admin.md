@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.settings_hub.account_merge_admin` (`blog/views/settings_hub.py:529`) |
 | Шаблоны | `blog/account_merge_admin.html` |
 | Доступ | `tech_admin_required` |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ✅ |
 | Компоненты | [chip-select](../components/ui/chip-select.md), [chip-single](../components/ui/chip-single.md), [user-picker](../components/ui/user-picker.md) |
 | Сервисы и данные | `admin_merge_accounts` ([services.account_merge](../components/py/services.account_merge.md))<br>`get_user_by_id` ([data_controller.users](../components/py/data_controller.users.md))<br>`merge_preview` ([services.account_merge](../components/py/services.account_merge.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |

@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.profiles.profile_comment_add` (`blog/views/profiles.py:567`) |
 | Шаблоны | `blog/profile_comment_form.html` |
 | Доступ | `login_required`, `has_extended_access_to_profile`, `has_manager_access`, `is_team_leader` |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | — |
 | Сервисы и данные | `events_qs` ([data_controller.querysets](../components/py/data_controller.querysets.md))<br>`has_extended_access_to_profile` ([services.roles](../components/py/services.roles.md))<br>`has_manager_access` ([services.roles](../components/py/services.roles.md))<br>`is_team_leader` ([services.roles](../components/py/services.roles.md)) |
 | Пути CJM | [CJM — Тим-лидер](../journeys/team-leader-web.html) — «Комментарий» |

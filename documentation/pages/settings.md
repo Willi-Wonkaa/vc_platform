@@ -7,6 +7,7 @@
 | Вьюха | `blog.views.settings_hub.settings_view` (`blog/views/settings_hub.py:146`) |
 | Шаблоны | `blog/settings_personal.html`<br>`blog/partials/_appearance_launcher.html` |
 | Доступ | `login_required`, `has_manager_access` |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ✅ · Волонтёр ✅ · Тимлид (чужое меро) ✅ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [modal](../components/ui/modal.md) |
 | Сервисы и данные | `has_manager_access` ([services.roles](../components/py/services.roles.md)) |
 | Пути CJM | [CJM — Менеджер](../journeys/manager-web.html) — «Роли»<br>[CJM — Менеджер](../journeys/manager-web.html) — «Настройки (Const)»<br>[Волонтёр — сайт](../journeys/volunteer-web.html) — «Настройки оформления» |
