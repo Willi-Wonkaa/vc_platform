@@ -37,9 +37,8 @@ class Command(BaseCommand):
             for e in errs:
                 self.stderr.write(f"CJM {f}: {e}")
         dry = action == "check"
-        changed = pages.sync(dry_run=dry) + components.sync(dry_run=dry)
-        if not dry:
-            journeys.build(JOURNEYS)
+        changed = (pages.sync(dry_run=dry) + components.sync(dry_run=dry)
+                   + journeys.build(JOURNEYS, dry_run=dry))
         verb = "устарело" if dry else "обновлено"
         self.stdout.write(f"{verb}: {len(changed)}")
         for c in changed[:50]:
@@ -51,7 +50,7 @@ class Command(BaseCommand):
                 raise CommandError("mkdocs не установлен: pip install -r requirements-docs.txt")
             subprocess.run([sys.executable, "-m", "mkdocs", "build", "-q"],
                            cwd=settings.BASE_DIR, check=True)
-            self.stdout.write("портал: documentation/_site/index.html")
+            self.stdout.write("портал: docs_site/index.html")
 
 
 def _has_mkdocs():

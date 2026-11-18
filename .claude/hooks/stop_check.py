@@ -97,6 +97,20 @@ def main():
             names = ', '.join(line[3:] for line in dirty[:12])
             problems.append(f'Незакоммиченные файлы, которые ты правил: {names}. '
                             'Закоммить их поимённо и запушь dev (§2).')
+        docs_inputs = {r for r in rel if r.startswith(('blog/', 'data_base/', 'tg_bot/', 'documentation/journeys/'))
+                       and r.endswith(('.py', '.html', '.json'))}
+        if docs_inputs:
+            # Документация, связанная с кодом (documentation/docs-system.md): паспорта экранов,
+            # каталог компонентов и HTML путей CJM должны совпадать с кодом.
+            py = os.path.join(root, '.venv', 'Scripts', 'python.exe')
+            r = subprocess.run([py if os.path.exists(py) else sys.executable, 'manage.py', 'docs', 'check'],
+                               capture_output=True, text=True, encoding='utf-8', errors='replace')
+            if r.returncode:
+                tail = (r.stderr.strip().splitlines() or [''])[-3:]
+                problems.append('Документация отстала от кода: запусти `python manage.py docs sync`, '
+                                'пересмотри ручные разделы затронутых pages/*.md и узлы journeys/*.json '
+                                '(docs-system.md, «Агенту: обязательный цикл»), закоммить documentation/. '
+                                + ' '.join(tail))
         code = {r for r in rel if r != HISTORY and not r.startswith('.claude/')}
         if code and HISTORY not in rel and not history_committed_since(since):
             problems.append('Правился код, но не дописан documentation/work-history.md: промт, тудушник, '

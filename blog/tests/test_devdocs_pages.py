@@ -10,7 +10,7 @@ from pathlib import Path
 from django.conf import settings
 from django.test import SimpleTestCase
 
-from blog.devdocs import components, pages
+from blog.devdocs import components, journeys, pages
 from blog.devdocs.markers import merge_generated
 
 BASE = Path(settings.BASE_DIR)
@@ -68,7 +68,8 @@ class GeneratedDocsAreFreshTests(SimpleTestCase):
     """
 
     def test_sync_has_nothing_to_change(self):
-        stale = pages.sync(dry_run=True) + components.sync(dry_run=True)
+        stale = (pages.sync(dry_run=True) + components.sync(dry_run=True)
+                 + journeys.build(BASE / "documentation" / "journeys", dry_run=True))
         self.assertEqual(stale, [], "устарели: " + ", ".join(stale))
 
     def test_every_page_doc_points_to_existing_url(self):

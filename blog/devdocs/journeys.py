@@ -156,11 +156,15 @@ ROLE_LABELS = {"guest": "Гость", "volunteer": "Волонтёр", "team_lea
                "manager": "Менеджер", "tech_admin": "Техадмин", "event": "Мероприятие"}
 
 
-def build(src_dir, out_dir=None):
-    """JSON → data/<slug>.js + <slug>.html + index.html в той же папке. Возвращает slug'и."""
+def build(src_dir, out_dir=None, dry_run=False):
+    """JSON → data/<slug>.js, <slug>.html и README.md (индекс; в портале — journeys/index.html).
+
+    Возвращает список изменённых файлов (при ``dry_run`` ничего не пишет).
+    """
+    from .markers import write_if_changed
     src_dir = Path(src_dir)
     out_dir = Path(out_dir or src_dir)
-    (out_dir / "data").mkdir(parents=True, exist_ok=True)
+    changed = []
     trees = [(f.stem, load(f)) for f in sorted(src_dir.glob("*.json"))]
     pages_dir = src_dir.parent / "pages"
     for slug, data in trees:
@@ -169,32 +173,39 @@ def build(src_dir, out_dir=None):
             url = (n.get("anchor") or {}).get("url")
             if url and not n.get("page") and (pages_dir / f"{url.replace(':', '.')}.md").exists():
                 n["page"] = f"pages/{url.replace(':', '.')}.md"
-        (out_dir / "data" / f"{slug}.js").write_text(
-            "// СГЕНЕРИРОВАНО из ../" + slug + ".json — не редактировать\nwindow.CJM_DATA = "
-            + json.dumps(data, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
+        write_if_changed(out_dir / "data" / f"{slug}.js",
+                         "// СГЕНЕРИРОВАНО из ../" + slug + ".json — не редактировать\nwindow.CJM_DATA = "
+                         + json.dumps(data, ensure_ascii=False, indent=1) + ";\n", dry_run, changed)
         sib = [(s, d) for s, d in trees if d.get("role") == data.get("role")]
         nav = "".join(
             f'<a href="{s}.html"{" class=\"active\"" if s == slug else ""}>'
             f'{"бот" if d.get("channel") == "bot" else "сайт"}</a>' for s, d in sib)
-        (out_dir / f"{slug}.html").write_text(
-            _PAGE.format(title=data.get("title", slug), slug=slug, nav=nav), encoding="utf-8")
-    rows = []
+        write_if_changed(out_dir / f"{slug}.html",
+                         _PAGE.format(title=data.get("title", slug), slug=slug, nav=nav), dry_run, changed)
+    md_rows, pains, unanchored = [], [], 0
     for slug, d in trees:
-        emos = [n.get("emo") for n in d.get("nodes", [])]
-        rows.append(
-            f'<tr><td>{ROLE_LABELS.get(d.get("role"), d.get("role"))}</td>'
-            f'<td>{"Telegram-бот" if d.get("channel") == "bot" else "сайт"}</td>'
-            f'<td><a href="{slug}.html">{d.get("title", slug)}</a></td>'
-            f'<td>{len(emos)}</td><td>{emos.count("fuck")}</td><td>{emos.count("wow")}</td></tr>')
-    (out_dir / "index.html").write_text(
-        '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        '<title>Пути пользователей</title><link rel="stylesheet" href="engine/cjm-tree.css">'
-        '</head><body class="cjm-index"><!-- СГЕНЕРИРОВАНО `manage.py docs build` -->'
-        '<h1>Пути пользователей (CJM)</h1>'
-        '<p>Источник — <code>documentation/journeys/*.json</code>. Экраны привязаны к URL и командам бота; '
-        'валидность проверяет <code>blog.tests.test_devdocs_journeys</code>.</p>'
-        '<table><thead><tr><th>Роль</th><th>Канал</th><th>Дерево</th><th>Экранов</th>'
-        '<th>😤 fuck</th><th>🤩 wow</th></tr></thead><tbody>' + "".join(rows)
-        + '</tbody></table></body></html>\n', encoding="utf-8")
-    return [s for s, _ in trees]
+        nodes = d.get("nodes", [])
+        emos = [n.get("emo") for n in nodes]
+        role = ROLE_LABELS.get(d.get("role"), d.get("role"))
+        channel = "Telegram-бот" if d.get("channel") == "bot" else "сайт"
+        bound = sum(1 for n in nodes if n.get("anchor"))
+        unanchored += len(nodes) - bound
+        md_rows.append(f"| {role} | {channel} | [{d.get('title', slug)}]({slug}.html) | {len(nodes)} "
+                       f"| {bound}/{len(nodes)} | {emos.count('fuck')} | {emos.count('wow')} |")
+        for n in nodes:
+            if n.get("emo") == "fuck":
+                why = (n.get("why") or "—").replace("|", "\\|").replace("\n", " ")
+                fix = (n.get("fix") or "—").replace("|", "\\|").replace("\n", " ")
+                pains.append(f"| [{d.get('title', slug)}]({slug}.html) | {n.get('title')} | {why} | {fix} |")
+    md = ["# Пути пользователей (CJM)", "",
+          "<!-- СГЕНЕРИРОВАНО `manage.py docs sync` из journeys/*.json — не редактировать -->", "",
+          "Деревья открываются интерактивно: двойной клик по узлу — экран, эмоция, как сделать wow "
+          "и ссылка на описание страницы. Править — JSON-файл дерева (схема — в `blog/devdocs/journeys.py`, "
+          "процесс — [docs-system.md](../docs-system.md)).", "",
+          "| Роль | Канал | Дерево | Экранов | Привязано к коду | 😤 | 🤩 |", "|---|---|---|---|---|---|---|",
+          *md_rows, "", f"Экранов без привязки к коду: **{unanchored}** — их актуальность не проверяется "
+          "автоматически, привяжи `anchor`.", "",
+          "## 😤 Где болит — все экраны с эмоцией fuck", "",
+          "| Дерево | Экран | Почему | Как сделать wow |", "|---|---|---|---|", *pains, ""]
+    write_if_changed(out_dir / "README.md", "\n".join(md), dry_run, changed)
+    return changed

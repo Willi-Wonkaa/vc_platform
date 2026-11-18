@@ -1,0 +1,75 @@
+# Портал документации: `python manage.py docs build` → docs_site/index.html
+# (локально с живой перезагрузкой: `.venv/Scripts/python -m mkdocs serve`).
+# Источник — documentation/; сгенерированные блоки обновляет `manage.py docs sync`.
+site_name: Платформа ВЦ — документация
+docs_dir: documentation
+site_dir: docs_site
+use_directory_urls: false
+theme:
+  name: material
+  language: ru
+  features: [navigation.sections, navigation.top, search.highlight, content.code.copy]
+  palette:
+    - scheme: default
+      toggle: {icon: material/weather-night, name: Тёмная тема}
+    - scheme: slate
+      toggle: {icon: material/weather-sunny, name: Светлая тема}
+plugins:
+  - search:
+      lang: [ru, en]
+markdown_extensions:
+  - tables
+  - admonition
+  - toc: {permalink: true}
+exclude_docs: |
+  brandbook*/
+  *.zip
+  FaP/
+  qr_concepts/
+  appearance-previews/
+  fest_platform/
+  cjm/
+  cjm-bot/
+  cjm-volunteer/
+  work-history.md
+  dev_credentials.md
+  todo_.md
+  quest_6.md
+not_in_nav: |
+  pages/*.md
+  components/ui/*.md
+  components/py/*.md
+  companion-guide/
+  cjm*/
+validation:
+  links: {not_found: info, anchors: ignore, unrecognized_links: ignore}
+  omitted_files: info
+nav:
+  - Главная: README.md
+  - Система документации: docs-system.md
+  - Пути пользователей (CJM): journeys/README.md
+  - Экраны: pages/README.md
+  - Компоненты: components/README.md
+  - Правила и архитектура:
+      - CLAUDE-конституция: coding-principles.md
+      - Работа агентов: agent-workflow.md
+      - Архитектура: architecture.md
+      - Права доступа: access-control.md
+      - База данных: db.md
+      - Логирование: logging.md
+      - Тесты: testing-audit.md
+  - Домены:
+      - Профили: profiles.md
+      - Достижения: achievements.md
+      - Отметка на смене: checkin.md
+      - Пул позиций: position-pool.md
+      - Пожелания волонтёров: volunteer-wishes.md
+      - Telegram-бот: tg-bot.md
+      - Ops-бот: ops-bot.md
+      - Оформления: appearance-system.md
+      - Миграция legacy: legacy-migration.md
+      - Парсер ФАП: fap-parser.md
+  - Эксплуатация:
+      - Деплой: deploy.md
+      - Docker: docker-deploy.md
+      - Cloudflare: cloudflare.md

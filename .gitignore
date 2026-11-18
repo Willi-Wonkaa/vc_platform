@@ -239,3 +239,6 @@ legacy data base/
 
 # Бэкапы базы (техбот)
 backups/
+
+# Собранный портал документации (manage.py docs build)
+docs_site/

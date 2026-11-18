@@ -108,8 +108,9 @@
     if (a.url) meta.push(`<span class="meta-k">URL</span> <code>${esc(a.url)}</code>`);
     if (a.bot) meta.push(`<span class="meta-k">Бот</span> <code>${esc(a.bot)}</code>`);
     if (node.page) {
-      const href = location.protocol.startsWith('http')
-        ? `../${node.page.replace(/\.md$/, '/')}` : `../${node.page}`;
+      // В собранном портале (docs_site / http) markdown превращён в .html.
+      const built = location.protocol.startsWith('http') || location.pathname.includes('docs_site');
+      const href = built ? `../${node.page.replace(/\.md$/, '.html')}` : `../${node.page}`;
       meta.push(`<a class="page-link" href="${esc(href)}">📄 Описание страницы</a>`);
     }
     if (node.status) meta.push(`<span class="meta-k">Статус</span> ${esc(node.status)}`);

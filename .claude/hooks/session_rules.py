@@ -20,4 +20,7 @@ print("""ПРАВИЛА ПРОЕКТА (обязательны; Stop-хук пр
    (N — сколько промтов пользователя назад начался этот запрос).
 3. Код: TDD (сначала тест); БД — через data_base/data_controller; без инлайновых <script>;
    перед правкой функции — `manage.py codemap --impact <имя>`; .py не читать целиком — `codemap --file`.
-4. Перед ответом: точечные тесты + manage.py check; добавил статику — collectstatic.""")
+4. Перед ответом: точечные тесты + manage.py check; добавил статику — collectstatic.
+5. Документация, связанная с кодом (documentation/docs-system.md): перед новым UI/функцией — каталог
+   documentation/components/README.md (готовое не дублировать); изменил экран/доступ/переходы — обнови
+   pages/<url-name>.md и узел в documentation/journeys/*.json; затем `manage.py docs sync` (Stop-хук проверяет).""")
