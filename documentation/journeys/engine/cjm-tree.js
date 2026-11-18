@@ -107,6 +107,8 @@
     const meta = [];
     if (a.url) meta.push(`<span class="meta-k">URL</span> <code>${esc(a.url)}</code>`);
     if (a.bot) meta.push(`<span class="meta-k">Бот</span> <code>${esc(a.bot)}</code>`);
+    if (a.notify) meta.push(`<span class="meta-k">Оповещение</span> <code>${esc(a.notify)}</code> `
+      + `<a class="page-link" href="../notifications.${location.protocol.startsWith('http') || location.pathname.includes('docs_site') ? 'html' : 'md'}">каталог</a>`);
     if (node.page) {
       // В собранном портале (docs_site / http) markdown превращён в .html.
       const built = location.protocol.startsWith('http') || location.pathname.includes('docs_site');

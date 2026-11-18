@@ -9,7 +9,7 @@ from pathlib import Path
 from django.conf import settings
 from django.test import SimpleTestCase
 
-from blog.devdocs import bot, journeys
+from blog.devdocs import bot, journeys, notifications
 from blog.devdocs.surface import url_names
 
 JOURNEYS_DIR = Path(settings.BASE_DIR) / "documentation" / "journeys"
@@ -123,5 +123,6 @@ class RealJourneysTests(SimpleTestCase):
         files = sorted(JOURNEYS_DIR.glob("*.json"))
         self.assertTrue(files, "нет ни одного дерева в documentation/journeys")
         names, bot_names = url_names(), bot.anchor_names()
-        problems = {f.name: journeys.validate(journeys.load(f), names, bot_names) for f in files}
+        notify_names = {i["name"] for i in notifications.catalog()}
+        problems = {f.name: journeys.validate(journeys.load(f), names, bot_names, notify_names) for f in files}
         self.assertEqual({k: v for k, v in problems.items() if v}, {})

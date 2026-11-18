@@ -32,7 +32,8 @@ class Command(BaseCommand):
             out.reconfigure(encoding="utf-8", errors="replace")
         names = url_names()
         bot_names = bot.anchor_names()
-        bad = {f.name: journeys.validate(journeys.load(f), names, bot_names) for f in sorted(JOURNEYS.glob("*.json"))}
+        notify_names = {i["name"] for i in notifications.catalog()}
+        bad = {f.name: journeys.validate(journeys.load(f), names, bot_names, notify_names) for f in sorted(JOURNEYS.glob("*.json"))}
         bad = {k: v for k, v in bad.items() if v}
         for f, errs in bad.items():
             for e in errs:

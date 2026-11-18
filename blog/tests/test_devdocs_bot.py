@@ -37,3 +37,14 @@ class BotSurfaceTests(SimpleTestCase):
         errs = journeys.validate(tree, set(), names)
         self.assertEqual(len(errs), 1, errs)
         self.assertIn("/nope_command", errs[0])
+
+
+class NotifyAnchorTests(SimpleTestCase):
+    def test_notify_anchor_is_checked_against_catalog(self):
+        tree = {"title": "t", "role": "volunteer", "channel": "notify",
+                "nodes": [{"id": "a", "title": "x", "anchor": {"notify": "notify_application_status"}},
+                          {"id": "b", "title": "y", "anchor": {"notify": "no_such_notification"}}],
+                "edges": []}
+        errs = journeys.validate(tree, set(), notify_names={"notify_application_status"})
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn("no_such_notification", errs[0])

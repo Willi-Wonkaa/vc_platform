@@ -34,7 +34,7 @@ def dump(data, path):
                           encoding="utf-8")
 
 
-def validate(data, url_names, bot_names=None):
+def validate(data, url_names, bot_names=None, notify_names=None):
     """Список ошибок дерева; пустой — дерево валидно. ``bot_names`` — триггеры бота (devdocs.bot)."""
     errs = []
     if data.get("role") not in ROLES:
@@ -57,6 +57,9 @@ def validate(data, url_names, bot_names=None):
         bot = (n.get("anchor") or {}).get("bot")
         if bot and bot_names is not None and bot not in bot_names:
             errs.append(f"узел «{nid}»: в боте нет триггера «{bot}»")
+        notify = (n.get("anchor") or {}).get("notify")
+        if notify and notify_names is not None and notify not in notify_names:
+            errs.append(f"узел «{nid}»: оповещения «{notify}» нет в каталоге (devdocs.notifications)")
     for e in data.get("edges", []):
         for end in ("from", "to"):
             if e.get(end) not in ids:
