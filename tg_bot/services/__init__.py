@@ -8,7 +8,7 @@ from .users import (  # noqa: F401
     get_or_create_user, record_bot_pd_consent, get_user_by_telegram, get_user, is_guest, complete_registration,
     update_profile, toggle_subscription, toggle_application_notifications, recognize_by_telegram,
     confirm_recognized_account, user_role_label, user_is_team_leader, user_is_manager,
-    LOGIN_RE, validate_login, set_web_credentials, user_stats,
+    LOGIN_RE, validate_login, MIN_PASSWORD_LENGTH, current_web_login, validate_password, set_web_credentials, user_stats,
 )
 from .web_auth import (  # noqa: F401
     issue_web_login_link, verify_token_requester, confirm_telegram_verification, reject_telegram_verification,
