@@ -18,6 +18,7 @@ logger = get_bot_logger(__name__)
 POLL_INTERVAL_SECONDS = 5
 FEEDBACK_DELAY_HOURS = 3.0
 REMINDERS_INTERVAL_SECONDS = 60
+JOURNEY_INTERVAL_SECONDS = 600  # REQ-STAT-002: граф путей — раз в 10 минут
 
 
 async def _process_outbox_batch(bot: Bot):
@@ -106,12 +107,25 @@ async def _process_shift_reminders():
         logger.info('Удалено из архива аккаунтов (истёк срок): %s', accounts)
 
 
+async def _update_journey_graph():
+    """Пересчёт графа путей; сбой — только в лог, цикл уведомлений не страдает."""
+    try:
+        from blog.services.journey_graph import update_new_logs
+        await sync_to_async(update_new_logs)()
+    except Exception:
+        logger.exception('Граф путей: сбой пересчёта.')
+
+
 async def run_notifier_loop(bot: Bot):
     logger.info('Диспетчер уведомлений запущен.')
     loop = asyncio.get_running_loop()
     next_reminders_at = 0.0
+    next_journey_at = 0.0
     while True:
         try:
+            if loop.time() >= next_journey_at:
+                next_journey_at = loop.time() + JOURNEY_INTERVAL_SECONDS
+                await _update_journey_graph()
             if loop.time() >= next_reminders_at:
                 next_reminders_at = loop.time() + REMINDERS_INTERVAL_SECONDS
                 await _process_shift_reminders()

@@ -233,6 +233,9 @@ urlpatterns = [
     path('analytics/data/downtimes/', views.analytics_downtimes_data, name='analytics_downtimes_data'),
     path('analytics/downtimes/add/', views.analytics_downtime_add, name='analytics_downtime_add'),
     path('analytics/downtimes/<int:downtime_id>/delete/', views.analytics_downtime_delete, name='analytics_downtime_delete'),
+    path('analytics/data/journey/', views.analytics_journey_data, name='analytics_journey_data'),
+    path('analytics/data/journey-person/', views.analytics_journey_person, name='analytics_journey_person'),
+    path('analytics/journey/refresh/', views.analytics_journey_refresh, name='analytics_journey_refresh'),
     path('analytics/logs/<str:channel>/download/', views.analytics_log_download, name='analytics_log_download'),
     path('analytics/logs/<str:channel>/tail/', views.analytics_log_tail, name='analytics_log_tail'),
 

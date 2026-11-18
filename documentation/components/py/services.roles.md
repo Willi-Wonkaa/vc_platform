@@ -22,12 +22,13 @@
 | `account_missing_fields(user)` | 145 | Список человекочитаемых названий обязательных для заявки полей, которых не |
 | `role_label(user, viewer)` | 161 | Подпись роли. Временный тимлид (REQ-ROLE-001) для себя и волонтёров — «Тим-лидер», |
 | `role_slug(user)` | 173 | Машиночитаемый слаг роли (аналитика/фильтры) — 'manager'/'team_leader'/'volunteer'. |
-| `users_without_role(kind)` | 186 | Волонтёры, у которых сейчас НЕТ активной роли `kind` ('team_lead'/'manager') — |
-| `users_with_role(kind)` | 193 | Пользователи с активной ролью `kind` — кандидаты для снятия роли. |
-| `assign_role(kind, users, assigned_by)` | 200 | Выдаёт роль `kind` каждому из `users`, у кого её ещё нет. Возвращает список |
-| `revoke_role(kind, users, revoked_by)` | 233 | Снимает активную роль `kind` у каждого из `users`. Возвращает список |
-| `temp_team_lead_positions()` | 246 | Незавершённые позиции для выбора «временный тимлид» в настройках: [(id, «Мероприятие — позиция»)]. |
-| `assign_temp_team_leader(position, user, assigned_by)` | 254 | REQ-ROLE-003: назначить тимлидом позиции (без глобальной роли — временный тимлид). |
+| `full_role_slug(user)` | 182 | Подробная роль для графа путей (REQ-STAT-002): guest/volunteer/temp_team_lead/team_leader/ |
+| `users_without_role(kind)` | 204 | Волонтёры, у которых сейчас НЕТ активной роли `kind` ('team_lead'/'manager') — |
+| `users_with_role(kind)` | 211 | Пользователи с активной ролью `kind` — кандидаты для снятия роли. |
+| `assign_role(kind, users, assigned_by)` | 218 | Выдаёт роль `kind` каждому из `users`, у кого её ещё нет. Возвращает список |
+| `revoke_role(kind, users, revoked_by)` | 251 | Снимает активную роль `kind` у каждого из `users`. Возвращает список |
+| `temp_team_lead_positions()` | 264 | Незавершённые позиции для выбора «временный тимлид» в настройках: [(id, «Мероприятие — позиция»)]. |
+| `assign_temp_team_leader(position, user, assigned_by)` | 272 | REQ-ROLE-003: назначить тимлидом позиции (без глобальной роли — временный тимлид). |
 <!-- generated:end -->
 
 ## Когда использовать

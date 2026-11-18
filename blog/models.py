@@ -2320,6 +2320,46 @@ class InteractionLog(models.Model):
                    models.Index(fields=['source', 'created_at'])]
 
 
+class JourneyCursor(models.Model):
+    """REQ-STAT-002: курсор инкрементальной обработки `InteractionLog` (id последнего обработанного)."""
+    last_log_id = models.BigIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'journey_cursor'
+
+
+class JourneyStep(models.Model):
+    """REQ-STAT-002: компактный ряд шагов человека. `ident`: 'u<id>' (профиль), 't<telegram_id>'
+    (бот без профиля), 's<сессия>' (гость сайта). Нужен и для «пути человека», и для продолжения
+    сессии между запусками пересчёта."""
+    ident = models.CharField(max_length=80)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name='+')
+    source = models.CharField(max_length=5)
+    step = models.CharField(max_length=200)
+    at = models.DateTimeField()
+
+    class Meta:
+        db_table = 'journey_steps'
+        indexes = [models.Index(fields=['ident', 'at']), models.Index(fields=['user', 'at'])]
+
+
+class JourneyEdgeDay(models.Model):
+    """REQ-STAT-002: переходы «шаг → шаг» по дням и ролям."""
+    day = models.DateField(db_index=True)
+    role = models.CharField(max_length=20)
+    from_source = models.CharField(max_length=5)
+    from_step = models.CharField(max_length=200)
+    to_source = models.CharField(max_length=5)
+    to_step = models.CharField(max_length=200)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = 'journey_edges_day'
+        constraints = [models.UniqueConstraint(
+            fields=['day', 'role', 'from_source', 'from_step', 'to_source', 'to_step'], name='uniq_journey_edge_day')]
+
+
 class DobroHoursNotice(models.Model):
     """REQ-NTF-001: «часы на Добро.ру выставлены» по позиции уже отправлено этому человеку —
     повторное переключение галочки менеджером не шлёт сообщение второй раз."""

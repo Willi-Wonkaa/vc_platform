@@ -65,6 +65,7 @@ def test_incomplete_profile_cannot_apply(self):
 | `REQ-STAT-001` Мероприятия и смены — раздельно | реализовано | [stats.md](stats.md) | `blog/tests/test_event_and_shift_counts.py` |
 | `REQ-ACH-001` Достижения считают забеги, а не позиции | реализовано | [stats.md](stats.md) | `blog/tests/test_achievement_race_counts.py` |
 | `REQ-ACH-002` Одно число достижений везде | реализовано | [stats.md](stats.md) | `blog/tests/test_achievement_earned_count.py` |
+| `REQ-STAT-002` Граф пользовательских путей в технической аналитике | реализовано | [stats.md](stats.md) | `blog/tests/test_journey_graph.py` |
 | `REQ-TL-001` Сводка о волонтёре для решения по заявке | реализовано | [team-leader.md](team-leader.md) | `blog/tests/test_volunteer_card.py` |
 | `REQ-UI-001` Ник в Telegram — `@ник` и ссылка в чат | реализовано | [ui.md](ui.md) | `blog/tests/test_tg_username_display.py` |
 <!-- generated:end -->

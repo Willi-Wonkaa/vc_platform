@@ -29,7 +29,7 @@
 | `send_roll_call`<br>`tg_bot/checkin_sync.py:59` | Первичная отправка: шапка, неотмеченные с кнопками, затем отмеченные под разделителем. | — | ⚠ вызовов не найдено |
 | `sync_roll_call`<br>`tg_bot/checkin_sync.py:77` | Строка с изменившимся статусом удаляется и появляется заново внизу: отмеченные уходят под разделитель, а сверху остаются те, кого ещё ищут. | — | `tg_bot/checkin_sync.py::sync_all` |
 | `sync_all`<br>`tg_bot/checkin_sync.py:109` | Шаг цикла уведомлений: запросы + открытые переклички сегодняшних смен. | — | ⚠ вызовов не найдено |
-| `run_notifier_loop`<br>`tg_bot/notifier.py:109`<br>`templates_text/notify/feedback_request.txt` | — | :thanks: <b>Спасибо, что был(а) на «{title}»!</b> Оцени, пожалуйста, мероприятие от 1 до 10 и, если хочется, оставь пару слов — это помогает организаторам становиться лучше. | `blog/management/commands/run_bot.py::_run` |
+| `run_notifier_loop`<br>`tg_bot/notifier.py:119`<br>`templates_text/notify/feedback_request.txt` | — | :thanks: <b>Спасибо, что был(а) на «{title}»!</b> Оцени, пожалуйста, мероприятие от 1 до 10 и, если хочется, оставь пару слов — это помогает организаторам становиться лучше. | `blog/management/commands/run_bot.py::_run` |
 <!-- generated:end -->
 
 Всё, что платформа присылает человеку сама (не в ответ на его действие в боте).
