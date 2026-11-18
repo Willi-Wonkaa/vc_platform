@@ -123,6 +123,7 @@ urlpatterns = [
     path('profile/<int:user_id>/stats/', views.profile_stats, name='profile_stats'),
     path('profile/<int:user_id>/comment/', views.profile_comment_add, name='profile_comment_add'),
     path('profile/<int:user_id>/make-team-leader/', views.profile_make_team_leader, name='profile_make_team_leader'),
+    path('settings/temp-team-lead/', views.settings_temp_team_lead, name='settings_temp_team_lead'),
     path('profile/<int:user_id>/letters/<int:event_id>/', views.letter_view, name='letter_view'),
     path('profile/<int:user_id>/letters/download-all/', views.letters_download_all, name='letters_download_all'),
     path('profile/experience/add/', views.external_experience_add, name='external_experience_add'),

@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `account_merge_admin` → `/settings/account-merge/` |
-| Вьюха | `blog.views.settings_hub.account_merge_admin` (`blog/views/settings_hub.py:529`) |
+| Вьюха | `blog.views.settings_hub.account_merge_admin` (`blog/views/settings_hub.py:532`) |
 | Шаблоны | `blog/account_merge_admin.html` |
 | Доступ | `tech_admin_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ✅ |

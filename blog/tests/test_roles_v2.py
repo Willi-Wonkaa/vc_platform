@@ -151,3 +151,31 @@ class HeadquartersUiTests(TestCase):
         r = self.client.post(self.add, {"day": self.shift.day.isoformat(), "user": self.person.id})
         self.assertIn(r.status_code, (302, 403))
         self.assertFalse(hq.is_hq(self.person, self.group.id, self.shift.day))
+
+
+class AssignTemporaryTeamLeaderTests(TestCase):
+    """REQ-ROLE-003: в настройках («Тим-лидеры») менеджер назначает временного тимлида
+    на конкретную позицию конкретного мероприятия."""
+
+    def setUp(self):
+        from django.urls import reverse
+        self.url = reverse("settings_temp_team_lead")
+        self.position = f.make_event(event_group=EventGroup.objects.create(title="Забег"))
+        self.person = f.make_user()
+
+    def test_manager_assigns_temp_team_leader_to_position(self):
+        self.client.force_login(f.make_manager())
+        self.client.post(self.url, {"position": self.position.id, "user": self.person.id})
+        self.assertTrue(roles.is_team_leader_of_event(self.person, self.position.id))
+        self.assertTrue(roles.is_temp_team_leader(self.person))
+        self.assertFalse(roles.is_team_leader(self.person))
+
+    def test_settings_page_shows_form(self):
+        from django.urls import reverse
+        self.client.force_login(f.make_manager())
+        self.assertContains(self.client.get(reverse("settings") + "?tab=team_leaders&partial=1"), "временным тим-лидером")
+
+    def test_volunteer_cannot_assign(self):
+        self.client.force_login(self.person)
+        self.client.post(self.url, {"position": self.position.id, "user": self.person.id})
+        self.assertFalse(roles.is_team_leader_of_event(self.person, self.position.id))

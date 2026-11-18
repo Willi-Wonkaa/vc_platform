@@ -48,7 +48,7 @@ def test_incomplete_profile_cannot_apply(self):
 ## Трассировка
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Требований: **12** · реализовано: **12** · без тестов: **0**.
+Требований: **13** · реализовано: **13** · без тестов: **0**.
 
 | Требование | Статус | Спека | Тесты |
 |---|---|---|---|
@@ -59,6 +59,7 @@ def test_incomplete_profile_cannot_apply(self):
 | `REQ-NTF-001` «Часы на Добро.ру выставлены» | реализовано | [notifications.md](notifications.md) | `blog/tests/test_dobro_hours_notice.py` |
 | `REQ-ROLE-001` Временный тимлид | реализовано | [roles.md](roles.md) | `blog/tests/test_roles_v2.py`<br>`blog/tests/test_user_table.py` |
 | `REQ-ROLE-002` Штаб на день мероприятия | реализовано | [roles.md](roles.md) | `blog/tests/test_roles_v2.py` |
+| `REQ-ROLE-003` Назначение временного тимлида в настройках | реализовано | [roles.md](roles.md) | `blog/tests/test_roles_v2.py` |
 | `REQ-STAT-001` Мероприятия и смены — раздельно | реализовано | [stats.md](stats.md) | `blog/tests/test_event_and_shift_counts.py` |
 | `REQ-ACH-001` Достижения считают забеги, а не позиции | реализовано | [stats.md](stats.md) | `blog/tests/test_achievement_race_counts.py` |
 | `REQ-ACH-002` Одно число достижений везде | реализовано | [stats.md](stats.md) | `blog/tests/test_achievement_earned_count.py` |

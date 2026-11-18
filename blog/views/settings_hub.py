@@ -290,6 +290,9 @@ def _management_settings_view(request):
             context['season_form'] = SeasonForm()
         elif tab in ('team_leaders', 'managers'):
             context['role_sections'] = _build_role_sections(request)
+            if tab == 'team_leaders':
+                from blog.services.roles import temp_team_lead_positions
+                context['temp_tl_positions'] = temp_team_lead_positions()
         elif tab == 'pgas_template':
             from blog.services.pgas_certificate import get_template
             context['pgas_template'] = get_template()
@@ -576,3 +579,15 @@ def account_archive_restore(request, archive_id):
         return redirect('account_archive')
     messages.success(request, f'Аккаунт «{user.full_name}» восстановлен со всеми данными.')
     return redirect('profile_detail', user_id=user.pk)
+
+
+@manager_required
+@require_POST
+def settings_temp_team_lead(request):
+    """Назначить временного тим-лидера на позицию мероприятия (REQ-ROLE-003)."""
+    from blog.services.roles import assign_temp_team_leader
+    position = get_object_or_404(dc.events_qs(), pk=request.POST.get('position') or 0)
+    user = get_object_or_404(User, pk=request.POST.get('user') or 0)
+    created = assign_temp_team_leader(position, user, request.user)
+    messages.success(request, f'{user.full_name} — тим-лидер позиции.' if created else 'Уже назначен на эту позицию.')
+    return redirect(f"{reverse('settings')}?tab=team_leaders")

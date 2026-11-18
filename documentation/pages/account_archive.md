@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `account_archive` → `/settings/deleted-accounts/` |
-| Вьюха | `blog.views.settings_hub.account_archive` (`blog/views/settings_hub.py:560`) |
+| Вьюха | `blog.views.settings_hub.account_archive` (`blog/views/settings_hub.py:563`) |
 | Шаблоны | `blog/account_archive.html` |
 | Доступ | `tech_admin_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ✅ |

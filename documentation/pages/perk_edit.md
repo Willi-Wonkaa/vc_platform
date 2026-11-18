@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `perk_edit` → `/perks/<int:perk_id>/edit/` |
-| Вьюха | `blog.views.settings_hub.perk_edit` (`blog/views/settings_hub.py:478`) |
+| Вьюха | `blog.views.settings_hub.perk_edit` (`blog/views/settings_hub.py:481`) |
 | Шаблоны | `blog/perk_form.html`<br>`blog/partials/_modal_form.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость · · Волонтёр без профиля · · Волонтёр · · Тимлид (чужое меро) · · Тимлид (своё меро) · · Менеджер · · Техадмин · |

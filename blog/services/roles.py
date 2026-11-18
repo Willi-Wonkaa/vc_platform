@@ -241,3 +241,24 @@ def revoke_role(kind: str, users, revoked_by: User = None):
             kind, [actor(u) for u in affected], actor(revoked_by),
         )
     return affected
+
+
+def temp_team_lead_positions():
+    """Незавершённые позиции для выбора «временный тимлид» в настройках: [(id, «Мероприятие — позиция»)]."""
+    from blog.services.position_pool import position_full_title
+    rows = dc.events_qs().exclude(event_status='finished').select_related('event_group').order_by(
+        'event_group__title', 'title')
+    return [(e.id, position_full_title(e)) for e in rows]
+
+
+def assign_temp_team_leader(position, user, assigned_by) -> bool:
+    """REQ-ROLE-003: назначить тимлидом позиции (без глобальной роли — временный тимлид).
+    True — назначен; False — уже был назначен."""
+    if not has_manager_access(assigned_by):
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied('Назначать может менеджер.')
+    if dc.event_staff_qs().filter(event=position, user=user, staff_role='team_lead').exists():
+        return False
+    dc.assign_staff_to_event(position, user, 'team_lead')
+    logger.info('Временный ТЛ: %s → позиция %s, назначил %s', actor(user), position.pk, actor(assigned_by))
+    return True
