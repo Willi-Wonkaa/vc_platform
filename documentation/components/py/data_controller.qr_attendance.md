@@ -18,12 +18,17 @@
 | `save_shift_exit(row, operator, at)` | 59 |  |
 | `save_qr_participation(participation, hours, full_shift, operator)` | 67 | Явная отметка присутствия, отдельно от одобрения заявки. |
 | `save_shift_attendance(row, entered_at, exited_at, operator)` | 78 | Изменить либо снять отметки, сохранив строку истории сканирования. |
-| `revoke_shift_meal(user, shift, operator)` | 90 |  |
+| `revoke_shift_meal(user, shift, operator, slot)` | 90 |  |
 | `revoke_event_badge(user, group, operator)` | 96 |  |
 | `shift_meals_qs()` | 102 |  |
 | `event_badges_qs()` | 106 |  |
-| `issue_shift_meal(user, shift, operator, at)` | 110 |  |
-| `issue_event_badge(user, group, operator, at)` | 117 |  |
+| `issue_shift_meal(user, shift, operator, at, slot)` | 110 |  |
+| `shift_meal_slots_qs()` | 117 |  |
+| `default_meal_slot(shift)` | 121 | Слот «Обед» по умолчанию: создаётся лениво, если у смены слотов ещё нет (REQ-EVT-004). |
+| `create_meal_slot(shift, title, position, operator)` | 131 |  |
+| `save_meal_slot_position(slot, position)` | 137 |  |
+| `delete_meal_slot(slot, operator)` | 144 |  |
+| `issue_event_badge(user, group, operator, at)` | 150 |  |
 <!-- generated:end -->
 
 ## Когда использовать

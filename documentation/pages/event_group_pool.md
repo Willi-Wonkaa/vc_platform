@@ -7,7 +7,7 @@
 | Вьюха | `blog.views.application_pool.event_group_pool` (`blog/views/application_pool.py:71`) |
 | Шаблоны | `blog/event_group_pool.html`<br>`blog/partials/_pool_position_pick.html` |
 | Доступ | `login_required`, `can_view_pool`, `has_manager_access` |
-| Доступ по ролям (измерено) | нет в [матрице](../generated/access-matrix.md) |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [chip-select](../components/ui/chip-select.md), [sortable-table](../components/ui/sortable-table.md) |
 | Сервисы и данные | `can_view_pool` ([services.application_pool](../components/py/services.application_pool.md))<br>`fmt_day_short` ([services.formatting](../components/py/services.formatting.md))<br>`has_manager_access` ([services.roles](../components/py/services.roles.md))<br>`pool_rows` ([services.application_pool](../components/py/services.application_pool.md))<br>`viewer_positions` ([services.application_pool](../components/py/services.application_pool.md)) |
 | Пути CJM | [CJM — Тим-лидер](../journeys/team-leader-web.html) — «Пул заявок мероприятия» |

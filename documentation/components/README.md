@@ -5,12 +5,12 @@
 
 | Задача | Компонент | Использований |
 |---|---|---|
-| выбрать **несколько** значений из известного списка | [Выбор нескольких значений (чипы)](ui/chip-select.md) | 17 |
+| выбрать **несколько** значений из известного списка | [Выбор нескольких значений (чипы)](ui/chip-select.md) | 19 |
 | выбрать **одно** значение из короткого списка чипами | [Выбор одного значения чипами](ui/chip-single.md) | 8 |
 | выбрать **людей** (поиск по всей базе на сервере) | [Выбор людей из всей базы](ui/user-picker.md) | 9 |
 | открыть карточку, форму или подтверждение поверх страницы | [Модальное окно / bottom-sheet](ui/modal.md) | 27 |
-| отправить форму без ухода со страницы | [Форма в модалке](ui/modal-form.md) | 27 |
-| список/таблица с сортировкой и скрытием колонок | [Сортируемая таблица](ui/sortable-table.md) | 18 |
+| отправить форму без ухода со страницы | [Форма в модалке](ui/modal-form.md) | 28 |
+| список/таблица с сортировкой и скрытием колонок | [Сортируемая таблица](ui/sortable-table.md) | 19 |
 | поиск по строкам таблицы (все слова, ё/е, без регистра) | [Поиск по таблице](ui/table-search.md) | 11 |
 | длинный список с «Показать ещё» / «Подгрузить всё» | [Подгрузка таблицы порциями](ui/infinite-scroll.md) | 1 |
 | ввести одну дату | [Выбор даты](ui/datepicker.md) | 5 |
@@ -36,6 +36,7 @@
 | [`services.achievements`](py/services.achievements.md) | Движок системы достижений (achievements.md, этап «Ядро + auto-достижения»). |
 | [`services.analytics`](py/services.analytics.md) | Агрегация событий активности (analytics_*) для дашборда аналитики. |
 | [`services.appearance`](py/services.appearance.md) | Личные предпочтения и визуальный контекст; контракт — appearance-system.md. |
+| [`services.application_pool`](py/services.application_pool.md) | Пул заявок на мероприятие (REQ-APP-003/004). |
 | [`services.applications`](py/services.applications.md) | Обработка заявок: матчинг с профилем, approve/reject, авто-создание participations. |
 | [`services.attendance`](py/services.attendance.md) | Статус явки участия — одно правило для таблицы на сайте и переклички в боте. |
 | [`services.backup`](py/services.backup.md) | Бэкап базы (2026-11-13): кнопка «💾 Бэкап» в техботе и ежедневный в 23:55 МСК. |
@@ -79,6 +80,7 @@
 | [`services.pgas_pdf`](py/services.pgas_pdf.md) | Пайплайн генерации PDF справки ПГАС: .docx (с сохранённым оформлением) → |
 | [`services.phones`](py/services.phones.md) | Телефон волонтёра: только российские мобильные (SIM) номера. |
 | [`services.position_pool`](py/services.position_pool.md) | Пул функций и типовых позиций забегов: базовый набор, подсказки и классификация. |
+| [`services.position_stats`](py/services.position_stats.md) | REQ-EVT-005: блок «Ситуация» на странице позиции — набор, явка, питание, значки. |
 | [`services.profile_completion`](py/services.profile_completion.md) | Единый состав полной анкеты и её заполненность, без обращений к БД. |
 | [`services.profile_conflicts`](py/services.profile_conflicts.md) | Расхождения анкеты с загруженными старыми базами (решение пользователя 2026-11-11). |
 | [`services.qr_attendance`](py/services.qr_attendance.md) | Персональный QR и ACL фактического входа/выхода; db.md, раздел QR. |
@@ -111,6 +113,7 @@
 | [`data_controller.achievements`](py/data_controller.achievements.md) | Доступ к данным: система достижений (achievements.md). |
 | [`data_controller.analytics`](py/data_controller.analytics.md) | Доступ к данным: техническая аналитика (телеметрия техадмин-дашборда). |
 | [`data_controller.appearance`](py/data_controller.appearance.md) |  |
+| [`data_controller.application_pool`](py/data_controller.application_pool.md) | Пул заявок на мероприятие (REQ-APP-003/004): CRUD заявок в пул и их дней. |
 | [`data_controller.applications`](py/data_controller.applications.md) | Доступ к данным: заявки, привязка смен, участия (явка), запросы фидбека. |
 | [`data_controller.auth_tokens`](py/data_controller.auth_tokens.md) | Доступ к данным: одноразовые токены Telegram-входа/верификации и веб-сессии. |
 | [`data_controller.bot_queue`](py/data_controller.bot_queue.md) | Доступ к данным: инфраструктура очередей бота — исходящие сообщения (`BotOutbox`) |

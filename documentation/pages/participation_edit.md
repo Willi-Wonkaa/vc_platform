@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `participation_edit` → `/participations/<int:participation_id>/edit/` |
-| Вьюха | `blog.views.participations.participation_edit` (`blog/views/participations.py:98`) |
+| Вьюха | `blog.views.participations.participation_edit` (`blog/views/participations.py:99`) |
 | Шаблоны | `blog/participation_form.html`<br>`blog/partials/_modal_form.html` |
 | Доступ | `login_required`, `can_process_applications` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |

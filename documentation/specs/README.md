@@ -48,7 +48,7 @@ def test_incomplete_profile_cannot_apply(self):
 ## Трассировка
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Требований: **23** · реализовано: **23** · без тестов: **0**.
+Требований: **28** · реализовано: **28** · без тестов: **0**.
 
 | Требование | Статус | Спека | Тесты |
 |---|---|---|---|
@@ -56,14 +56,19 @@ def test_incomplete_profile_cannot_apply(self):
 | `REQ-ADM-002` Пометка действий в логах | реализовано | [admin.md](admin.md) | `blog/tests/test_tech_special.py` |
 | `REQ-APP-001` «Принять всех» — только POST | реализовано | [applications.md](applications.md) | `blog/tests/test_application_flows.py` |
 | `REQ-APP-002` Подача заявки без подтверждения Telegram — достаточно одного способа связи | реализовано | [applications.md](applications.md) | `blog/tests/test_application_flows.py`<br>`blog/tests/test_bot_applications.py` |
+| `REQ-APP-003` Подача заявки в пул мероприятия | реализовано | [applications.md](applications.md) | `blog/tests/test_application_pool.py` |
+| `REQ-APP-004` Таблица пула и «Забрать» | реализовано | [applications.md](applications.md) | `blog/tests/test_application_pool.py` |
 | `REQ-BOT-001` Отбивка при ошибке | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
 | `REQ-BOT-002` QR, если фото не отправилось | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
 | `REQ-BOT-003` QR загружается в Telegram один раз | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
 | `REQ-BOT-004` «Изменить пароль» в боте с отменой | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_webaccess.py` |
 | `REQ-BOT-005` Telegram Mini App открывается и входит | реализовано | [bot.md](bot.md) | `blog/tests/test_settings_and_letters_misc.py`<br>`blog/tests/test_webapp_menu_button.py` |
+| `REQ-BOT-006` /events — мероприятия и дни, подача в пул | реализовано | [bot.md](bot.md) | `blog/tests/test_application_pool.py` |
 | `REQ-EVT-001` Эмодзи у функций — только в списке формы позиции | реализовано | [events.md](events.md) | `blog/tests/test_function_emoji.py` |
 | `REQ-EVT-002` «Закрыть набор на всё мероприятие» | реализовано | [events.md](events.md) | `blog/tests/test_event_group_close.py` |
 | `REQ-EVT-003` «Закрыть всё мероприятие» | реализовано | [events.md](events.md) | `blog/tests/test_event_group_close.py` |
+| `REQ-EVT-004` Несколько приёмов пищи в смене | реализовано | [events.md](events.md) | `blog/tests/test_meal_slots.py` |
+| `REQ-EVT-005` Аналитика на странице функции | реализовано | [events.md](events.md) | `blog/tests/test_meal_slots.py` |
 | `REQ-NTF-001` «Часы на Добро.ру выставлены» | реализовано | [notifications.md](notifications.md) | `blog/tests/test_dobro_hours_notice.py` |
 | `REQ-ROLE-001` Временный тимлид | реализовано | [roles.md](roles.md) | `blog/tests/test_roles_v2.py`<br>`blog/tests/test_user_table.py` |
 | `REQ-ROLE-002` Штаб на день мероприятия | реализовано | [roles.md](roles.md) | `blog/tests/test_hq_by_function.py`<br>`blog/tests/test_roles_v2.py` |

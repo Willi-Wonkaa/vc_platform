@@ -8,9 +8,10 @@
 | Поведение | `blog/static/blog/js/tables.js` |
 | Признак в шаблоне | `data-sortable\b` |
 
-**Где используется** (18):
+**Где используется** (19):
 
 - `blog/event_detail.html`
+- `blog/event_group_pool.html`
 - `blog/event_list.html`
 - `blog/partials/_experience_block.html`
 - `blog/partials/_report_dobro.html`

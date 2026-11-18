@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `event_detail` → `/events/<int:event_id>/` |
-| Вьюха | `blog.views.events.event_detail` (`blog/views/events.py:289`) |
+| Вьюха | `blog.views.events.event_detail` (`blog/views/events.py:293`) |
 | Шаблоны | `blog/event_detail.html` |
 | Доступ | `login_required`, `can_process_applications`, `can_view_event_staff_data`, `can_view_position_stats`, `has_manager_access` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ✅ · Волонтёр ✅ · Тимлид (чужое меро) ✅ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |

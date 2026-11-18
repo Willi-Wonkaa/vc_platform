@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | Триггер | `/myapps` |
-| Хендлер | `cmd_myapps` (`tg_bot/handlers/volunteer.py:374`) |
+| Хендлер | `cmd_myapps` (`tg_bot/handlers/volunteer.py:520`) |
 | Тексты | `templates_text/volunteer/myapps_empty.txt` |
 | Проверки доступа | — |
 | Кнопки ведут в | — |

@@ -173,6 +173,19 @@ window.CJM_DATA = {
    "page": "pages/application_create.md"
   },
   {
+   "id": "pool_apply",
+   "title": "Заявка на мероприятие (пул)",
+   "emo": "ok",
+   "kind": "stage",
+   "code": "/events/groups/<id>/pool/apply/",
+   "screen": "Модалка: удобные дни (chip-select) и необязательный комментарий; тимлид сам выберет позицию.",
+   "why": "Не нужно разбираться в функциях: отметил дни, и тимлиды подберут позицию.",
+   "anchor": {
+    "url": "pool_request_create"
+   },
+   "page": "pages/pool_request_create.md"
+  },
+  {
    "id": "applied",
    "title": "Заявка подана",
    "emo": "ok",

@@ -1,7 +1,7 @@
 # Экраны Telegram-бота
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Триггеров: **75**.
+Триггеров: **79**.
 
 | Триггер | Хендлер | Описание | В путях CJM |
 |---|---|---|---|
@@ -56,6 +56,10 @@
 | `cb:myshift:` | `cb_myshift` | — | — |
 | `cb:myshift_cancel:` | `cb_myshift_cancel` | — | 1 |
 | `cb:myshift_confirm:` | `cb_myshift_confirm` | — | — |
+| `cb:pl_cancel:` | `cb_pool_cancel` | — | — |
+| `cb:pl_d:` | `cb_pool_day` | — | — |
+| `cb:pl_go:` | `cb_pool_go` | — | — |
+| `cb:pl_open:` | `cb_pool_open` | — | — |
 | `cb:rate:` | `cb_rate` | Оценка 1–10. Кнопки запроса и «Добавить комментарий» не снимаются по таймеру — человек может ответить и на следующий ден | — |
 | `cb:rc:m:` | `cb_roll_mark` | — | — |
 | `cb:rc:s:` | `cb_roll_shift` | — | — |

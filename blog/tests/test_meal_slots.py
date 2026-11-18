@@ -105,7 +105,7 @@ class MealSlotsTests(MealSlotsBase):
     def test_REQ_EVT_004_old_meals_migrate_to_default_slot(self):
         import importlib
         from django.apps import apps
-        migration = importlib.import_module('blog.migrations.0084_shift_meal_slots')
+        migration = importlib.import_module('blog.migrations.0086_shift_meal_slots')
         ShiftMeal.objects.create(user=self.user, shift=self.shift, slot=None)
         migration.meals_to_default_slot(apps, None)
         meal = ShiftMeal.objects.get()

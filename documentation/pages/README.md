@@ -1,11 +1,13 @@
 # Экраны платформы
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Экранов: **88**, с описанием: **88**, вне путей CJM: **62**.
+Экранов: **91**, с описанием: **91**, вне путей CJM: **63**.
 
 | Раздел | Страница | Маршрут | В путях CJM | Описание |
 |---|---|---|---|---|
 | analytics | [Техническая аналитика](analytics_dashboard.md) | `/analytics/` | ⚠ 0 | ✅ |
+| application_pool | [Заявка на мероприятие (пул)](pool_request_create.md) | `/events/groups/<int:group_id>/pool/apply/` | 1 | ✅ |
+| application_pool | [Пул заявок мероприятия](event_group_pool.md) | `/events/groups/<int:group_id>/pool/` | 1 | ✅ |
 | applications | [Импорт заявок из Excel](import_preview.md) | `/applications/import/` | 2 | ✅ |
 | applications | [Необработанные заявки](pending_applications.md) | `/applications/pending/` | 2 | ✅ |
 | applications | [Отмена заявки](application_cancel.md) | `/applications/<int:application_id>/cancel/` | ⚠ 0 | ✅ |
@@ -23,6 +25,7 @@
 | event_sheets | [Привязка тимлида из таблицы](sheet_team_leader_bind.md) | `/events/sheet-leaders/<int:assignment_id>/bind/` | ⚠ 0 | ✅ |
 | event_sheets | [Связать таблицу смен](event_sheet_link.md) | `/events/groups/<int:group_id>/sheet/link/` | ⚠ 0 | ✅ |
 | event_sheets | [Таблица смен мероприятия](event_sheet.md) | `/events/groups/<int:group_id>/sheet/` | ⚠ 0 | ✅ |
+| events | [/events/<int:event_id>/shifts/<int:shift_id>/meals/](shift_meal_slots.md) | `/events/<int:event_id>/shifts/<int:shift_id>/meals/` | ⚠ 0 | ✅ |
 | events | [Актуальные мероприятия (публично)](public_event_list.md) | `/public/events/` | ⚠ 0 | ✅ |
 | events | [Архив мероприятий](event_archive.md) | `/settings/events-archive/` | ⚠ 0 | ✅ |
 | events | [Завершение позиции](event_close.md) | `/events/<int:event_id>/close/` | 4 | ✅ |

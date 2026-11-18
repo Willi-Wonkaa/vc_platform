@@ -7,10 +7,14 @@
 
 | Публичное имя | Строка | Описание |
 |---|---|---|
-| `change_handout(user, shift, operator, kind, checked, at)` | 10 | Применить состояние выдачи после проверки вызывающим сервисом участия и ACL. |
-| `position_handouts(event)` | 27 | Два запроса на всю позицию вместо запросов для каждой строки каждой смены. |
-| `set_participation_handout(operator, participation_id, kind, checked)` | 35 |  |
-| `presence_stats(rows)` | 49 | Явка и обед смены по строкам таблицы набора (только принятые на смену). |
+| `meal_slots_map(shift_ids)` | 14 | {shift_id: [{'id', 'title'}]} одним запросом; у смены без слотов — виртуальный «Обед» (id=None). |
+| `change_handout(user, shift, operator, kind, checked, at, slot_id)` | 39 | Применить состояние выдачи после проверки вызывающим сервисом участия и ACL. |
+| `position_handouts(event)` | 60 | Два запроса на всю позицию вместо запросов для каждой строки каждой смены. |
+| `meal_cells(user_id, slots, meals)` | 69 | Группа галочек строки: [{'slot': {...}, 'checked': bool}] для шаблона. |
+| `has_default_meal(user, shift)` | 74 | Бот-чек-ин: «поел» = выдан первый приём пищи смены. |
+| `set_meal_slots(operator, shift, titles)` | 81 | REQ-EVT-004: привести список слотов смены к titles (порядок = порядок строк). |
+| `set_participation_handout(operator, participation_id, kind, checked, slot_id)` | 112 |  |
+| `presence_stats(rows)` | 126 | Явка и обед смены по строкам таблицы набора (только принятые на смену). |
 <!-- generated:end -->
 
 ## Когда использовать

@@ -44,6 +44,19 @@ window.CJM_DATA = {
    "page": "pages/pending_applications.md"
   },
   {
+   "id": "pool",
+   "kind": "stage",
+   "code": "B2p",
+   "title": "Пул заявок мероприятия",
+   "screen": "таблица пула: по заявке / по дням, фильтры, «Забрать» на свою позицию",
+   "emo": "ok",
+   "why": "Вижу всех, кто подал заявку на мероприятие, фильтрую свой день и забираю подходящих людей к себе.",
+   "anchor": {
+    "url": "event_group_pool"
+   },
+   "page": "pages/event_group_pool.md"
+  },
+  {
    "id": "decide",
    "kind": "leaf",
    "code": "B3",

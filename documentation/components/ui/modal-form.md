@@ -8,7 +8,7 @@
 | Поведение | `blog/static/blog/js/modal.js::bindModalForm` |
 | Признак в шаблоне | `data-modal-form\b|_modal_form\.html` |
 
-**Где используется** (27):
+**Где используется** (28):
 
 - `blog/application_cancel_form.html`
 - `blog/category_form.html`
@@ -31,6 +31,7 @@
 - `blog/partials/_modal_form.html`
 - `blog/partials/_organization_form_body.html`
 - `blog/partials/_organizer_form_body.html`
+- `blog/partials/_pool_request_form.html`
 - `blog/partials/_volunteer_wish_form.html`
 - `blog/participation_form.html`
 - `blog/perk_form.html`
