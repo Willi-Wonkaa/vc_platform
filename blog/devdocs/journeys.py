@@ -185,8 +185,9 @@ def build(src_dir, out_dir=None, dry_run=False):
         write_if_changed(out_dir / "data" / f"{slug}.js",
                          "// СГЕНЕРИРОВАНО из ../" + slug + ".json — не редактировать\nwindow.CJM_DATA = "
                          + json.dumps(data, ensure_ascii=False, indent=1) + ";\n", dry_run, changed)
+        active = ' class="active"'  # не в f-строке: обратный слэш в выражении — SyntaxError в Python 3.10 (CI)
         nav = "".join(
-            f'<a href="{s}.html"{" class=\"active\"" if s == slug else ""}>'
+            f'<a href="{s}.html"{active if s == slug else ""}>'
             f'{ROLE_LABELS.get(d.get("role"), d.get("role"))} · {CHANNEL_LABELS.get(d.get("channel"), "")}</a>'
             for s, d in trees)
         write_if_changed(out_dir / f"{slug}.html",
