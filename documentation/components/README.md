@@ -96,6 +96,7 @@
 | [`services.telegram_auth`](py/services.telegram_auth.md) | Проверка Telegram WebApp `initData` (Mini App, db.md правило 8, architecture.md §2.1). |
 | [`services.telegram_verify`](py/services.telegram_verify.md) | Подтверждение владения Telegram из личного кабинета («Подтвердить телеграм»). |
 | [`services.user_table`](py/services.user_table.md) | Read model for the user table, including a revision for private browser caching. |
+| [`services.volunteer_card`](py/services.volunteer_card.md) | Сводка о волонтёре для принятия решения по заявке (тимлид, менеджер) — REQ-TL-001. |
 | [`services.volunteer_wishes`](py/services.volunteer_wishes.md) | Табличка желающих: разбор сообщений, сопоставление с мероприятием, ACL. |
 | [`services.volunteers_report`](py/services.volunteers_report.md) | Отчёт по волонтёрам (reports_template.md «Отчёт по волонтёрам»): сводная |
 | [`services.web_auth`](py/services.web_auth.md) | Вспомогательные функции браузерного входа через Telegram (раздел 2b). |

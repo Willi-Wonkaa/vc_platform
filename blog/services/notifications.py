@@ -76,6 +76,9 @@ def notify_application_submitted(application, unknown_age: bool = False):
         username=(render('common/username_suffix', username=application.telegram_username.lstrip('@'))
                   if application.telegram_username else ''),
     )
+    if application.user_id:  # опыт человека — сразу в уведомлении (REQ-TL-001)
+        from blog.services.volunteer_card import summary_line, volunteer_summary
+        text += '\n' + summary_line(volunteer_summary(application.user))
     if application.auto_reject_reason:
         text += '\n\n' + render('notify/new_application_auto_reserve', reason=application.auto_reject_reason)
     if unknown_age:

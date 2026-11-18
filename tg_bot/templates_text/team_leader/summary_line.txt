@@ -1,0 +1,1 @@
+{flag}📊 {events} меро · {shifts} смен · {hours} ч · ⭐ {stars} · неявок {no_shows} · риск {churn}

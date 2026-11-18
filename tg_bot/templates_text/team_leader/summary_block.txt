@@ -1,0 +1,7 @@
+<b>Статус:</b> {status} · возраст: {age}
+<b>Риск неявки (churn):</b> {churn} · ⭐ звёзд: {stars}
+<b>Мероприятий:</b> {events_total} (сезон {events_season}) · <b>смен:</b> {shifts_total} (сезон {shifts_season})
+<b>Часов:</b> {hours_total} (сезон {hours_season})
+<b>Неявок без предупреждения: {no_shows}</b>
+<b>Последние мероприятия:</b> {recent}
+<b>Внешний опыт:</b> {external}

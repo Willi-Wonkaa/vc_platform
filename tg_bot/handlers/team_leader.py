@@ -11,6 +11,7 @@ from tg_bot.states import Comment
 from tg_bot.templates_loader import render
 from tg_bot.ui import answer_with_expiring_keyboard
 from blog.services import roles as roles_service
+from blog.services.volunteer_card import summary_block, summary_line, volunteer_summary  # noqa: F401 — REQ-TL-001
 from data_base import data_controller as dc
 
 router = Router(name='team_leader')
@@ -53,12 +54,20 @@ async def cmd_myevents(message: Message):
             await _send_pending_applications(message, user.id, e['id'])
 
 
-def application_card_text(application, shifts) -> str:
-    """Карточка заявки для тим-лидера: кто, контакты, на какие смены готов."""
+def _summary_by_user_id(user_id):
+    """Сводка о волонтёре по id — вся работа с БД в синхронном потоке."""
+    user = dc.get_user_by_id(user_id)
+    return volunteer_summary(user) if user else None
+
+
+def application_card_text(application, shifts, summary=None) -> str:
+    """Карточка заявки для тим-лидера: кто, контакты, опыт (REQ-TL-001), на какие смены готов."""
     name = f'{application.first_name} {application.last_name or ""}'.strip()
     username = (render('common/username_suffix', username=application.telegram_username.lstrip('@'))
                 if application.telegram_username else '')
     lines = contact_lines(phone=application.phone)
+    if summary:
+        lines.append(summary_line(summary))
     if len(shifts) > 1:
         lines.append(render('team_leader/application_shifts',
                             days=', '.join(s.day.strftime('%d.%m') for s in shifts)))
@@ -75,7 +84,8 @@ async def _send_pending_applications(message: Message, user_id: int, event_id: i
         # Несколько смен → решение по каждой отдельно (bot-update.md §2.3.C); одна смена
         # (или заявка ещё без выбора смен) → как раньше, одобрить/резерв целиком.
         markup = kb.application_shift_decision(a.id, shifts) if len(shifts) > 1 else kb.application_decision(a.id)
-        await answer_with_expiring_keyboard(message, application_card_text(a, shifts), markup)
+        summary = await sync_to_async(_summary_by_user_id)(a.user_id) if a.user_id else None
+        await answer_with_expiring_keyboard(message, application_card_text(a, shifts, summary), markup)
 
 
 @router.callback_query(F.data.startswith('app_approve:'))
@@ -167,6 +177,8 @@ async def cb_profile(callback: CallbackQuery):
     target = application.user
     lines = [render('team_leader/profile', name=f'{target.first_name} {target.last_name or ""}'.strip())]
     lines += contact_lines(phone=target.phone, email=target.email, username=target.telegram_username)
+    lines.append('')
+    lines.append(summary_block(await sync_to_async(volunteer_summary)(target)))
     await answer_with_expiring_keyboard(
         callback.message, '\n'.join(lines),
         kb.profile_comment_button(target.id),
