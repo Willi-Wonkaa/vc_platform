@@ -1,4 +1,4 @@
-# btn:ROLL_CALL_BUTTON
+# Кнопка «📋 Провести чек-ин»
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
 | | |
@@ -13,8 +13,16 @@
 
 ## Зачем
 
+Кнопка меню тимлида, дублирующая [/rollcall](cmd.rollcall.md).
+
 ## Что видит пользователь
+
+То же, что [/rollcall](cmd.rollcall.md).
 
 ## Бизнес-правила
 
+См. [/rollcall](cmd.rollcall.md).
+
 ## UX: известные проблемы и идеи
+
+- Нет.

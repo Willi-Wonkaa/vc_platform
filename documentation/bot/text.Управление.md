@@ -1,4 +1,4 @@
-# text:⚙️ Управление
+# Кнопка «⚙️ Управление»
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
 | | |
@@ -13,8 +13,16 @@
 
 ## Зачем
 
+Кнопка меню менеджера, дублирующая [/allapplications](cmd.allapplications.md).
+
 ## Что видит пользователь
+
+То же, что [/allapplications](cmd.allapplications.md).
 
 ## Бизнес-правила
 
+См. [/allapplications](cmd.allapplications.md).
+
 ## UX: известные проблемы и идеи
+
+- Название кнопки («Управление») не совпадает с содержанием (список заявок).
