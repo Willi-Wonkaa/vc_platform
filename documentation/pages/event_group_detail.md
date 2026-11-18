@@ -9,10 +9,10 @@
 | Доступ | `login_required`, `can_manage_wishes`, `can_process_applications`, `has_manager_access`, `is_team_lead_in_event_group` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ✅ · Волонтёр ✅ · Тимлид (чужое меро) ✅ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [chip-select](../components/ui/chip-select.md), [chip-single](../components/ui/chip-single.md), [confirm](../components/ui/confirm.md), [modal](../components/ui/modal.md), [sortable-table](../components/ui/sortable-table.md), [table-search](../components/ui/table-search.md), [user-picker](../components/ui/user-picker.md) |
-| Сервисы и данные | `application_shift_decisions_qs` ([data_controller.querysets](../components/py/data_controller.querysets.md))<br>`can_manage_wishes` ([services.volunteer_wishes](../components/py/services.volunteer_wishes.md))<br>`can_process_applications` ([services.roles](../components/py/services.roles.md))<br>`event_groups_qs` ([data_controller.event_groups](../components/py/data_controller.event_groups.md))<br>`event_staff_qs` ([data_controller.querysets](../components/py/data_controller.querysets.md))<br>`events_qs` ([data_controller.querysets](../components/py/data_controller.querysets.md))<br>`functions_overview` ([services.event_functions](../components/py/services.event_functions.md))<br>`has_manager_access` ([services.roles](../components/py/services.roles.md))<br>`is_team_lead_in_event_group` ([services.roles](../components/py/services.roles.md))<br>`wishes_for_event_group` ([services.volunteer_wishes](../components/py/services.volunteer_wishes.md)) |
+| Сервисы и данные | `application_shift_decisions_qs` ([data_controller.querysets](../components/py/data_controller.querysets.md))<br>`can_manage_wishes` ([services.volunteer_wishes](../components/py/services.volunteer_wishes.md))<br>`can_process_applications` ([services.roles](../components/py/services.roles.md))<br>`event_groups_qs` ([data_controller.event_groups](../components/py/data_controller.event_groups.md))<br>`event_staff_qs` ([data_controller.querysets](../components/py/data_controller.querysets.md))<br>`events_qs` ([data_controller.querysets](../components/py/data_controller.querysets.md))<br>`functions_overview` ([services.event_functions](../components/py/services.event_functions.md))<br>`group_has_open_recruitment` ([services.event_recruitment](../components/py/services.event_recruitment.md))<br>`has_manager_access` ([services.roles](../components/py/services.roles.md))<br>`is_team_lead_in_event_group` ([services.roles](../components/py/services.roles.md))<br>`wishes_for_event_group` ([services.volunteer_wishes](../components/py/services.volunteer_wishes.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | [`event_detail`](event_detail.md), [`event_list`](event_list.md), [`event_sheet`](event_sheet.md), [`legacy_migration_group`](legacy_migration_group.md), [`volunteer_wishes`](volunteer_wishes.md) |
-| Куда ведёт | [`application_create`](application_create.md), [`event_create`](event_create.md), [`event_detail`](event_detail.md), `event_group_delete`, [`event_group_edit`](event_group_edit.md), `event_group_hq_add`, `event_group_hq_remove`, `event_group_open_recruitment`, `event_group_roster_export`, [`event_list`](event_list.md), [`event_sheet`](event_sheet.md), [`event_sheet_link`](event_sheet_link.md), [`profile_detail`](profile_detail.md), [`shift_chat_link`](shift_chat_link.md), [`volunteer_wish_add`](volunteer_wish_add.md), `volunteer_wish_delete`, [`volunteer_wish_edit`](volunteer_wish_edit.md), `volunteer_wish_take`, [`volunteer_wish_take_shift`](volunteer_wish_take_shift.md), `volunteer_wish_untake`, [`volunteer_wishes`](volunteer_wishes.md) |
+| Откуда ведут ссылки | [`event_detail`](event_detail.md), [`event_group_close`](event_group_close.md), [`event_list`](event_list.md), [`event_sheet`](event_sheet.md), [`legacy_migration_group`](legacy_migration_group.md), [`volunteer_wishes`](volunteer_wishes.md) |
+| Куда ведёт | [`application_create`](application_create.md), [`event_create`](event_create.md), [`event_detail`](event_detail.md), [`event_group_close`](event_group_close.md), `event_group_close_recruitment`, `event_group_delete`, [`event_group_edit`](event_group_edit.md), `event_group_hq_add`, `event_group_hq_remove`, `event_group_open_recruitment`, `event_group_roster_export`, [`event_list`](event_list.md), [`event_sheet`](event_sheet.md), [`event_sheet_link`](event_sheet_link.md), [`profile_detail`](profile_detail.md), [`shift_chat_link`](shift_chat_link.md), [`volunteer_wish_add`](volunteer_wish_add.md), `volunteer_wish_delete`, [`volunteer_wish_edit`](volunteer_wish_edit.md), `volunteer_wish_take`, [`volunteer_wish_take_shift`](volunteer_wish_take_shift.md), `volunteer_wish_untake`, [`volunteer_wishes`](volunteer_wishes.md) |
 <!-- generated:end -->
 
 ## Зачем страница
@@ -30,7 +30,9 @@
   ответственный менеджер, смены с набором и обработкой заявок, чат смены, Добро.ру (У —
   уникальная, О — общая с индексом, «-» — нет ссылки).
 - **Менеджер:** «Скачать Excel участников», связь с Google-таблицей, «Редактировать мероприятие»,
-  блок «Штаб по дням».
+  блок «Штаб по дням»; «Открыть набор на всё мероприятие» — или, если на будущих сменах набор уже
+  открыт, «Закрыть набор на всё мероприятие» (REQ-EVT-002); «Закрыть всё мероприятие», пока есть
+  незавершённые позиции (REQ-EVT-003).
 - **Кто может управлять пожеланиями:** блок «🙋 Желающие» с кнопками «Показать забранных»,
   «+ Добавить», «Вся табличка».
 
@@ -42,6 +44,8 @@
   [новая функция](event_function_create.md).
 - Google-таблица → [связь с таблицей](event_sheet_link.md).
 - Чат смены → [ссылка на чат](shift_chat_link.md) (менеджер и тимлид этой функции).
+- «Закрыть набор на всё мероприятие» → `event_group_close_recruitment` (POST), возврат сюда.
+- «Закрыть всё мероприятие» → [экран закрытия](event_group_close.md).
 - «Вся табличка» → [пожелания волонтёров](volunteer_wishes.md).
 
 ## Бизнес-правила

@@ -24,3 +24,22 @@ def open_group_recruitment(operator, group) -> dict:
     dc.publish_events(to_publish, operator)
     dc.open_shifts_recruitment(to_open, operator)
     return {'published': len(to_publish), 'opened': len(to_open)}
+
+
+def _open_future_shifts(group):
+    events = dc.events_qs().filter(event_group=group).exclude(event_status='finished')
+    return dc.event_shifts_qs().filter(event__in=events, day__gte=timezone.localdate(), recruit_status='open')
+
+
+def group_has_open_recruitment(group) -> bool:
+    """Есть ли у мероприятия хотя бы одна будущая смена с открытым набором (REQ-EVT-002)."""
+    return _open_future_shifts(group).exists()
+
+
+@transaction.atomic
+def close_group_recruitment(operator, group) -> dict:
+    """«Закрыть набор на всё мероприятие»: закрывает набор на всех открытых будущих сменах."""
+    if not has_manager_access(operator):
+        raise PermissionDenied('Закрывать набор на всё мероприятие может менеджер.')
+    ids = list(_open_future_shifts(group).values_list('pk', flat=True))
+    return {'closed': dc.close_shifts_recruitment(ids, operator)}

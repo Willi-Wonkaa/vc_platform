@@ -258,11 +258,14 @@ def event_group_detail(request, group_id):
     ))
 
     from blog.services import event_functions, volunteer_wishes
+    from blog.services.event_recruitment import group_has_open_recruitment
     return render(request, 'blog/position_list.html', {
         'event_group': group,
         'events': rows,
         'functions': event_functions.functions_overview(group, rows),
         'manager_view': manager_view,
+        'group_recruitment_open': group_has_open_recruitment(group) if has_manager_access(request.user) else False,
+        'has_unfinished_positions': any(e.event_status != 'finished' for e in events),
         'hide_passed': hide_passed,
         # Табличка желающих (documentation/volunteer-wishes.md) — только ТЛ/менеджерам.
         'wish_table': volunteer_wishes.wishes_for_event_group(
@@ -796,24 +799,8 @@ def event_close(request, event_id):
             messages.error(request, 'Укажите количество людей, которым помогли (обязательное поле).')
             return redirect('event_close', event_id=event.id)
 
-        event.people_helped = int(people_helped)
-        event.event_status = 'finished'
-        event.save(update_fields=['people_helped', 'event_status'])
-        logger.info(
-            'Мероприятие завершено: event=%s people_helped=%s by=%s',
-            event.id, event.people_helped, actor(request.user),
-        )
-        # Завершение меро — момент выдачи точечного достижения «был на этом меро» всем с
-        # явкой + пересчёт остальных достижений участников (people_helped стал известен,
-        # достижения по категории/организации/меро могли дозакрыться).
-        from blog.services.achievements import grant_event_participants, recalc_user_achievements
-        grant_event_participants(event, granted_by=request.user)
-        for uid in dc.participations_qs().filter(
-            event_day__event=event, status='attended'
-        ).values_list('user_id', flat=True).distinct():
-            user = dc.get_user_by_id(uid)
-            if user:
-                recalc_user_achievements(user)
+        from blog.services.event_closing import finish_position
+        finish_position(event, int(people_helped), request.user)
         messages.success(request, f'Позиция «{event.title}» завершена.')
         return redirect('event_detail', event_id=event.id)
 
@@ -980,6 +967,37 @@ def event_group_open_recruitment(request, group_id):
     messages.success(request, f'Набор открыт: смен — {result["opened"]}, опубликовано функций — {result["published"]}. '
                               'Уже укомплектованные смены не открывались.')
     return redirect('event_group_detail', group.pk)
+
+
+@manager_required
+@require_POST
+def event_group_close_recruitment(request, group_id):
+    """«Закрыть набор на всё мероприятие» (REQ-EVT-002)."""
+    from blog.services.event_recruitment import close_group_recruitment
+    group = get_object_or_404(dc.event_groups_qs(), pk=group_id)
+    result = close_group_recruitment(request.user, group)
+    messages.success(request, f'Набор закрыт: смен — {result["closed"]}.')
+    return redirect('event_group_detail', group.pk)
+
+
+@manager_required
+def event_group_close(request, group_id):
+    """«Закрыть всё мероприятие» (REQ-EVT-003): чеклисты позиций и people_helped, готовые завершаются."""
+    from blog.services import event_closing
+    group = get_object_or_404(dc.event_groups_qs(), pk=group_id)
+    if request.method == 'POST':
+        prefix = 'people_helped_'
+        values = {int(k[len(prefix):]): v for k, v in request.POST.items()
+                  if k.startswith(prefix) and k[len(prefix):].isdigit()}
+        result = event_closing.close_group_positions(request.user, group, values)
+        if result['finished']:
+            messages.success(request, f'Завершено позиций: {len(result["finished"])}.')
+        if result['skipped']:
+            reasons = '; '.join(f'«{t}» — {r}' for t, r in result['skipped'])
+            messages.warning(request, f'Пропущено: {len(result["skipped"])}: {reasons}.')
+        return redirect('event_group_detail', group.pk)
+    return render(request, 'blog/event_group_close.html',
+                  {'event_group': group, 'rows': event_closing.unfinished_positions(group)})
 
 
 def _hq_request(request, group_id):

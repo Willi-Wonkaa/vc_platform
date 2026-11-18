@@ -350,3 +350,18 @@ def open_shifts_recruitment(shift_ids, operator=None) -> int:
     if n:
         logger.info('UPDATE event_shifts: recruit open %s by=%s ids=%s', n, actor(operator), list(shift_ids))
     return n
+
+
+def close_shifts_recruitment(shift_ids, operator=None) -> int:
+    n = EventShift.objects.filter(pk__in=shift_ids, recruit_status='open').update(recruit_status='closed')
+    if n:
+        logger.info('UPDATE event_shifts: recruit closed %s by=%s ids=%s', n, actor(operator), list(shift_ids))
+    return n
+
+
+def mark_event_finished(event, people_helped: int, operator=None) -> None:
+    """Завершить позицию: finished + people_helped (единственное ручное состояние)."""
+    event.people_helped = people_helped
+    event.event_status = 'finished'
+    event.save(update_fields=['people_helped', 'event_status'])
+    logger.info('UPDATE events: finished event=%s people_helped=%s by=%s', event.pk, people_helped, actor(operator))
