@@ -2,22 +2,11 @@
 from blog.services.formatting import fmt_time
 from aiogram.types import (
     ReplyKeyboardMarkup, KeyboardButton, ReplyKeyboardRemove,
-    InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo,
+    InlineKeyboardMarkup, InlineKeyboardButton,
 )
 from aiogram.utils.keyboard import ReplyKeyboardBuilder, InlineKeyboardBuilder
 
 from django.conf import settings
-
-
-def _add_webapp_button(builder: ReplyKeyboardBuilder):
-    """Кнопка запуска Mini App (implementation-plan.md, Этап 4.4.5) — только если
-    задан публичный HTTPS-адрес. Telegram принимает Web App URL ТОЛЬКО по https://
-    (http/localhost вызывают TelegramBadRequest и роняют отправку меню), поэтому на
-    локальной разработке (http://127.0.0.1) кнопку просто не показываем."""
-    url = (settings.WEBAPP_URL or '').strip()
-    if not url.startswith('https://'):
-        return
-    builder.button(text='🖥 Личный кабинет', web_app=WebAppInfo(url=url.rstrip('/') + '/webapp/'))
 
 
 WISHES_BUTTON = '🙋 Желающие'
@@ -28,6 +17,10 @@ WISHES_BUTTON = '🙋 Желающие'
 # ---------------------------------------------------------------------------
 
 HELP_BUTTON = 'ℹ️ Помощь'
+# 2026-11-18: «📅 Мероприятия» → «📝 Подать заявку», «🔔 Подписка» → «🔔 Уведомления»;
+# старые надписи по-прежнему обрабатываются (у людей висят старые клавиатуры).
+EVENTS_BUTTON = '📝 Подать заявку'
+NOTIFY_BUTTON = '🔔 Уведомления'
 LOGIN_BUTTON = '🔑 Войти'
 WEB_ACCESS_BUTTON = '🔑 Изменить пароль'
 WEB_ACCESS_BUTTON_OLD = '🔐 Доступ к сайту'  # старые клавиатуры у людей ещё висят
@@ -35,16 +28,15 @@ WEB_ACCESS_BUTTON_OLD = '🔐 Доступ к сайту'  # старые кла
 
 def guest_menu() -> ReplyKeyboardMarkup:
     builder = ReplyKeyboardBuilder()
-    builder.button(text='📅 Мероприятия')
+    builder.button(text=EVENTS_BUTTON)
     builder.button(text='📱 QR код')
     builder.button(text='📝 Зарегистрироваться')
     builder.button(text=LOGIN_BUTTON)
     # Подписку на новые мероприятия можно включать/выключать и гостю — уведомления
     # приходят всем активным подписчикам независимо от завершённости регистрации.
-    builder.button(text='🔔 Подписка')
+    builder.button(text=NOTIFY_BUTTON)
     builder.button(text='🔐 Авторизоваться на сайте')
     builder.button(text=HELP_BUTTON)
-    _add_webapp_button(builder)
     builder.adjust(2)
     return builder.as_markup(resize_keyboard=True)
 
@@ -54,10 +46,10 @@ def main_menu(is_team_leader: bool = False, is_manager: bool = False) -> ReplyKe
     # Первая строка — то, что нужно на смене: QR и отметка в боте (2026-11-15).
     builder.button(text='📱 QR код')
     builder.button(text=CHECKIN_BUTTON)
-    builder.button(text='📅 Мероприятия')
+    builder.button(text=EVENTS_BUTTON)
     builder.button(text='📝 Мои заявки')
     builder.button(text='📊 Статистика')
-    builder.button(text='🔔 Подписка')
+    builder.button(text=NOTIFY_BUTTON)
     builder.button(text='🌐 Перейти на сайт')
     builder.button(text=WEB_ACCESS_BUTTON)
     if is_team_leader:
@@ -75,7 +67,6 @@ def main_menu(is_team_leader: bool = False, is_manager: bool = False) -> ReplyKe
         # на будущий забег (documentation/volunteer-wishes.md).
         builder.button(text=WISHES_BUTTON)
     builder.button(text=HELP_BUTTON)
-    _add_webapp_button(builder)
     builder.adjust(2)
     return builder.as_markup(resize_keyboard=True)
 
@@ -329,6 +320,7 @@ def wish_saved_actions(batch_id: str = None, web_url: str = None) -> InlineKeybo
 # кнопки меню — выход из сценария, а не ответ на вопрос бота.
 MENU_BUTTONS = {
     '📅 Мероприятия', '📱 QR код', '📝 Зарегистрироваться', '🔔 Подписка', '🔐 Авторизоваться на сайте',
+    EVENTS_BUTTON, NOTIFY_BUTTON,
     '📝 Мои заявки', '📊 Статистика', '🌐 Перейти на сайт', '👥 Мои мероприятия (ТЛ)', '⚙️ Управление',
     '📢 Опубликовать меро', '📨 Сделать рассылку', '🔔 Заявки: уведомления', WISHES_BUTTON, '🖥 Личный кабинет',
 }

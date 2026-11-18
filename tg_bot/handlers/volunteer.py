@@ -232,7 +232,7 @@ async def cb_function_card(callback: CallbackQuery):
 
 
 @router.message(Command('events'))
-@router.message(F.text == '📅 Мероприятия')
+@router.message(F.text.in_({'📝 Подать заявку', '📅 Мероприятия'}))
 async def cmd_events(message: Message, state: FSMContext):
     await _send_events(message, state=state)
 
@@ -643,7 +643,7 @@ def stats_text(stats) -> str:
 
 
 @router.message(Command('subscribe'))
-@router.message(F.text == '🔔 Подписка')
+@router.message(F.text.in_({'🔔 Уведомления', '🔔 Подписка'}))
 async def cmd_subscribe(message: Message):
     user, _ = await sync_to_async(services.get_or_create_user)(
         message.from_user.id, message.from_user.username

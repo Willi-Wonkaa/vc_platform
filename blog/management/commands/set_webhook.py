@@ -57,9 +57,9 @@ class Command(BaseCommand):
                 allowed_updates=['message', 'callback_query', 'my_chat_member'],
             )
             # В webhook-режиме run_bot не запускается — общее меню «/» ставим здесь.
-            from tg_bot.commands import set_default_commands, set_webapp_menu_button
+            from tg_bot.commands import set_default_commands, reset_chat_menu_button
             await set_default_commands(bot)
-            await set_webapp_menu_button(bot)
+            await reset_chat_menu_button(bot)
             self.stdout.write(self.style.SUCCESS(f'Webhook установлен: {url}'))
         finally:
             await bot.session.close()

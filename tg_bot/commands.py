@@ -78,21 +78,15 @@ async def set_default_commands(bot):
         logger.warning('Не удалось обновить описание бота', exc_info=True)
 
 
-async def set_webapp_menu_button(bot) -> bool:
-    """Кнопка меню чата (слева от поля ввода) открывает Mini App — только при публичном
-    https `WEBAPP_URL` (Telegram не принимает http). Любая ошибка — только в лог."""
-    from aiogram.types import MenuButtonWebApp, WebAppInfo
-    from django.conf import settings
-
-    url = (settings.WEBAPP_URL or '').strip()
-    if not url.startswith('https://'):
-        return False
+async def reset_chat_menu_button(bot) -> bool:
+    """Кнопка меню чата — стандартная (список команд). Mini App из бота убран (2026-11-18),
+    а раньше бот ставил кнопку «Личный кабинет» — при старте возвращаем обычную. Ошибка — в лог."""
+    from aiogram.types import MenuButtonDefault
     try:
-        await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(
-            text='Личный кабинет', web_app=WebAppInfo(url=url.rstrip('/') + '/webapp/')))
+        await bot.set_chat_menu_button(menu_button=MenuButtonDefault())
         return True
     except Exception:
-        logger.warning('Не удалось поставить кнопку меню Mini App', exc_info=True)
+        logger.warning('Не удалось сбросить кнопку меню чата', exc_info=True)
         return False
 
 

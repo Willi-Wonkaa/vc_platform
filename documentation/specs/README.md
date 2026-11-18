@@ -63,7 +63,7 @@ def test_incomplete_profile_cannot_apply(self):
 | `REQ-BOT-002` QR, если фото не отправилось | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
 | `REQ-BOT-003` QR загружается в Telegram один раз | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
 | `REQ-BOT-004` «Изменить пароль» в боте с отменой | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_webaccess.py` |
-| `REQ-BOT-005` Telegram Mini App открывается и входит | реализовано | [bot.md](bot.md) | `blog/tests/test_settings_and_letters_misc.py`<br>`blog/tests/test_webapp_menu_button.py` |
+| `REQ-BOT-005` Mini App в боте не показывается | реализовано | [bot.md](bot.md) | `blog/tests/test_settings_and_letters_misc.py`<br>`blog/tests/test_webapp_menu_button.py` |
 | `REQ-BOT-006` /events — мероприятия и дни, подача в пул | реализовано | [bot.md](bot.md) | `blog/tests/test_application_pool.py`<br>`blog/tests/test_pool_visibility.py` |
 | `REQ-EVT-001` Эмодзи у функций — только в списке формы позиции | реализовано | [events.md](events.md) | `blog/tests/test_function_emoji.py` |
 | `REQ-EVT-002` «Закрыть набор на всё мероприятие» | реализовано | [events.md](events.md) | `blog/tests/test_event_group_close.py` |
