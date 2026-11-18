@@ -32,7 +32,7 @@
         <p style="color:var(--danger); font-size:14px;">Устраните пункты выше, чтобы завершить позицию.</p>
         <a href="{% url 'event_detail' event.id %}" class="btn secondary">← Вернуться к позиции</a>
     {% else %}
-        <form method="post" id="close-event-form" onsubmit="return confirm('Завершить позицию «{{ event.title|escapejs }}»? Это действие нельзя отменить.');">
+        <form method="post" id="close-event-form" data-confirm="Завершить позицию «{{ event.title }}»? Это действие нельзя отменить.">
             {% csrf_token %}
             <div class="field" style="max-width:320px; margin-top:1rem;">
                 <label for="id_people_helped">Людей получили помощь</label>

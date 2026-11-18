@@ -4,12 +4,12 @@
 | | |
 |---|---|
 | URL | `event_close` → `/events/<int:event_id>/close/` |
-| Вьюха | `blog.views.events.event_close` (`blog/views/events.py:782`) |
+| Вьюха | `blog.views.events.event_close` (`blog/views/events.py:785`) |
 | Шаблоны | `blog/event_close.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |
-| Компоненты | — |
-| Сервисы и данные | `event_closing_checklist` ([services.applications](../components/py/services.applications.md))<br>`get_user_by_id` ([data_controller.users](../components/py/data_controller.users.md))<br>`grant_event_participants` ([services.achievements](../components/py/services.achievements.md))<br>`participations_qs` ([data_controller.querysets](../components/py/data_controller.querysets.md))<br>`recalc_user_achievements` ([services.achievements](../components/py/services.achievements.md)) |
+| Компоненты | [confirm](../components/ui/confirm.md) |
+| Сервисы и данные | `event_closing_checklist` ([services.applications](../components/py/services.applications.md))<br>`finish_position` ([services.event_closing](../components/py/services.event_closing.md)) |
 | Пути CJM | [CJM — Жизненный цикл мероприятия](../journeys/event-web.html) — «Завершено»<br>[CJM — Жизненный цикл мероприятия](../journeys/event-web.html) — «Завершение блокируется»<br>[CJM — Менеджер](../journeys/manager-web.html) — «Завершить»<br>[CJM — Тим-лидер](../journeys/team-leader-web.html) — «Меро завершено менеджером» |
 | Откуда ведут ссылки | [`event_detail`](event_detail.md) |
 | Куда ведёт | [`event_detail`](event_detail.md) |
@@ -30,7 +30,7 @@
 - У одобренных заявок есть профиль волонтёра.
 
 Не готово — «Устраните пункты выше…» и «← Вернуться к позиции». Готово — поле «Людей получили
-помощь» (обязательно) и кнопки «Отмена» / «Завершить позицию» с подтверждением. Уже завершённая —
+помощь» (обязательно) и кнопки «Отмена» / «Завершить позицию» с подтверждением (`data-confirm`). Уже завершённая —
 «Позиция уже завершена.»
 
 ## Действия и куда они ведут
@@ -49,5 +49,5 @@
 
 ## UX: известные проблемы и идеи
 
-- Подтверждение — инлайновый `onsubmit` с `confirm` в шаблоне, против правила UI. ⚠ баг?
+- Завершение сразу всех позиций мероприятия — [`event_group_close`](event_group_close.md).
 - Часы на Добро.ру проставляются после завершения отдельным блоком на карточке, в чек-лист не входят.

@@ -92,7 +92,7 @@ from .applications import (  # noqa: F401
     user_overlapping_decisions, set_auto_reserved, release_auto_reserved_by, update_shift_decision_fields,
     set_shift_chat_link, approved_shift_decisions,
 )
-from .events import publish_events, open_shifts_recruitment  # noqa: F401
+from .events import publish_events, open_shifts_recruitment, close_shifts_recruitment, mark_event_finished  # noqa: F401
 from .event_sheets import create_group_function_event, save_function_shift, users_by_full_name  # noqa: F401
 from .account_archive import (  # noqa: F401
     archive_and_delete_user, archived_accounts_qs, get_archived_account,
@@ -290,7 +290,7 @@ __all__ = [
     'unnotified_reserve_decisions', 'mark_reserve_notified', 'remove_application_shift',
     'user_overlapping_decisions', 'set_auto_reserved', 'release_auto_reserved_by', 'update_shift_decision_fields',
     'set_shift_chat_link', 'approved_shift_decisions',
-    'publish_events', 'open_shifts_recruitment',
+    'publish_events', 'open_shifts_recruitment', 'close_shifts_recruitment', 'mark_event_finished',
     'archived_event_groups_qs', 'get_archived_event_group', 'set_event_group_archived',
     'archived_group_participant_ids', 'delete_event_group_completely',
     'approved_shift_decisions_starting_between', 'shift_reminder_kinds', 'team_lead_shifts_starting_between',

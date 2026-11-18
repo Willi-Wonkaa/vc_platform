@@ -33,6 +33,7 @@
 | [`event_detail`](../pages/event_detail.md) `/events/<int:event_id>/` | 🔒 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [`event_edit`](../pages/event_edit.md) `/events/<int:event_id>/edit/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
 | [`event_function_create`](../pages/event_function_create.md) `/events/groups/<int:group_id>/functions/new/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
+| [`event_group_close`](../pages/event_group_close.md) `/events/groups/<int:group_id>/close/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
 | [`event_group_create`](../pages/event_group_create.md) `/events/groups/new/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
 | [`event_group_detail`](../pages/event_group_detail.md) `/events/groups/<int:group_id>/` | 🔒 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [`event_group_edit`](../pages/event_group_edit.md) `/events/groups/<int:group_id>/edit/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
