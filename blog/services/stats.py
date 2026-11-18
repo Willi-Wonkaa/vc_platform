@@ -42,13 +42,23 @@ def current_season():
     )
 
 
+def _event_and_shift_counts(qs):
+    """(мероприятий, смен) по участиям: мероприятие — EventGroup, позиция без него — сама по себе."""
+    keys = set()
+    for group_id, event_id in qs.values_list('event_day__event__event_group_id', 'event_day__event_id'):
+        keys.add(('g', group_id) if group_id else ('e', event_id))
+    return len(keys), qs.count()
+
+
 def recalc_user_aggregates(user):
-    """Пересчитывает total_hours/season_hours/*_event_count по participations.status='attended'."""
+    """Пересчитывает часы, мероприятия и смены (всего / за сезон) по participations.status='attended'.
+
+    REQ-STAT-001: мероприятия — уникальные EventGroup, смены — число участий.
+    """
     attended = dc.participations_qs().filter(user=user, status='attended')
 
-    totals = attended.aggregate(hours=Sum('hours'), count=Count('id'))
-    user.total_hours = totals['hours'] or 0
-    user.total_event_count = totals['count'] or 0
+    user.total_hours = attended.aggregate(hours=Sum('hours'))['hours'] or 0
+    user.total_event_count, user.total_shift_count = _event_and_shift_counts(attended)
 
     season = current_season()
     if season:
@@ -57,18 +67,19 @@ def recalc_user_aggregates(user):
         )
         if season.end_season:
             season_qs = season_qs.filter(event_day__day__lte=season.end_season)
-        season_totals = season_qs.aggregate(hours=Sum('hours'), count=Count('id'))
-        user.season_hours = season_totals['hours'] or 0
-        user.season_event_count = season_totals['count'] or 0
+        user.season_hours = season_qs.aggregate(hours=Sum('hours'))['hours'] or 0
+        user.season_event_count, user.season_shift_count = _event_and_shift_counts(season_qs)
     else:
         user.season_hours = 0
         user.season_event_count = 0
+        user.season_shift_count = 0
 
     last = attended.order_by('-event_day__day').first()
     user.last_event_at = last.created_at if last else user.last_event_at
 
     user.save(update_fields=[
-        'total_hours', 'total_event_count', 'season_hours', 'season_event_count', 'last_event_at'
+        'total_hours', 'total_event_count', 'season_hours', 'season_event_count',
+        'total_shift_count', 'season_shift_count', 'last_event_at',
     ])
 
     # Источник большинства достижений — участия/часы; пересчитаны — сразу доначисляем

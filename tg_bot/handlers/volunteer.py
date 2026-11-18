@@ -487,8 +487,8 @@ def stats_text(stats) -> str:
     blacklisted = '\n\n' + render('volunteer/stats_blacklisted') if stats['blacklisted'] else ''
     return render(
         'volunteer/stats', role=stats['role'],
-        season_hours=fmt_num(stats['season_hours']), season_events=stats['season_events'],
-        total_hours=fmt_num(stats['total_hours']), total_events=stats['total_events'],
+        season_hours=fmt_num(stats['season_hours']), season_events=stats['season_events'], season_shifts=stats['season_shifts'],
+        total_hours=fmt_num(stats['total_hours']), total_events=stats['total_events'], total_shifts=stats['total_shifts'],
         achievements=stats['achievements'], active=stats['active_applications'],
         since=since, blacklisted=blacklisted,
     )

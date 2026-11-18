@@ -122,6 +122,9 @@ class User(AbstractBaseUser):
     # Кэшированная статистика
     total_event_count = models.IntegerField(default=0, validators=[MinValueValidator(0)])
     season_event_count = models.IntegerField(default=0, validators=[MinValueValidator(0)])
+    # REQ-STAT-001: *_event_count — уникальные мероприятия (EventGroup), *_shift_count — смены.
+    total_shift_count = models.IntegerField(default=0, validators=[MinValueValidator(0)])
+    season_shift_count = models.IntegerField(default=0, validators=[MinValueValidator(0)])
     total_hours = models.DecimalField(max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)])
     season_hours = models.DecimalField(max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)])
     churn_score = models.FloatField(default=0)

@@ -48,11 +48,13 @@ def test_incomplete_profile_cannot_apply(self):
 ## Трассировка
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Требований: **3** · реализовано: **3** · без тестов: **0**.
+Требований: **5** · реализовано: **5** · без тестов: **0**.
 
 | Требование | Статус | Спека | Тесты |
 |---|---|---|---|
 | `REQ-BOT-001` Отбивка при ошибке | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
 | `REQ-BOT-002` QR, если фото не отправилось | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
+| `REQ-STAT-001` Мероприятия и смены — раздельно | реализовано | [stats.md](stats.md) | `blog/tests/test_event_and_shift_counts.py` |
+| `REQ-ACH-001` Достижения считают забеги, а не позиции | реализовано | [stats.md](stats.md) | `blog/tests/test_achievement_race_counts.py` |
 | `REQ-UI-001` Ник в Telegram — `@ник` и ссылка в чат | реализовано | [ui.md](ui.md) | `blog/tests/test_tg_username_display.py` |
 <!-- generated:end -->

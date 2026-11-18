@@ -25,6 +25,8 @@
             <td>{{ rep.stats.total_hours|num }} / {{ rep.stats.season_hours|num }}{% if rep.scope.scoped %} / <b>{{ rep.stats.scoped_hours|num }}</b>{% endif %}</td></tr>
         <tr><td class="k">Мероприятий (всего / сезон{% if rep.scope.scoped %} / охват{% endif %})</td>
             <td>{{ rep.stats.total_events }} / {{ rep.stats.season_events }}{% if rep.scope.scoped %} / <b>{{ rep.stats.scoped_events }}</b>{% endif %}</td></tr>
+        <tr><td class="k">Смен (всего / сезон)</td>
+            <td>{{ rep.stats.total_shifts }} / {{ rep.stats.season_shifts }}</td></tr>
         <tr><td class="k">Ср. часов на меро</td><td>{{ rep.stats.avg_hours_per_event|num }}</td></tr>
         <tr><td class="k">Любимые категории</td><td>{% for c in rep.top_categories %}{{ c.name }} ({{ c.count }}){% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td></tr>
     </table>

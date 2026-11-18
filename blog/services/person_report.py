@@ -89,6 +89,8 @@ def person_report(user_id: int, date_from=None, date_to=None) -> dict:
             'season_hours': user.season_hours,
             'total_events': user.total_event_count,
             'season_events': user.season_event_count,
+            'total_shifts': user.total_shift_count,
+            'season_shifts': user.season_shift_count,
             'scoped_hours': hours_scoped if scoped else None,
             'scoped_events': events_scoped if scoped else None,
             'avg_hours_per_event': round(hours_scoped / events_scoped, 2) if scoped and events_scoped else (

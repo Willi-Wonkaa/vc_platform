@@ -4,10 +4,12 @@
 <b>Этот сезон</b>
 :bullet: Часов: {season_hours}
 :bullet: Мероприятий: {season_events}
+:bullet: Смен: {season_shifts}
 
 <b>За всё время</b>
 :bullet: Часов: {total_hours}
 :bullet: Мероприятий: {total_events}
+:bullet: Смен: {total_shifts}
 :bullet: Достижений: {achievements}
 
 Активных заявок: {active} — /myapps{since}{blacklisted}

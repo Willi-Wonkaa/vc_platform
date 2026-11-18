@@ -201,6 +201,8 @@ def user_stats(user_id: int) -> dict:
         'season_hours': user.season_hours,
         'total_events': user.total_event_count,
         'season_events': user.season_event_count,
+        'total_shifts': user.total_shift_count,
+        'season_shifts': user.season_shift_count,
         'blacklisted': user.status == 'blacklisted',
         'active_applications': len(dc.get_user_active_applications(user_id)),
         'achievements': len(dc.get_user_achievements(user)),

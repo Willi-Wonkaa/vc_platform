@@ -107,6 +107,11 @@ def _compute_race_ids(user):
     return ids
 
 
+def _race_count(qs):
+    """Сколько разных забегов в участиях (REQ-ACH-001): EventGroup, позиция без него — сама по себе."""
+    return len({g if g else -e for g, e in qs.values_list('event_day__event__event_group', 'event_day__event')})
+
+
 def ev_total_events(user):
     """Копилка забегов: разные мероприятия (забеги), а не позиции и не смены."""
     return len(_race_ids(user))
@@ -176,14 +181,12 @@ def ev_locations_diversity(user):
 
 def ev_org_loyalty(user):
     """Максимум мероприятий с ОДНОЙ организацией (обратная разнообразию лояльность)."""
-    rows = (
-        _attended(user)
-        .exclude(event_day__event__organization__isnull=True)
-        .values('event_day__event__organization')
-        .annotate(n=Count('event_day__event', distinct=True))
-        .order_by('-n')
-    )
-    return rows[0]['n'] if rows else 0
+    per_org = {}
+    rows = (_attended(user).exclude(event_day__event__organization__isnull=True)
+            .values_list('event_day__event__organization', 'event_day__event__event_group', 'event_day__event'))
+    for org, group, event in rows:
+        per_org.setdefault(org, set()).add(group if group else -event)
+    return max((len(v) for v in per_org.values()), default=0)
 
 
 def ev_team_lead_events(user):
@@ -376,21 +379,13 @@ EVALUATORS = {
 # участиям волонтёра в этом конкретном объекте. Сами определения заводятся/удаляются
 # сигналами при создании/удалении объекта (см. ensure_*_achievement / signals.py).
 def ev_category_count(user, category_id):
-    """Сколько РАЗНЫХ меро данной категории посетил волонтёр (series по категории)."""
-    return (
-        _attended(user)
-        .filter(event_day__event__category_map__category_id=category_id)
-        .values('event_day__event').distinct().count()
-    )
+    """Сколько РАЗНЫХ забегов данной категории посетил волонтёр (series по категории)."""
+    return _race_count(_attended(user).filter(event_day__event__category_map__category_id=category_id))
 
 
 def ev_organization_count(user, organization_id):
-    """Сколько РАЗНЫХ меро данной организации посетил волонтёр (series по организации)."""
-    return (
-        _attended(user)
-        .filter(event_day__event__organization_id=organization_id)
-        .values('event_day__event').distinct().count()
-    )
+    """Сколько РАЗНЫХ забегов данной организации посетил волонтёр (series по организации)."""
+    return _race_count(_attended(user).filter(event_day__event__organization_id=organization_id))
 
 
 def ev_race(user, group_id):
