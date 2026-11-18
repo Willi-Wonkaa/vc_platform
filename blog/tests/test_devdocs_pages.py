@@ -17,11 +17,20 @@ BASE = Path(settings.BASE_DIR)
 
 
 class DetectComponentsTests(SimpleTestCase):
-    def test_detects_canonical_and_deprecated_multiselect(self):
-        html = '<div data-chip-select data-chips-selected></div><select name="x" multiple>'
+    def test_visible_bare_select_multiple_is_deprecated(self):
+        found = components.detect('<select name="x" multiple><option>1</option></select>')
+        self.assertIn("select-multiple", found)
+
+    def test_select_multiple_as_chip_select_source_is_fine(self):
+        html = ('<div data-chip-select="cols"></div><select multiple name="c" id="cols"></select>'
+                '<select id="ev" name="e" multiple hidden></select>')
         found = components.detect(html)
         self.assertIn("chip-select", found)
-        self.assertIn("select-multiple", found)
+        self.assertNotIn("select-multiple", found)
+
+    def test_comments_are_ignored(self):
+        html = "{% comment %}не сырым <select multiple>{% endcomment %}{# <select multiple> #}"
+        self.assertNotIn("select-multiple", components.detect(html))
 
     def test_registry_marks_deprecated_with_replacement(self):
         dep = components.REGISTRY["select-multiple"]

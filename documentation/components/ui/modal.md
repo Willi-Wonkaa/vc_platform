@@ -8,7 +8,7 @@
 | Поведение | `blog/static/blog/js/modal.js::openModal` |
 | Признак в шаблоне | `data-modal\b(?!-)` |
 
-**Где используется** (28):
+**Где используется** (27):
 
 - `blog/dashboard.html`
 - `blog/event_detail.html`
@@ -19,7 +19,6 @@
 - `blog/organizer_detail.html`
 - `blog/partials/_appearance_launcher.html`
 - `blog/partials/_application_form_body.html`
-- `blog/partials/_captcha_confirm.html`
 - `blog/partials/_experience_block.html`
 - `blog/partials/_settings_categories.html`
 - `blog/partials/_settings_constants.html`

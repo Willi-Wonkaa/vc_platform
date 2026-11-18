@@ -7,7 +7,7 @@
 | Вьюха | `blog.views.organizations.organization_create` (`blog/views/organizations.py:61`) |
 | Шаблоны | `blog/organization_form.html`<br>`blog/partials/_organization_form_body.html` |
 | Доступ | `manager_required` |
-| Компоненты | [chip-select](../components/ui/chip-select.md), [modal-form](../components/ui/modal-form.md), [select-multiple](../components/ui/select-multiple.md) ⛔ |
+| Компоненты | [chip-select](../components/ui/chip-select.md), [modal-form](../components/ui/modal-form.md) |
 | Сервисы и данные | — |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
 | Откуда ведут ссылки | — |

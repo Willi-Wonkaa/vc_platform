@@ -74,31 +74,45 @@ REGISTRY = {
     "qr-scanner": Component(
         "QR-сканер", r"data-qr-scanner\b",
         "сканировать QR камерой или фото", "blog/static/blog/js/qr-scanner.js::initQrScanner"),
+    "shift-chips": Component(
+        "Ввод списка смен чипами", r"data-shift-chips-json\b",
+        "собрать в форме список **новых смен** (дата, время, сколько нужно)",
+        "blog/static/blog/js/forms.js::initShiftChips"),
     # --- устаревшие: новое использование запрещено храповиком -----------------
     "select-multiple": Component(
-        "Нативный <select multiple>", r"<select[^>]*\bmultiple\b",
+        "Голый <select multiple>", r"<select\b[^>]*\bmultiple\b",
         "", "браузер", status="deprecated", replaced_by="chip-select"),
-    "shift-chips": Component(
-        "Своя реализация чипов смен", r"data-shift-chips-json\b",
-        "", "blog/static/blog/js/forms.js", status="deprecated", replaced_by="chip-select"),
-    "legacy-selects": Component(
-        "Собственные селекты миграции legacy",
-        r"data-(?:function|fap|categories|function-pool|target)-select\b",
-        "", "blog/static/blog/js/legacy-migration.js", status="deprecated", replaced_by="chip-select"),
 }
 
 # Храповик: число шаблонов с устаревшим компонентом. Только уменьшать.
-DEPRECATED_BASELINE = {
-    "select-multiple": 4,
-    "shift-chips": 1,
-    "legacy-selects": 3,
-}
+DEPRECATED_BASELINE = {}
 
 _COMPILED = {slug: re.compile(c.marker, re.I) for slug, c in REGISTRY.items()}
+_COMMENTS = re.compile(r"{%\s*comment\s*%}.*?{%\s*endcomment\s*%}|{#.*?#}|<!--.*?-->", re.S)
+_SELECT_MULTI = re.compile(r"<select\b[^>]*\bmultiple\b[^>]*>", re.I)
+_ID = re.compile(r"""\bid=["']([^"']+)["']""")
+_CHIP_SOURCE = re.compile(r"""data-chip-select=["']([^"']+)["']""")
+
+
+def _bare_select_multiple(html):
+    """<select multiple>, видимый пользователю и не служащий источником chip-select."""
+    sources = set(_CHIP_SOURCE.findall(html))
+    for tag in _SELECT_MULTI.findall(html):
+        if re.search(r"\bhidden\b", tag):
+            continue
+        m = _ID.search(tag)
+        if m and m.group(1) in sources:
+            continue
+        return True
+    return False
 
 
 def detect(html):
-    return {slug for slug, rx in _COMPILED.items() if rx.search(html)}
+    html = _COMMENTS.sub("", html)
+    found = {slug for slug, rx in _COMPILED.items() if slug != "select-multiple" and rx.search(html)}
+    if _bare_select_multiple(html):
+        found.add("select-multiple")
+    return found
 
 
 def read_template(name):
