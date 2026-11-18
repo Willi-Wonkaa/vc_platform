@@ -19,6 +19,7 @@ from .events import (  # noqa: F401
     open_events, event_open_shifts, team_leader_events, active_events_with_organizers,
     unpublished_events, publish_event_from_bot, broadcastable_events, broadcast_event_from_bot,
 )
+from .pool import pool_events, pool_event, submit_pool_request, cancel_pool_request, pool_request_title  # noqa: F401
 from .applications import (  # noqa: F401
     apply_to_event, my_active_applications, my_shift_choices, get_own_application, application_cancel_eligibility,
     cancel_own_application, own_application_shift_choices, edit_own_application, submit_feedback, event_pending_applications,

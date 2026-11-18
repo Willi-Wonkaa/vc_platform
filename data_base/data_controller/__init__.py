@@ -24,6 +24,10 @@
 from ._base import get_full_table, create_record_generic, TABLE_MODEL_MAP  # noqa: F401
 from .appearance import save_user_appearance  # noqa: F401
 from .event_groups import event_groups_qs, save_event_group  # noqa: F401
+from .application_pool import (  # noqa: F401
+    pool_requests_qs, pool_days_qs, get_pool_day, get_active_pool_request, pool_open_shifts_qs,
+    save_pool_request, cancel_pool_request, mark_pool_day_taken, release_pool_day,
+)
 from .volunteer_wishes import (  # noqa: F401
     volunteer_wishes_qs, get_volunteer_wish, create_volunteer_wish, update_volunteer_wish,
     set_volunteer_wish_taken, delete_volunteer_wishes,
@@ -192,6 +196,8 @@ from .querysets import (  # noqa: F401
 
 # Публичный контракт слоя — тот же, что был у монолитного data_controller.py.
 __all__ = [
+    'pool_requests_qs', 'pool_days_qs', 'get_pool_day', 'get_active_pool_request', 'pool_open_shifts_qs',
+    'save_pool_request', 'cancel_pool_request', 'mark_pool_day_taken', 'release_pool_day',
     'volunteer_wishes_qs', 'get_volunteer_wish', 'create_volunteer_wish', 'update_volunteer_wish',
     'set_volunteer_wish_taken', 'delete_volunteer_wishes',
     'legacy_identities_qs', 'legacy_shifts_qs', 'create_legacy_identity', 'create_legacy_group',

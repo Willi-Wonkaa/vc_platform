@@ -1107,6 +1107,49 @@ class ApplicationShiftDecision(models.Model):
         verbose_name_plural = 'Решения по сменам заявок'
 
 
+class ApplicationPoolRequest(models.Model):
+    """Заявка в пул мероприятия (REQ-APP-003): человек × мероприятие, удобные дни и
+    комментарий. Одна активная на человека и мероприятие; тимлид «забирает» дни на свою
+    позицию (ApplicationPoolDay), после чего создаётся обычная Application."""
+    STATUS_CHOICES = [('active', 'Активна'), ('cancelled', 'Отменена')]
+    SOURCE_CHOICES = [('bot', 'Бот'), ('web', 'Сайт')]
+
+    event_group = models.ForeignKey(EventGroup, on_delete=models.CASCADE, related_name='pool_requests')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='pool_requests')
+    comment = models.TextField(blank=True, default='')
+    source = models.CharField(max_length=10, choices=SOURCE_CHOICES, default='web')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='active')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'application_pool_requests'
+        verbose_name = 'Заявка в пул'
+        verbose_name_plural = 'Заявки в пул'
+        constraints = [
+            models.UniqueConstraint(fields=['event_group', 'user'], condition=models.Q(status='active'),
+                                    name='uniq_active_pool_request'),
+        ]
+
+
+class ApplicationPoolDay(models.Model):
+    """День заявки в пул; «забрал» — кто из тимлидов, на какую позицию, когда и ссылка на
+    созданную Application."""
+    request = models.ForeignKey(ApplicationPoolRequest, on_delete=models.CASCADE, related_name='days')
+    day = models.DateField()
+    taken_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='pool_days_taken')
+    taken_event = models.ForeignKey(Event, on_delete=models.SET_NULL, null=True, blank=True, related_name='pool_days_taken')
+    taken_at = models.DateTimeField(null=True, blank=True)
+    application = models.ForeignKey(Application, on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name='pool_days')
+
+    class Meta:
+        db_table = 'application_pool_days'
+        unique_together = ('request', 'day')
+        ordering = ['day']
+
+
 class ApplicationChangeLog(models.Model):
     """Лента изменений заявок мероприятия — заполняется при повторном Excel-импорте:
     заявка идентифицируется как (человек, мероприятие), повторная загрузка не создаёт

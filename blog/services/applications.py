@@ -112,6 +112,38 @@ def process_application(application: Application, new_status: str, processed_by:
 
 
 @transaction.atomic
+def remove_shifts(application: Application, shifts, operator: User = None, note: str = ''):
+    """Убрать смены из заявки (решение и выбор смены, участие) — «Вернуть в пул» (REQ-APP-004).
+    Освобождает заявки, ушедшие в резерв из-за этих смен; если смен в заявке не осталось —
+    заявка отменяется. Агрегаты пересчитываются."""
+    all_shifts = application_shift_list(application)
+    ids = {s.pk for s in shifts}
+    chosen = [s for s in all_shifts if s.pk in ids]
+    from blog.services import shift_overlaps
+    for decision in dc.application_shift_decisions_qs().filter(application=application, shift__in=chosen):
+        shift_overlaps.release_auto_reserved(decision, operator)
+    if not application.selected_shifts.exists():
+        application.selected_shifts.set(all_shifts)  # «на все смены» → явный выбор
+    for shift in chosen:
+        dc.remove_application_shift(application, shift, operator)
+        if application.user_id:
+            dc.delete_participations(application.user, shift)
+    if application.selected_shifts.exists():
+        _recompute_application_status(application)
+    else:
+        application.status = 'cancelled'
+        application.cancelled_at = timezone.now()
+        application.cancel_reason = note or 'Все смены сняты'
+        application.save(update_fields=['status', 'cancelled_at', 'cancel_reason'])
+    if application.user_id:
+        from blog.services.stats import recalc_user_aggregates
+        recalc_user_aggregates(application.user)
+    logger.info('Смены сняты с заявки: application=%s shifts=%s by=%s%s', application.id,
+                [s.pk for s in chosen], actor(operator) if operator else 'system', f' ({note})' if note else '')
+    return application
+
+
+@transaction.atomic
 def process_shift_decision(application: Application, shift, new_status: str, processed_by: User):
     """approve/reject заявки ТОЛЬКО на конкретную смену — остальные смены той же
     заявки (если она подана на несколько) не затрагиваются. Источник истины —

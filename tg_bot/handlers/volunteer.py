@@ -1,5 +1,5 @@
 """Функции волонтёра: мероприятия, заявки, статистика, подписка, оценка (tg-bot.md §4)."""
-from blog.services.formatting import fmt_num
+from blog.services.formatting import fmt_num, fmt_day_short
 from html import escape
 
 from asgiref.sync import sync_to_async
@@ -10,7 +10,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery
 
 from tg_bot import services, keyboards as kb
-from tg_bot.states import ApplicationCancel, PendingApplication, ShiftSelection
+from tg_bot.states import ApplicationCancel, PendingApplication, PoolRequest, ShiftSelection
 from tg_bot.templates_loader import render
 from tg_bot.ui import answer_with_expiring_keyboard
 from data_base import data_controller as dc
@@ -23,18 +23,164 @@ def get_event_title(event_id: int):
     return event.title if event else None
 
 
-async def _send_events(message: Message, from_user_id: int = None):
-    """/events (2026-11-13): по сообщению на мероприятие — функции строками «название —
-    даты», функции кнопками; по кнопке — карточка функции и подача заявки."""
+async def _send_events(message: Message, from_user_id: int = None, state: FSMContext = None):
+    """/events (REQ-BOT-006): по сообщению на мероприятие с открытым набором — дни со сменами
+    и кнопки-переключатели по дням + «Подать заявку» (заявка в пул мероприятия). Функции без
+    мероприятия верхнего уровня идут по-старому: функции строками и кнопками."""
     tg_id = from_user_id or message.from_user.id
     user, _ = await sync_to_async(services.get_or_create_user)(tg_id, message.from_user.username)
-    groups = await sync_to_async(services.open_event_groups)(user.id)
-    if not groups:
+    events = await sync_to_async(services.pool_events)(user.id)
+    singles = [g for g in await sync_to_async(services.open_event_groups)(user.id) if g.get('single')]
+    if not events and not singles:
         await message.answer(render('volunteer/events_empty'))
         return
-    await message.answer(render('volunteer/events_header'))
-    for group in groups:
+    if state is not None:
+        await state.update_data(pool_sel={})
+    await message.answer(render('volunteer/events_header_pool'))
+    for item in events:
+        await _send_pool_event(message, item)
+    for group in singles:
         await answer_with_expiring_keyboard(message, event_group_text(group), kb.function_buttons(group['functions']))
+
+
+def pool_event_text(item) -> str:
+    days = '\n'.join(render('volunteer/pool_event_day', day=fmt_day_short(d)) for d in item['days'])
+    applied = ''
+    if item['my_days'] is not None:
+        applied = render('volunteer/pool_event_applied',
+                         days=', '.join(fmt_day_short(d) for d in item['my_days']))
+    button = 'Сохранить дни' if item['my_days'] is not None else 'Подать заявку'
+    return render('volunteer/pool_event', title=item['title'], days=days, applied=applied, button=button)
+
+
+def _pool_selected(item, data) -> set:
+    chosen = (data.get('pool_sel') or {}).get(str(item['group_id']))
+    if chosen is None:
+        chosen = [d.isoformat() for d in item['my_days'] or []]
+    return set(chosen)
+
+
+async def _send_pool_event(message: Message, item, selected=None):
+    selected = set(selected) if selected is not None else {d.isoformat() for d in item['my_days'] or []}
+    await answer_with_expiring_keyboard(
+        message, pool_event_text(item),
+        kb.pool_days_keyboard(item['group_id'], item['days'], selected, item['request_id']),
+    )
+
+
+async def _pool_item_for(callback: CallbackQuery, group_id: int):
+    user, _ = await sync_to_async(services.get_or_create_user)(callback.from_user.id, callback.from_user.username)
+    item = await sync_to_async(services.pool_event)(user.id, group_id)
+    if item is None:
+        await callback.answer(render('volunteer/pool_expired'), show_alert=True)
+    return user, item
+
+
+@router.callback_query(F.data.startswith('pl_d:'))
+async def cb_pool_day(callback: CallbackQuery, state: FSMContext):
+    _, group_id_s, iso = callback.data.split(':', 2)
+    user, item = await _pool_item_for(callback, int(group_id_s))
+    if item is None:
+        return
+    data = await state.get_data()
+    selected = _pool_selected(item, data)
+    selected ^= {iso}
+    pool_sel = dict(data.get('pool_sel') or {})
+    pool_sel[group_id_s] = sorted(selected)
+    await state.update_data(pool_sel=pool_sel)
+    await callback.answer()
+    try:
+        await callback.message.edit_reply_markup(
+            reply_markup=kb.pool_days_keyboard(item['group_id'], item['days'], selected, item['request_id']))
+    except Exception:
+        pass
+
+
+@router.callback_query(F.data.startswith('pl_go:'))
+async def cb_pool_go(callback: CallbackQuery, state: FSMContext):
+    group_id = int(callback.data.split(':', 1)[1])
+    user, item = await _pool_item_for(callback, group_id)
+    if item is None:
+        return
+    if await sync_to_async(services.is_guest)(user):
+        await state.update_data(pending_pool_group_id=group_id)
+        await callback.answer()
+        await answer_with_expiring_keyboard(
+            callback.message, render('volunteer/apply_need_auth'), kb.need_auth_actions(),
+        )
+        return
+    selected = _pool_selected(item, await state.get_data())
+    if not selected:
+        await callback.answer(render('volunteer/pool_none_selected'), show_alert=True)
+        return
+    await state.update_data(pool_group_id=group_id, pool_days=sorted(selected))
+    await state.set_state(PoolRequest.waiting_comment)
+    await callback.answer()
+    await answer_with_expiring_keyboard(callback.message, render('volunteer/pool_ask_comment'), kb.pool_skip_comment())
+
+
+async def _finish_pool_request(message: Message, state: FSMContext, tg_user, comment: str):
+    data = await state.get_data()
+    group_id, days = data.get('pool_group_id'), data.get('pool_days') or []
+    await state.set_state(None)
+    await state.clear()
+    user, _ = await sync_to_async(services.get_or_create_user)(tg_user.id, tg_user.username)
+    current = await sync_to_async(services.pool_event)(user.id, group_id) if group_id else None
+    existed = bool(current and current['request_id'])
+    request, error = await sync_to_async(services.submit_pool_request)(user.id, group_id, days, comment)
+    if error == 'need_registration':
+        await message.answer(render('volunteer/apply_need_registration'))
+        return
+    if error in ('closed', 'blacklisted', 'not_found'):
+        await message.answer(error_text(error))
+        return
+    if error:
+        await message.answer(render('volunteer/pool_expired'))
+        return
+    from datetime import date
+    days_text = ', '.join(fmt_day_short(date.fromisoformat(d)) for d in sorted(days))
+    title = request.event_group.title
+    await message.answer(render('volunteer/pool_updated', title=title, days=days_text) if existed
+                         else render('volunteer/pool_done', title=title, days=days_text))
+
+
+@router.message(PoolRequest.waiting_comment, F.text)
+async def pool_got_comment(message: Message, state: FSMContext):
+    comment = (message.text or '').strip()
+    if not comment:
+        await message.answer(render('volunteer/pool_comment_empty'))
+        return
+    await _finish_pool_request(message, state, message.from_user, comment)
+
+
+@router.callback_query(PoolRequest.waiting_comment, F.data == 'pl_skip')
+async def cb_pool_skip(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    await callback.message.edit_reply_markup(reply_markup=None)
+    await _finish_pool_request(callback.message, state, callback.from_user, '')
+
+
+@router.callback_query(F.data.startswith('pl_cancel:'))
+async def cb_pool_cancel(callback: CallbackQuery, state: FSMContext):
+    request_id = int(callback.data.split(':', 1)[1])
+    user, _ = await sync_to_async(services.get_or_create_user)(callback.from_user.id, callback.from_user.username)
+    title = await sync_to_async(services.pool_request_title)(user.id, request_id)
+    done = await sync_to_async(services.cancel_pool_request)(user.id, request_id)
+    await callback.answer()
+    if not done:
+        await callback.message.answer(render('volunteer/pool_cancel_failed'))
+        return
+    await callback.message.edit_reply_markup(reply_markup=None)
+    await callback.message.answer(render('volunteer/pool_cancelled', title=title or ''))
+
+
+@router.callback_query(F.data.startswith('pl_open:'))
+async def cb_pool_open(callback: CallbackQuery):
+    user, item = await _pool_item_for(callback, int(callback.data.split(':', 1)[1]))
+    if item is None:
+        return
+    await callback.answer()
+    await _send_pool_event(callback.message, item)
 
 
 def event_group_text(group) -> str:
@@ -85,14 +231,14 @@ async def cb_function_card(callback: CallbackQuery):
 
 @router.message(Command('events'))
 @router.message(F.text == '📅 Мероприятия')
-async def cmd_events(message: Message):
-    await _send_events(message)
+async def cmd_events(message: Message, state: FSMContext):
+    await _send_events(message, state=state)
 
 
 @router.callback_query(F.data == 'events')
-async def cb_events(callback: CallbackQuery):
+async def cb_events(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
-    await _send_events(callback.message)
+    await _send_events(callback.message, state=state)
 
 
 def error_text(code: str) -> str:

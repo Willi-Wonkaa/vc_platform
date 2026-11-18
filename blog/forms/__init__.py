@@ -22,7 +22,7 @@ from .events import (  # noqa: F401
     EventCommentForm, EventFeedbackForm,
 )
 from .applications import (  # noqa: F401
-    ShiftMultipleSelect, ApplicationForm, ApplicationCancelForm,
+    ShiftMultipleSelect, ApplicationForm, ApplicationCancelForm, PoolRequestForm,
     ParticipationForm, ExcelImportForm,
 )
 from .profiles import (  # noqa: F401

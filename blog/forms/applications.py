@@ -5,6 +5,7 @@
 Общие импорты (django.forms, модели) — из ._common.
 """
 from ._common import *  # noqa: F401,F403
+from blog.services.formatting import fmt_day_short
 
 
 class ParticipationForm(forms.ModelForm):
@@ -124,3 +125,15 @@ class ApplicationCancelForm(forms.Form):
 
 class ExcelImportForm(forms.Form):
     excel_file = forms.FileField(label='Excel файл', help_text='Загрузите файл .xlsx')
+
+
+class PoolRequestForm(forms.Form):
+    """Заявка в пул мероприятия (REQ-APP-003): дни (chip-select) и необязательный комментарий."""
+    days = forms.MultipleChoiceField(label='Удобные дни', choices=[],
+                                     widget=forms.SelectMultiple(attrs={'hidden': True}))
+    comment = forms.CharField(label='Комментарий', required=False, max_length=1000,
+                              widget=forms.Textarea(attrs={'rows': 3}))
+
+    def __init__(self, *args, day_choices=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['days'].choices = [(d.isoformat(), fmt_day_short(d)) for d in day_choices]

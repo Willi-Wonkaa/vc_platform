@@ -257,9 +257,13 @@ def event_group_detail(request, group_id):
         e.first_day or datetime.date.max,
     ))
 
-    from blog.services import event_functions, volunteer_wishes
+    from blog.services import event_functions, volunteer_wishes, application_pool
     return render(request, 'blog/position_list.html', {
         'event_group': group,
+        # Пул заявок (REQ-APP-003/004): подача — волонтёру, таблица — менеджеру/тимлидам.
+        'pool_can_view': application_pool.can_view_pool(request.user, group.pk),
+        'pool_my_request': application_pool.my_request(request.user, group),
+        'pool_has_open_days': bool(application_pool.open_days(group)),
         'events': rows,
         'functions': event_functions.functions_overview(group, rows),
         'manager_view': manager_view,

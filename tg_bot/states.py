@@ -19,6 +19,12 @@ class ShiftSelection(StatesGroup):
     choosing = State()
 
 
+class PoolRequest(StatesGroup):
+    """Заявка в пул мероприятия (REQ-BOT-006): ждём необязательный комментарий; мероприятие и
+    выбранные дни — в данных состояния (`pool_group_id`, `pool_days`)."""
+    waiting_comment = State()
+
+
 class TelegramLogin(StatesGroup):
     """Узнавание гостя по прошлым заявкам, «Вход через Telegram» (bot-update.md §2.1.B).
     Если username сменился и совпадения по нему нет — просим ФИО (`waiting_name`), затем

@@ -8,6 +8,9 @@ from ._common import healthz  # noqa: F401
 from .settings_hub import appearance_update  # noqa: F401
 from .legacy_migration import legacy_migration, legacy_migration_base, legacy_migration_group, legacy_migration_job  # noqa: F401
 from .profile_actualize import profile_actualize  # noqa: F401
+from .application_pool import (  # noqa: F401
+    pool_request_create, pool_request_cancel, event_group_pool, pool_take, pool_return,
+)
 from .volunteer_wishes import (  # noqa: F401
     volunteer_wishes, volunteer_wish_add, volunteer_wish_edit, volunteer_wish_delete,
     volunteer_wish_take, volunteer_wish_take_shift, volunteer_wish_untake,
