@@ -24,7 +24,7 @@ class BotProxyTests(SimpleTestCase):
         bot = create_bot()
         timeout = bot.session.timeout
         async_to_sync(bot.session.close)()
-        self.assertLessEqual(timeout, 15)
+        self.assertLessEqual(timeout, 20)  # 1edcad8: таймаут прокси увеличен до 20 с
 
     @override_settings(TG_BOT_TOKEN='123456:TEST', TG_PROXY='socks5://127.0.0.1:10808')
     def test_proxy_connections_are_not_kept_alive(self):
@@ -47,5 +47,5 @@ class BotProxyTests(SimpleTestCase):
         bot = create_bot()
         timeout, init = bot.session.timeout, bot.session._connector_init
         async_to_sync(bot.session.close)()
-        self.assertLessEqual(timeout, 10)
+        self.assertLessEqual(timeout, 15)  # 1edcad8: таймаут воркера увеличен до 15 с
         self.assertTrue(init.get('force_close'))
