@@ -56,7 +56,40 @@ class QrFallbackTests(SimpleTestCase):
         msg = MagicMock(answer=AsyncMock(), answer_photo=AsyncMock(side_effect=TelegramNetworkError(
             method=MagicMock(), message="upload failed")))
         msg.from_user.id = 1
-        with patch.object(common.services, "qr_png_for_telegram", return_value=b"png"):
+        with patch.object(common.services, "qr_photo_for_telegram",
+                          return_value={"user_id": 7, "file_id": "", "png": b"png"}):
             async_to_sync(common.cmd_get_qr)(msg)
         text = msg.answer.await_args.args[0]
         self.assertIn("https://vc.example.ru", text)
+
+
+class QrUploadOnceTests(SimpleTestCase):
+    """REQ-BOT-003: QR загружается в Telegram один раз, дальше уходит по file_id;
+    загрузка — с длинным таймаутом (через воркер 47 КБ не успевали за 15 с)."""
+
+    def _msg(self, file_id="AgACfile"):
+        sent = MagicMock()
+        sent.photo = [MagicMock(file_id="small"), MagicMock(file_id=file_id)]
+        msg = MagicMock(answer=AsyncMock(), answer_photo=AsyncMock(return_value=sent))
+        msg.from_user.id = 1
+        return msg
+
+    def test_first_send_uploads_with_long_timeout_and_remembers_file_id(self):
+        from tg_bot.handlers import common
+        msg = self._msg()
+        with patch.object(common.services, "qr_photo_for_telegram",
+                          return_value={"user_id": 7, "file_id": "", "png": b"png"}), \
+                patch.object(common.services, "remember_qr_file_id") as remember:
+            async_to_sync(common.cmd_get_qr)(msg)
+        self.assertGreaterEqual(msg.answer_photo.await_args.kwargs["request_timeout"], 60)
+        remember.assert_called_once_with(7, "AgACfile")
+
+    def test_cached_file_id_is_sent_without_upload(self):
+        from tg_bot.handlers import common
+        msg = self._msg()
+        with patch.object(common.services, "qr_photo_for_telegram",
+                          return_value={"user_id": 7, "file_id": "CACHED", "png": None}), \
+                patch.object(common.services, "remember_qr_file_id") as remember:
+            async_to_sync(common.cmd_get_qr)(msg)
+        self.assertEqual(msg.answer_photo.await_args.args[0], "CACHED")
+        remember.assert_not_called()

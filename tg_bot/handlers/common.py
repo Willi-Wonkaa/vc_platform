@@ -16,6 +16,8 @@ from tg_bot.ui import answer_with_expiring_keyboard
 from blog.logging_utils import get_bot_logger
 
 logger = get_bot_logger(__name__)
+# Загрузка фото через прокси/воркер медленнее обычного запроса (сессия: 15–20 с) — REQ-BOT-003.
+QR_UPLOAD_TIMEOUT = 90
 
 router = Router(name='common')
 
@@ -25,12 +27,18 @@ router = Router(name='common')
 async def cmd_get_qr(message: Message):
     """Фото QR доступно сразу после первого появления telegram_id в БД."""
     from aiogram.types import BufferedInputFile
-    png = await sync_to_async(services.qr_png_for_telegram)(message.from_user.id)
-    if png is None:
+    qr = await sync_to_async(services.qr_photo_for_telegram)(message.from_user.id)
+    if qr is None:
         await message.answer(render('common/qr_need_start'))
         return
     try:
-        await message.answer_photo(BufferedInputFile(png, filename='qr.png'), caption=render('common/qr_caption'))
+        if qr['file_id']:  # REQ-BOT-003: уже загружено в Telegram — без повторной загрузки
+            await message.answer_photo(qr['file_id'], caption=render('common/qr_caption'))
+        else:
+            sent = await message.answer_photo(BufferedInputFile(qr['png'], filename='qr.png'),
+                                              caption=render('common/qr_caption'), request_timeout=QR_UPLOAD_TIMEOUT)
+            if getattr(sent, 'photo', None):
+                await sync_to_async(services.remember_qr_file_id)(qr['user_id'], sent.photo[-1].file_id)
     except TelegramAPIError:
         # Загрузка фото через прокси/воркер иногда не проходит — даём QR на сайте.
         logger.warning('QR-фото не отправлено user_tg=%s, отдаём ссылку на сайт', message.from_user.id, exc_info=True)

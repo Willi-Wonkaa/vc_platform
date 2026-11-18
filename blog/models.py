@@ -1179,6 +1179,10 @@ class UserQRCode(models.Model):
     """Постоянный личный QR; токен загружается только при запросе самого QR/сканировании."""
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='personal_qr')
     token = models.CharField(max_length=32, unique=True, default=new_qr_token, editable=False)
+    # REQ-BOT-003: фото QR, однажды загруженное в Telegram, отправляем по file_id (без повторной
+    # загрузки через прокси); style — версия оформления, при смене картинки file_id сбрасывается.
+    tg_file_id = models.CharField(max_length=200, blank=True, default='')
+    tg_file_style = models.CharField(max_length=20, blank=True, default='')
 
     class Meta:
         db_table = 'user_qr_codes'

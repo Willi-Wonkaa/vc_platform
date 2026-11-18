@@ -12,6 +12,14 @@ def user_qr(user):
     return row
 
 
+def save_qr_tg_file(user, file_id, style):
+    """Запомнить file_id фото QR в Telegram (REQ-BOT-003)."""
+    row = user_qr(user)
+    row.tg_file_id, row.tg_file_style = file_id, style
+    row.save(update_fields=['tg_file_id', 'tg_file_style'])
+    logger.info('UPDATE user_qr_codes: tg_file_id user=%s', user.pk)
+
+
 def user_from_qr(token):
     """Найти владельца токена; QR сам по себе не предоставляет права входа."""
     row = UserQRCode.objects.select_related('user').filter(token=token).first()

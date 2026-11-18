@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | Триггер | `btn:LOGIN_BUTTON` |
-| Хендлер | `cmd_or_cb_tg_login` (`tg_bot/handlers/common.py:178`) |
+| Хендлер | `cmd_or_cb_tg_login` (`tg_bot/handlers/common.py:186`) |
 | Тексты | `templates_text/common/login_ask_name.txt` |
 | Проверки доступа | — |
 | Кнопки ведут в | `cb:tg_login` → `cmd_or_cb_tg_login` |

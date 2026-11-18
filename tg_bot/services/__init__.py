@@ -3,7 +3,7 @@
 Фасад: хендлеры делают `from tg_bot import services` и `services.<func>` — все имена
 реэкспортируются здесь из доменных модулей. Карта «домен → функции» — в README.md.
 """
-from .qr_attendance import qr_png_for_telegram  # noqa: F401
+from .qr_attendance import qr_png_for_telegram, qr_photo_for_telegram, remember_qr_file_id  # noqa: F401
 from .users import (  # noqa: F401
     get_or_create_user, record_bot_pd_consent, get_user_by_telegram, get_user, is_guest, complete_registration,
     update_profile, toggle_subscription, toggle_application_notifications, recognize_by_telegram,

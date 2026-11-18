@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | Триггер | `/weblogin` |
-| Хендлер | `cmd_weblogin` (`tg_bot/handlers/common.py:132`) |
+| Хендлер | `cmd_weblogin` (`tg_bot/handlers/common.py:140`) |
 | Тексты | — |
 | Проверки доступа | — |
 | Кнопки ведут в | — |

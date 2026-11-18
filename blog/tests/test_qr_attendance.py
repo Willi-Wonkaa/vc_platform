@@ -111,7 +111,9 @@ class PersonalQRTests(TestCase):
         message = Mock()
         message.from_user.id = 123
         message.answer_photo = AsyncMock()
-        with patch('tg_bot.services.qr_png_for_telegram', return_value=b'png'):
+        with patch('tg_bot.services.qr_photo_for_telegram',
+                   return_value={'user_id': 1, 'file_id': '', 'png': b'png'}), \
+                patch('tg_bot.services.remember_qr_file_id'):
             asyncio.run(cmd_get_qr(message))
         message.answer_photo.assert_awaited_once()
 

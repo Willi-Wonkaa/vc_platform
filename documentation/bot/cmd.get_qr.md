@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | Триггер | `/get_qr` |
-| Хендлер | `cmd_get_qr` (`tg_bot/handlers/common.py:25`) |
+| Хендлер | `cmd_get_qr` (`tg_bot/handlers/common.py:27`) |
 | Тексты | `templates_text/common/qr_caption.txt`<br>`templates_text/common/qr_need_start.txt`<br>`templates_text/common/qr_send_failed.txt` |
 | Проверки доступа | — |
 | Кнопки ведут в | — |

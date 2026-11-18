@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | Триггер | `text:📝 Зарегистрироваться` |
-| Хендлер | `cmd_register` (`tg_bot/handlers/common.py:166`) |
+| Хендлер | `cmd_register` (`tg_bot/handlers/common.py:174`) |
 | Тексты | — |
 | Проверки доступа | — |
 | Кнопки ведут в | `cb:register` → `cb_register` |

@@ -57,7 +57,7 @@ from .event_sheets import (  # noqa: F401
 )
 from .shift_roles import apply_group_dobro_link, apply_group_letter, set_decision_role  # noqa: F401
 from .qr_attendance import (  # noqa: F401
-    user_qr, user_from_qr, scanner_grants_qs, create_scanner_grant, revoke_scanner_grant,
+    user_qr, save_qr_tg_file, user_from_qr, scanner_grants_qs, create_scanner_grant, revoke_scanner_grant,
     shift_attendance_qs, create_shift_entry, save_shift_exit, save_qr_participation,
     shift_meals_qs, event_badges_qs, issue_shift_meal, issue_event_badge,
     save_shift_attendance, revoke_shift_meal, revoke_event_badge,
@@ -199,7 +199,7 @@ __all__ = [
     'delete_users_created_by_job', 'delete_legacy_base_rows', 'delete_job_profile_notes',
     'position_templates_qs', 'ensure_position_template', 'delete_position_template', 'legacy_bases_qs', 'legacy_base_columns_qs', 'legacy_base_people_qs', 'create_legacy_base', 'create_legacy_base_column', 'save_legacy_column', 'release_legacy_column', 'release_group_migration', 'mark_base_people_loaded', 'record_legacy_base_person', 'fap_documents_qs', 'create_fap_document', 'mark_fap_applied', 'legacy_value_mappings_qs', 'save_value_mapping', 'legacy_loaded_cells_qs', 'record_loaded_cell', 'delete_loaded_cell', 'set_participation_hours', 'delete_legacy_participation', 'unlink_legacy_application_shift', 'ensure_event_team_lead', 'delete_event_staff', 'create_unknown_time_shift', 'profile_conflicts_qs', 'create_profile_conflict', 'resolve_profile_conflict', 'update_user_profile_fields',
     'role_invitation_uses_qs',
-    'user_qr', 'user_from_qr', 'scanner_grants_qs', 'create_scanner_grant', 'revoke_scanner_grant',
+    'user_qr', 'save_qr_tg_file', 'user_from_qr', 'scanner_grants_qs', 'create_scanner_grant', 'revoke_scanner_grant',
     'shift_attendance_qs', 'create_shift_entry', 'save_shift_exit', 'save_qr_participation',
     'shift_meals_qs', 'event_badges_qs', 'issue_shift_meal', 'issue_event_badge',
     'save_shift_attendance', 'revoke_shift_meal', 'revoke_event_badge',

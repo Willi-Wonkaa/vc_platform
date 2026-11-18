@@ -21,6 +21,7 @@ QUIET = 4        # поля, модулей
 HOLE = 9         # сторона окна под монограмму, модулей (нечётная)
 T = .78          # толщина линии в долях модуля
 SIZE = 720       # итоговая сторона PNG, px
+STYLE_VERSION = '5-H'  # меняй при изменении картинки — сбросит кэш file_id в Telegram
 MONOGRAM = Path(__file__).resolve().parent.parent / 'assets' / 'qr_monogram.png'
 
 
