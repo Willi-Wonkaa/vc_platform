@@ -1,4 +1,4 @@
-# btn:WEB_ACCESS_BUTTON
+# Кнопка «🔐 Доступ к сайту»
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
 | | |
@@ -13,8 +13,16 @@
 
 ## Зачем
 
+Кнопка главного меню, дублирующая [/webaccess](cmd.webaccess.md).
+
 ## Что видит пользователь
+
+То же, что [/webaccess](cmd.webaccess.md).
 
 ## Бизнес-правила
 
+См. [/webaccess](cmd.webaccess.md).
+
 ## UX: известные проблемы и идеи
+
+- Нет.
