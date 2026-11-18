@@ -14,7 +14,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from blog.devdocs import components, journeys, notifications, pages
+from blog.devdocs import bot, components, journeys, notifications, pages
 from blog.devdocs.surface import url_names
 
 JOURNEYS = Path(settings.BASE_DIR) / "documentation" / "journeys"
@@ -31,13 +31,14 @@ class Command(BaseCommand):
         if hasattr(out, "reconfigure"):
             out.reconfigure(encoding="utf-8", errors="replace")
         names = url_names()
-        bad = {f.name: journeys.validate(journeys.load(f), names) for f in sorted(JOURNEYS.glob("*.json"))}
+        bot_names = bot.anchor_names()
+        bad = {f.name: journeys.validate(journeys.load(f), names, bot_names) for f in sorted(JOURNEYS.glob("*.json"))}
         bad = {k: v for k, v in bad.items() if v}
         for f, errs in bad.items():
             for e in errs:
                 self.stderr.write(f"CJM {f}: {e}")
         dry = action == "check"
-        changed = (pages.sync(dry_run=dry) + components.sync(dry_run=dry) + notifications.sync(dry_run=dry)
+        changed = (pages.sync(dry_run=dry) + components.sync(dry_run=dry) + notifications.sync(dry_run=dry) + bot.sync(dry_run=dry)
                    + journeys.build(JOURNEYS, dry_run=dry))
         verb = "устарело" if dry else "обновлено"
         self.stdout.write(f"{verb}: {len(changed)}")

@@ -34,6 +34,7 @@ exclude_docs: |
   quest_6.md
 not_in_nav: |
   pages/*.md
+  bot/*.md
   components/ui/*.md
   components/py/*.md
   companion-guide/
@@ -45,6 +46,7 @@ nav:
   - Система документации: docs-system.md
   - Пути пользователей (CJM): journeys/overview.md
   - Экраны: pages/README.md
+  - Экраны бота: bot/README.md
   - Оповещения: notifications.md
   - Доступ по ролям: generated/access-matrix.md
   - Компоненты: components/README.md
