@@ -71,3 +71,18 @@ def fmt_num(value):
     if text in ('-0', ''):
         text = '0'
     return text.replace('.', ',')
+
+
+def tg_username(value) -> str:
+    """Ник Telegram без `@` и ссылки: '@ivan', 't.me/ivan', ' ivan ' → 'ivan' (REQ-UI-001)."""
+    s = str(value or '').strip()
+    for prefix in ('https://', 'http://', 'www.', 't.me/', 'telegram.me/'):
+        if s.lower().startswith(prefix):
+            s = s[len(prefix):]
+    return s.strip().lstrip('@').strip()
+
+
+def tg_handle(value) -> str:
+    """Ник для показа: всегда с `@` ('@ivan'), пустая строка, если ника нет."""
+    name = tg_username(value)
+    return f'@{name}' if name else ''

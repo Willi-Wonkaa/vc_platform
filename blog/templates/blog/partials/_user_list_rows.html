@@ -14,7 +14,7 @@
             {% else %}<span class="pill neutral"><span class="dot"></span>Волонтёр</span>{% endif %}
             {% if u.status == 'blacklisted' %}<span class="pill danger">Чёрный список</span>{% endif %}
         </td>
-        <td data-label="Telegram" data-sort-value="{{ u.telegram_username }}">{{ u.telegram_username|default:"—" }}</td>
+        <td data-label="Telegram" data-sort-value="{{ u.telegram_username }}">{{ u.telegram_username|tg_link }}</td>
         <td data-label="Способ связи" data-filter-value="{{ u.preferred_contacts_display }}">{{ u.preferred_contacts_display|default:"—" }}</td>
         <td data-label="Посл. мероприятие" class="mono" data-sort-value="{{ u.last_attended_day|date:'Y-m-d'|default:'' }}">{{ u.last_attended_day|date:"d.m.y"|default:"—" }}</td>
         <td data-label="Часов (сезон / всё)" class="col-center mono" data-sort-value="{{ u.total_hours|unlocalize }}" data-filter-value="{{ u.total_hours|unlocalize }}">{{ u.season_hours|num }} / {{ u.total_hours|num }}</td>

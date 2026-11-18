@@ -11,6 +11,8 @@
 | `fmt_dt(value, with_time)` | 32 | Дата-время как `dd.mm.YYYY HH:MM` (или только дата при `with_time=False`). |
 | `fmt_time(value)` | 48 | Время `HH:MM` по Москве (TIME_ZONE): aware-datetime из БД хранится в UTC, и |
 | `fmt_num(value)` | 56 | Дробное число платформы: до 2 знаков (половина — вверх), без хвостовых нулей, |
+| `tg_username(value)` | 76 | Ник Telegram без `@` и ссылки: '@ivan', 't.me/ivan', ' ivan ' → 'ivan' (REQ-UI-001). |
+| `tg_handle(value)` | 85 | Ник для показа: всегда с `@` ('@ivan'), пустая строка, если ника нет. |
 <!-- generated:end -->
 
 ## Когда использовать

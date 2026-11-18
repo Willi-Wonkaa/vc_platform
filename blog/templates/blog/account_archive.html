@@ -1,4 +1,5 @@
 {% extends 'blog/base.html' %}
+{% load custom_tags %}
 {% block title %}Удалённые аккаунты{% endblock %}
 {% block content %}
 <div class="page-header"><div><a href="{% url 'settings' %}">Настройки</a><h1>Удалённые аккаунты</h1></div></div>
@@ -15,7 +16,7 @@
         {% for item in items %}
             <tr>
                 <td data-label="Аккаунт"><b>{{ item.full_name|default:"—" }}</b> <span class="landing-muted">#{{ item.user_id }} · записей: {{ item.objects_count }}</span></td>
-                <td data-label="Telegram">{{ item.telegram_username|default:"—" }}</td>
+                <td data-label="Telegram">{{ item.telegram_username|tg_link }}</td>
                 <td data-label="Телефон" class="mono">{{ item.phone|default:"—" }}</td>
                 <td data-label="Удалил">{{ item.deleted_by_name|default:"—" }}</td>
                 <td data-label="Причина">{{ item.reason|default:"—" }}</td>

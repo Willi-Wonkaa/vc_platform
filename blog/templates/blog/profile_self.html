@@ -18,7 +18,7 @@
 </div>
 
 <div class="pill-row" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-    <span class="pill neutral"><span class="dot"></span>{{ target.telegram_username|default:"без ника" }}</span>
+    <span class="pill neutral"><span class="dot"></span>{% if target.telegram_username %}{{ target.telegram_username|tg_at }}{% else %}без ника{% endif %}</span>
 </div>
 
 <div class="stat-grid" style="margin-top:1rem;">

@@ -32,7 +32,7 @@
     {% for link in contacts %}
         {% with o=link.organizer %}
         <tr><td>{{ o.first_name }} {{ o.last_name }}</td><td>{{ o.phone|default:"—" }}</td><td>{{ o.email|default:"—" }}</td>
-            <td>{% if o.telegram_username %}@{{ o.telegram_username }}{% else %}—{% endif %}</td>
+            <td>{{ o.telegram_username|tg_at }}</td>
             <td>{{ o.VK_username|default:"—" }} / {{ o.whatsapp|default:"—" }}</td></tr>
         {% endwith %}
     {% empty %}<tr><td colspan="5">Контактные лица не указаны.</td></tr>{% endfor %}

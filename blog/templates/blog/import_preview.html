@@ -1,4 +1,5 @@
 {% extends 'blog/base.html' %}
+{% load custom_tags %}
 {% block title %}Загрузка заявок из Excel{% endblock %}
 {% block content %}
 <div class="page-header">
@@ -39,7 +40,7 @@
                     {% endif %}
                 </td>
                 <td data-label="ФИО">{{ row.first_name }}{% if row.last_name %} {{ row.last_name }}{% endif %}{% if row.middle_name %} {{ row.middle_name }}{% endif %}</td>
-                <td data-label="Telegram">{{ row.telegram_username|default:"—" }}</td>
+                <td data-label="Telegram">{{ row.telegram_username|tg_link }}</td>
                 <td data-label="Телефон" class="mono">{{ row.phone|default:"—" }}</td>
                 <td data-label="Профиль">{{ row.matched_user_label }}</td>
             </tr>

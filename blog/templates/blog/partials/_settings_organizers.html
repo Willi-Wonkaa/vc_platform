@@ -1,3 +1,4 @@
+{% load custom_tags %}
 {% comment %}
 Панель «Организаторы» внутри настроек (agent-workflow.md §4). Контент перенесён из
 organizer_list.html без изменений логики — только обёртка-заголовок панели вместо
@@ -18,7 +19,7 @@ page-header страницы.
             <tr data-href="{% url 'organizer_detail' organizer.id %}" data-search="{{ organizer.first_name }} {{ organizer.last_name }} {{ organizer.phone }} {{ organizer.telegram_username }} {{ organizer.email }}">
                 <td data-label="ФИО" data-sort-value="{{ organizer.first_name }} {{ organizer.last_name }}">{{ organizer.first_name }} {{ organizer.last_name }}</td>
                 <td data-label="Телефон" class="mono" data-sort-value="{{ organizer.phone }}">{{ organizer.phone|default:"—" }}</td>
-                <td data-label="Telegram" data-sort-value="{{ organizer.telegram_username }}">{{ organizer.telegram_username|default:"—" }}</td>
+                <td data-label="Telegram" data-sort-value="{{ organizer.telegram_username }}">{{ organizer.telegram_username|tg_link }}</td>
                 <td data-label="Email" data-sort-value="{{ organizer.email }}">{{ organizer.email|default:"—" }}</td>
             </tr>
         {% empty %}

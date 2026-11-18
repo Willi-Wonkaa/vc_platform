@@ -1,4 +1,5 @@
 {% extends 'blog/base.html' %}
+{% load custom_tags %}
 {% block title %}{% if target %}Редактирование профиля волонтёра{% else %}Мой профиль — редактирование{% endif %}{% endblock %}
 {% block content %}
 {% comment %}target передаётся только тех.админом, редактирующим чужой профиль
@@ -30,7 +31,7 @@
         <label>Telegram</label>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 0;">
             {% if target.telegram_username %}
-                <span>@{{ target.telegram_username }}</span>
+                <span>{{ target.telegram_username|tg_link }}</span>
             {% endif %}
             {% if target.telegram_verified %}
                 <span class="pill success"><span class="dot"></span>подтверждён</span>

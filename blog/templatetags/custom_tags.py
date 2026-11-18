@@ -154,3 +154,22 @@ def position_title(event):
     """«Мероприятие, функция, позиция» — position_pool.position_full_title."""
     from blog.services.position_pool import position_full_title
     return position_full_title(event)
+
+
+@register.filter
+def tg_link(value):
+    """Ник Telegram → `<a href="https://t.me/ник">@ник</a>`; нет ника — «—» (REQ-UI-001)."""
+    from django.utils.html import format_html
+    from blog.services.formatting import DASH, tg_username
+    name = tg_username(value)
+    if not name:
+        return DASH
+    return format_html('<a href="https://t.me/{}" target="_blank" rel="noopener noreferrer" '
+                       'class="tg-link">@{}</a>', name, name)
+
+
+@register.filter
+def tg_at(value):
+    """Ник Telegram текстом: '@ник' или «—» (для PDF и мест, где ссылка не нужна)."""
+    from blog.services.formatting import DASH, tg_handle
+    return tg_handle(value) or DASH

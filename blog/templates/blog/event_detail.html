@@ -456,7 +456,7 @@
                     {% endif %}
                     </div>{% elif row.decision.status == 'approved' %}<span class="decide-done" title="Одобрена">✓</span>{% else %}—{% endif %}
                 </td>
-                <td data-label="Telegram" data-sort-value="{{ application.telegram_username }}">{{ application.telegram_username|default:"—" }}</td>
+                <td data-label="Telegram" data-sort-value="{{ application.telegram_username }}">{{ application.telegram_username|tg_link }}</td>
                 <td data-label="Телефон" class="mono" data-sort-value="{{ application.phone }}">{{ application.phone|default:"—" }}</td>
                 <td data-label="Роль" data-sort-value="{{ row.decision.role }}">
                     {% if can_edit_applications %}

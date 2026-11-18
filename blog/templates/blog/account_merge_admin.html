@@ -1,4 +1,5 @@
 {% extends 'blog/base.html' %}
+{% load custom_tags %}
 {% block title %}Объединение аккаунтов{% endblock %}
 {% block content %}
 <div class="page-header"><div><a href="{% url 'settings' %}">Настройки</a><h1>Объединение аккаунтов</h1></div></div>
@@ -19,7 +20,7 @@
         {% for row in preview.fields %}
             <tr{% if row.same %} data-same{% endif %}><td data-label="Поле">{{ row.field }}</td><td data-label="Остаётся">{{ row.target|default:"—" }}</td><td data-label="Удаляемый">{{ row.source|default:"—" }}</td><td data-label="Итог"><b>{{ row.result|default:"—" }}</b></td></tr>
         {% endfor %}
-            <tr data-same><td>Telegram</td><td>{{ preview.target.telegram_username|default:"—" }}</td><td>{{ preview.source.telegram_username|default:"—" }}</td><td>—</td></tr>
+            <tr data-same><td>Telegram</td><td>{{ preview.target.telegram_username|tg_link }}</td><td>{{ preview.source.telegram_username|tg_link }}</td><td>—</td></tr>
         </tbody>
     </table>
     </div>

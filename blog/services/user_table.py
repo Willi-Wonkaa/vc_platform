@@ -104,7 +104,7 @@ def user_table_context(*, full=False, page_number=None, owner_id, query='', role
             ])
     # Version changes whenever the row markup changes. Local day also refreshes ages.
     digest = hashlib.sha256(json.dumps(
-        ['user-table-v3', owner_id, today, query, role, revision], default=str, ensure_ascii=False,
+        ['user-table-v4', owner_id, today, query, role, revision], default=str, ensure_ascii=False,
     ).encode()).hexdigest() if full else None
     return {'page_obj': page, 'manager_ids': manager_ids, 'team_leader_ids': team_leader_ids,
             'table_etag': '"' + digest + '"' if digest else None,

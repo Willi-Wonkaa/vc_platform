@@ -57,7 +57,7 @@
 {% comment %}Телега с копируемым @username (можно выделить и скопировать).{% endcomment %}
 <div class="pill-row" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px;">
     {% if target.telegram_username %}
-        <span class="pill neutral"><span class="dot"></span><span class="mono" style="user-select:all;">@{{ target.telegram_username }}</span></span>
+        <span class="pill neutral"><span class="dot"></span><span class="mono" style="user-select:all;">{{ target.telegram_username|tg_link }}</span></span>
     {% else %}
         <span class="pill neutral"><span class="dot"></span>Telegram не указан</span>
     {% endif %}

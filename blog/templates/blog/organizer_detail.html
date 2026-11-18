@@ -11,7 +11,7 @@
     <h3>Контакты</h3>
     <p>Телефон: {{ organizer.phone|default:"—" }}</p>
     <p>Email: {{ organizer.email|default:"—" }}</p>
-    <p>Telegram: {{ organizer.telegram_username|default:"—" }}</p>
+    <p>Telegram: {{ organizer.telegram_username|tg_link }}</p>
     <p>VK: {{ organizer.VK_username|default:"—" }}</p>
     <p>WhatsApp: {{ organizer.whatsapp|default:"—" }}</p>
     <p>Комментарии: {{ organizer.comments|default:"—" }}</p>

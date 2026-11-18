@@ -7,7 +7,7 @@
 {% with user=rep.user %}
 <div class="person-card">
     <h3 class="name">{{ user.full_name }}
-        {% if user.telegram_username %}<span class="note">@{{ user.telegram_username }}</span>{% endif %}
+        {% if user.telegram_username %}<span class="note">{{ user.telegram_username|tg_link }}</span>{% endif %}
         {% if user.status == 'blacklisted' %}<span class="pill warn">блэклист</span>{% endif %}
     </h3>
 

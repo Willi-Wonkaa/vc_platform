@@ -89,7 +89,7 @@
     <thead><tr><th>Волонтёр</th><th class="num">Часы</th></tr></thead>
     <tbody>
     {% for v in report.top_volunteers %}
-        <tr><td>{{ v.name }} ({{ v.user__telegram_username|default:"—" }})</td><td class="num">{{ v.hours|num }}</td></tr>
+        <tr><td>{{ v.name }} ({{ v.user__telegram_username|tg_at }})</td><td class="num">{{ v.hours|num }}</td></tr>
     {% empty %}<tr><td colspan="2">Нет данных.</td></tr>{% endfor %}
     </tbody>
 </table>
@@ -163,7 +163,7 @@
     <thead><tr><th>Волонтёр</th><th class="num">Churn</th></tr></thead>
     <tbody>
     {% for u in report.problem_zones.at_risk_users %}
-        <tr><td>{{ u.first_name }} {{ u.last_name }} ({{ u.telegram_username|default:"—" }})</td><td class="num">{{ u.churn_score|num }}</td></tr>
+        <tr><td>{{ u.first_name }} {{ u.last_name }} ({{ u.telegram_username|tg_at }})</td><td class="num">{{ u.churn_score|num }}</td></tr>
     {% empty %}<tr><td colspan="2">Нет данных.</td></tr>{% endfor %}
     </tbody>
 </table>
