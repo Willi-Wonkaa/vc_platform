@@ -78,10 +78,13 @@ def _name(expr):
 
 @lru_cache(maxsize=None)
 def _role_checks():
-    """Публичные проверки прав из blog/services/roles.py (единственный источник ACL)."""
-    tree = ast.parse((BASE / "blog/services/roles.py").read_text(encoding="utf-8"))
-    return {n.name for n in tree.body if isinstance(n, ast.FunctionDef)
-            and ROLE_CHECK.match(n.name)}
+    """Проверки прав (`can_*`/`is_*`/`has_*`), объявленные в blog/services/* — ACL живёт там."""
+    out = set()
+    for p in (BASE / "blog" / "services").glob("*.py"):
+        tree = ast.parse(p.read_text(encoding="utf-8"))
+        out |= {n.name for n in tree.body if isinstance(n, ast.FunctionDef)
+                and re.match(r"^(can_|is_|has_)", n.name)}
+    return out
 
 
 @lru_cache(maxsize=None)

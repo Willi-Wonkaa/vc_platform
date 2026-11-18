@@ -1,7 +1,7 @@
 # Экраны платформы
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Экранов: **86**, с описанием: **0**, вне путей CJM: **61**.
+Экранов: **86**, с описанием: **4**, вне путей CJM: **61**.
 
 | Раздел | Страница | Маршрут | В путях CJM | Описание |
 |---|---|---|---|---|
@@ -10,14 +10,14 @@
 | applications | [/applications/<int:application_id>/edit/](application_edit.md) | `/applications/<int:application_id>/edit/` | ⚠ 0 | — только паспорт |
 | applications | [/applications/import/](import_preview.md) | `/applications/import/` | 2 | — только паспорт |
 | applications | [/applications/manual-create/](application_manual_create.md) | `/applications/manual-create/` | ⚠ 0 | — только паспорт |
-| applications | [/applications/new/](application_create.md) | `/applications/new/` | 2 | — только паспорт |
 | applications | [/applications/pending/](pending_applications.md) | `/applications/pending/` | 2 | — только паспорт |
 | applications | [/applications/process-all/](application_process_all.md) | `/applications/process-all/` | 1 | — только паспорт |
 | applications | [/events/<int:event_id>/applications/process-all/](event_application_process_all.md) | `/events/<int:event_id>/applications/process-all/` | ⚠ 0 | — только паспорт |
-| auth | [/login/](login.md) | `/login/` | 1 | — только паспорт |
+| applications | [Подача заявки на мероприятие](application_create.md) | `/applications/new/` | 2 | ✅ |
 | auth | [/profile/link-account/](account_link.md) | `/profile/link-account/` | ⚠ 0 | — только паспорт |
-| auth | [/register/](register.md) | `/register/` | 1 | — только паспорт |
 | auth | [/webapp/](webapp_entry.md) | `/webapp/` | ⚠ 0 | — только паспорт |
+| auth | [Вход на сайт](login.md) | `/login/` | 1 | ✅ |
+| auth | [Регистрация на сайте](register.md) | `/register/` | 1 | ✅ |
 | dashboard | [/](dashboard.md) | `/` | 4 | — только паспорт |
 | event_sheets | [/events/groups/<int:group_id>/sheet/](event_sheet.md) | `/events/groups/<int:group_id>/sheet/` | ⚠ 0 | — только паспорт |
 | event_sheets | [/events/groups/<int:group_id>/sheet/link/](event_sheet_link.md) | `/events/groups/<int:group_id>/sheet/link/` | ⚠ 0 | — только паспорт |
@@ -67,7 +67,7 @@
 | profiles | [/profile/experience/add/](external_experience_add.md) | `/profile/experience/add/` | ⚠ 0 | — только паспорт |
 | qr_attendance | [/management/scanner/](qr_scanner.md) | `/management/scanner/` | 1 | — только паспорт |
 | qr_attendance | [/management/scanner/grant/](qr_scanner_grant.md) | `/management/scanner/grant/` | ⚠ 0 | — только паспорт |
-| qr_attendance | [/profile/qr/](personal_qr.md) | `/profile/qr/` | 1 | — только паспорт |
+| qr_attendance | [Мой QR-код](personal_qr.md) | `/profile/qr/` | 1 | ✅ |
 | reports | [/reports/period/](report_period.md) | `/reports/period/` | 2 | — только паспорт |
 | role_invitations | [/join/<str:token>/](role_invitation_accept.md) | `/join/<str:token>/` | ⚠ 0 | — только паспорт |
 | role_invitations | [/management/invitations/<int:invitation_id>/](role_invitation_detail.md) | `/management/invitations/<int:invitation_id>/` | ⚠ 0 | — только паспорт |
