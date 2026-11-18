@@ -48,10 +48,11 @@ def test_incomplete_profile_cannot_apply(self):
 ## Трассировка
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Требований: **13** · реализовано: **13** · без тестов: **0**.
+Требований: **14** · реализовано: **14** · без тестов: **0**.
 
 | Требование | Статус | Спека | Тесты |
 |---|---|---|---|
+| `REQ-APP-001` «Принять всех» — только POST | реализовано | [applications.md](applications.md) | `blog/tests/test_application_flows.py` |
 | `REQ-BOT-001` Отбивка при ошибке | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
 | `REQ-BOT-002` QR, если фото не отправилось | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
 | `REQ-BOT-003` QR загружается в Telegram один раз | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |

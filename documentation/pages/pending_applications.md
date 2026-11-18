@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `pending_applications` → `/applications/pending/` |
-| Вьюха | `blog.views.applications.pending_applications` (`blog/views/applications.py:560`) |
+| Вьюха | `blog.views.applications.pending_applications` (`blog/views/applications.py:561`) |
 | Шаблоны | `blog/pending_applications.html`<br>`blog/partials/_appearance_icon.html`<br>`blog/partials/_table_search.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |

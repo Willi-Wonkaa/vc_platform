@@ -384,6 +384,7 @@ def _pending_applications_queryset(event_id=None):
     return qs
 
 @login_required
+@require_POST  # REQ-APP-001: массовое одобрение — только POST с CSRF (GET раньше одобрял всех)
 def application_process_all(request, event_id=None):
     """«Принять всех» / «Обработать все заявки» — approve всех new-заявок сразу
     (в рамках одного мероприятия, если event_id передан, иначе глобально).

@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `import_preview` → `/applications/import/` |
-| Вьюха | `blog.views.applications.import_preview` (`blog/views/applications.py:472`) |
+| Вьюха | `blog.views.applications.import_preview` (`blog/views/applications.py:473`) |
 | Шаблоны | `blog/import_form.html`<br>`blog/import_preview.html`<br>`blog/import_mismatch_confirm.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |

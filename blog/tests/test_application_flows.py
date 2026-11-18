@@ -341,3 +341,18 @@ class IncidentResolveTests(TestCase):
         self.client.force_login(volunteer)
         r = self.client.post(reverse('incident_resolve', args=[incident.id]))
         self.assertEqual(r.status_code, 403)
+
+
+class ProcessAllRequiresPostTests(TestCase):
+    """REQ-APP-001: «Принять всех» меняет заявки только по POST (с CSRF). GET по ссылке
+    (или предзагрузка браузера) ничего не одобряет — раньше без перенабора одобрял всех."""
+
+    def test_get_does_not_approve(self):
+        from django.urls import reverse
+        event = f.make_event()
+        app = f.make_application(event, user=f.make_user(), shifts=[f.make_shift(event)])
+        self.client.force_login(f.make_manager())
+        for url in (reverse('application_process_all'), reverse('event_application_process_all', args=[event.id])):
+            self.client.get(url)
+        app.refresh_from_db()
+        self.assertEqual(app.status, 'new')

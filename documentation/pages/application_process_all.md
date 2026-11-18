@@ -4,9 +4,9 @@
 | | |
 |---|---|
 | URL | `application_process_all` → `/applications/process-all/` |
-| Вьюха | `blog.views.applications.application_process_all` (`blog/views/applications.py:387`) |
+| Вьюха | `blog.views.applications.application_process_all` (`blog/views/applications.py:388`) |
 | Шаблоны | `blog/application_process_all_confirm.html` |
-| Доступ | `login_required`, `can_process_applications`, `has_manager_access` |
+| Доступ | `login_required`, `require_POST`, `can_process_applications`, `has_manager_access` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ↪ · Техадмин ↪ |
 | Компоненты | — |
 | Сервисы и данные | `can_process_applications` ([services.roles](../components/py/services.roles.md))<br>`has_manager_access` ([services.roles](../components/py/services.roles.md))<br>`process_application` ([services.applications](../components/py/services.applications.md)) |
