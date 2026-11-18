@@ -244,8 +244,10 @@ class EventForm(forms.ModelForm):
         group_id = getattr(group_id, 'pk', group_id)
         own_names = {_key(d.name) for d in dc.event_directions_qs().filter(event_group_id=group_id)} if group_id else set()
         pool = list(dc.event_functions_qs().prefetch_related('default_categories').order_by('name'))
-        own = [(str(c.pk), c.name) for c in pool if _key(c.name) in own_names]
-        rest = [(str(c.pk), c.name) for c in pool if _key(c.name) not in own_names]
+        # REQ-EVT-001: эмодзи — только здесь, в подписи пункта списка; значение и название чистые.
+        own = [(str(c.pk), f'{c.emoji} {c.name}'.strip()) for c in pool if _key(c.name) in own_names]
+        rest = [(str(c.pk), f'{c.emoji} {c.name}'.strip()) for c in pool if _key(c.name) not in own_names]
+        names = {str(c.pk): c.name for c in pool}
         choices = [('', '— выберите функцию —')]
         if own:
             choices.append(('Функции мероприятия', own))
@@ -268,7 +270,7 @@ class EventForm(forms.ModelForm):
         elif self.initial.get('function') and not self.initial.get('title'):
             # Название позиции по умолчанию — название функции (2026-11-11); роли людей
             # внутри смены задаются в таблице набора, а не отдельными позициями.
-            chosen = next((name for pk, name in own + rest if pk == str(self.initial['function'])), '')
+            chosen = names.get(str(self.initial['function']), '')  # без эмодзи (REQ-EVT-001)
             self.initial['title'] = chosen
 
     def clean(self):

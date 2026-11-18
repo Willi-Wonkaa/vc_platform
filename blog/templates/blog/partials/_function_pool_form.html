@@ -7,6 +7,12 @@
         {{ form.name.label_tag }}{{ form.name }}
         {% if form.name.errors %}<div class="field-error">{{ form.name.errors|striptags }}</div>{% endif %}
     </div>
+    {% if form.emoji %}
+    <div class="field">
+        {{ form.emoji.label_tag }}{{ form.emoji }}
+        <div class="field-hint">{{ form.emoji.help_text }}</div>
+    </div>
+    {% endif %}
     {% if form.default_categories %}
     <div class="field">
         <label>{{ form.default_categories.label }}</label>

@@ -60,8 +60,9 @@ class CategoryForm(forms.ModelForm):
 
     class Meta:
         model = EventCategory
-        fields = ['name', 'default_categories']
-        labels = {'name': 'Название функции'}
+        fields = ['name', 'emoji', 'default_categories']
+        labels = {'name': 'Название функции', 'emoji': 'Эмодзи'}
+        help_texts = {'emoji': 'Только для поиска в списке функций при создании позиции. Больше нигде не показывается.'}
 
     def save(self, commit=True):
         obj = super().save(commit=False)

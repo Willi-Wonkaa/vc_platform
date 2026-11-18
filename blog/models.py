@@ -358,6 +358,9 @@ class EventCategory(models.Model):
     name = models.CharField(max_length=100, unique=True)
     kind = models.CharField(max_length=20, choices=KIND_CHOICES, default='category', db_index=True)
     # Только у функций: категории, которые проставляются позиции при выборе функции.
+    # REQ-EVT-001: эмодзи функции — просто текст; показывается ТОЛЬКО в выпадающем списке
+    # функций формы позиции (поиск в длинном списке). В названии и где-либо ещё — нет.
+    emoji = models.CharField(max_length=16, blank=True, default='', verbose_name='Эмодзи (только для списка в форме)')
     default_categories = models.ManyToManyField('self', symmetrical=False, blank=True, related_name='default_for_functions')
 
     class Meta:
