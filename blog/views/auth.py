@@ -202,13 +202,11 @@ def webapp_entry(request):
     """Страница-лоадер, открываемая кнопкой Mini App в боте: достаёт `initData` из
     Telegram WebApp JS SDK на клиенте и отправляет на `webapp_auth`.
 
-    Единственная страница, которой разрешено встраиваться в `<iframe>` (десктопный
-    Telegram-клиент открывает Mini App именно так) — остальной сайт по-прежнему
-    защищён от clickjacking через глобальный `XFrameOptionsMiddleware` (DENY).
+    Встраивание в `<iframe>` Telegram (web/desktop) разрешает
+    `TelegramWebAppFrameMiddleware` (CSP frame-ancestors); остальной сайт защищён
+    от clickjacking глобальным `XFrameOptionsMiddleware` (DENY).
     """
-    response = render(request, 'blog/webapp_entry.html')
-    response['X-Frame-Options'] = 'ALLOWALL'
-    return response
+    return render(request, 'blog/webapp_entry.html')
 
 @csrf_exempt
 def webapp_auth(request):

@@ -35,3 +35,19 @@
 
 Итог отбивается в технический бот (тема «Деплой»): коммит и сообщение; «без
 перезапусков» — если менялись только доки.
+
+## Telegram Mini App (REQ-BOT-005)
+
+На сервере (`.env`, затем перезапуск сайта и бота — `server_update.sh` делает это сам):
+
+- `WEBAPP_URL=https://abstract-willing-rhino.ruweb.place` (без слэша; только https — иначе кнопки нет);
+- `COOKIE_SECURE=True` (вместе с https `WEBAPP_URL` даёт `SameSite=None; Secure` для cookie внутри iframe Telegram Web/Desktop);
+- `CSRF_TRUSTED_ORIGINS` содержит этот https-адрес; `SECURE_SSL_REDIRECT` — по желанию.
+
+nginx: не добавлять собственные `X-Frame-Options` / `Content-Security-Policy` (`add_header ... always`) для сайта —
+Django сам отдаёт `frame-ancestors` для `/webapp/` и сессий Mini App; проксировать `X-Forwarded-Proto https`.
+
+BotFather: `/mybots` → бот → Bot Settings → Menu Button → Configure menu button → URL
+`https://abstract-willing-rhino.ruweb.place/webapp/` (резерв; сам бот при старте тоже ставит кнопку меню
+через `setChatMenuButton`). Опционально `/newapp` — Main Mini App с тем же URL (для ссылок `t.me/<bot>/app`).
+Проверка: `curl -sI https://<домен>/webapp/` — есть `Content-Security-Policy: frame-ancestors ...`, нет `X-Frame-Options`.

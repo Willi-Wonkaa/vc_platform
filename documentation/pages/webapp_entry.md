@@ -35,10 +35,10 @@ Telegram-боте.», «Не удалось получить данные Telegr
 - `webapp_auth` проверяет HMAC-подпись Telegram, находит или создаёт пользователя по
   `telegram_id` и логинит через сессию Django.
 - Заблокированный (`blacklisted`) не входит.
-- Единственная страница, которой разрешён iframe (`X-Frame-Options: ALLOWALL`) — так
+- Встраивание во фрейм Telegram (web/desktop) разрешено через `Content-Security-Policy: frame-ancestors` (без X-Frame-Options; REQ-BOT-005) — так
   десктопный Telegram открывает Mini App.
 
 ## UX: известные проблемы и идеи
 
-- Страница отдельная (не наследует `base.html`), со своим инлайновым скриптом — исключение из
+- Страница отдельная (не наследует `base.html`); скрипт вынесен в `blog/js/webapp-entry.js`, SDK — с telegram.org с фолбэком на локальную копию. Прежнее исключение из
   правил UI.
