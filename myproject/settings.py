@@ -110,6 +110,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'blog.middleware.TelegramWebAppFrameMiddleware',
+    'blog.middleware.ImpersonationMiddleware',
     'blog.middleware.ActivityTrackingMiddleware',
     'blog.middleware.OpsMonitorMiddleware',
 ]

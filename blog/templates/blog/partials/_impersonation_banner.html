@@ -1,0 +1,4 @@
+<div class="card impersonation-banner" role="status" style="border-left:4px solid var(--warning, #e0a800); display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:space-between;">
+    <span>🕵️ Вы вошли как <b>{{ request.user.full_name }}</b> (через спец. возможности)</span>
+    <form method="post" action="{% url 'tech_impersonate_stop' %}">{% csrf_token %}<button type="submit" class="btn secondary">Вернуться в свой аккаунт</button></form>
+</div>

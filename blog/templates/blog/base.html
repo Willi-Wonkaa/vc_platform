@@ -48,6 +48,7 @@
     {% if is_tech_admin %}
     <div class="nav-section-title">Техническая диагностика</div>
     <a href="{% url 'analytics_dashboard' %}" data-track="nav:analytics_dashboard" class="nav-link {% if request.resolver_match.url_name == 'analytics_dashboard' %}active{% endif %}" title="Аналитика"><span class="icon">{% include 'blog/partials/_appearance_icon.html' with name='chart' fallback='📈' %}</span><span class="nav-label"> Аналитика</span></a>
+    <a href="{% url 'tech_special' %}" data-track="nav:tech_special" class="nav-link {% if request.resolver_match.url_name == 'tech_special' %}active{% endif %}" title="Спец. возможности"><span class="icon">🛠</span><span class="nav-label"> Спец. возможности</span></a>
     {% endif %}
 
     <div class="sidebar-footer">
@@ -85,6 +86,7 @@
 
 <div class="page-wrapper{% if not user.is_authenticated %} page-wrapper-guest{% endif %}">
     <main id="page-main">
+        {% if impersonating %}{% include 'blog/partials/_impersonation_banner.html' %}{% endif %}
         {% if messages %}
         <ul class="messages">
             {% for message in messages %}

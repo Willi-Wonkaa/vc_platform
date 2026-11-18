@@ -92,6 +92,7 @@
 | [`settings`](../pages/settings.md) `/settings/` | 🔒 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [`sheet_team_leader_bind`](../pages/sheet_team_leader_bind.md) `/events/sheet-leaders/<int:assignment_id>/bind/` | · | · | · | · | · | · | · |
 | [`shift_chat_link`](../pages/shift_chat_link.md) `/events/<int:event_id>/shifts/<int:shift_id>/chat/` | 🔒 | ⛔ | ⛔ | ⛔ | ✅ | ✅ | ✅ |
+| [`tech_special`](../pages/tech_special.md) `/tech/special/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ | ✅ |
 | [`user_list`](../pages/user_list.md) `/users/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
 | [`volunteer_wish_add`](../pages/volunteer_wish_add.md) `/wishes/add/` | 🔒 | ⛔ | ⛔ | ✅ | ✅ | ✅ | ✅ |
 | [`volunteer_wish_edit`](../pages/volunteer_wish_edit.md) `/wishes/<int:wish_id>/edit/` | · | · | · | · | · | · | · |

@@ -39,6 +39,28 @@ class TelegramWebAppFrameMiddleware:
         return response
 
 
+class ImpersonationMiddleware:
+    """REQ-ADM-002: сессия «под пользователем» (`session['impersonator_id']`) помечает
+    все логи запроса — `actor()` дописывает `[via admin=<id>]`. Ставится после
+    AuthenticationMiddleware и до трекинга/техбота."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        from blog.logging_utils import reset_impersonation, set_impersonation
+        admin_id = request.session.get('impersonator_id') if getattr(request, 'session', None) is not None else None
+        user = getattr(request, 'user', None)
+        if not (admin_id and user is not None and user.is_authenticated):
+            return self.get_response(request)
+        request.impersonator_id = admin_id
+        token = set_impersonation(user.pk, admin_id)
+        try:
+            return self.get_response(request)
+        finally:
+            reset_impersonation(token)
+
+
 class ActivityTrackingMiddleware:
     """Пишет структурированные события активности (analytics_web_sessions/
     analytics_web_page_views) для дашборда аналитики. Должен идти после
