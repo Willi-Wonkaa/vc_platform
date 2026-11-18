@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | Триггер | `text:🔔 Подписка` |
-| Хендлер | `cmd_subscribe` (`tg_bot/handlers/volunteer.py:645`) |
+| Хендлер | `cmd_subscribe` (`tg_bot/handlers/volunteer.py:647`) |
 | Тексты | `templates_text/volunteer/subscribe_off.txt`<br>`templates_text/volunteer/subscribe_on.txt` |
 | Проверки доступа | — |
 | Кнопки ведут в | — |

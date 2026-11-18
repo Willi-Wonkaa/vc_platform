@@ -150,6 +150,22 @@ def pool_rows(group, view='request', days=None, hide_taken=False, query='', view
     return rows
 
 
+def pending_overview(viewer) -> list:
+    """Страница «Заявки» (REQ-APP-005): мероприятия, где в пуле есть незабранные дни, —
+    [{'group', 'rows', 'positions'}]; строки — вид «по заявке» без полностью забранных."""
+    group_ids = (dc.pool_requests_qs().filter(status='active', days__taken_at__isnull=True)
+                 .values_list('event_group_id', flat=True).distinct())
+    out = []
+    for group in dc.event_groups_qs().filter(pk__in=list(group_ids)).order_by('title'):
+        if not can_view_pool(viewer, group.pk):
+            continue
+        rows = pool_rows(group, 'request', hide_taken=True, viewer=viewer)
+        if rows:
+            out.append({'group': group, 'rows': rows, 'positions': viewer_positions(viewer, group),
+                        'table_id': f'pool-table-{group.pk}'})
+    return out
+
+
 # --- Забрать / вернуть ----------------------------------------------------
 
 def _position_shifts_on(event, day):

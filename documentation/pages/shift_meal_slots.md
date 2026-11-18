@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `shift_meal_slots` → `/events/<int:event_id>/shifts/<int:shift_id>/meals/` |
-| Вьюха | `blog.views.events.shift_meal_slots` (`blog/views/events.py:908`) |
+| Вьюха | `blog.views.events.shift_meal_slots` (`blog/views/events.py:912`) |
 | Шаблоны | `blog/category_form.html`<br>`blog/partials/_modal_form.html` |
 | Доступ | `login_required`, `can_process_applications` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |

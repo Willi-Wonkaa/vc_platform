@@ -169,5 +169,18 @@
 </div>
 {% endif %}
 
+{% if pool_rows is not None %}
+{% comment %}Заявки на всё мероприятие из пула (REQ-APP-005): та же таблица, что на странице пула;
+«Забрать»/«Вернуть» возвращают на эту страницу.{% endcomment %}
+<div class="card" id="pool" style="padding:0; overflow:hidden;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:16px 16px 8px;">
+        <h2 style="margin:0;">📝 Заявки{% if pool_rows %} <span class="pill info">{{ pool_rows|length }}</span>{% endif %}</h2>
+        <a href="{% url 'event_group_pool' event_group.pk %}" class="btn secondary btn-sm">Пул: фильтры по дням</a>
+    </div>
+    {% url 'event_group_detail' event_group.pk as event_group_url %}
+    {% include 'blog/partials/_pool_table.html' with rows=pool_rows pool_view='request' positions=pool_positions is_manager=is_manager viewer=user table_id='group-pool-table' next_url=event_group_url|add:'#pool' empty_text='Заявок на это мероприятие пока нет.' %}
+</div>
+{% endif %}
+
 {% if hq_days is not None %}{% include 'blog/partials/_event_group_hq.html' %}{% endif %}
 {% endblock %}

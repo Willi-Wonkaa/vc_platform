@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `shift_chat_link` → `/events/<int:event_id>/shifts/<int:shift_id>/chat/` |
-| Вьюха | `blog.views.events.shift_chat_link` (`blog/views/events.py:887`) |
+| Вьюха | `blog.views.events.shift_chat_link` (`blog/views/events.py:891`) |
 | Шаблоны | `blog/category_form.html`<br>`blog/partials/_modal_form.html` |
 | Доступ | `login_required`, `can_process_applications` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |

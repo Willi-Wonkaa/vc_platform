@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `event_archive` → `/settings/events-archive/` |
-| Вьюха | `blog.views.events.event_archive` (`blog/views/events.py:978`) |
+| Вьюха | `blog.views.events.event_archive` (`blog/views/events.py:982`) |
 | Шаблоны | `blog/event_archive.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |

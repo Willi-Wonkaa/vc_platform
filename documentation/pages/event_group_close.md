@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `event_group_close` → `/events/groups/<int:group_id>/close/` |
-| Вьюха | `blog.views.events.event_group_close` (`blog/views/events.py:1022`) |
+| Вьюха | `blog.views.events.event_group_close` (`blog/views/events.py:1026`) |
 | Шаблоны | `blog/event_group_close.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |

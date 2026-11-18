@@ -58,5 +58,6 @@ def cancel_pool_request(user_id: int, request_id: int) -> bool:
 
 def pool_request_title(user_id: int, request_id: int) -> str:
     """Название мероприятия своей заявки в пул (для текста об отмене)."""
-    request = dc.pool_requests_qs().filter(pk=request_id, user_id=user_id).first()
+    close_old_connections()
+    request = dc.pool_requests_qs().filter(pk=request_id, user_id=user_id).select_related('event_group').first()
     return request.event_group.title if request else ''

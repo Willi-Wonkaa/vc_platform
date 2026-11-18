@@ -58,4 +58,20 @@
 </div>
 {% if active_appearance.key == 'minecraft' %}<div class="mc-table-vines" aria-hidden="true"><img class="mc-asset-light" src="{% static 'blog/appearances/minecraft/scene/table-vines-day.png' %}" alt=""><img class="mc-asset-dark" src="{% static 'blog/appearances/minecraft/scene/table-vines-night.png' %}" alt=""></div>{% endif %}
 </div>
+
+{% comment %}Заявки на мероприятие целиком (пул, REQ-APP-005): по таблице на мероприятие, только
+с незабранными днями. «Забрать»/«Вернуть» возвращают сюда же.{% endcomment %}
+{% if pool_groups %}
+<h2 style="margin-top:24px;">Заявки на мероприятия</h2>
+{% for item in pool_groups %}
+<div class="card" style="padding:0; overflow:hidden;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:16px 16px 8px;">
+        <h3 style="margin:0;"><a href="{% url 'event_group_detail' item.group.pk %}">{{ item.group.title }}</a> <span class="pill info">{{ item.rows|length }}</span></h3>
+        <a href="{% url 'event_group_pool' item.group.pk %}" class="btn secondary btn-sm">Пул: фильтры по дням</a>
+    </div>
+    {% url 'pending_applications' as pending_url %}
+    {% include 'blog/partials/_pool_table.html' with rows=item.rows pool_view='request' event_group=item.group positions=item.positions is_manager=True viewer=user table_id=item.table_id next_url=pending_url %}
+</div>
+{% endfor %}
+{% endif %}
 {% endblock %}

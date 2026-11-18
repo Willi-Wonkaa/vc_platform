@@ -560,10 +560,13 @@ def import_commit(request):
 @manager_required
 def pending_applications(request):
     from data_base import data_controller as dc
+    from blog.services import application_pool
     applications = dc.applications_qs().filter(status='new').select_related('event', 'user').order_by('created_at')
     return render(request, 'blog/pending_applications.html', {
         'applications': applications,
         'pending_count': applications.count(),
+        # Заявки на мероприятия из пула (REQ-APP-005) — по таблице на мероприятие.
+        'pool_groups': application_pool.pending_overview(request.user),
     })
 
 

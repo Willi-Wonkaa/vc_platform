@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | Триггер | `text:📊 Статистика` |
-| Хендлер | `cmd_stats` (`tg_bot/handlers/volunteer.py:619`) |
+| Хендлер | `cmd_stats` (`tg_bot/handlers/volunteer.py:621`) |
 | Тексты | — |
 | Проверки доступа | — |
 | Кнопки ведут в | — |

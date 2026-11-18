@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | Триггер | `text:📅 Мероприятия` |
-| Хендлер | `cmd_events` (`tg_bot/handlers/volunteer.py:234`) |
+| Хендлер | `cmd_events` (`tg_bot/handlers/volunteer.py:236`) |
 | Тексты | — |
 | Проверки доступа | — |
 | Кнопки ведут в | `cb:events` → `cb_events` |

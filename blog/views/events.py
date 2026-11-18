@@ -259,10 +259,14 @@ def event_group_detail(request, group_id):
 
     from blog.services import event_functions, volunteer_wishes, application_pool
     from blog.services.event_recruitment import group_has_open_recruitment
+    pool_can_view = application_pool.can_view_pool(request.user, group.pk)
     return render(request, 'blog/position_list.html', {
         'event_group': group,
         # Пул заявок (REQ-APP-003/004): подача — волонтёру, таблица — менеджеру/тимлидам.
-        'pool_can_view': application_pool.can_view_pool(request.user, group.pk),
+        'pool_can_view': pool_can_view,
+        # Карточка «Заявки» под желающими (REQ-APP-005) — та же таблица, что на странице пула.
+        'pool_rows': application_pool.pool_rows(group, 'request', viewer=request.user) if pool_can_view else None,
+        'pool_positions': application_pool.viewer_positions(request.user, group) if pool_can_view else [],
         'pool_my_request': application_pool.my_request(request.user, group),
         'pool_has_open_days': bool(application_pool.open_days(group)),
         'events': rows,

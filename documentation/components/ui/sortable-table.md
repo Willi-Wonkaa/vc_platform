@@ -11,9 +11,9 @@
 **Где используется** (19):
 
 - `blog/event_detail.html`
-- `blog/event_group_pool.html`
 - `blog/event_list.html`
 - `blog/partials/_experience_block.html`
+- `blog/partials/_pool_table.html`
 - `blog/partials/_report_dobro.html`
 - `blog/partials/_report_tables.html`
 - `blog/partials/_role_invitation_detail.html`

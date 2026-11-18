@@ -23,6 +23,17 @@ def _pool_url(group_id, query=''):
     return reverse('event_group_pool', args=[group_id]) + (f'?{query}' if query else '')
 
 
+def _back_url(request, group_id):
+    """Куда вернуться после «Забрать»/«Вернуть»: `next` со страницы мероприятия или «Заявки»
+    (только относительный путь этого сайта), иначе — страница пула (REQ-APP-005)."""
+    from django.utils.http import url_has_allowed_host_and_scheme
+    next_url = request.POST.get('next', '')
+    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()},
+                                                     require_https=request.is_secure()):
+        return next_url
+    return _pool_url(group_id, request.POST.get('return_query', ''))
+
+
 @login_required
 def pool_request_create(request, group_id):
     """Модалка «Подать заявку на мероприятие»: дни (chip-select) + комментарий; повторно — правка."""
@@ -30,8 +41,8 @@ def pool_request_create(request, group_id):
     back = reverse('event_group_detail', args=[group.pk])
     if request.method == 'GET' and not is_ajax(request):
         return redirect(back)
-    if not roles_service.account_is_complete(request.user):
-        missing = ', '.join(roles_service.account_missing_fields(request.user))
+    if not roles_service.can_apply(request.user):  # REQ-APP-002: имя + хотя бы один способ связи
+        missing = ', '.join(roles_service.application_missing_fields(request.user))
         profile_url = reverse('profile_edit') + f'?next={quote(request.get_full_path())}'
         if is_ajax(request):
             return JsonResponse({'profile_incomplete': True, 'profile_url': profile_url,
@@ -101,7 +112,7 @@ def pool_take(request, group_id):
     group = _group_or_404(group_id)
     if not pool.can_view_pool(request.user, group.pk):
         raise PermissionDenied('Пул заявок доступен менеджерам и тимлидам этого мероприятия.')
-    back = _pool_url(group.pk, request.POST.get('return_query', ''))
+    back = _back_url(request, group.pk)
     positions = pool.viewer_positions(request.user, group)
     event = next((e for e in positions if str(e.pk) == request.POST.get('position')), None)
     if event is None and len(positions) == 1:
@@ -134,4 +145,4 @@ def pool_return(request, group_id, day_id):
         raise PermissionDenied('Вернуть в пул может забравший тимлид или менеджер.')
     if error is None:
         messages.success(request, 'День возвращён в пул.')
-    return redirect(_pool_url(group.pk, request.POST.get('return_query', '')))
+    return redirect(_back_url(request, group.pk))

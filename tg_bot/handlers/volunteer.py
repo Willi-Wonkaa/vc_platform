@@ -139,7 +139,9 @@ async def _finish_pool_request(message: Message, state: FSMContext, tg_user, com
         return
     from datetime import date
     days_text = ', '.join(fmt_day_short(date.fromisoformat(d)) for d in sorted(days))
-    title = request.event_group.title
+    # Название — через sync-сервис: ленивое request.event_group в async-хендлере падает
+    # SynchronousOnlyOperation, когда заявка уже была и прочитана из БД (повторная подача).
+    title = await sync_to_async(services.pool_request_title)(user.id, request.pk)
     await message.answer(render('volunteer/pool_updated', title=title, days=days_text) if existed
                          else render('volunteer/pool_done', title=title, days=days_text))
 
