@@ -11,7 +11,7 @@
 | Компоненты | [confirm](../components/ui/confirm.md) |
 | Сервисы и данные | `archived_accounts` ([services.account_archive](../components/py/services.account_archive.md))<br>`purge_expired` ([services.account_archive](../components/py/services.account_archive.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | — |
+| Откуда ведут ссылки | [`tech_special`](tech_special.md) |
 | Куда ведёт | `account_archive_restore`, [`settings`](settings.md) |
 <!-- generated:end -->
 

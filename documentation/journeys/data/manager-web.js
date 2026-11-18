@@ -142,6 +142,31 @@ window.CJM_DATA = {
    "page": "pages/event_close.md"
   },
   {
+   "id": "ev_gcr",
+   "kind": "leaf",
+   "code": "C1.5а",
+   "title": "Закрыть набор на всё меро",
+   "screen": "одна кнопка на странице мероприятия",
+   "emo": "ok",
+   "why": "Меро укомплектовано — не хочу закрывать набор по сменам одну за другой. Одна кнопка закрывает набор на всех открытых сменах всех функций.",
+   "anchor": {
+    "url": "event_group_close_recruitment"
+   }
+  },
+  {
+   "id": "ev_gcl",
+   "kind": "leaf",
+   "code": "C1.6а",
+   "title": "Закрыть всё мероприятие",
+   "screen": "чеклисты всех позиций + people_helped",
+   "emo": "ok",
+   "why": "Меро закончилось, позиций много — завершаю все готовые разом, а неготовые видны с причиной.",
+   "anchor": {
+    "url": "event_group_close"
+   },
+   "page": "pages/event_group_close.md"
+  },
+  {
    "id": "ev_do",
    "kind": "leaf",
    "code": "C1.7",
@@ -345,6 +370,16 @@ window.CJM_DATA = {
    "from": "ev_pub",
    "to": "ev_cl",
    "action": "чеклист строг"
+  },
+  {
+   "from": "ev_pub",
+   "to": "ev_gcr",
+   "action": "закрыть набор"
+  },
+  {
+   "from": "ev_pub",
+   "to": "ev_gcl",
+   "action": "закрыть всё"
   },
   {
    "from": "ev_cl",

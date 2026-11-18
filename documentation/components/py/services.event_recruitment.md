@@ -8,6 +8,8 @@
 | Публичное имя | Строка | Описание |
 |---|---|---|
 | `open_group_recruitment(operator, group)` | 15 |  |
+| `group_has_open_recruitment(group)` | 34 | Есть ли у мероприятия хотя бы одна будущая смена с открытым набором (REQ-EVT-002). |
+| `close_group_recruitment(operator, group)` | 40 | «Закрыть набор на всё мероприятие»: закрывает набор на всех открытых будущих сменах. |
 <!-- generated:end -->
 
 ## Когда использовать

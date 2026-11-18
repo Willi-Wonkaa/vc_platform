@@ -1,7 +1,7 @@
 # Экраны платформы
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Экранов: **86**, с описанием: **86**, вне путей CJM: **61**.
+Экранов: **88**, с описанием: **88**, вне путей CJM: **62**.
 
 | Раздел | Страница | Маршрут | В путях CJM | Описание |
 |---|---|---|---|---|
@@ -26,6 +26,7 @@
 | events | [Актуальные мероприятия (публично)](public_event_list.md) | `/public/events/` | ⚠ 0 | ✅ |
 | events | [Архив мероприятий](event_archive.md) | `/settings/events-archive/` | ⚠ 0 | ✅ |
 | events | [Завершение позиции](event_close.md) | `/events/<int:event_id>/close/` | 4 | ✅ |
+| events | [Закрыть всё мероприятие](event_group_close.md) | `/events/groups/<int:group_id>/close/` | 1 | ✅ |
 | events | [Мероприятие: функции и позиции](event_group_detail.md) | `/events/groups/<int:group_id>/` | ⚠ 0 | ✅ |
 | events | [Мероприятия](event_list.md) | `/events/` | 3 | ✅ |
 | events | [Новая позиция](event_create.md) | `/events/new/` | 2 | ✅ |
@@ -86,6 +87,7 @@
 | settings_hub | [Правка функции или категории](category_edit.md) | `/categories/<int:category_id>/edit/` | ⚠ 0 | ✅ |
 | settings_hub | [Сохранение оформления](appearance_update.md) | `/settings/appearance/` | ⚠ 0 | ✅ |
 | settings_hub | [Удалённые аккаунты](account_archive.md) | `/settings/deleted-accounts/` | ⚠ 0 | ✅ |
+| tech_special | [/tech/special/](tech_special.md) | `/tech/special/` | ⚠ 0 | ✅ |
 | volunteer_wishes | [Добавить желающих](volunteer_wish_add.md) | `/wishes/add/` | ⚠ 0 | ✅ |
 | volunteer_wishes | [Забрать желающего в смену](volunteer_wish_take_shift.md) | `/wishes/<int:wish_id>/take-shift/` | ⚠ 0 | ✅ |
 | volunteer_wishes | [Правка желающего](volunteer_wish_edit.md) | `/wishes/<int:wish_id>/edit/` | ⚠ 0 | ✅ |

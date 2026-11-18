@@ -4,10 +4,10 @@
 | | |
 |---|---|
 | URL | `event_group_close` → `/events/groups/<int:group_id>/close/` |
-| Вьюха | `blog.views.events.event_group_close` (`blog/views/events.py:984`) |
+| Вьюха | `blog.views.events.event_group_close` (`blog/views/events.py:986`) |
 | Шаблоны | `blog/event_group_close.html` |
 | Доступ | `manager_required` |
-| Доступ по ролям (измерено) | нет в [матрице](../generated/access-matrix.md) |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [confirm](../components/ui/confirm.md) |
 | Сервисы и данные | `close_group_positions` ([services.event_closing](../components/py/services.event_closing.md))<br>`event_groups_qs` ([data_controller.event_groups](../components/py/data_controller.event_groups.md))<br>`unfinished_positions` ([services.event_closing](../components/py/services.event_closing.md)) |
 | Пути CJM | [CJM — Менеджер](../journeys/manager-web.html) — «Закрыть всё мероприятие» |

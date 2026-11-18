@@ -7,7 +7,7 @@
 | Вьюха | `blog.views.tech_special.tech_special` (`blog/views/tech_special.py:7`) |
 | Шаблоны | `blog/tech_special.html` |
 | Доступ | `tech_admin_required` |
-| Доступ по ролям (измерено) | нет в [матрице](../generated/access-matrix.md) |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ✅ |
 | Компоненты | [chip-select](../components/ui/chip-select.md), [chip-single](../components/ui/chip-single.md), [user-picker](../components/ui/user-picker.md) |
 | Сервисы и данные | — |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |

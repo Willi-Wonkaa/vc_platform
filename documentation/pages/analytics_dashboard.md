@@ -11,7 +11,7 @@
 | Компоненты | [chip-select](../components/ui/chip-select.md), [chip-single](../components/ui/chip-single.md), [datepicker](../components/ui/datepicker.md), [user-picker](../components/ui/user-picker.md) |
 | Сервисы и данные | — |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | — |
+| Откуда ведут ссылки | [`tech_special`](tech_special.md) |
 | Куда ведёт | `analytics_clicks_data`, `analytics_downtime_add`, `analytics_downtimes_data`, `analytics_duration_data`, `analytics_journey_data`, `analytics_journey_person`, `analytics_journey_refresh`, `analytics_load_data`, `analytics_log_download`, `analytics_online_data`, `analytics_top_bot_commands_data`, `analytics_top_pages_data` |
 <!-- generated:end -->
 

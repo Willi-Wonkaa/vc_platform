@@ -51,6 +51,8 @@
 | `get_or_create_organizer_organization_link(organizer, organization)` | 336 |  |
 | `publish_events(event_ids, operator)` | 340 |  |
 | `open_shifts_recruitment(shift_ids, operator)` | 348 |  |
+| `close_shifts_recruitment(shift_ids, operator)` | 355 |  |
+| `mark_event_finished(event, people_helped, operator)` | 362 | Завершить позицию: finished + people_helped (единственное ручное состояние). |
 <!-- generated:end -->
 
 ## Когда использовать
