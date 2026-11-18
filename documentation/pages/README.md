@@ -1,7 +1,7 @@
 # Экраны платформы
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Экранов: **86**, с описанием: **16**, вне путей CJM: **61**.
+Экранов: **86**, с описанием: **24**, вне путей CJM: **61**.
 
 | Раздел | Страница | Маршрут | В путях CJM | Описание |
 |---|---|---|---|---|
@@ -14,9 +14,9 @@
 | applications | [Отмена заявки](application_cancel.md) | `/applications/<int:application_id>/cancel/` | ⚠ 0 | ✅ |
 | applications | [Подача заявки на мероприятие](application_create.md) | `/applications/new/` | 2 | ✅ |
 | applications | [Правка своей заявки](application_edit.md) | `/applications/<int:application_id>/edit/` | ⚠ 0 | ✅ |
-| auth | [/profile/link-account/](account_link.md) | `/profile/link-account/` | ⚠ 0 | — только паспорт |
-| auth | [/webapp/](webapp_entry.md) | `/webapp/` | ⚠ 0 | — только паспорт |
 | auth | [Вход на сайт](login.md) | `/login/` | 1 | ✅ |
+| auth | [Вход через Telegram Mini App](webapp_entry.md) | `/webapp/` | ⚠ 0 | ✅ |
+| auth | [Привязка к существующему профилю](account_link.md) | `/profile/link-account/` | ⚠ 0 | ✅ |
 | auth | [Регистрация на сайте](register.md) | `/register/` | 1 | ✅ |
 | dashboard | [Главная](dashboard.md) | `/` | 4 | ✅ |
 | event_sheets | [/events/groups/<int:group_id>/sheet/](event_sheet.md) | `/events/groups/<int:group_id>/sheet/` | ⚠ 0 | — только паспорт |
@@ -53,26 +53,26 @@
 | organizations | [/organizers/new/](organizer_create.md) | `/organizers/new/` | ⚠ 0 | — только паспорт |
 | participations | [/participations/<int:participation_id>/edit/](participation_edit.md) | `/participations/<int:participation_id>/edit/` | ⚠ 0 | — только паспорт |
 | pgas | [/profile/<int:user_id>/pgas-certificate/issue/](pgas_certificate_issue.md) | `/profile/<int:user_id>/pgas-certificate/issue/` | ⚠ 0 | — только паспорт |
-| profile_actualize | [/profile/actualize/](profile_actualize.md) | `/profile/actualize/` | ⚠ 0 | — только паспорт |
+| profile_actualize | [Уточнение данных профиля](profile_actualize.md) | `/profile/actualize/` | ⚠ 0 | ✅ |
 | profiles | [/profile/<int:user_id>/admin-edit/](profile_admin_edit.md) | `/profile/<int:user_id>/admin-edit/` | ⚠ 0 | — только паспорт |
 | profiles | [/profile/<int:user_id>/comment/](profile_comment_add.md) | `/profile/<int:user_id>/comment/` | 1 | — только паспорт |
-| profiles | [/profile/<int:user_id>/letters/<int:event_id>/](letter_view.md) | `/profile/<int:user_id>/letters/<int:event_id>/` | 1 | — только паспорт |
-| profiles | [/profile/exp/<uuid:token>/](public_experience.md) | `/profile/exp/<uuid:token>/` | ⚠ 0 | — только паспорт |
-| profiles | [/profile/experience/<int:exp_id>/edit/](external_experience_edit.md) | `/profile/experience/<int:exp_id>/edit/` | ⚠ 0 | — только паспорт |
-| profiles | [/profile/experience/add/](external_experience_add.md) | `/profile/experience/add/` | ⚠ 0 | — только паспорт |
+| profiles | [Благодарственное письмо](letter_view.md) | `/profile/<int:user_id>/letters/<int:event_id>/` | 1 | ✅ |
+| profiles | [Добавить внешний опыт](external_experience_add.md) | `/profile/experience/add/` | ⚠ 0 | ✅ |
 | profiles | [Дозаполнение профиля](complete_profile.md) | `/profile/complete/` | 1 | ✅ |
 | profiles | [Достижения](profile_achievements.md) | `/profile/<int:user_id>/achievements/` | 1 | ✅ |
+| profiles | [Правка внешнего опыта](external_experience_edit.md) | `/profile/experience/<int:exp_id>/edit/` | ⚠ 0 | ✅ |
 | profiles | [Профиль](profile_detail.md) | `/profile/<int:user_id>/` | 2 | ✅ |
+| profiles | [Публичный опыт волонтёра](public_experience.md) | `/profile/exp/<uuid:token>/` | ⚠ 0 | ✅ |
 | profiles | [Редактирование профиля](profile_edit.md) | `/profile/edit/` | 1 | ✅ |
 | profiles | [Статистика по периодам](profile_stats.md) | `/profile/<int:user_id>/stats/` | 1 | ✅ |
 | qr_attendance | [/management/scanner/](qr_scanner.md) | `/management/scanner/` | 1 | — только паспорт |
 | qr_attendance | [/management/scanner/grant/](qr_scanner_grant.md) | `/management/scanner/grant/` | ⚠ 0 | — только паспорт |
 | qr_attendance | [Мой QR-код](personal_qr.md) | `/profile/qr/` | 1 | ✅ |
 | reports | [/reports/period/](report_period.md) | `/reports/period/` | 2 | — только паспорт |
-| role_invitations | [/join/<str:token>/](role_invitation_accept.md) | `/join/<str:token>/` | ⚠ 0 | — только паспорт |
 | role_invitations | [/management/invitations/<int:invitation_id>/](role_invitation_detail.md) | `/management/invitations/<int:invitation_id>/` | ⚠ 0 | — только паспорт |
 | role_invitations | [/management/invitations/](role_invitation_list.md) | `/management/invitations/` | ⚠ 0 | — только паспорт |
 | role_invitations | [/management/invitations/new/](role_invitation_create.md) | `/management/invitations/new/` | ⚠ 0 | — только паспорт |
+| role_invitations | [Принятие приглашения на роль](role_invitation_accept.md) | `/join/<str:token>/` | ⚠ 0 | ✅ |
 | settings_hub | [/categories/<int:category_id>/edit/](category_edit.md) | `/categories/<int:category_id>/edit/` | ⚠ 0 | — только паспорт |
 | settings_hub | [/categories/new/](category_create.md) | `/categories/new/` | ⚠ 0 | — только паспорт |
 | settings_hub | [/categories/positions/<int:template_id>/edit/](position_template_edit.md) | `/categories/positions/<int:template_id>/edit/` | ⚠ 0 | — только паспорт |
