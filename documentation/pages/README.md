@@ -1,7 +1,7 @@
 # Экраны платформы
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Экранов: **86**, с описанием: **84**, вне путей CJM: **61**.
+Экранов: **86**, с описанием: **86**, вне путей CJM: **61**.
 
 | Раздел | Страница | Маршрут | В путях CJM | Описание |
 |---|---|---|---|---|
@@ -86,11 +86,11 @@
 | settings_hub | [Правка функции или категории](category_edit.md) | `/categories/<int:category_id>/edit/` | ⚠ 0 | ✅ |
 | settings_hub | [Сохранение оформления](appearance_update.md) | `/settings/appearance/` | ⚠ 0 | ✅ |
 | settings_hub | [Удалённые аккаунты](account_archive.md) | `/settings/deleted-accounts/` | ⚠ 0 | ✅ |
-| volunteer_wishes | [/wishes/add/](volunteer_wish_add.md) | `/wishes/add/` | ⚠ 0 | — только паспорт |
+| volunteer_wishes | [Добавить желающих](volunteer_wish_add.md) | `/wishes/add/` | ⚠ 0 | ✅ |
 | volunteer_wishes | [Забрать желающего в смену](volunteer_wish_take_shift.md) | `/wishes/<int:wish_id>/take-shift/` | ⚠ 0 | ✅ |
 | volunteer_wishes | [Правка желающего](volunteer_wish_edit.md) | `/wishes/<int:wish_id>/edit/` | ⚠ 0 | ✅ |
 | volunteer_wishes | [Табличка желающих](volunteer_wishes.md) | `/wishes/` | ⚠ 0 | ✅ |
-| volunteers | [/users/](user_list.md) | `/users/` | 1 | — только паспорт |
+| volunteers | [Пользователи](user_list.md) | `/users/` | 1 | ✅ |
 <!-- generated:end -->
 
 По файлу на экран. Паспорт каждого файла генерирует `manage.py docs sync`; разделы ниже паспорта пишутся вручную или агентом.
