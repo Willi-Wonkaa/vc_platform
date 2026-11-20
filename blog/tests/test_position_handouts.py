@@ -1,4 +1,4 @@
-"""Выдача в позиции: обед на смену, один жетон на все смены мероприятия."""
+"""Выдача в позиции: обед на смену, один значок на все смены мероприятия."""
 import json
 from django.test import TestCase
 from django.urls import reverse

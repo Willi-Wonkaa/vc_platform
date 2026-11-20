@@ -284,7 +284,7 @@
     }
     initAttendanceHoursInputs(document);
 
-    // Выдача в таблице: жетон общий во всех строках человека, обед — на смену.
+    // Выдача в таблице: значок общий во всех строках человека, обед — на смену.
     function initPositionHandouts(root) {
         (root || document).querySelectorAll('[data-handout-kind]').forEach(function (checkbox) {
             if (checkbox.dataset.handoutInit) return;

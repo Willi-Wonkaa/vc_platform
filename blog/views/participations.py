@@ -11,7 +11,7 @@ import json
 @login_required
 @require_POST
 def participation_handout(request, participation_id):
-    """Выдача обеда/жетона в таблице позиции с общей логикой QR."""
+    """Выдача обеда/значка в таблице позиции с общей логикой QR."""
     from blog.services.handouts import set_participation_handout
     try:
         result = set_participation_handout(request.user, participation_id,

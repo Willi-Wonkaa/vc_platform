@@ -50,7 +50,7 @@ def change_handout(user, shift, operator, kind, checked, at, slot_id=None):
             if slot:
                 dc.revoke_shift_meal(user, shift, operator, slot)
     elif not shift.event.event_group_id:
-        raise ValidationError('У позиции не указано мероприятие для выдачи жетона.')
+        raise ValidationError('У позиции не указано мероприятие для выдачи значка.')
     elif checked:
         dc.issue_event_badge(user, shift.event.event_group, operator, at)
     else:

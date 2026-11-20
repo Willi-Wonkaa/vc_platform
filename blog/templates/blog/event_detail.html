@@ -439,7 +439,7 @@
             <th data-sort-key="role" title="Роль человека в смене — подсказка для планирования, без ограничений">Роль ⓘ</th>
             <th data-sort-key="attendance">Явка</th>
             <th data-sort-key="lunch">Питание</th>
-            <th data-sort-key="badge" title="Один жетон на человека на всё мероприятие, общий для всех его смен и позиций">Жетон ⓘ</th>
+            <th data-sort-key="badge" title="Один значок на человека на всё мероприятие, общий для всех его смен и позиций">Значок ⓘ</th>
             <th data-sort-key="hours" class="num">Часы</th>
         </tr></thead>
         <tbody>
@@ -513,8 +513,8 @@
                 <td data-label="Питание" data-sort-value="{{ row.meal|yesno:'1,0' }}">
                     {% if p %}<span class="handout-slots">{% for cell in row.meal_cells %}<label class="handout-slot"><input type="checkbox" data-handout-kind="lunch" data-handout-url="{% url 'participation_handout' p.pk %}" data-handout-user="{{ p.user_id }}" data-handout-shift="{{ entry.shift.pk }}" data-handout-slot="{{ cell.slot.id|default_if_none:'' }}" aria-label="Выдано «{{ cell.slot.title }}»: {{ application.first_name }}, {{ entry.shift.start_time|date:'d.m.Y H:i' }}" {% if cell.checked %}checked{% endif %} {% if not can_edit_applications %}disabled{% endif %}>{% if entry.meal_slots|length > 1 or cell.slot.id %}<span>{{ cell.slot.title }}</span>{% endif %}</label>{% endfor %}</span>{% else %}—{% endif %}
                 </td>
-                <td data-label="Жетон" data-sort-value="{{ row.badge|yesno:'1,0' }}">
-                    {% if p and event.event_group_id %}<input type="checkbox" data-handout-kind="badge" data-handout-url="{% url 'participation_handout' p.pk %}" data-handout-user="{{ p.user_id }}" data-handout-group="{{ event.event_group_id }}" aria-label="Выдан жетон на всё мероприятие: {{ application.first_name }}" title="Общий для всех смен и позиций человека в этом мероприятии" {% if row.badge %}checked{% endif %} {% if not can_edit_applications %}disabled{% endif %}>{% else %}—{% endif %}
+                <td data-label="Значок" data-sort-value="{{ row.badge|yesno:'1,0' }}">
+                    {% if p and event.event_group_id %}<input type="checkbox" data-handout-kind="badge" data-handout-url="{% url 'participation_handout' p.pk %}" data-handout-user="{{ p.user_id }}" data-handout-group="{{ event.event_group_id }}" aria-label="Выдан значок на всё мероприятие: {{ application.first_name }}" title="Общий для всех смен и позиций человека в этом мероприятии" {% if row.badge %}checked{% endif %} {% if not can_edit_applications %}disabled{% endif %}>{% else %}—{% endif %}
                 </td>
                 <td data-label="Часы" class="num mono" data-hours-cell data-sort-value="{% if p %}{{ p.hours }}{% endif %}">
                     {% if p %}
