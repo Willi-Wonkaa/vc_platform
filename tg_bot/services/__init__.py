@@ -37,6 +37,7 @@ from .comments import (  # noqa: F401
 )
 from .feedback_queue import (  # noqa: F401
     pending_feedback_requests, mark_feedback_requested, due_feedback_requests,
+    planned_feedback_requests, FEEDBACK_DELAY_HOURS,
 )
 from .outbox import (  # noqa: F401
     BUTTON_TTL_SECONDS, schedule_button_removal, fetch_due_button_removals, delete_button_removal,

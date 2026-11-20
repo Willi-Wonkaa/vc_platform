@@ -1795,6 +1795,7 @@ class BotOutbox(models.Model):
         ('pending', 'Ожидает отправки'),
         ('sent', 'Отправлено'),
         ('failed', 'Ошибка (исчерпаны попытки)'),
+        ('cancelled', 'Отменено'),
     ]
 
     id = models.AutoField(primary_key=True)
@@ -1807,6 +1808,19 @@ class BotOutbox(models.Model):
     # (используется рассылкой о новом мероприятии, чтобы сразу предложить откликнуться).
     apply_event = models.ForeignKey(
         Event, on_delete=models.CASCADE, null=True, blank=True, related_name='outbox_messages'
+    )
+    # Если задано — к сообщению прикрепляются кнопки оценки 1–10 этого меро (запрос оценки,
+    # отправленный техадмином «сейчас» из очереди оповещений, REQ-ADM-004).
+    rating_event = models.ForeignKey(
+        Event, on_delete=models.CASCADE, null=True, blank=True, related_name='outbox_rating_requests'
+    )
+    # Не отправлять раньше этого момента (пусто — сразу). REQ-ADM-004.
+    send_after = models.DateTimeField(blank=True, null=True, db_index=True)
+    # Тип оповещения для очереди техадмина (shift_reminder, birthday_greeting, manual…; пусто — прочее).
+    kind = models.CharField(max_length=40, blank=True, default='')
+    # Кто добавил вручную (техадмин из «Очереди оповещений»); пусто — система.
+    created_by = models.ForeignKey(
+        'User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+'
     )
     created_at = models.DateTimeField(auto_now_add=True)
     sent_at = models.DateTimeField(blank=True, null=True)

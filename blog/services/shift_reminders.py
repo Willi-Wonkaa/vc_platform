@@ -64,7 +64,7 @@ def _time(shift) -> str:
     return f'{start:%H:%M}–{end:%H:%M}' if end > start else f'начало в {start:%H:%M}'
 
 
-def reminder_text(kind: str, shift, cfg, lead=None) -> str:
+def reminder_text(kind: str, shift, cfg, lead=None, preview=False) -> str:
     """Тексты — tg_bot/templates_text/notify/reminder_*.txt. В каждом — время смены и
     место со ссылкой, чтобы никто не перепутал точку, и как отметиться (2026-11-15):
     волонтёру — «✋ Отметиться на смене» (/checkin), QR — запасной путь; `lead` —
@@ -83,13 +83,20 @@ def reminder_text(kind: str, shift, cfg, lead=None) -> str:
         window = int(dc.get_const('checkin_window_minutes', default=30))
         return render('notify/reminder_morning', hours=hours, window=window, **common)
     if lead is not None:
-        url = scanner_link(lead)
+        # preview — прогноз очереди: не выпускаем токен входа (это запись в БД).
+        url = SCANNER_PREVIEW if preview and scanner_link_available() else ('' if preview else scanner_link(lead))
         scanner = render('notify/reminder_lead_scanner', url=url) if url else ''
         return render('notify/reminder_lead', minutes=minutes, scanner=scanner, **common)
     return render('notify/reminder_qr', minutes=minutes, **common)
 
 
 SCANNER_LINK_TTL = timedelta(hours=1)
+SCANNER_PREVIEW = '(ссылка на сканер — при отправке)'
+
+
+def scanner_link_available() -> bool:
+    from django.conf import settings
+    return (settings.WEBAPP_URL or '').startswith('https://')
 
 
 def scanner_link(user) -> str:
@@ -118,26 +125,42 @@ def _settings_hours(value: float) -> str:
     return f'{n} ч'
 
 
-def enqueue_due_shift_reminders(now=None) -> int:
-    """Ставит в очередь наступившие напоминания. Возвращает число отправленных."""
-    close_old_connections()  # бот — долгоживущий процесс, соединение могло протухнуть
-    now = now or timezone.now()
-    cfg = _settings()
-    # Самое раннее напоминание — накануне вечером, т.е. не дальше ~2 суток до старта.
-    window = now + timedelta(days=2)
-    decisions = dc.approved_shift_decisions_starting_between(now, window)
-    # Тим-лидеры функций (2026-11-13): за 30 мин — ссылка на сканер вместо своего QR;
-    # тем, кто сам на смену не записан, приходит только она.
-    leads = {(user.id, shift.id): (user, shift) for user, shift in dc.team_lead_shifts_starting_between(now, window)}
-    sent = 0
-    seen = set()
+def _targets(now, until):
+    """[(user, shift, kinds, is_lead)] — кому какие напоминания положены по сменам, стартующим
+    в (now, until]. Общий отбор для отправки и прогноза очереди оповещений (REQ-ADM-004).
+    Тим-лидеры функций (2026-11-13): за 30 мин — ссылка на сканер вместо своего QR;
+    тем, кто сам на смену не записан, приходят только «утро» и «за 30 мин»."""
+    decisions = dc.approved_shift_decisions_starting_between(now, until)
+    leads = {(user.id, shift.id): (user, shift) for user, shift in dc.team_lead_shifts_starting_between(now, until)}
+    result, seen = [], set()
     for decision in decisions:
         user, shift = decision.application.user, decision.shift
         if (user.id, shift.id) in seen or not _has_telegram_chat(user):
             continue
         seen.add((user.id, shift.id))
+        result.append((user, shift, KINDS, (user.id, shift.id) in leads))
+    for key, (user, shift) in leads.items():
+        if key in seen or not _has_telegram_chat(user):
+            continue
+        result.append((user, shift, ('morning', 'qr'), True))
+    return result
+
+
+def _text(kind, shift, cfg, user, is_lead, preview=False):
+    lead = user if is_lead and kind in ('morning', 'qr') else None
+    return reminder_text(kind, shift, cfg, lead=lead, preview=preview)
+
+
+def enqueue_due_shift_reminders(now=None) -> int:
+    """Ставит в очередь наступившие напоминания. Возвращает число отправленных."""
+    close_old_connections()  # бот — долгоживущий процесс, соединение могло протухнуть
+    now = now or timezone.now()
+    cfg = _settings()
+    sent = 0
+    # Самое раннее напоминание — накануне вечером, т.е. не дальше ~2 суток до старта.
+    for user, shift, kinds, is_lead in _targets(now, now + timedelta(days=2)):
         times = due_times(shift.start_time, cfg)
-        due = [kind for kind in KINDS if times[kind] <= now]
+        due = [kind for kind in kinds if times[kind] <= now]
         if not due:
             continue
         done = dc.shift_reminder_kinds(user, shift)
@@ -147,22 +170,40 @@ def enqueue_due_shift_reminders(now=None) -> int:
             if kind not in done:
                 dc.create_shift_reminder(user, shift, kind, sent=False)
         dc.create_shift_reminder(user, shift, due[-1], sent=True)
-        lead = user if due[-1] in ('morning', 'qr') and (user.id, shift.id) in leads else None
-        notify_user(user, reminder_text(due[-1], shift, cfg, lead=lead))
-        sent += 1
-    # Тим-лидеры, сами не записанные на смену: утром — как отмечать, за 30 мин — сканер.
-    for key, (user, shift) in leads.items():
-        if key in seen or not _has_telegram_chat(user):
-            continue
-        times = due_times(shift.start_time, cfg)
-        due = [kind for kind in ('morning', 'qr') if times[kind] <= now]
-        done = dc.shift_reminder_kinds(user, shift)
-        if not due or due[-1] in done:
-            continue
-        for kind in due[:-1]:
-            if kind not in done:
-                dc.create_shift_reminder(user, shift, kind, sent=False)
-        dc.create_shift_reminder(user, shift, due[-1], sent=True)
-        notify_user(user, reminder_text(due[-1], shift, cfg, lead=user))
+        notify_user(user, _text(due[-1], shift, cfg, user, is_lead), kind='shift_reminder')
         sent += 1
     return sent
+
+
+def planned(now, until) -> list:
+    """Прогноз (REQ-ADM-004): какие напоминания уйдут до `until`, кому и когда — по тем же
+    правилам, что `enqueue_due_shift_reminders`, без отправки и записи. Уже наступившие:
+    уйдёт только самое свежее (в ближайшую минуту), остальные будут пропущены.
+    → [{key, user, kind, text, when, send}], `send()` — отправить сейчас с отметкой
+    ShiftReminder, чтобы по расписанию оно не ушло второй раз."""
+    cfg = _settings()
+    result = []
+    for user, shift, kinds, is_lead in _targets(now, until + timedelta(days=2)):
+        times = due_times(shift.start_time, cfg)
+        done = dc.shift_reminder_kinds(user, shift)
+        due = [kind for kind in kinds if times[kind] <= now]
+        upcoming = [(kind, times[kind]) for kind in kinds if times[kind] > now and kind not in done]
+        if due and due[-1] not in done:
+            upcoming.insert(0, (due[-1], now))
+        for kind, when in upcoming:
+            if when > until:
+                continue
+            result.append({
+                'key': f'shift_reminder:{user.id}:{shift.id}:{kind}', 'user': user, 'kind': 'shift_reminder',
+                'text': _text(kind, shift, cfg, user, is_lead, preview=True), 'when': when,
+                'source': 'Напоминания о сменах (blog/services/shift_reminders.py)',
+                'send': _sender(user, shift, kind, cfg, is_lead),
+            })
+    return result
+
+
+def _sender(user, shift, kind, cfg, is_lead):
+    def send(by=None):
+        dc.create_shift_reminder(user, shift, kind, sent=True)
+        return notify_user(user, _text(kind, shift, cfg, user, is_lead), kind='shift_reminder')
+    return send

@@ -16,12 +16,13 @@ from blog.logging_utils import get_bot_logger, actor
 logger = get_bot_logger(__name__)
 
 POLL_INTERVAL_SECONDS = 5
-FEEDBACK_DELAY_HOURS = 3.0
+FEEDBACK_DELAY_HOURS = services.FEEDBACK_DELAY_HOURS
 REMINDERS_INTERVAL_SECONDS = 60
 JOURNEY_INTERVAL_SECONDS = 600  # REQ-STAT-002: граф путей — раз в 10 минут
 
 
 async def _process_outbox_batch(bot: Bot):
+    """Наступившие записи `bot_outbox` (срок `send_after` прошёл или не задан)."""
     items = await sync_to_async(services.fetch_pending_outbox)()
     for item in items:
         try:
@@ -29,11 +30,15 @@ async def _process_outbox_batch(bot: Bot):
             # заявку» на это меро (рассылка о новом мероприятии, tg-bot.md §4.4).
             # item.apply_event_id — FK-id, доступен без обращения к БД в async-контексте.
             reply_markup = kb.apply_button(item.apply_event_id) if item.apply_event_id else None
+            # Запрос оценки, отправленный техадмином «сейчас» (REQ-ADM-004) — кнопки 1–10;
+            # как и в обычном запросе, по таймеру их не снимаем.
+            if item.rating_event_id:
+                reply_markup = kb.rating_keyboard(item.rating_event_id)
             sent = await bot.send_message(
                 chat_id=item.chat_id, text=item.text, reply_markup=reply_markup
             )
             await sync_to_async(services.mark_outbox_sent)(item.id)
-            if reply_markup is not None:
+            if item.apply_event_id and not item.rating_event_id:
                 await sync_to_async(services.schedule_button_removal)(sent.chat.id, sent.message_id)
             logger.info('Outbox #%s доставлен chat=%s', item.id, item.chat_id)
         except TelegramAPIError as e:
