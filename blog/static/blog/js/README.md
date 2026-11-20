@@ -83,6 +83,7 @@ sessionStorage отдельно от черновика, по оператору
 | [`tables.js`](tables.js) | Таблицы-списки: сортировка, скрытие/возврат колонок, инструменты отчётных таблиц (колонки+фильтр), поиск строк, infinite-scroll, сворачивание. |
 | [`misc.js`](misc.js) | Прочее: подтверждения форм, формы ролей, quick-add справочников (`REF_CONFIG`, URL из `VC_URLS.quickCreate`), явка/часы, резерв, копирование/шеринг. |
 | [`companion.js`](companion.js) | Движок компаньон-тура (`window.CompanionTour`). Ролевые туры собираются инлайн в `base.html` (нужны Django-данные роли/URL). |
+| [`day-dashboard.js`](day-dashboard.js) | `initDayBars` — сгруппированные SVG-столбики дашборда дня (`[data-day-bars]` + json_script, выбор функций — chip-select по событию `chips:change`, которое шлёт `selects.js`). |
 | [`analytics.js`](analytics.js) | Клиентская телеметрия (ping/leave/click) для техдашборда. |
 
 ## Как добавлять
