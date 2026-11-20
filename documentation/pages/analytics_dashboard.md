@@ -8,11 +8,11 @@
 | Шаблоны | `blog/analytics_dashboard.html` |
 | Доступ | `tech_admin_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ✅ |
-| Компоненты | [chip-select](../components/ui/chip-select.md), [chip-single](../components/ui/chip-single.md), [datepicker](../components/ui/datepicker.md), [user-picker](../components/ui/user-picker.md) |
+| Компоненты | — |
 | Сервисы и данные | — |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | [`tech_special`](tech_special.md) |
-| Куда ведёт | `analytics_clicks_data`, `analytics_downtime_add`, `analytics_downtimes_data`, `analytics_duration_data`, `analytics_journey_data`, `analytics_journey_person`, `analytics_journey_refresh`, `analytics_load_data`, `analytics_log_download`, `analytics_online_data`, `analytics_top_bot_commands_data`, `analytics_top_pages_data` |
+| Откуда ведут ссылки | [`analytics_journeys`](analytics_journeys.md), [`tech_special`](tech_special.md) |
+| Куда ведёт | `analytics_clicks_data`, `analytics_downtime_add`, `analytics_downtimes_data`, `analytics_duration_data`, [`analytics_journeys`](analytics_journeys.md), `analytics_load_data`, `analytics_log_download`, `analytics_online_data`, `analytics_top_bot_commands_data`, `analytics_top_pages_data` |
 <!-- generated:end -->
 
 ## Зачем страница

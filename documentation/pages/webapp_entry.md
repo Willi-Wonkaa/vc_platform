@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `webapp_entry` → `/webapp/` |
-| Вьюха | `blog.views.auth.webapp_entry` (`blog/views/auth.py:201`) |
+| Вьюха | `blog.views.auth.webapp_entry` (`blog/views/auth.py:217`) |
 | Шаблоны | `blog/webapp_entry.html` |
 | Доступ | без проверок в коде вьюхи |
 | Доступ по ролям (измерено) | Гость ✅ · Волонтёр без профиля ✅ · Волонтёр ✅ · Тимлид (чужое меро) ✅ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |

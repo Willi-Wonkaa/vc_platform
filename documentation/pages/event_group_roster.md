@@ -7,7 +7,7 @@
 | Вьюха | `blog.views.event_dashboard.event_group_roster` (`blog/views/event_dashboard.py:33`) |
 | Шаблоны | `blog/event_group_roster.html` |
 | Доступ | `login_required`, `can_see_roster_phones`, `can_view_group_dashboard` |
-| Доступ по ролям (измерено) | нет в [матрице](../generated/access-matrix.md) |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [sortable-table](../components/ui/sortable-table.md), [table-search](../components/ui/table-search.md) |
 | Сервисы и данные | `can_see_roster_phones` ([services.event_day_dashboard](../components/py/services.event_day_dashboard.md))<br>`can_view_group_dashboard` ([services.event_day_dashboard](../components/py/services.event_day_dashboard.md))<br>`event_groups_qs` ([data_controller.event_groups](../components/py/data_controller.event_groups.md))<br>`group_roster` ([services.event_day_dashboard](../components/py/services.event_day_dashboard.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |

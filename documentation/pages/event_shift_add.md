@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `event_shift_add` → `/events/<int:event_id>/shifts/add/` |
-| Вьюха | `blog.views.events.event_shift_add` (`blog/views/events.py:848`) |
+| Вьюха | `blog.views.events.event_shift_add` (`blog/views/events.py:851`) |
 | Шаблоны | `blog/event_shift_form.html`<br>`blog/partials/_event_shift_form_body.html`<br>`blog/partials/_role_plan_editor.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |

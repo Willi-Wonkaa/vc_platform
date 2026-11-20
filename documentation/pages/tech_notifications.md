@@ -1,6 +1,18 @@
 # /tech/notifications/
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
+| | |
+|---|---|
+| URL | `tech_notifications` → `/tech/notifications/` |
+| Вьюха | `blog.views.tech_special.tech_notifications` (`blog/views/tech_special.py:43`) |
+| Шаблоны | `blog/tech_notifications.html` |
+| Доступ | `tech_admin_required` |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ✅ |
+| Компоненты | [chip-select](../components/ui/chip-select.md), [datepicker](../components/ui/datepicker.md), [sortable-table](../components/ui/sortable-table.md), [timepicker](../components/ui/timepicker.md), [user-picker](../components/ui/user-picker.md) |
+| Сервисы и данные | `kind_choices` ([services.notification_queue](../components/py/services.notification_queue.md))<br>`listing` ([services.notification_queue](../components/py/services.notification_queue.md))<br>`parse_limit` ([services.notification_queue](../components/py/services.notification_queue.md))<br>`parse_user_ids` ([services.notification_queue](../components/py/services.notification_queue.md))<br>`picker_preselect` ([services.notification_queue](../components/py/services.notification_queue.md)) |
+| Пути CJM | ⚠ экран не входит ни в один путь CJM |
+| Откуда ведут ссылки | [`tech_special`](tech_special.md) |
+| Куда ведёт | `tech_notifications_add`, `tech_notifications_cancel`, `tech_notifications_send`, [`tech_special`](tech_special.md) |
 <!-- generated:end -->
 
 ## Зачем страница

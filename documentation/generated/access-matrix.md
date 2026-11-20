@@ -15,6 +15,7 @@
 | [`account_link`](../pages/account_link.md) `/profile/link-account/` | 🔒 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [`account_merge_admin`](../pages/account_merge_admin.md) `/settings/account-merge/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ | ✅ |
 | [`analytics_dashboard`](../pages/analytics_dashboard.md) `/analytics/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ | ✅ |
+| [`analytics_journeys`](../pages/analytics_journeys.md) `/analytics/journeys/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ | ✅ |
 | [`appearance_update`](../pages/appearance_update.md) `/settings/appearance/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ |
 | [`application_cancel`](../pages/application_cancel.md) `/applications/<int:application_id>/cancel/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ |
 | [`application_create`](../pages/application_create.md) `/applications/new/` | 🔒 | ↪ | ↪ | ↪ | ↪ | ↪ | ↪ |
@@ -35,9 +36,11 @@
 | [`event_function_create`](../pages/event_function_create.md) `/events/groups/<int:group_id>/functions/new/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
 | [`event_group_close`](../pages/event_group_close.md) `/events/groups/<int:group_id>/close/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
 | [`event_group_create`](../pages/event_group_create.md) `/events/groups/new/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
+| [`event_group_dashboard`](../pages/event_group_dashboard.md) `/events/groups/<int:group_id>/dashboard/` | 🔒 | ⛔ | ⛔ | ⛔ | ✅ | ✅ | ✅ |
 | [`event_group_detail`](../pages/event_group_detail.md) `/events/groups/<int:group_id>/` | 🔒 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [`event_group_edit`](../pages/event_group_edit.md) `/events/groups/<int:group_id>/edit/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
 | [`event_group_pool`](../pages/event_group_pool.md) `/events/groups/<int:group_id>/pool/` | 🔒 | ⛔ | ⛔ | ⛔ | ✅ | ✅ | ✅ |
+| [`event_group_roster`](../pages/event_group_roster.md) `/events/groups/<int:group_id>/roster/` | 🔒 | ⛔ | ⛔ | ⛔ | ✅ | ✅ | ✅ |
 | [`event_list`](../pages/event_list.md) `/events/` | 🔒 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [`event_sheet`](../pages/event_sheet.md) `/events/groups/<int:group_id>/sheet/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
 | [`event_sheet_link`](../pages/event_sheet_link.md) `/events/groups/<int:group_id>/sheet/link/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
@@ -95,6 +98,7 @@
 | [`sheet_team_leader_bind`](../pages/sheet_team_leader_bind.md) `/events/sheet-leaders/<int:assignment_id>/bind/` | · | · | · | · | · | · | · |
 | [`shift_chat_link`](../pages/shift_chat_link.md) `/events/<int:event_id>/shifts/<int:shift_id>/chat/` | 🔒 | ⛔ | ⛔ | ⛔ | ✅ | ✅ | ✅ |
 | [`shift_meal_slots`](../pages/shift_meal_slots.md) `/events/<int:event_id>/shifts/<int:shift_id>/meals/` | 🔒 | ⛔ | ⛔ | ⛔ | ✅ | ✅ | ✅ |
+| [`tech_notifications`](../pages/tech_notifications.md) `/tech/notifications/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ | ✅ |
 | [`tech_ports`](../pages/tech_ports.md) `/tech/ports/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ | ✅ |
 | [`tech_special`](../pages/tech_special.md) `/tech/special/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ | ✅ |
 | [`user_list`](../pages/user_list.md) `/users/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |

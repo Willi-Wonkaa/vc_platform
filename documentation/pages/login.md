@@ -4,12 +4,12 @@
 | | |
 |---|---|
 | URL | `login` → `/login/` |
-| Вьюха | `blog.views.auth.login_view` (`blog/views/auth.py:19`) |
+| Вьюха | `blog.views.auth.login_view` (`blog/views/auth.py:21`) |
 | Шаблоны | `blog/login.html` |
-| Доступ | без проверок в коде вьюхи |
+| Доступ | `is_user_banned` |
 | Доступ по ролям (измерено) | Гость ✅ · Волонтёр без профиля ↪ · Волонтёр ↪ · Тимлид (чужое меро) ↪ · Тимлид (своё меро) ↪ · Менеджер ↪ · Техадмин ↪ |
 | Компоненты | — |
-| Сервисы и данные | `find_web_login_users` ([data_controller.auth_tokens](../components/py/data_controller.auth_tokens.md)) |
+| Сервисы и данные | `find_web_login_users` ([data_controller.auth_tokens](../components/py/data_controller.auth_tokens.md))<br>`is_user_banned` ([services.hard_ban](../components/py/services.hard_ban.md)) |
 | Пути CJM | [Волонтёр — сайт](../journeys/volunteer-web.html) — «Страница входа» |
 | Откуда ведут ссылки | [`dashboard`](dashboard.md), [`public_event_detail`](public_event_detail.md), [`public_event_list`](public_event_list.md), [`register`](register.md) |
 | Куда ведёт | [`register`](register.md) |

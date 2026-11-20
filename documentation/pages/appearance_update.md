@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `appearance_update` → `/settings/appearance/` |
-| Вьюха | `blog.views.settings_hub.appearance_update` (`blog/views/settings_hub.py:160`) |
+| Вьюха | `blog.views.settings_hub.appearance_update` (`blog/views/settings_hub.py:161`) |
 | Шаблоны | `blog/appearance_settings.html`<br>`blog/partials/_appearance_controls.html` |
 | Доступ | `login_required`, `require_POST` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ⛔ |

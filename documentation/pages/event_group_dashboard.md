@@ -7,7 +7,7 @@
 | Вьюха | `blog.views.event_dashboard.event_group_dashboard` (`blog/views/event_dashboard.py:17`) |
 | Шаблоны | `blog/event_group_dashboard.html`<br>`blog/partials/_donut.html` |
 | Доступ | `login_required`, `can_view_group_dashboard` |
-| Доступ по ролям (измерено) | нет в [матрице](../generated/access-matrix.md) |
+| Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [chip-select](../components/ui/chip-select.md), [datepicker](../components/ui/datepicker.md), [sortable-table](../components/ui/sortable-table.md) |
 | Сервисы и данные | `can_view_group_dashboard` ([services.event_day_dashboard](../components/py/services.event_day_dashboard.md))<br>`chart_payload` ([services.event_day_dashboard](../components/py/services.event_day_dashboard.md))<br>`day_dashboard` ([services.event_day_dashboard](../components/py/services.event_day_dashboard.md))<br>`event_groups_qs` ([data_controller.event_groups](../components/py/data_controller.event_groups.md))<br>`group_days` ([services.event_day_dashboard](../components/py/services.event_day_dashboard.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |

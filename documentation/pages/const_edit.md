@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `const_edit` → `/settings/const/<int:const_id>/edit/` |
-| Вьюха | `blog.views.settings_hub.const_edit` (`blog/views/settings_hub.py:58`) |
+| Вьюха | `blog.views.settings_hub.const_edit` (`blog/views/settings_hub.py:59`) |
 | Шаблоны | `blog/const_form.html`<br>`blog/partials/_const_form_body.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |

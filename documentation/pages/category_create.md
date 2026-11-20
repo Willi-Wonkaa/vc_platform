@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `category_create` → `/categories/new/` |
-| Вьюха | `blog.views.settings_hub.category_create` (`blog/views/settings_hub.py:382`) |
+| Вьюха | `blog.views.settings_hub.category_create` (`blog/views/settings_hub.py:383`) |
 | Шаблоны | `blog/function_pool_form.html`<br>`blog/partials/_function_pool_form.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |

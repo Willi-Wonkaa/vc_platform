@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `requirement_edit` → `/requirements/<int:requirement_id>/edit/` |
-| Вьюха | `blog.views.settings_hub.requirement_edit` (`blog/views/settings_hub.py:348`) |
+| Вьюха | `blog.views.settings_hub.requirement_edit` (`blog/views/settings_hub.py:349`) |
 | Шаблоны | `blog/requirement_form.html`<br>`blog/partials/_modal_form.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |

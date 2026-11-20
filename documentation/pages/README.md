@@ -1,10 +1,11 @@
 # Экраны платформы
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Экранов: **92**, с описанием: **92**, вне путей CJM: **64**.
+Экранов: **96**, с описанием: **96**, вне путей CJM: **68**.
 
 | Раздел | Страница | Маршрут | В путях CJM | Описание |
 |---|---|---|---|---|
+| analytics | [Граф путей](analytics_journeys.md) | `/analytics/journeys/` | ⚠ 0 | ✅ |
 | analytics | [Техническая аналитика](analytics_dashboard.md) | `/analytics/` | ⚠ 0 | ✅ |
 | application_pool | [Заявка на мероприятие (пул)](pool_request_create.md) | `/events/groups/<int:group_id>/pool/apply/` | 1 | ✅ |
 | application_pool | [Пул заявок мероприятия](event_group_pool.md) | `/events/groups/<int:group_id>/pool/` | 1 | ✅ |
@@ -21,6 +22,8 @@
 | auth | [Привязка к существующему профилю](account_link.md) | `/profile/link-account/` | ⚠ 0 | ✅ |
 | auth | [Регистрация на сайте](register.md) | `/register/` | 1 | ✅ |
 | dashboard | [Главная](dashboard.md) | `/` | 4 | ✅ |
+| event_dashboard | [/events/groups/<int:group_id>/dashboard/](event_group_dashboard.md) | `/events/groups/<int:group_id>/dashboard/` | ⚠ 0 | ✅ |
+| event_dashboard | [/events/groups/<int:group_id>/roster/](event_group_roster.md) | `/events/groups/<int:group_id>/roster/` | ⚠ 0 | ✅ |
 | event_sheets | [Подключение Google Таблиц](google_sheets_settings.md) | `/settings/google-sheets/` | ⚠ 0 | ✅ |
 | event_sheets | [Привязка тимлида из таблицы](sheet_team_leader_bind.md) | `/events/sheet-leaders/<int:assignment_id>/bind/` | ⚠ 0 | ✅ |
 | event_sheets | [Связать таблицу смен](event_sheet_link.md) | `/events/groups/<int:group_id>/sheet/link/` | ⚠ 0 | ✅ |
@@ -90,6 +93,7 @@
 | settings_hub | [Правка функции или категории](category_edit.md) | `/categories/<int:category_id>/edit/` | ⚠ 0 | ✅ |
 | settings_hub | [Сохранение оформления](appearance_update.md) | `/settings/appearance/` | ⚠ 0 | ✅ |
 | settings_hub | [Удалённые аккаунты](account_archive.md) | `/settings/deleted-accounts/` | ⚠ 0 | ✅ |
+| tech_special | [/tech/notifications/](tech_notifications.md) | `/tech/notifications/` | ⚠ 0 | ✅ |
 | tech_special | [/tech/ports/](tech_ports.md) | `/tech/ports/` | ⚠ 0 | ✅ |
 | tech_special | [/tech/special/](tech_special.md) | `/tech/special/` | ⚠ 0 | ✅ |
 | volunteer_wishes | [Добавить желающих](volunteer_wish_add.md) | `/wishes/add/` | ⚠ 0 | ✅ |

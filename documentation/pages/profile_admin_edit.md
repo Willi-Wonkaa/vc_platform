@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `profile_admin_edit` → `/profile/<int:user_id>/admin-edit/` |
-| Вьюха | `blog.views.profiles.profile_admin_edit` (`blog/views/profiles.py:506`) |
+| Вьюха | `blog.views.profiles.profile_admin_edit` (`blog/views/profiles.py:510`) |
 | Шаблоны | `blog/profile_edit.html`<br>`blog/partials/_profile_completion.html`<br>`blog/partials/_profile_form_field.html`<br>`blog/partials/_tshirt_size_guide.html` |
 | Доступ | `tech_admin_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ✅ |

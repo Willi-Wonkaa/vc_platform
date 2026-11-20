@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `letter_view` → `/profile/<int:user_id>/letters/<int:event_id>/` |
-| Вьюха | `blog.views.profiles.letter_view` (`blog/views/profiles.py:344`) |
+| Вьюха | `blog.views.profiles.letter_view` (`blog/views/profiles.py:348`) |
 | Шаблоны | `blog/letter.html` |
 | Доступ | `login_required`, `has_extended_access_to_profile`, `has_manager_access` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ⛔ |

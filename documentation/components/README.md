@@ -5,18 +5,18 @@
 
 | Задача | Компонент | Использований |
 |---|---|---|
-| выбрать **несколько** значений из известного списка | [Выбор нескольких значений (чипы)](ui/chip-select.md) | 19 |
+| выбрать **несколько** значений из известного списка | [Выбор нескольких значений (чипы)](ui/chip-select.md) | 21 |
 | выбрать **одно** значение из короткого списка чипами | [Выбор одного значения чипами](ui/chip-single.md) | 8 |
-| выбрать **людей** (поиск по всей базе на сервере) | [Выбор людей из всей базы](ui/user-picker.md) | 9 |
+| выбрать **людей** (поиск по всей базе на сервере) | [Выбор людей из всей базы](ui/user-picker.md) | 10 |
 | открыть карточку, форму или подтверждение поверх страницы | [Модальное окно / bottom-sheet](ui/modal.md) | 27 |
 | отправить форму без ухода со страницы | [Форма в модалке](ui/modal-form.md) | 28 |
-| список/таблица с сортировкой и скрытием колонок | [Сортируемая таблица](ui/sortable-table.md) | 19 |
-| поиск по строкам таблицы (все слова, ё/е, без регистра) | [Поиск по таблице](ui/table-search.md) | 11 |
+| список/таблица с сортировкой и скрытием колонок | [Сортируемая таблица](ui/sortable-table.md) | 23 |
+| поиск по строкам таблицы (все слова, ё/е, без регистра) | [Поиск по таблице](ui/table-search.md) | 13 |
 | длинный список с «Показать ещё» / «Подгрузить всё» | [Подгрузка таблицы порциями](ui/infinite-scroll.md) | 1 |
-| ввести одну дату | [Выбор даты](ui/datepicker.md) | 5 |
+| ввести одну дату | [Выбор даты](ui/datepicker.md) | 7 |
 | ввести период «с — по» | [Диапазон дат](ui/date-range.md) | 1 |
-| ввести время | [Выбор времени](ui/timepicker.md) | 1 |
-| спросить «точно?» перед опасным действием | [Подтверждение действия](ui/confirm.md) | 14 |
+| ввести время | [Выбор времени](ui/timepicker.md) | 2 |
+| спросить «точно?» перед опасным действием | [Подтверждение действия](ui/confirm.md) | 15 |
 | скопировать ссылку/текст по кнопке | [Копирование в буфер](ui/copy-text.md) | 2 |
 | сканировать QR камерой или фото | [QR-сканер](ui/qr-scanner.md) | 1 |
 | собрать в форме список **новых смен** (дата, время, сколько нужно) | [Ввод списка смен чипами](ui/shift-chips.md) | 1 |
@@ -48,6 +48,7 @@
 | [`services.docx_report`](py/services.docx_report.md) | Генерация отчётов в DOCX (python-docx) — заменяет прежний PDF-рендер. |
 | [`services.event_archive`](py/services.event_archive.md) | Удаление мероприятия менеджером — через архив на сутки (решение 2026-11-12). |
 | [`services.event_closing`](py/services.event_closing.md) | Завершение позиций (REQ-EVT-003): одна позиция — для `event_close`, пачкой — для |
+| [`services.event_day_dashboard`](py/services.event_day_dashboard.md) | REQ-EVT-006 «Дашборд дня» и REQ-EVT-007 «Общий список» мероприятия. |
 | [`services.event_functions`](py/services.event_functions.md) | Функции мероприятия при ручном создании: мероприятие → функции → позиции. |
 | [`services.event_groups`](py/services.event_groups.md) | Сводки мероприятий: независимые агрегаты не перемножают смены, заявки и менеджеров. |
 | [`services.event_recruitment`](py/services.event_recruitment.md) | «Открыть набор на всё мероприятие» (решение 2026-11-13): одна кнопка вместо |
@@ -60,17 +61,19 @@
 | [`services.formatting`](py/services.formatting.md) | Единые форматтеры даты/времени для отчётов, экспортов и справок. |
 | [`services.google_sheets`](py/services.google_sheets.md) | Google Sheets REST: только разрешённые Google URL, ключи не попадают в HTML/логи. |
 | [`services.handouts`](py/services.handouts.md) | Общие операции выдачи для QR и таблицы позиции; данные только через контроллер. |
+| [`services.hard_ban`](py/services.hard_ban.md) | Стоп-лист «не работаем с …» (REQ-ROLE-005). |
 | [`services.hq`](py/services.hq.md) | Штаб на день мероприятия (REQ-ROLE-002): назначение менеджером и проверка. |
 | [`services.impersonation`](py/services.impersonation.md) | Вход техадмина под пользователем (REQ-ADM-001, REQ-ADM-002). |
 | [`services.import_applications`](py/services.import_applications.md) | Импорт заявок из Excel (архитектура.md 4.2, db.md раздел applications). |
 | [`services.incidents`](py/services.incidents.md) | Инциденты для раздела «Главное» менеджера — чек-лист того, что требует внимания |
-| [`services.journey_graph`](py/services.journey_graph.md) | REQ-STAT-002: граф пользовательских путей (теханалитика). |
+| [`services.journey_graph`](py/services.journey_graph.md) | REQ-STAT-002 / REQ-STAT-003: граф пользовательских путей (теханалитика), версия 2. |
 | [`services.legacy_import`](py/services.legacy_import.md) | Идентичность людей старой базы: отпечатки контактов и сопоставление с аккаунтами. |
 | [`services.legacy_migration`](py/services.legacy_migration.md) | Поэтапная миграция старых баз (documentation/legacy-migration.md). |
 | [`services.legacy_workbook`](py/services.legacy_workbook.md) | Чтение листа «База» без обращений к БД и без исполнения формул Excel. |
 | [`services.letter_render`](py/services.letter_render.md) | Рендер благодарственных писем поверх PDF-фона (letter-templates.md). |
 | [`services.migration_jobs`](py/services.migration_jobs.md) | Фоновые загрузки миграции: люди базы и колонки — с процентом и отменой. |
 | [`services.moderation`](py/services.moderation.md) | Модерация пользователей: блэклист, вывод из ЧС, верификация для справки ПГАС. |
+| [`services.notification_queue`](py/services.notification_queue.md) | Очередь оповещений для техадмина (REQ-ADM-004; documentation/specs/admin.md). |
 | [`services.notifications`](py/services.notifications.md) | Диспетчер уведомлений в Telegram-бота (Этап 8, architecture.md разд. 4). |
 | [`services.ops_bot`](py/services.ops_bot.md) | Логика технического бота (ops_bot, 2026-11-13): доступ, темы, тексты отчётов. |
 | [`services.ops_events`](py/services.ops_events.md) | События для технического бота (ops_bot, 2026-11-13). |
@@ -103,6 +106,7 @@
 | [`services.stats_cards`](py/services.stats_cards.md) | Периодическая статистика волонтёра — «карточки за период» (achievements.md, |
 | [`services.telegram_auth`](py/services.telegram_auth.md) | Проверка Telegram WebApp `initData` (Mini App, db.md правило 8, architecture.md §2.1). |
 | [`services.telegram_verify`](py/services.telegram_verify.md) | Подтверждение владения Telegram из личного кабинета («Подтвердить телеграм»). |
+| [`services.user_presence`](py/services.user_presence.md) | Был ли человек на сайте и начинал ли диалог с ботом (REQ-UI-002). |
 | [`services.user_table`](py/services.user_table.md) | Read model for the user table, including a revision for private browser caching. |
 | [`services.volunteer_card`](py/services.volunteer_card.md) | Сводка о волонтёре для принятия решения по заявке (тимлид, менеджер) — REQ-TL-001. |
 | [`services.volunteer_wishes`](py/services.volunteer_wishes.md) | Табличка желающих: разбор сообщений, сопоставление с мероприятием, ACL. |
@@ -122,8 +126,9 @@
 | [`data_controller.event_groups`](py/data_controller.event_groups.md) | Тонкий доступ к мероприятиям верхнего уровня; позиции остаются в events.py. |
 | [`data_controller.event_sheets`](py/data_controller.event_sheets.md) | CRUD связи FaP, планов, назначений и зашифрованной Google-интеграции. |
 | [`data_controller.events`](py/data_controller.events.md) | Доступ к данным: мероприятия, смены, категории, staff, публикация и рассылка. |
+| [`data_controller.hard_ban`](py/data_controller.hard_ban.md) | Доступ к данным: стоп-лист `HardBan` (REQ-ROLE-005). Только CRUD и простые фильтры; |
 | [`data_controller.hq`](py/data_controller.hq.md) | Доступ к данным: штаб на день мероприятия (`EventDayStaff`, REQ-ROLE-002). |
-| [`data_controller.journey`](py/data_controller.journey.md) | Доступ к данным: граф пользовательских путей (REQ-STAT-002). Техническая аналитика — |
+| [`data_controller.journey`](py/data_controller.journey.md) | Доступ к данным: граф пользовательских путей (REQ-STAT-002/003). Техническая аналитика — |
 | [`data_controller.legacy_import`](py/data_controller.legacy_import.md) | Тонкий CRUD загрузки старой базы; все изменения аудируются. |
 | [`data_controller.legacy_migration`](py/data_controller.legacy_migration.md) | Тонкий CRUD поэтапной миграции старых баз, версий ФиП, пула позиций и |
 | [`data_controller.letters`](py/data_controller.letters.md) | Доступ к данным: шаблоны благодарственных писем и шрифты для них |

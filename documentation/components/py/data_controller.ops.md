@@ -16,20 +16,21 @@
 | `save_ops_subscriber(telegram_id)` | 56 |  |
 | `set_ops_topic(subscriber, topic, enabled)` | 66 |  |
 | `create_ops_event(kind, text, payload)` | 75 |  |
-| `pending_ops_events(limit)` | 79 |  |
-| `mark_ops_events_sent(ids)` | 83 |  |
-| `ops_events_qs()` | 87 |  |
-| `create_interaction(source)` | 93 |  |
-| `interactions_after(last_id, limit)` | 99 |  |
-| `last_interaction_id()` | 103 |  |
-| `user_interactions(user, source, limit)` | 107 |  |
-| `load_stats(minutes)` | 112 | Нагрузка за последние `minutes` минут. |
-| `find_users(query, limit)` | 127 | Пользователь по @нику, telegram_id, телефону, логину, id или ФИО. |
-| `recent_users(limit, offset)` | 149 | Люди по последнему действию (свежие сверху): [(user, last_at, tg_name)]. |
-| `recent_users_count()` | 166 |  |
-| `get_user(pk)` | 170 |  |
-| `touch_web_ip(ip, user)` | 176 | Отметить запрос с IP: (запись, новая ли пара «IP + человек»). |
-| `user_web_ips(user, limit)` | 188 | IP человека, свежие сверху. |
+| `pending_ops_events(limit, kind, exclude_kind)` | 79 |  |
+| `mark_ops_events_sent(ids)` | 88 |  |
+| `ops_events_qs()` | 92 |  |
+| `create_interaction(source)` | 98 |  |
+| `interactions_after(last_id, limit)` | 104 |  |
+| `last_interaction_id()` | 108 |  |
+| `user_interactions(user, source, limit)` | 112 |  |
+| `user_presence_facts(user)` | 117 | REQ-UI-002: сырьё для иконок «был на сайте / писал боту» — три агрегирующих запроса на одного |
+| `load_stats(minutes)` | 134 | Нагрузка за последние `minutes` минут. |
+| `find_users(query, limit)` | 149 | Пользователь по @нику, telegram_id, телефону, логину, id или ФИО. |
+| `recent_users(limit, offset)` | 171 | Люди по последнему действию (свежие сверху): [(user, last_at, tg_name)]. |
+| `recent_users_count()` | 188 |  |
+| `get_user(pk)` | 192 |  |
+| `touch_web_ip(ip, user)` | 198 | Отметить запрос с IP: (запись, новая ли пара «IP + человек»). |
+| `user_web_ips(user, limit)` | 210 | IP человека, свежие сверху. |
 <!-- generated:end -->
 
 ## Когда использовать

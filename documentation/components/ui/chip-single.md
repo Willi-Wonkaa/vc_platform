@@ -11,7 +11,7 @@
 **Где используется** (8):
 
 - `blog/account_merge_admin.html`
-- `blog/analytics_dashboard.html`
+- `blog/analytics_journeys.html`
 - `blog/partials/_event_form_body.html`
 - `blog/partials/_event_group_hq.html`
 - `blog/partials/_settings_requirements.html`

@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `account_link` → `/profile/link-account/` |
-| Вьюха | `blog.views.auth.account_link` (`blog/views/auth.py:155`) |
+| Вьюха | `blog.views.auth.account_link` (`blog/views/auth.py:168`) |
 | Шаблоны | `blog/account_link.html` |
 | Доступ | `login_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ✅ · Волонтёр ✅ · Тимлид (чужое меро) ✅ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |

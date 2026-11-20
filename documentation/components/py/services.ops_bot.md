@@ -22,6 +22,7 @@
 | `history_file(user, source)` | 224 | Вся история одним текстовым файлом (для разбора). |
 | `activity_lines(items)` | 241 | Поток действий: «время · человек · бот/сайт: действие». |
 | `status_text(health)` | 250 |  |
+| `notification_groups(events, now, window_seconds)` | 278 | События темы notifications → [(ids, текст)] по группам, чьё окно (`window_seconds` от |
 <!-- generated:end -->
 
 ## Когда использовать
