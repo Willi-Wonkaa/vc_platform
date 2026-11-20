@@ -9,16 +9,17 @@
 {% if not target %}
 <div class="card"><p>Мониторинг выключен: на этом сервере не задан <code>PORT_HEALTH_TARGET</code>. Проверки идут с тестового стенда.</p></div>
 {% else %}
-<p class="muted">Цель: <b>{{ target }}</b>. Раз в минуту каждый порт проверяется как браузером пользователя: DNS → соединение → TLS → <code>/healthz/</code> (сайт и база) → <code>/login/</code>. Порт 80 — страница-переключатель портов.</p>
+<p class="muted">Цель: <b>{{ target }}</b>. Раз в минуту каждый порт проверяется как браузером пользователя: DNS → соединение → TLS → <code>/healthz/</code> (сайт и база) → <code>/login/</code>, затем — путь тестового волонтёра: вход (только если сессия протухла) → ЛК → список мероприятий; шаг дольше 3 с — «медленно». Порт 80 — страница-переключатель портов. Падения и восстановления приходят в техбот (тема «Хелсчеки»).</p>
 
 <div class="stat-grid">
     {% for p in ports %}
     <div class="stat-tile port-tile {% if p.alive %}port-tile--up{% elif p.alive is None %}port-tile--none{% else %}port-tile--down{% endif %}">
         <div class="stat-label">Порт {{ p.port }}</div>
-        <div class="stat-value">{% if p.alive %}жив{% elif p.alive is None %}нет данных{% else %}не жив{% endif %}</div>
+        <div class="stat-value">{% if p.alive %}жив{% if p.last.slow %} <span class="pill warning">медленно</span>{% endif %}{% elif p.alive is None %}нет данных{% else %}не жив{% endif %}</div>
         {% if p.last %}
         <div class="stat-hint">{% if p.alive %}с {{ p.since|date:"d.m H:i" }}{% else %}{{ p.stage_label }} — с {{ p.since|date:"d.m H:i" }}{% endif %}<br>
-            проверено {{ p.last.checked_at|date:"H:i:s" }}{% if p.last.total_ms %} · {{ p.last.total_ms }} мс{% endif %}</div>
+            проверено {{ p.last.checked_at|date:"H:i:s" }}{% if p.last.total_ms %} · {{ p.last.total_ms }} мс{% endif %}
+            {% if p.steps %}<br>{% for s in p.steps %}{% if not forloop.first %} · {% endif %}<span{% if s.slow %} class="pill warning"{% endif %}>{{ s.label }} {% if s.ms is None %}—{% else %}{{ s.ms }} мс{% endif %}</span>{% endfor %}{% endif %}</div>
         {% endif %}
     </div>
     {% endfor %}
