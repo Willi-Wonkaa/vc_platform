@@ -1,0 +1,87 @@
+/* REQ-STAT-002/003: граф пользовательских путей (страница /analytics/journeys/).
+ * Только CSS-переменные темы: светлая/тёмная и оформление minecraft подхватываются сами. */
+.jg-card { padding: 1.25rem; }
+.jg-card h2 { margin: 0 0 0.25rem; font-size: 1.1rem; }
+.jg-hint { margin: 0 0 1rem; color: var(--text-secondary); font-size: 0.85rem; }
+.jg-form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; margin-bottom: 0.75rem; }
+.jg-form .field { min-width: 200px; }
+.jg-form .field--narrow { min-width: 130px; }
+.jg-form .field > label { display: block; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.25rem; }
+.jg-form select[multiple] { display: none; }
+.jg-form select[name="gap"] { padding: 0.45rem 0.6rem; border-radius: var(--radius-sm, 8px); border: 1px solid var(--border-subtle);
+    background: var(--bg-input); color: var(--text-primary); }
+
+.jg-frame { position: relative; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-card); }
+.jg-frame:fullscreen, .jg-frame.jg-frame--full { border-radius: 0; display: flex; flex-direction: column; background: var(--bg-page); }
+.jg-frame.jg-frame--full { position: fixed; inset: 0; z-index: 1000; }
+.jg-toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; padding: 0.4rem 0.5rem;
+    border-bottom: 1px solid var(--border-subtle); font-size: 0.8rem; color: var(--text-secondary); }
+.jg-toolbar .jg-toolbar-title { flex: 1 1 auto; min-width: 0; }
+.jg-toolbar button { min-width: 2rem; padding: 0.25rem 0.55rem; border-radius: 6px; border: 1px solid var(--border-subtle);
+    background: var(--bg-card-hover); color: var(--text-primary); cursor: pointer; font: inherit; }
+.jg-toolbar button:hover { border-color: var(--accent); }
+.jg-canvas { position: relative; overflow: hidden; height: 620px; max-height: 75vh; min-height: 160px;
+    touch-action: none; cursor: grab; }
+
+.jg-canvas.jg-dragging { cursor: grabbing; }
+.jg-frame:fullscreen .jg-canvas, .jg-frame--full .jg-canvas { flex: 1 1 auto; height: auto; max-height: none; }
+.jg-canvas svg { display: block; width: 100%; height: 100%; user-select: none; }
+.jg-empty { padding: 1rem; color: var(--text-secondary); }
+
+/* Полосы «Telegram-бот» / «Сайт» */
+.jg-lane { stroke: none; }
+.jg-lane--bot { fill: var(--success-soft); }
+.jg-lane--web { fill: var(--info-soft); }
+.jg-lane-label { font: 600 12px var(--font-ui); letter-spacing: 0.02em; }
+.jg-lane-label--bot { fill: var(--success); }
+.jg-lane-label--web { fill: var(--info); }
+.jg-lane-sep { stroke: var(--border-subtle); stroke-dasharray: 4 4; }
+
+/* Узлы */
+.jg-node { cursor: default; }
+.jg-node rect { fill: var(--bg-card); stroke-width: 1.5; }
+.jg-node--web rect { stroke: var(--info); }
+.jg-node--bot rect { stroke: var(--success); }
+.jg-node--entry rect, .jg-node--exit rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.jg-node text { fill: var(--text-primary); font: 500 11.5px var(--font-ui); }
+.jg-node .jg-node-count { fill: var(--text-secondary); font-weight: 400; font-size: 10.5px; }
+.jg-node--entry text, .jg-node--exit text { font-weight: 700; fill: var(--accent); }
+
+/* Рёбра */
+.jg-edge { fill: none; stroke: var(--text-tertiary); opacity: 0.75; }
+.jg-edge--entry, .jg-edge--exit { stroke: var(--accent); opacity: 0.55; stroke-dasharray: 5 4; }
+.jg-edge--cross { stroke: var(--warning); opacity: 1; }
+.jg-edge--back { stroke-dasharray: 2 3; }
+.jg-arrow { fill: var(--text-tertiary); }
+.jg-arrow--entry { fill: var(--accent); }
+.jg-arrow--cross { fill: var(--warning); }
+.jg-edge-label rect { fill: var(--bg-card); stroke: var(--border-subtle); }
+.jg-edge-label text { fill: var(--text-primary); font: 600 10.5px var(--font-ui); }
+.jg-edge-label--cross text { fill: var(--warning); }
+
+/* Подсветка при наведении на узел */
+.jg-focus .jg-edge, .jg-focus .jg-edge-label, .jg-focus .jg-node { opacity: 0.15; transition: opacity 0.12s; }
+.jg-focus .jg-hl { opacity: 1 !important; }
+.jg-focus .jg-edge.jg-hl { stroke-width: 3px; }
+
+.jg-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.6rem; }
+.jg-legend i { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; vertical-align: -2px; margin-right: 0.3rem; border: 1.5px solid; }
+.jg-legend .jg-sw-bot { background: var(--success-soft); border-color: var(--success); }
+.jg-legend .jg-sw-web { background: var(--info-soft); border-color: var(--info); }
+.jg-legend .jg-sw-entry { background: var(--accent-soft); border-color: var(--accent); }
+.jg-legend .jg-sw-cross { background: var(--warning); border-color: var(--warning); height: 0.2rem; vertical-align: 3px; }
+.jg-summary { font-size: 0.85rem; color: var(--text-secondary); margin: 0.4rem 0 0.6rem; }
+.jg-summary--warn { color: var(--warning); }
+
+/* Путь человека */
+.jg-session { margin-top: 1rem; }
+.jg-session h3 { font-size: 0.95rem; margin: 0 0 0.4rem; }
+.jg-session details { margin-top: 0.4rem; font-size: 0.85rem; }
+.jg-session ol { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+
+/* Оформление minecraft — прямые углы, «блочные» рамки */
+:root[data-appearance="minecraft"] .jg-node rect { rx: 0; ry: 0; stroke-width: 2; }
+:root[data-appearance="minecraft"] .jg-frame,
+:root[data-appearance="minecraft"] .jg-toolbar button,
+:root[data-appearance="minecraft"] .jg-legend i { border-radius: 0; }
+:root[data-appearance="minecraft"] .jg-edge-label rect { rx: 0; ry: 0; }

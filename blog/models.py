@@ -2389,34 +2389,22 @@ class JourneyCursor(models.Model):
 
 
 class JourneyStep(models.Model):
-    """REQ-STAT-002: компактный ряд шагов человека. `ident`: 'u<id>' (профиль), 't<telegram_id>'
-    (бот без профиля), 's<сессия>' (гость сайта). Нужен и для «пути человека», и для продолжения
-    сессии между запусками пересчёта."""
+    """REQ-STAT-002/003: компактный ряд шагов человека. `ident`: 'u<id>' (профиль), 't<telegram_id>'
+    (бот без профиля), 's<сессия>' (гость сайта). Из него на лету строятся граф и «путь человека»
+    под выбранный порог сессии; последний шаг нужен и для продолжения между запусками пересчёта."""
     ident = models.CharField(max_length=80)
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name='+')
     source = models.CharField(max_length=5)
     step = models.CharField(max_length=200)
     at = models.DateTimeField()
+    # REQ-STAT-003: роль человека на момент обработки лога (фильтр графа без пересчёта ролей);
+    # '' — шаг сохранён до 0088, роль проставит следующий `update_new_logs`.
+    role = models.CharField(max_length=20, blank=True, default='')
 
     class Meta:
         db_table = 'journey_steps'
-        indexes = [models.Index(fields=['ident', 'at']), models.Index(fields=['user', 'at'])]
-
-
-class JourneyEdgeDay(models.Model):
-    """REQ-STAT-002: переходы «шаг → шаг» по дням и ролям."""
-    day = models.DateField(db_index=True)
-    role = models.CharField(max_length=20)
-    from_source = models.CharField(max_length=5)
-    from_step = models.CharField(max_length=200)
-    to_source = models.CharField(max_length=5)
-    to_step = models.CharField(max_length=200)
-    count = models.PositiveIntegerField(default=0)
-
-    class Meta:
-        db_table = 'journey_edges_day'
-        constraints = [models.UniqueConstraint(
-            fields=['day', 'role', 'from_source', 'from_step', 'to_source', 'to_step'], name='uniq_journey_edge_day')]
+        indexes = [models.Index(fields=['ident', 'at']), models.Index(fields=['user', 'at']),
+                   models.Index(fields=['at'], name='journey_steps_at_idx')]
 
 
 class DobroHoursNotice(models.Model):

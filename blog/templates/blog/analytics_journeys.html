@@ -1,0 +1,85 @@
+{% extends 'blog/base.html' %}{% load custom_tags %}
+{% block title %}Граф путей{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% versioned_static 'blog/css/journey-graph.css' %}">{% endblock %}
+{% block content %}
+{% comment %}REQ-STAT-002/003: граф пользовательских путей. Логика — blog/services/journey_graph.py,
+рисование — blog/static/blog/js/journey-graph.js (SVG, без библиотек).{% endcomment %}
+<div class="page-header">
+    <div><a href="{% url 'analytics_dashboard' %}">Аналитика</a><h1>Граф путей</h1></div>
+</div>
+
+<div data-journey-graph
+     data-url-graph="{% url 'analytics_journey_data' %}" data-url-person="{% url 'analytics_journey_person' %}"
+     data-url-refresh="{% url 'analytics_journey_refresh' %}">
+    <div class="card jg-card">
+        <p class="jg-hint">Шаг — экран сайта (имя URL) или действие в Telegram-боте. Над стрелкой — число переходов, толщина растёт медленно (логарифм).
+            Пауза больше выбранного порога — новая сессия: у каждой свои «Вход» и «Выход». Роль — роль человека на момент обработки лога.
+            Данные из логов обрабатываются раз в 10 минут.</p>
+        <form class="jg-form" data-jg-form>
+            <div class="field">
+                <label>Роль</label>
+                <div class="category-chips" data-chip-select="jg-role" data-chip-empty="Не выбрано — все">
+                    <div class="cat-chips-row" data-chips-selected></div>
+                    <div class="cat-chips-available-wrap"><div class="cat-chips-row" data-chips-available></div></div>
+                </div>
+                <select multiple name="role" id="jg-role">{% for k, v in journey_roles %}<option value="{{ k }}"{% if k in journey_default_roles %} selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+            </div>
+            <div class="field">
+                <label>Площадка</label>
+                <div class="category-chips" data-chip-select="jg-source" data-chip-empty="Не выбрано — все">
+                    <div class="cat-chips-row" data-chips-selected></div>
+                    <div class="cat-chips-available-wrap"><div class="cat-chips-row" data-chips-available></div></div>
+                </div>
+                <select multiple name="source" id="jg-source">{% for k, v in journey_sources %}<option value="{{ k }}"{% if k in journey_default_sources %} selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+            </div>
+            <div class="field field--narrow">
+                <label for="jg-gap">Новая сессия после паузы</label>
+                <select name="gap" id="jg-gap">{% for v, label in journey_gaps %}<option value="{{ v }}"{% if v == journey_default_gap %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            </div>
+            <div class="field field--narrow"><label>С</label><input type="text" name="date_from" data-datepicker data-dp-popup autocomplete="off"></div>
+            <div class="field field--narrow"><label>По</label><input type="text" name="date_to" data-datepicker data-dp-popup autocomplete="off"></div>
+            <div class="field"><label>&nbsp;</label>
+                <button type="submit" class="btn">Показать</button>
+                <button type="button" class="btn secondary" data-jg-refresh>Пересчитать новые логи</button>
+                <span data-jg-status class="jg-hint"></span></div>
+        </form>
+        <div class="jg-summary" data-jg-summary></div>
+        <div class="jg-frame" data-jg-frame>
+            <div class="jg-toolbar">
+                <span class="jg-toolbar-title">Ctrl + колесо — масштаб (на весь экран — просто колесо), перетаскивание — мышью</span>
+                <button type="button" data-jg-zoom="in" title="Крупнее">+</button>
+                <button type="button" data-jg-zoom="out" title="Мельче">−</button>
+                <button type="button" data-jg-zoom="fit" title="Вписать">⤢</button>
+                <button type="button" data-jg-fullscreen>На весь экран</button>
+            </div>
+            <div class="jg-canvas" data-jg-canvas><div class="jg-empty">Загрузка…</div></div>
+        </div>
+        <div class="jg-legend">
+            <span><i class="jg-sw-bot"></i>Telegram-бот</span>
+            <span><i class="jg-sw-web"></i>Сайт</span>
+            <span><i class="jg-sw-entry"></i>Вход / Выход сессии</span>
+            <span><i class="jg-sw-cross"></i>переход между ботом и сайтом</span>
+            <span>Пунктир — обратный переход (дуга). Наведите на узел — подсветятся его переходы. Показаны самые частые переходы.</span>
+        </div>
+    </div>
+
+    <div class="card jg-card">
+        <h2>Путь конкретного человека</h2>
+        <p class="jg-hint">Те же период и порог сессии. Каждая сессия — отдельный граф «Вход → шаги → Выход»; над стрелкой — пауза до следующего шага.</p>
+        <form class="jg-form" data-jg-person-form>
+            <div class="field">
+                <div class="category-chips" data-chip-select data-chip-single data-select-remote="users" data-field-name="user" data-empty-text="Человек не выбран">
+                    <div class="cat-chips-search"><input type="text" placeholder="Начните вводить имя или фамилию…" data-chips-search readonly></div>
+                    <div class="cat-chips-row" data-chips-selected></div>
+                </div>
+            </div>
+            <div class="field"><button type="submit" class="btn secondary">Показать путь</button></div>
+        </form>
+        <div data-jg-person></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% versioned_static 'blog/js/journey-graph.js' %}"></script>
+{% endblock %}

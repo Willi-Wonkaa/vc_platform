@@ -1,9 +1,9 @@
-"""Доступ к данным: граф пользовательских путей (REQ-STAT-002). Техническая аналитика —
+"""Доступ к данным: граф пользовательских путей (REQ-STAT-002/003). Техническая аналитика —
 изменения построчно в vc.db не логируются."""
 from django.db import transaction
-from django.db.models import F
+from django.db.models import Q
 
-from blog.models import InteractionLog, JourneyCursor, JourneyEdgeDay, JourneyStep, User
+from blog.models import InteractionLog, JourneyCursor, JourneyStep, User
 
 
 def interactions_since(last_id, limit=5000):
@@ -31,20 +31,33 @@ def create_journey_steps(rows):
     return JourneyStep.objects.bulk_create([JourneyStep(**r) for r in rows])
 
 
-def add_journey_edge(day, role, from_source, from_step, to_source, to_step, n=1):
-    key = dict(day=day, role=role, from_source=from_source, from_step=from_step,
-               to_source=to_source, to_step=to_step)
-    row, created = JourneyEdgeDay.objects.get_or_create(**key, defaults={'count': n})
-    if not created:
-        JourneyEdgeDay.objects.filter(pk=row.pk).update(count=F('count') + n)
+def journey_steps_without_role(limit=5000):
+    """Шаги, сохранённые до миграции 0088 без роли: (user_id, [pk…]) по людям."""
+    rows = JourneyStep.objects.filter(role='').values_list('pk', 'user_id')[:limit]
+    by_user = {}
+    for pk, uid in rows:
+        by_user.setdefault(uid, []).append(pk)
+    return by_user
 
 
-def journey_edges_qs():
-    return JourneyEdgeDay.objects.all()
+def set_journey_steps_role(pks, role):
+    return JourneyStep.objects.filter(pk__in=pks).update(role=role)
 
 
-def journey_steps_qs():
-    return JourneyStep.objects.all()
+def journey_steps_rows(date_from, date_to, roles=(), limit=200000):
+    """REQ-STAT-003: последние `limit` шагов за период (даты включительно), новые первыми:
+    кортежи (ident, source, step, at). Пустой `roles` — все роли."""
+    qs = JourneyStep.objects.filter(at__date__gte=date_from, at__date__lte=date_to)
+    if roles:
+        qs = qs.filter(role__in=list(roles))
+    return list(qs.order_by('-at', '-pk').values_list('ident', 'source', 'step', 'at')[:limit])
+
+
+def person_journey_steps(user_id, date_from, date_to, limit=500):
+    """Шаги одного человека за период по времени (профиль или его ident 'u<id>')."""
+    qs = JourneyStep.objects.filter(Q(user_id=user_id) | Q(ident=f'u{user_id}'),
+                                    at__date__gte=date_from, at__date__lte=date_to)
+    return list(qs.order_by('at', 'pk')[:limit])
 
 
 def journey_atomic():
