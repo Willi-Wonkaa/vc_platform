@@ -259,6 +259,7 @@ def event_group_detail(request, group_id):
 
     from blog.services import event_functions, volunteer_wishes, application_pool
     from blog.services.event_recruitment import group_has_open_recruitment
+    from blog.services.event_day_dashboard import can_view_group_dashboard
     pool_can_view = application_pool.can_view_pool(request.user, group.pk)
     return render(request, 'blog/position_list.html', {
         'event_group': group,
@@ -280,6 +281,8 @@ def event_group_detail(request, group_id):
             group, request.user, hide_taken=request.GET.get('wishes_hide_taken') == '1',
         ) if volunteer_wishes.can_manage_wishes(request.user) else None,
         'wishes_hide_taken': request.GET.get('wishes_hide_taken') == '1',
+        # Дашборд дня и общий список (REQ-EVT-006/007) — ссылки тем, кому доступны.
+        'day_dashboard_can_view': can_view_group_dashboard(request.user, group),
         # Штаб по дням (REQ-ROLE-002) — назначает менеджер.
         'hq_days': _hq_days(group) if has_manager_access(request.user) else None,
     })

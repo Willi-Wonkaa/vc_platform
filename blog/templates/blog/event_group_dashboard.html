@@ -1,0 +1,81 @@
+{% extends 'blog/base.html' %}
+{% block title %}{{ event_group.title }} — Дашборд дня{% endblock %}
+{% block content %}
+{% comment %}REQ-EVT-006: дашборд дня мероприятия. Числа — services/event_day_dashboard.py;
+столбики рисует day-dashboard.js (initDayBars) из json_script, кольца — серверный SVG.{% endcomment %}
+<div class="page-header">
+    <div><a href="{% url 'event_group_detail' event_group.pk %}">{{ event_group.title }}</a><h1>Дашборд дня</h1><h2>{{ day|date:'d.m.Y, l' }}</h2></div>
+    <div class="fap-actions"><a class="btn secondary" href="{% url 'event_group_roster' event_group.pk %}">Общий список</a></div>
+</div>
+
+<div class="card day-dash-picker">
+    <form method="get" class="day-dash-form">
+        <div class="field"><label for="day-dash-day">День</label><input type="text" id="day-dash-day" name="day" value="{{ day|date:'Y-m-d' }}" data-datepicker data-dp-popup autocomplete="off"></div>
+        <button type="submit" class="btn">Показать</button>
+    </form>
+    <div class="day-dash-quick">
+        {% for qday, qlabel in quick_days %}<a class="pill {% if qday == day %}info{% else %}neutral{% endif %}" href="?day={{ qday|date:'Y-m-d' }}">{{ qlabel }}</a>{% endfor %}
+        {% for gday in group_days %}<a class="pill {% if gday == day %}info{% else %}neutral{% endif %} mono" href="?day={{ gday|date:'Y-m-d' }}" title="День смен мероприятия">{{ gday|date:'d.m' }}</a>{% endfor %}
+    </div>
+</div>
+
+{% if not dashboard.functions %}
+<div class="card"><p class="event-dash-muted">В этот день у мероприятия нет смен.</p></div>
+{% else %}
+{% with total=dashboard.total %}
+<div class="stat-grid day-dash-kpis">
+    <div class="stat-tile"><div class="label">Ожидается</div><div class="value">{{ total.expected }}</div><div class="delta">одобрены на смены дня</div></div>
+    <div class="stat-tile"><div class="label">Пришли</div><div class="value">{{ total.arrived }}</div><div class="delta">чек-ин или явка</div></div>
+    <div class="stat-tile"><div class="label">Поели</div><div class="value">{{ total.ate }}</div><div class="delta">хотя бы один приём пищи</div></div>
+    <div class="stat-tile"><div class="label">Осталось покормить</div><div class="value">{{ total.to_feed }}</div><div class="delta">пришли, но не ели</div></div>
+</div>
+
+<div class="card">
+    <h3 class="day-dash-title">Итоги дня</h3>
+    <div class="day-donuts">
+        {% include 'blog/partials/_donut.html' with pct=total.arrived_pct value=total.arrived of=total.expected title='Пришли из ожидаемых' tone='arrived' %}
+        {% include 'blog/partials/_donut.html' with pct=total.ate_pct value=total.ate of=total.arrived title='Поели из пришедших' tone='ate' %}
+    </div>
+</div>
+{% endwith %}
+
+<div class="card">
+    <h3 class="day-dash-title">По функциям</h3>
+    <div class="field">
+        <label>Показывать функции</label>
+        <div class="category-chips" data-chip-select="day-fn-select" data-chip-empty="Не выбрано — графики пусты">
+            <div class="cat-chips-row" data-chips-selected></div>
+            <div class="cat-chips-available-wrap"><div class="cat-chips-row" data-chips-available></div></div>
+        </div>
+        <select multiple id="day-fn-select">{% for row in dashboard.functions %}<option value="{{ row.event_id }}" selected>{{ row.label }}</option>{% endfor %}</select>
+    </div>
+    <div class="daybars-legend" aria-hidden="true">
+        <span><i class="daybars-swatch daybars-swatch--expected"></i>Ожидается</span>
+        <span><i class="daybars-swatch daybars-swatch--arrived"></i>Пришли (чек-ин)</span>
+        <span><i class="daybars-swatch daybars-swatch--ate"></i>Поели</span>
+    </div>
+    <div class="daybars" data-day-bars="day-dashboard-data" data-day-bars-select="day-fn-select"></div>
+    {{ chart_data|json_script:"day-dashboard-data" }}
+    <details class="day-dash-details">
+        <summary>Таблицей</summary>
+        <div class="table-scroll">
+        <table class="responsive-table" data-sortable id="day-dash-table">
+            <thead><tr><th data-sort-key="fn">Функция</th><th class="num">Ожидается</th><th class="num">Пришли</th><th class="num">Поели</th><th class="num">Осталось покормить</th><th>Приёмы пищи</th></tr></thead>
+            <tbody>
+            {% for row in dashboard.functions %}
+            <tr>
+                <td data-label="Функция"><a href="{% url 'event_detail' row.event_id %}">{{ row.label }}</a></td>
+                <td data-label="Ожидается" class="num mono">{{ row.expected }}</td>
+                <td data-label="Пришли" class="num mono">{{ row.arrived }}</td>
+                <td data-label="Поели" class="num mono">{{ row.ate }}</td>
+                <td data-label="Осталось покормить" class="num mono">{{ row.to_feed }}</td>
+                <td data-label="Приёмы пищи" class="mono">{% for meal in row.meals %}{{ meal.title }} {{ meal.ate }}{% if not forloop.last %} · {% endif %}{% endfor %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </details>
+</div>
+{% endif %}
+{% endblock %}

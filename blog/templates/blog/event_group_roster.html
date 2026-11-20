@@ -1,0 +1,58 @@
+{% extends 'blog/base.html' %}
+{% load custom_tags %}
+{% block title %}{{ event_group.title }} — Общий список{% endblock %}
+{% block content %}
+{% comment %}REQ-EVT-007: общий список волонтёров мероприятия × дни (services/event_day_dashboard.py).
+Телефон — только show_phone (менеджер, штаб, тимлиды функций; не временный тимлид).{% endcomment %}
+<div class="page-header">
+    <div><a href="{% url 'event_group_detail' event_group.pk %}">{{ event_group.title }}</a><h1>Общий список</h1><h2>{{ roster.rows|length }} чел.</h2></div>
+    <div class="fap-actions"><a class="btn secondary" href="{% url 'event_group_dashboard' event_group.pk %}">Дашборд дня</a></div>
+</div>
+
+<div class="card roster-toolbar">
+    <input type="search" data-table-filter="#roster-table" placeholder="Поиск по ФИО, Telegram, функции…">
+    <span class="event-dash-muted roster-legend"><span class="roster-in is-in">✓</span> пришёл · <span class="roster-in">○</span> нет чек-ина · 🍽 поел / приёмов пищи в смене</span>
+</div>
+
+<div class="card roster-card">
+    {% if roster.rows %}
+    <div class="table-scroll">
+    <table class="responsive-table wide-table roster-table" data-sortable data-hideable-columns id="roster-table">
+        <thead><tr>
+            <th data-sort-key="last" data-sort-default="asc">Фамилия</th>
+            <th data-sort-key="first">Имя</th>
+            <th data-sort-key="age" class="num">Возраст</th>
+            {% if show_phone %}<th data-sort-key="phone">Телефон</th>{% endif %}
+            <th data-sort-key="tg">Telegram</th>
+            {% for day in roster.days %}<th data-sort-key="d{{ forloop.counter }}" class="roster-day{% if day == today %} is-today{% endif %}">{{ day|date:'d.m D' }}</th>{% endfor %}
+        </tr></thead>
+        <tbody>
+        {% for row in roster.rows %}{% with user=row.user %}
+        <tr data-search="{{ user.last_name|default:'' }} {{ user.first_name|default:'' }} {{ user.telegram_username|default:'' }}{% if show_phone %} {{ user.phone|default:'' }}{% endif %}{% for cell in row.cells %}{% for e in cell.entries %} {{ e.label }}{% endfor %}{% endfor %}">
+            <td data-label="Фамилия" data-sort-value="{{ user.last_name|default:'' }}">{{ user.last_name|default:'—' }}</td>
+            <td data-label="Имя" data-sort-value="{{ user.first_name|default:'' }}">{{ user.first_name|default:'—' }}</td>
+            <td data-label="Возраст" class="num mono" data-sort-value="{{ row.age|default:'' }}">{{ row.age|default:'—' }}</td>
+            {% if show_phone %}<td data-label="Телефон" class="mono" data-sort-value="{{ user.phone|default:'' }}">{{ user.phone|default:'—' }}</td>{% endif %}
+            <td data-label="Telegram" data-sort-value="{{ user.telegram_username|default:'' }}">{{ user.telegram_username|tg_link }}</td>
+            {% for cell in row.cells %}
+            <td data-label="{{ cell.day|date:'d.m' }}" class="roster-cell" data-sort-value="{% for e in cell.entries %}{{ e.label }} {{ e.shift.start_time|date:'H:i' }}{% endfor %}">
+                {% for e in cell.entries %}
+                <div class="roster-shift">
+                    <span class="roster-in{% if e.arrived %} is-in{% endif %}" title="{% if e.arrived %}Пришёл (чек-ин){% else %}Чек-ина нет{% endif %}">{% if e.arrived %}✓{% else %}○{% endif %}</span>
+                    <a href="{% url 'event_detail' e.event_id %}" class="roster-fn">{{ e.label }}</a>
+                    <span class="mono roster-time">{{ e.shift.start_time|date:'H:i' }}–{{ e.shift.end_time|date:'H:i' }}</span>
+                    <span class="mono roster-meal{% if e.ate %} is-fed{% endif %}" title="{% for m in e.meals %}{{ m.title }}: {% if m.checked %}выдано{% else %}нет{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}">🍽 {{ e.ate }}/{{ e.meals_total }}</span>
+                </div>
+                {% empty %}<span class="event-dash-muted">—</span>{% endfor %}
+            </td>
+            {% endfor %}
+        </tr>
+        {% endwith %}{% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="event-dash-muted">Одобренных на смены этого мероприятия пока нет.</p>
+    {% endif %}
+</div>
+{% endblock %}
