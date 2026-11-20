@@ -317,7 +317,7 @@ from .ops import (  # noqa: F401,E402
     touch_web_ip, user_web_ips,
     last_interaction_id, user_interactions, load_stats, find_users, get_user,
     ops_subscriber_by_username, bind_ops_subscriber, allow_ops_username, deny_ops_username, recent_users,
-    recent_users_count,
+    recent_users_count, user_presence_facts,
 )
 __all__ += [
     'ops_subscribers_qs', 'get_ops_subscriber', 'save_ops_subscriber', 'set_ops_topic', 'create_ops_event',
@@ -325,7 +325,7 @@ __all__ += [
     'touch_web_ip', 'user_web_ips',
     'last_interaction_id', 'user_interactions', 'load_stats', 'find_users', 'get_user',
     'ops_subscriber_by_username', 'bind_ops_subscriber', 'allow_ops_username', 'deny_ops_username', 'recent_users',
-    'recent_users_count',
+    'recent_users_count', 'user_presence_facts',
 ]
 from .checkin import (  # noqa: F401
     checkin_requests_qs, create_checkin_request, add_checkin_request_message, decide_checkin_request,

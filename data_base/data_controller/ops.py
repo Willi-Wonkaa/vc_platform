@@ -4,10 +4,10 @@
 в vc.db не логируются построчно — только изменения подписчиков."""
 from datetime import timedelta
 
-from django.db.models import Count, Q
+from django.db.models import Count, Max, Min, Q
 from django.utils import timezone
 
-from blog.models import InteractionLog, OpsEvent, OpsSubscriber, User, WebClientIP
+from blog.models import BotSessionPing, InteractionLog, OpsEvent, OpsSubscriber, User, WebClientIP
 from ._base import logger
 
 
@@ -107,6 +107,23 @@ def last_interaction_id():
 def user_interactions(user, source, limit=None):
     qs = InteractionLog.objects.filter(user=user, source=source).order_by('-pk')
     return list(qs[:limit] if limit else qs)
+
+
+def user_presence_facts(user):
+    """REQ-UI-002: сырьё для иконок «был на сайте / писал боту» — три агрегирующих запроса на одного
+    человека. Сайт: журнал `web` без действий техадмина «под пользователем». Бот: журнал `bot`
+    и пинги по пользователю, а журнал — ещё и по цифровому telegram_id (писал до регистрации).
+    Возвращает {'web': {first, last}, 'bot_log': {...}, 'bot_ping': {...}}."""
+    agg = {'first': Min('created_at'), 'last': Max('created_at')}
+    web = (InteractionLog.objects.filter(user=user, source='web')
+           .exclude(detail__has_key='impersonated_by').aggregate(**agg))
+    bot_filter = Q(user=user)
+    tid = str(user.telegram_id or '')
+    if tid.isdigit():
+        bot_filter |= Q(telegram_id=tid)
+    bot_log = InteractionLog.objects.filter(bot_filter, source='bot').aggregate(**agg)
+    bot_ping = BotSessionPing.objects.filter(user=user).aggregate(**agg)
+    return {'web': web, 'bot_log': bot_log, 'bot_ping': bot_ping}
 
 
 def load_stats(minutes):

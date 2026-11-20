@@ -5,7 +5,7 @@
 {% comment %}Страница профиля ГЛАЗАМИ МЕНЕДЖЕРА/ТИМ-ЛИДЕРА (смотрит ЧУЖОЙ профиль).
 Владелец видит отдельный файл profile_self.html.{% endcomment %}
 <div class="page-header">
-    <h1>{{ target.full_name }}</h1>
+    <h1>{{ target.full_name }}{% if presence %}{% include 'blog/partials/_presence_icons.html' %}{% endif %}</h1>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <a href="{% url 'profile_achievements' target.id %}" class="btn secondary">{% include 'blog/partials/_appearance_icon.html' with name='award' fallback='🏅' %} Достижения{% if achievement_earned_count %} <span class="pill success" style="margin-left:4px;">{{ achievement_earned_count }}</span>{% endif %}</a>
         <a href="{% url 'profile_stats' target.id %}" class="btn secondary">{% include 'blog/partials/_appearance_icon.html' with name='chart' fallback='📊' %} Статистика</a>

@@ -283,6 +283,10 @@ def profile_detail(request, user_id):
         # Полная история изменений чарна (неявки, списания, сброс по сезону, блокировки).
         context['churn_log'] = target.churn_log.select_related('actor', 'event').order_by('-created_at')
 
+    from blog.services.user_presence import can_see_presence, user_presence
+    if can_see_presence(request.user, target):
+        context['presence'] = user_presence(target)  # иконки «сайт/бот» у ФИО (REQ-UI-002)
+
     if can_see_comments:
         if is_mgr:
             event_queryset = dc.events_qs()

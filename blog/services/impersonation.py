@@ -30,7 +30,10 @@ def start(request, operator, target_id):
     if target.status == 'blacklisted':
         raise ValidationError('Пользователь заблокирован — вход под ним недоступен.')
     admin_label = actor(operator)
+    last_login = target.last_login
     auth_login(request, target, backend=BACKEND)  # смена пользователя сбрасывает сессию
+    # Вход техадмина — не визит человека: last_login не трогаем (REQ-UI-002, иконка «сайт»).
+    dc.update_user_fields(target, last_login=last_login)
     request.session[SESSION_KEY] = operator.pk
     logger.info('Вход под пользователем: %s зашёл как %s (через спец. возможности)', admin_label, actor(target))
     ops_events.impersonation('start', operator, target, request)
