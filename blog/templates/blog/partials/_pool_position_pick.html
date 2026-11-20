@@ -1,2 +1,3 @@
-{% if positions|length == 1 %}<input type="hidden" name="position" value="{{ positions.0.pk }}">
-{% elif positions %}<select name="position" class="pool-position-pick" title="Позиция, на которую забрать">{% for p in positions %}<option value="{{ p.pk }}">{{ p.title }}</option>{% endfor %}</select>{% endif %}
+{% comment %}Выбор позиции для «Забрать» (таблица пула): select в своей ячейке, привязан к форме
+кнопки в соседней ячейке атрибутом form (form_tid, form_idx).{% endcomment %}{% if positions|length == 1 %}<input type="hidden" name="position" value="{{ positions.0.pk }}" form="{{ form_tid }}-take-{{ form_idx }}"><span class="pool-position-one" title="{{ positions.0.title }}">{{ positions.0.title|truncatechars:22 }}</span>
+{% elif positions %}<select name="position" class="pool-position-pick" form="{{ form_tid }}-take-{{ form_idx }}" title="Позиция, на которую забрать">{% for p in positions %}<option value="{{ p.pk }}">{{ p.title|truncatechars:28 }}</option>{% endfor %}</select>{% endif %}

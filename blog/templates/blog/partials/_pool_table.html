@@ -2,68 +2,82 @@
 страница пула (`event_group_pool`), карточка «Заявки» на странице мероприятия и раздел пула на
 странице «Заявки». Параметры: rows (pool.pool_rows), pool_view ('request'|'day'), selected_days,
 is_manager, viewer, event_group, positions (pool.viewer_positions), table_id, next_url (куда
-вернуться после «Забрать»/«Вернуть»; пусто — страница пула), empty_text.{% endcomment %}
-<div class="table-scroll">
-<table class="responsive-table pool-table" data-sortable data-hideable-columns id="{{ table_id|default:'pool-table' }}">
+вернуться после «Забрать»/«Вернуть»; пусто — страница пула), empty_text.
+
+Порядок колонок (2026-11-20, по просьбе пользователя): фамилия, имя, возраст, Telegram, день,
+позиция, «Забрать», затем опыт (забеги, смены, часы) и остальное. Выбор позиции и кнопка — в
+соседних ячейках одной формы (атрибут form). Без data-hideable-columns и с изолированной
+прокруткой (.pool-scroll) — широкая таблица с формами не подвисает при прокрутке.{% endcomment %}
+{% with tid=table_id|default:'pool-table' %}
+<div class="pool-scroll">
+<table class="responsive-table pool-table" data-sortable id="{{ tid }}">
     <thead><tr>
-        <th data-sort-key="name">ФИО</th>
+        <th data-sort-key="last">Фамилия</th>
+        <th data-sort-key="first">Имя</th>
+        <th data-sort-key="age" class="num">Воз&shy;раст</th>
         <th data-sort-key="tg">Telegram</th>
-        <th data-sort-key="age" class="num">Возраст</th>
-        <th>Комментарий</th>
         <th>{% if pool_view == 'day' %}День{% else %}Дни{% endif %}</th>
-        {% if pool_view == 'request' and selected_days %}<th data-sort-key="match" class="num">Совпало дней</th>{% endif %}
-        <th data-sort-key="shifts" class="col-center">Смен за сезон</th>
-        <th data-sort-key="events" class="col-center">Мероприятий за сезон</th>
-        <th data-sort-key="hours" class="col-center">Часов сезон&nbsp;/&nbsp;всё</th>
-        <th data-sort-key="stars" class="col-center">Звёзды</th>
+        {% if pool_view == 'request' and selected_days %}<th data-sort-key="match" class="num">Совпало<br>дней</th>{% endif %}
+        <th>Позиция</th>
+        <th>Действие</th>
+        <th data-sort-key="events" class="num">Забегов<br>за сезон</th>
+        <th data-sort-key="shifts" class="num">Смен<br>за сезон</th>
+        <th data-sort-key="hours_season" class="num">Часов<br>за сезон</th>
+        <th data-sort-key="hours_total" class="num">Часов<br>всего</th>
+        <th data-sort-key="stars" class="num">Звёзды</th>
         {% if is_manager %}<th data-sort-key="churn" class="num">Churn</th>{% endif %}
         <th>Забрал</th>
-        <th>Действие</th>
+        <th>Комментарий</th>
     </tr></thead>
     <tbody>
     {% for row in rows %}
         <tr data-search="{{ row.user.last_name|default:'' }} {{ row.user.first_name|default:'' }} {{ row.user.telegram_username|default:'' }}">
-            <td data-label="ФИО" data-sort-value="{{ row.user.last_name|default:'' }}"><a href="{% url 'profile_detail' row.user.pk %}">{{ row.user.full_name }}</a>{% if row.blacklisted %} <span class="pill danger" title="Чёрный список">ЧС</span>{% endif %}</td>
-            <td data-label="Telegram" data-sort-value="{{ row.user.telegram_username|default:'' }}">{{ row.user.telegram_username|tg_link }}</td>
+            <td data-label="Фамилия" data-sort-value="{{ row.user.last_name|default:'' }}"><a href="{% url 'profile_detail' row.user.pk %}">{{ row.user.last_name|default:"—" }}</a>{% if row.blacklisted %} <span class="pill danger" title="Чёрный список">ЧС</span>{% endif %}</td>
+            <td data-label="Имя" data-sort-value="{{ row.user.first_name|default:'' }}">{{ row.user.first_name|default:"—" }}</td>
             <td data-label="Возраст" class="num" data-sort-value="{{ row.age|default_if_none:'' }}">{{ row.age|default_if_none:"—" }}</td>
-            <td data-label="Комментарий" class="wrap">{{ row.comment|default:"—" }}</td>
+            <td data-label="Telegram" data-sort-value="{{ row.user.telegram_username|default:'' }}">{{ row.user.telegram_username|tg_link }}</td>
             <td data-label="{% if pool_view == 'day' %}День{% else %}Дни{% endif %}" class="mono">
                 {% if pool_view == 'day' %}{{ row.day.day|date:"d.m" }}{% else %}{% for d in row.days %}<span class="{% if d.taken %}muted{% endif %}">{{ d.day|date:"d.m" }}{% if d.taken %}✓{% endif %}</span>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
             </td>
             {% if pool_view == 'request' and selected_days %}<td data-label="Совпало дней" class="num" data-sort-value="{{ row.match }}">{{ row.match }}</td>{% endif %}
-            <td data-label="Смен за сезон" class="col-center mono" data-sort-value="{{ row.user.season_shift_count }}">{{ row.user.season_shift_count }}</td>
-            <td data-label="Мероприятий за сезон" class="col-center mono" data-sort-value="{{ row.user.season_event_count }}">{{ row.user.season_event_count }}</td>
-            <td data-label="Часов" class="col-center mono" data-sort-value="{{ row.user.total_hours|unlocalize }}">{{ row.user.season_hours|num }} / {{ row.user.total_hours|num }}</td>
-            <td data-label="Звёзды" class="col-center" data-sort-value="{{ row.stars }}">{{ row.stars }}</td>
+            {% if pool_view == 'day' %}{% with can_take=row.day.taken|yesno:',1' %}
+            <td data-label="Позиция">{% if can_take %}{% include 'blog/partials/_pool_position_pick.html' with form_tid=tid form_idx=forloop.counter0 %}{% else %}<span class="muted">—</span>{% endif %}</td>
+            <td data-label="Действие">
+                {% if row.day.taken %}
+                    {% if is_manager or row.day.taken_by.pk == viewer.pk %}
+                    <form method="post" action="{% url 'pool_return' event_group.pk row.day.id %}" class="inline">{% csrf_token %}<input type="hidden" name="return_query" value="pool_view=day">{% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}<button type="submit" class="btn secondary btn-sm">Вернуть</button></form>
+                    {% else %}<span class="muted">забран</span>{% endif %}
+                {% else %}
+                    <form method="post" action="{% url 'pool_take' event_group.pk %}" id="{{ tid }}-take-{{ forloop.counter0 }}" class="inline">{% csrf_token %}<input type="hidden" name="day" value="{{ row.day.id }}"><input type="hidden" name="return_query" value="pool_view=day">{% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}<button type="submit" class="btn btn-sm">Забрать</button></form>
+                {% endif %}
+            </td>
+            {% endwith %}{% else %}
+            <td data-label="Позиция">{% if row.free_ids %}{% include 'blog/partials/_pool_position_pick.html' with form_tid=tid form_idx=forloop.counter0 %}{% else %}<span class="muted">—</span>{% endif %}</td>
+            <td data-label="Действие">
+                {% if row.free_ids %}
+                <form method="post" action="{% url 'pool_take' event_group.pk %}" id="{{ tid }}-take-{{ forloop.counter0 }}" class="inline">{% csrf_token %}<input type="hidden" name="request" value="{{ row.request.pk }}">{% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}<button type="submit" class="btn btn-sm">Забрать</button></form>
+                {% endif %}
+                {% for d in row.days %}{% if d.taken %}{% if is_manager or d.taken_by.pk == viewer.pk %}
+                <form method="post" action="{% url 'pool_return' event_group.pk d.id %}" class="inline">{% csrf_token %}{% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}<button type="submit" class="btn secondary btn-sm">Вернуть {{ d.day|date:"d.m" }}</button></form>
+                {% endif %}{% endif %}{% endfor %}
+            </td>
+            {% endif %}
+            <td data-label="Забегов за сезон" class="num mono" data-sort-value="{{ row.user.season_event_count }}">{{ row.user.season_event_count }}</td>
+            <td data-label="Смен за сезон" class="num mono" data-sort-value="{{ row.user.season_shift_count }}">{{ row.user.season_shift_count }}</td>
+            <td data-label="Часов за сезон" class="num mono" data-sort-value="{{ row.user.season_hours|unlocalize }}">{{ row.user.season_hours|num }}</td>
+            <td data-label="Часов всего" class="num mono" data-sort-value="{{ row.user.total_hours|unlocalize }}">{{ row.user.total_hours|num }}</td>
+            <td data-label="Звёзды" class="num" data-sort-value="{{ row.stars }}">{{ row.stars }}</td>
             {% if is_manager %}<td data-label="Churn" class="num" data-sort-value="{{ row.churn|unlocalize }}">{{ row.churn|num }}</td>{% endif %}
             <td data-label="Забрал">
                 {% if pool_view == 'day' %}{% if row.day.taken %}{{ row.day.taken_label }}{% else %}—{% endif %}
                 {% else %}{% for d in row.days %}{% if d.taken %}<div>{{ d.day|date:"d.m" }}: {{ d.taken_label }}</div>{% endif %}{% endfor %}{% endif %}
             </td>
-            <td data-label="Действие">
-                {% if pool_view == 'day' %}
-                    {% if row.day.taken %}
-                        {% if is_manager or row.day.taken_by.pk == viewer.pk %}
-                        <form method="post" action="{% url 'pool_return' event_group.pk row.day.id %}" class="inline">{% csrf_token %}<input type="hidden" name="return_query" value="pool_view=day">{% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}<button type="submit" class="btn secondary btn-sm">Вернуть в пул</button></form>
-                        {% endif %}
-                    {% else %}
-                        <form method="post" action="{% url 'pool_take' event_group.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="day" value="{{ row.day.id }}"><input type="hidden" name="return_query" value="pool_view=day">{% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
-                            {% include 'blog/partials/_pool_position_pick.html' %}<button type="submit" class="btn btn-sm">Забрать</button></form>
-                    {% endif %}
-                {% else %}
-                    {% if row.free_ids %}
-                    <form method="post" action="{% url 'pool_take' event_group.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="request" value="{{ row.request.pk }}">{% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
-                        {% include 'blog/partials/_pool_position_pick.html' %}<button type="submit" class="btn btn-sm">Забрать</button></form>
-                    {% endif %}
-                    {% for d in row.days %}{% if d.taken %}{% if is_manager or d.taken_by.pk == viewer.pk %}
-                    <form method="post" action="{% url 'pool_return' event_group.pk d.id %}" class="inline">{% csrf_token %}{% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}<button type="submit" class="btn secondary btn-sm">Вернуть {{ d.day|date:"d.m" }}</button></form>
-                    {% endif %}{% endif %}{% endfor %}
-                {% endif %}
-            </td>
+            <td data-label="Комментарий" class="pool-comment">{{ row.comment|default:"—" }}</td>
         </tr>
     {% empty %}
-        <tr data-table-empty><td colspan="14" role="status">{{ empty_text|default:"В пуле пока никого." }}</td></tr>
+        <tr data-table-empty><td colspan="16" role="status">{{ empty_text|default:"В пуле пока никого." }}</td></tr>
     {% endfor %}
     </tbody>
 </table>
 </div>
+{% endwith %}

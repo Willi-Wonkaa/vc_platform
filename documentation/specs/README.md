@@ -61,7 +61,7 @@ def test_incomplete_profile_cannot_apply(self):
 | `REQ-APP-001` «Принять всех» — только POST | реализовано | [applications.md](applications.md) | `blog/tests/test_application_flows.py` |
 | `REQ-APP-002` Подача заявки без подтверждения Telegram — достаточно одного способа связи | реализовано | [applications.md](applications.md) | `blog/tests/test_application_flows.py`<br>`blog/tests/test_bot_applications.py`<br>`blog/tests/test_pool_visibility.py` |
 | `REQ-APP-003` Подача заявки в пул мероприятия | реализовано | [applications.md](applications.md) | `blog/tests/test_application_pool.py` |
-| `REQ-APP-004` Таблица пула и «Забрать» | реализовано | [applications.md](applications.md) | `blog/tests/test_application_pool.py` |
+| `REQ-APP-004` Таблица пула и «Забрать» | реализовано | [applications.md](applications.md) | `blog/tests/test_application_pool.py`<br>`blog/tests/test_pool_visibility.py` |
 | `REQ-APP-005` Заявки из пула видны на страницах «Заявки» и мероприятия | реализовано | [applications.md](applications.md) | `blog/tests/test_pool_visibility.py` |
 | `REQ-BOT-001` Отбивка при ошибке | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |
 | `REQ-BOT-002` QR, если фото не отправилось | реализовано | [bot.md](bot.md) | `blog/tests/test_bot_error_replies.py` |

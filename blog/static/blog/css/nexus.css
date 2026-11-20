@@ -2217,12 +2217,14 @@ a.fn-tag:hover { filter: brightness(1.1); }
 .pie-label--light { fill: #fff; }
 .pie-label--dark { fill: #2b2b33; }
 
-/* Таблица пула заявок (REQ-APP-004/005): компактно, чтобы «Забрать» помещалось на экран.
-   Заголовки — по слову в строке (word-spacing), мелкий шрифт, узкий выбор позиции. */
-.pool-table { font-size: .82rem; }
-.pool-table th { white-space: normal; word-spacing: 100vw; line-height: 1.15; vertical-align: bottom; padding: 8px 6px; font-size: .7rem; }
-.pool-table td { padding: 6px; }
-.pool-table td.wrap { min-width: 9rem; max-width: 16rem; }
-.pool-table .btn-sm { padding: 4px 8px; font-size: .75rem; }
-.pool-table form.inline { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-.pool-position-pick { width: auto; max-width: 9rem; margin: 0; padding: 3px 6px; font-size: .75rem; }
+/* Таблица пула заявок (REQ-APP-004/005): компактная, как табличка желающих. Прокрутка
+   изолирована (contain) — широкая таблица с формами не подвисает; переносы в заголовках — <br>. */
+.pool-scroll { overflow-x: auto; overscroll-behavior-x: contain; contain: content; }
+.pool-table { font-size: .84rem; width: 100%; }
+.pool-table th { white-space: nowrap; line-height: 1.15; vertical-align: bottom; padding: 8px 8px; font-size: .7rem; }
+.pool-table td { padding: 6px 8px; white-space: nowrap; vertical-align: middle; }
+.pool-table td.pool-comment { white-space: normal; min-width: 10rem; max-width: 18rem; }
+.pool-table .btn-sm { padding: 4px 10px; font-size: .78rem; }
+.pool-table form.inline { display: inline-flex; gap: 4px; align-items: center; margin: 0; }
+.pool-position-pick { width: auto; max-width: 11rem; margin: 0; padding: 3px 6px; font-size: .78rem; }
+.pool-position-one { font-size: .78rem; color: var(--text-secondary); }

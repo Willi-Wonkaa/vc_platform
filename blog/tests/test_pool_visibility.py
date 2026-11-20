@@ -67,7 +67,7 @@ class PoolVisibleOnPagesTests(PoolBase):
             self.client.force_login(viewer)
             page = self.client.get(reverse('event_group_detail', args=[self.group.pk])).content.decode()
             self.assertIn('id="group-pool-table"', page)
-            self.assertIn(self.volunteer.full_name, page)
+            self.assertIn(self.volunteer.last_name, page)
             self.assertIn('Могу с утра', page)
 
     def test_event_page_hides_pool_table_from_volunteer(self):
@@ -82,7 +82,7 @@ class PoolVisibleOnPagesTests(PoolBase):
         self.client.force_login(self.manager)
         page = self.client.get(reverse('pending_applications')).content.decode()
         self.assertIn('Скорость', page)
-        self.assertIn(self.volunteer.full_name, page)
+        self.assertIn(self.volunteer.last_name, page)
 
     def test_take_from_event_page_returns_to_event_page(self):
         """REQ-APP-005: «Забрать» из карточки на странице мероприятия возвращает туда же."""
@@ -94,3 +94,14 @@ class PoolVisibleOnPagesTests(PoolBase):
         self.assertRedirects(response, back, fetch_redirect_response=False)
         days = ApplicationPoolDay.objects.filter(request=request)
         self.assertTrue(days.exists() and all(d.taken_at for d in days))
+
+
+class PoolTableLayoutTests(PoolBase):
+    def test_position_select_is_bound_to_take_form(self):
+        """REQ-APP-004: выбор позиции в своей ячейке отправляется с формой «Забрать» (атрибут form)."""
+        self.submit()
+        self.client.force_login(self.manager)  # у менеджера несколько позиций — будет select
+        page = self.client.get(reverse('event_group_detail', args=[self.group.pk])).content.decode()
+        self.assertIn('form="group-pool-table-take-0"', page)
+        self.assertIn('id="group-pool-table-take-0"', page)
+        self.assertNotIn('data-hideable-columns', page.split('id="group-pool-table"')[0][-300:])
