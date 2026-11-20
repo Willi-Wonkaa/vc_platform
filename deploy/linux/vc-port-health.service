@@ -1,0 +1,13 @@
+# REQ-ADM-003: одна проверка всех портов прода (запускается таймером vc-port-health.timer).
+# Ставит deploy/linux/server_update.sh, только если в .env задан PORT_HEALTH_TARGET (тестовый стенд).
+[Unit]
+Description=VC: проверка портов прода (DNS -> TCP -> TLS -> /healthz/ -> /login/)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/vc_platform
+Environment=PYTHONUNBUFFERED=1 PYTHONUTF8=1
+ExecStart=/opt/vc_platform/.venv/bin/python manage.py port_health_check
+TimeoutStartSec=55

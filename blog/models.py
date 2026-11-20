@@ -2443,3 +2443,24 @@ class EventDayStaff(models.Model):
     class Meta:
         db_table = 'event_day_staff'
         constraints = [models.UniqueConstraint(fields=['event_group', 'day', 'user'], name='one_hq_per_group_day_user')]
+
+
+class PortHealthCheck(models.Model):
+    """REQ-ADM-003: одна проверка одного порта прода с тестового стенда (раз в минуту).
+    `stage` — где оборвалось: ok / dns / connect / tls / http / content."""
+    host = models.CharField(max_length=255)
+    port = models.PositiveIntegerField()
+    ok = models.BooleanField()
+    stage = models.CharField(max_length=16, default='ok')
+    http_status = models.PositiveSmallIntegerField(null=True, blank=True)
+    dns_ms = models.PositiveIntegerField(null=True, blank=True)
+    connect_ms = models.PositiveIntegerField(null=True, blank=True)
+    tls_ms = models.PositiveIntegerField(null=True, blank=True)
+    total_ms = models.PositiveIntegerField(null=True, blank=True)
+    error = models.CharField(max_length=300, blank=True, default='')
+    checked_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        db_table = 'port_health_checks'
+        indexes = [models.Index(fields=['port', 'checked_at'])]
+        ordering = ['-checked_at']

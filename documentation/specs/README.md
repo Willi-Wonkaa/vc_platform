@@ -48,12 +48,13 @@ def test_incomplete_profile_cannot_apply(self):
 ## Трассировка
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Требований: **30** · реализовано: **30** · без тестов: **0**.
+Требований: **31** · реализовано: **31** · без тестов: **0**.
 
 | Требование | Статус | Спека | Тесты |
 |---|---|---|---|
 | `REQ-ADM-001` Вход под пользователем | реализовано | [admin.md](admin.md) | `blog/tests/test_tech_special.py` |
 | `REQ-ADM-002` Пометка действий в логах | реализовано | [admin.md](admin.md) | `blog/tests/test_tech_special.py` |
+| `REQ-ADM-003` Мониторинг портов прода с тестового стенда | реализовано | [admin.md](admin.md) | `blog/tests/test_port_health.py` |
 | `REQ-APP-001` «Принять всех» — только POST | реализовано | [applications.md](applications.md) | `blog/tests/test_application_flows.py` |
 | `REQ-APP-002` Подача заявки без подтверждения Telegram — достаточно одного способа связи | реализовано | [applications.md](applications.md) | `blog/tests/test_application_flows.py`<br>`blog/tests/test_bot_applications.py`<br>`blog/tests/test_pool_visibility.py` |
 | `REQ-APP-003` Подача заявки в пул мероприятия | реализовано | [applications.md](applications.md) | `blog/tests/test_application_pool.py` |

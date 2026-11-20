@@ -11,8 +11,8 @@
 | Компоненты | [chip-select](../components/ui/chip-select.md), [chip-single](../components/ui/chip-single.md), [user-picker](../components/ui/user-picker.md) |
 | Сервисы и данные | — |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | — |
-| Куда ведёт | [`account_archive`](account_archive.md), [`account_merge_admin`](account_merge_admin.md), [`analytics_dashboard`](analytics_dashboard.md), `tech_impersonate_start` |
+| Откуда ведут ссылки | [`tech_ports`](tech_ports.md) |
+| Куда ведёт | [`account_archive`](account_archive.md), [`account_merge_admin`](account_merge_admin.md), [`analytics_dashboard`](analytics_dashboard.md), `tech_impersonate_start`, [`tech_ports`](tech_ports.md) |
 <!-- generated:end -->
 
 ## Зачем страница

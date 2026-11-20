@@ -1,0 +1,59 @@
+{% extends 'blog/base.html' %}
+{% block title %}Порты прода{% endblock %}
+{% block content %}
+{% comment %}REQ-ADM-003: мониторинг портов прода с тестового стенда (blog/services/port_health.py).{% endcomment %}
+<div class="page-header">
+    <div><a href="{% url 'tech_special' %}">Спец. возможности</a><h1>Порты прода</h1></div>
+</div>
+
+{% if not target %}
+<div class="card"><p>Мониторинг выключен: на этом сервере не задан <code>PORT_HEALTH_TARGET</code>. Проверки идут с тестового стенда.</p></div>
+{% else %}
+<p class="muted">Цель: <b>{{ target }}</b>. Раз в минуту каждый порт проверяется как браузером пользователя: DNS → соединение → TLS → <code>/healthz/</code> (сайт и база) → <code>/login/</code>. Порт 80 — страница-переключатель портов.</p>
+
+<div class="stat-grid">
+    {% for p in ports %}
+    <div class="stat-tile port-tile {% if p.alive %}port-tile--up{% elif p.alive is None %}port-tile--none{% else %}port-tile--down{% endif %}">
+        <div class="stat-label">Порт {{ p.port }}</div>
+        <div class="stat-value">{% if p.alive %}жив{% elif p.alive is None %}нет данных{% else %}не жив{% endif %}</div>
+        {% if p.last %}
+        <div class="stat-hint">{% if p.alive %}с {{ p.since|date:"d.m H:i" }}{% else %}{{ p.stage_label }} — с {{ p.since|date:"d.m H:i" }}{% endif %}<br>
+            проверено {{ p.last.checked_at|date:"H:i:s" }}{% if p.last.total_ms %} · {{ p.last.total_ms }} мс{% endif %}</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card" style="padding:0; overflow:hidden;">
+<div class="table-scroll">
+<table class="responsive-table" id="ports-uptime">
+    <thead><tr><th>Порт</th><th class="num">Аптайм 1 ч</th><th class="num">24 ч</th><th class="num">7 дн</th><th>Последние 24 часа (по часам)</th><th>Причины отказов за сутки</th></tr></thead>
+    <tbody>
+    {% for p in ports %}
+    <tr>
+        <td data-label="Порт" class="mono">{{ p.port }}</td>
+        <td data-label="1 ч" class="num">{% if p.uptime.1h is None %}—{% else %}{{ p.uptime.1h }}%{% endif %}</td>
+        <td data-label="24 ч" class="num">{% if p.uptime.24h is None %}—{% else %}{{ p.uptime.24h }}%{% endif %}</td>
+        <td data-label="7 дн" class="num">{% if p.uptime.7d is None %}—{% else %}{{ p.uptime.7d }}%{% endif %}</td>
+        <td data-label="По часам">
+            <div class="port-hours">{% for h in p.hours %}<span class="port-hour {% if h.pct is None %}port-hour--none{% elif h.pct == 100 %}port-hour--up{% elif h.pct == 0 %}port-hour--down{% else %}port-hour--partial{% endif %}" title="{{ h.hour|date:'d.m H:00' }} — {% if h.pct is None %}нет проверок{% else %}{{ h.pct }}% из {{ h.n }}{% endif %}"></span>{% endfor %}</div>
+        </td>
+        <td data-label="Причины" class="wrap">{% for s in p.fail_stages %}<div>{{ s.label }}: {{ s.n }}</div>{% empty %}—{% endfor %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0;">Смены состояния за 7 дней</h2>
+    {% for p in ports %}
+    <details{% if not p.alive and p.alive is not None %} open{% endif %}>
+        <summary>Порт {{ p.port }} — {{ p.changes|length }}</summary>
+        <ul>{% for c in p.changes %}<li class="mono">{{ c.at|date:"d.m H:i" }} — {% if c.ok %}<span class="pill success">поднялся</span>{% else %}<span class="pill danger">упал</span> {{ c.stage }}{% endif %}</li>{% empty %}<li>Смен не было.</li>{% endfor %}</ul>
+    </details>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

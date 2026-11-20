@@ -9,6 +9,15 @@ def tech_special(request):
 
 
 @tech_admin_required
+def tech_ports(request):
+    """«Порты прода» (REQ-ADM-003): жив ли каждый порт, аптайм, лента по часам, смены состояния."""
+    from blog.services import port_health
+    return render(request, 'blog/tech_ports.html', {
+        'target': port_health.target(), 'ports': port_health.summary(), 'stages': port_health.STAGES,
+    })
+
+
+@tech_admin_required
 @require_POST
 def tech_impersonate_start(request):
     try:

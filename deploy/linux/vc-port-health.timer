@@ -1,0 +1,11 @@
+# REQ-ADM-003: проверка портов прода раз в минуту (тестовый стенд).
+[Unit]
+Description=VC: проверка портов прода раз в минуту
+
+[Timer]
+OnCalendar=*:*:00
+AccuracySec=1s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

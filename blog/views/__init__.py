@@ -20,7 +20,7 @@ from .event_sheets import (  # noqa: F401
     event_sheet, event_sheet_link, event_sheet_sync, event_sheet_export,
     google_sheets_settings, sheet_team_leader_bind,
 )
-from .tech_special import tech_special, tech_impersonate_start, tech_impersonate_stop  # noqa: F401
+from .tech_special import tech_special, tech_ports, tech_impersonate_start, tech_impersonate_stop  # noqa: F401
 from .qr_attendance import (  # noqa: F401
     personal_qr, personal_qr_png, qr_scanner, qr_scan, qr_mark, qr_commit, qr_enroll,
     qr_scanner_grant, qr_scanner_revoke,

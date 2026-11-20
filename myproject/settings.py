@@ -67,6 +67,9 @@ BACKUP_KEEP_DAYS = env.int('BACKUP_KEEP_DAYS', default=14)
 WEBAPP_URL = env('WEBAPP_URL', default='')
 # Тестовый стенд (2026-11-20): непустое имя — плашка на всех страницах «это не прод».
 STAND_NAME = env('STAND_NAME', default='')
+# Мониторинг портов прода с тестового стенда (REQ-ADM-003): домен прода и порты; на проде пусто.
+PORT_HEALTH_TARGET = env('PORT_HEALTH_TARGET', default='')
+PORT_HEALTH_PORTS = env('PORT_HEALTH_PORTS', default='80,443,8443,587,53')
 
 # Mini App = полный сайт внутри Telegram. В Telegram Web/Desktop он открыт во фрейме
 # (iframe) чужого домена: cookie с SameSite=Lax там не сохраняются — вход терялся бы на

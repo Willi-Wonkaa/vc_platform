@@ -79,6 +79,7 @@
 | [`services.pgas_certificate`](py/services.pgas_certificate.md) | Справка ВЦ о работе волонтёра для ПГАС. Здесь — вся доменная логика справки: |
 | [`services.pgas_pdf`](py/services.pgas_pdf.md) | Пайплайн генерации PDF справки ПГАС: .docx (с сохранённым оформлением) → |
 | [`services.phones`](py/services.phones.md) | Телефон волонтёра: только российские мобильные (SIM) номера. |
+| [`services.port_health`](py/services.port_health.md) | REQ-ADM-003: мониторинг портов прода с тестового стенда. |
 | [`services.position_pool`](py/services.position_pool.md) | Пул функций и типовых позиций забегов: базовый набор, подсказки и классификация. |
 | [`services.position_stats`](py/services.position_stats.md) | REQ-EVT-005: блок «Ситуация» на странице позиции — набор, явка, питание, значки. |
 | [`services.profile_completion`](py/services.profile_completion.md) | Единый состав полной анкеты и её заполненность, без обращений к БД. |
@@ -128,6 +129,7 @@
 | [`data_controller.letters`](py/data_controller.letters.md) | Доступ к данным: шаблоны благодарственных писем и шрифты для них |
 | [`data_controller.ops`](py/data_controller.ops.md) | Доступ к данным технического бота: подписчики, очередь событий, журнал действий. |
 | [`data_controller.orgs`](py/data_controller.orgs.md) | Доступ к данным: организации, организаторы, их связи, взаимодействия и локации. |
+| [`data_controller.port_health`](py/data_controller.port_health.md) | Доступ к данным: проверки портов прода с тестового стенда (`PortHealthCheck`, REQ-ADM-003). |
 | [`data_controller.qr_attendance`](py/data_controller.qr_attendance.md) | Тонкий CRUD личных QR, прав сканирования и фактических отметок. |
 | [`data_controller.querysets`](py/data_controller.querysets.md) | Базовые ленивые queryset'ы для аналитики (отчёты) + скалярные срезы. |
 | [`data_controller.reference`](py/data_controller.reference.md) | Доступ к данным: справочные и вспомогательные сущности — |

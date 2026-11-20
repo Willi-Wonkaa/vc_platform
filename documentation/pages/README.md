@@ -1,7 +1,7 @@
 # Экраны платформы
 
 <!-- generated:start — не редактировать, обновляет `manage.py docs sync` -->
-Экранов: **91**, с описанием: **91**, вне путей CJM: **63**.
+Экранов: **92**, с описанием: **92**, вне путей CJM: **64**.
 
 | Раздел | Страница | Маршрут | В путях CJM | Описание |
 |---|---|---|---|---|
@@ -90,6 +90,7 @@
 | settings_hub | [Правка функции или категории](category_edit.md) | `/categories/<int:category_id>/edit/` | ⚠ 0 | ✅ |
 | settings_hub | [Сохранение оформления](appearance_update.md) | `/settings/appearance/` | ⚠ 0 | ✅ |
 | settings_hub | [Удалённые аккаунты](account_archive.md) | `/settings/deleted-accounts/` | ⚠ 0 | ✅ |
+| tech_special | [/tech/ports/](tech_ports.md) | `/tech/ports/` | ⚠ 0 | ✅ |
 | tech_special | [/tech/special/](tech_special.md) | `/tech/special/` | ⚠ 0 | ✅ |
 | volunteer_wishes | [Добавить желающих](volunteer_wish_add.md) | `/wishes/add/` | ⚠ 0 | ✅ |
 | volunteer_wishes | [Забрать желающего в смену](volunteer_wish_take_shift.md) | `/wishes/<int:wish_id>/take-shift/` | ⚠ 0 | ✅ |

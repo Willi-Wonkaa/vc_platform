@@ -344,3 +344,7 @@ __all__ += [
     'create_journey_steps', 'add_journey_edge', 'journey_edges_qs', 'journey_steps_qs', 'journey_atomic',
     'user_by_pk',
 ]
+
+# Мониторинг портов прода с тестового стенда (REQ-ADM-003).
+from .port_health import port_checks_qs, create_port_checks, delete_port_checks_before  # noqa: F401
+__all__ += ['port_checks_qs', 'create_port_checks', 'delete_port_checks_before']

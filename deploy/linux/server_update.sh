@@ -85,7 +85,7 @@ else
     case "$path" in
       documentation/*|*.md|.github/*|.gitignore|.env.example|deploy/linux/*.js|docker-compose.yml|Dockerfile|*.ps1) ;;
       requirements.txt) DEPS=1; WEB=1; BOT=1; OPS=1 ;;
-      deploy/linux/*.service) UNITS=1 ;;
+      deploy/linux/*.service|deploy/linux/*.timer) UNITS=1 ;;
       deploy/*) ;;
       blog/templates/*|blog/static/*|blog/views/*|blog/forms/*|blog/templatetags/*|blog/urls.py|blog/middleware.py) WEB=1 ;;
       blog/tests/*) ;;
@@ -121,6 +121,15 @@ if [ "$UNITS" = 1 ]; then
     fi
   done
   systemctl daemon-reload
+fi
+# Мониторинг портов прода (REQ-ADM-003): таймер — только там, где задан PORT_HEALTH_TARGET (стенд).
+if grep -q '^PORT_HEALTH_TARGET=.\+' .env; then
+  for unit in vc-port-health.service vc-port-health.timer; do
+    cmp -s "deploy/linux/$unit" "/etc/systemd/system/$unit" || { install -m 644 "deploy/linux/$unit" /etc/systemd/system/; systemctl daemon-reload; }
+  done
+  systemctl enable -q --now vc-port-health.timer
+else
+  systemctl disable -q --now vc-port-health.timer 2>/dev/null || true
 fi
 # Конфиг nginx кладём только при первой установке: certbot --nginx дописывает в него HTTPS.
 [ -f /etc/nginx/sites-available/vc-platform ] || install -m 644 deploy/linux/nginx-vc-platform.conf /etc/nginx/sites-available/vc-platform

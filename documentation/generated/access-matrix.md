@@ -95,6 +95,7 @@
 | [`sheet_team_leader_bind`](../pages/sheet_team_leader_bind.md) `/events/sheet-leaders/<int:assignment_id>/bind/` | · | · | · | · | · | · | · |
 | [`shift_chat_link`](../pages/shift_chat_link.md) `/events/<int:event_id>/shifts/<int:shift_id>/chat/` | 🔒 | ⛔ | ⛔ | ⛔ | ✅ | ✅ | ✅ |
 | [`shift_meal_slots`](../pages/shift_meal_slots.md) `/events/<int:event_id>/shifts/<int:shift_id>/meals/` | 🔒 | ⛔ | ⛔ | ⛔ | ✅ | ✅ | ✅ |
+| [`tech_ports`](../pages/tech_ports.md) `/tech/ports/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ | ✅ |
 | [`tech_special`](../pages/tech_special.md) `/tech/special/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ⛔ | ✅ |
 | [`user_list`](../pages/user_list.md) `/users/` | 🔒 | ⛔ | ⛔ | ⛔ | ⛔ | ✅ | ✅ |
 | [`volunteer_wish_add`](../pages/volunteer_wish_add.md) `/wishes/add/` | 🔒 | ⛔ | ⛔ | ✅ | ✅ | ✅ | ✅ |
