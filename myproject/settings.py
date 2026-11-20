@@ -353,3 +353,8 @@ if DEBUG or env.bool('LOG_TO_STDOUT', default=False):
         handlers = LOGGING['loggers'][_logger]['handlers']
         if 'console' not in handlers:
             handlers.append('console')
+
+# Тесты (2026-11-20): быстрый хэшер паролей — боевой PBKDF2 тратит ~0,2 с на каждый пароль.
+import sys as _sys
+if len(_sys.argv) > 1 and _sys.argv[1] == 'test':
+    PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']

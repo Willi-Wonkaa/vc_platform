@@ -16,3 +16,4 @@ qrcode==8.2
 google-auth[requests]==2.62.0
 cryptography==50.0.2
 psutil==7.0.0
+tblib==3.2.2  # трассировки упавших тестов при manage.py test --parallel

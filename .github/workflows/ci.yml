@@ -9,30 +9,53 @@ on:
 # .github/workflows/deploy.yml деплоил на push в main без единой проверки —
 # красный тест не блокировал прод. Деплой отдельно зависит от success этого workflow
 # (см. deploy.yml: on.workflow_run).
+#
+# Ускорение выкатки (2026-11-20): main получает тот же коммит, что уже проверен на test
+# (fast-forward). Если этот SHA уже прошёл CI на ветке test — тесты не гоняем второй раз:
+# workflow сразу зелёный, deploy.yml выкатывает прод без ожидания.
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
     # Обычный прогон — несколько минут; зависший раньше держался 6 часов (лимит GitHub).
     timeout-minutes: 20
     steps:
+      - name: Already green on test?
+        id: tested
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?head_sha=${{ github.sha }}&branch=test&status=success" --jq '.total_count' || echo 0)
+          echo "Успешных прогонов этого коммита на test: $n"
+          if [ "${n:-0}" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+
       - uses: actions/checkout@v4
+        if: steps.tested.outputs.skip != 'true'
 
       - name: Set up Python
+        if: steps.tested.outputs.skip != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
           cache: 'pip'
 
       - name: Install dependencies
+        if: steps.tested.outputs.skip != 'true'
         run: pip install -r requirements.txt
 
       - name: Django check
+        if: steps.tested.outputs.skip != 'true'
         env:
           SECRET_KEY: ci-test-secret-key
           DEBUG: 'True'
         run: python manage.py check
 
       - name: Migrations up to date
+        if: steps.tested.outputs.skip != 'true'
         env:
           SECRET_KEY: ci-test-secret-key
           DEBUG: 'True'
@@ -42,13 +65,15 @@ jobs:
       # шаблона с {% static %} падает "Missing staticfiles manifest entry", даже если
       # сама вьюха/тест не про статику.
       - name: Collect static files
+        if: steps.tested.outputs.skip != 'true'
         env:
           SECRET_KEY: ci-test-secret-key
           DEBUG: 'True'
         run: python manage.py collectstatic --noinput
 
       - name: Run tests
+        if: steps.tested.outputs.skip != 'true'
         env:
           SECRET_KEY: ci-test-secret-key
           DEBUG: 'True'
-        run: python manage.py test blog.tests
+        run: python manage.py test blog.tests --parallel auto

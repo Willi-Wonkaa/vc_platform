@@ -443,6 +443,13 @@ PostToolUse на Edit/Write: `py_compile` + `uvx ruff --select F821,F811,F823,F6
 - План-мод для задач на >3 файлов; Sonnet для рутины, Opus для архитектуры/сложных багов.
 - Субагенты (Explore) — только для широкого поиска: экономят контекст, но тратят лимит.
 - Тесты — точечно по модулю, весь `blog.tests` — один раз перед коммитом.
+- **Параллельные субагенты (2026-11-20):** агент гоняет только точечные тесты своих модулей +
+  `test_architecture_guard`; полный `blog.tests` — один раз координатор после мёржа всех веток.
+  `docs sync` и матрицу доступа (`DOCS_UPDATE=1 … test_access_matrix`) тоже перегенерирует
+  координатор один раз. Полный прогон — параллельно: `manage.py test blog.tests --parallel auto`
+  (нужен `tblib`); в тестах — быстрый хэшер паролей (settings.py).
+- **Выкатка:** CI на `main` не гоняет тесты повторно, если тот же коммит уже прошёл CI на `test`
+  (`ci.yml`, шаг «Already green on test?») — прод выкатывается сразу.
 - Не читать: `staticfiles/`, `documentation/brandbook*`, превью, `*.zip`, `*.sqlite3`,
   `logs/`, `work-history.md` (deny-правила в `.claude/settings.json`).
 - MCP Serena (LSP-навигация `find_symbol`/`find_references`) — `.mcp.json`; при первом запуске
