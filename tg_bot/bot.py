@@ -9,7 +9,7 @@ from django.conf import settings
 
 from tg_bot.handlers import common, volunteer, web_access, team_leader, manager, wishes, checkin
 from tg_bot.errors import on_error
-from tg_bot.middlewares import ActivityMiddleware
+from tg_bot.middlewares import ActivityMiddleware, HardBanMiddleware
 from blog.logging_utils import get_bot_logger
 
 logger = get_bot_logger(__name__)
@@ -47,6 +47,8 @@ def create_bot(token=None) -> Bot:
 
 def create_dispatcher() -> Dispatcher:
     dp = Dispatcher(storage=MemoryStorage())
+    # Стоп-лист (REQ-ROLE-005): первым, на любой апдейт — до аналитики и хендлеров.
+    dp.update.outer_middleware(HardBanMiddleware())
     # Аналитика: перехватывает все сообщения/callback до хендлеров (heartbeat + клики).
     dp.message.outer_middleware(ActivityMiddleware())
     dp.callback_query.outer_middleware(ActivityMiddleware())

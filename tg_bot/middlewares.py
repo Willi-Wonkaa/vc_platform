@@ -99,3 +99,50 @@ class ActivityMiddleware(BaseMiddleware):
                     await sync_to_async(_record_interaction)(event, int((time.monotonic() - started) * 1000))
                 except Exception:
                     logger.exception('Сбой журнала действий бота')
+
+
+def _hard_ban_gate(telegram_id, username):
+    close_old_connections()
+    from blog.services import hard_ban
+    return hard_ban.bot_gate(telegram_id, username)
+
+
+class HardBanMiddleware(BaseMiddleware):
+    """REQ-ROLE-005: стоп-лист. Outer-middleware на `dp.update` — раньше любых хендлеров
+    (/start, регистрация, меню, кнопки). Человеку из стоп-листа — стандартная отбивка
+    `common/hard_banned` (не чаще раза в N минут), апдейт дальше не обрабатывается."""
+
+    async def __call__(self, handler, event, data):
+        sender = data.get('event_from_user')
+        if sender is None:  # на случай, если UserContextMiddleware ещё не отработал
+            for attr in ('message', 'callback_query', 'edited_message', 'inline_query', 'my_chat_member'):
+                sender = getattr(getattr(event, attr, None), 'from_user', None)
+                if sender is not None:
+                    break
+        if sender is None:
+            return await handler(event, data)
+        try:
+            gate = await sync_to_async(_hard_ban_gate)(sender.id, getattr(sender, 'username', None))
+        except Exception:
+            logger.exception('Сбой проверки стоп-листа — апдейт пропущен как обычный')
+            return await handler(event, data)
+        if gate is None:
+            return await handler(event, data)
+        logger.warning('Стоп-лист: апдейт отклонён tg_id=%s reply=%s', sender.id, gate['reply'])
+        message = getattr(event, 'message', None)
+        callback = getattr(event, 'callback_query', None)
+        try:
+            if callback is not None:
+                # Кнопка не должна «висеть»: отвечаем на колбэк всегда, текст — по антиспаму.
+                await callback.answer(_hard_ban_text()[:200] if gate['reply'] else None,
+                                      show_alert=gate['reply'])
+            elif message is not None and gate['reply']:
+                await message.answer(_hard_ban_text())
+        except Exception:
+            logger.exception('Не удалось отправить отбивку стоп-листа tg_id=%s', sender.id)
+        return None
+
+
+def _hard_ban_text():
+    from tg_bot.templates_loader import render
+    return render('common/hard_banned')

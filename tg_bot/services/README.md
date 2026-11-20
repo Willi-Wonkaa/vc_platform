@@ -22,6 +22,7 @@
 | **Комментарии** | [`comments.py`](comments.py) | `add_user_comment` |
 | **Очередь оценок** | [`feedback_queue.py`](feedback_queue.py) | `pending_feedback_requests`, `mark_feedback_requested` |
 | **Инфраструктура очередей** (исходящие, снятие кнопок) | [`outbox.py`](outbox.py) | `schedule_button_removal`, `fetch_due_button_removals`, `fetch_pending_outbox`, `mark_outbox_*` |
+| **Стоп-лист** (REQ-ROLE-005) | — | Проверка апдейтов — `tg_bot/middlewares.py::HardBanMiddleware` (на `dp.update`, первой); `outbox.fetch_pending_outbox` и `feedback_queue.due_feedback_requests` пропускают получателей из стоп-листа; правила — `blog/services/hard_ban.py` |
 | **Общие импорты** | [`_common.py`](_common.py) | `dc`, Django-утилиты, общие сервисы, `logger` |
 
 Меню команд «/» по роли и его синхронизация со справкой — `tg_bot/commands.py`

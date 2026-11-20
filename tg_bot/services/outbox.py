@@ -30,9 +30,26 @@ def delete_button_removal(removal_id: int):
 
 MAX_ATTEMPTS = 5
 
+HARD_BAN_ERROR = 'стоп-лист (REQ-ROLE-005): не отправляется'
+
 def fetch_pending_outbox(batch: int = 20) -> list:
+    """Очередные исходящие. Людям из стоп-листа (REQ-ROLE-005) не отправляем: такие
+    записи сразу помечаются `failed` и в выдачу не попадают."""
     close_old_connections()
-    return dc.fetch_pending_outbox(batch, MAX_ATTEMPTS)
+    from blog.services import hard_ban
+    items = dc.fetch_pending_outbox(batch, MAX_ATTEMPTS)
+    if not items:
+        return items
+    banned = hard_ban.banned_telegram_ids()
+    result = []
+    for item in items:
+        if str(item.chat_id) in banned:
+            item.status, item.last_error = 'failed', HARD_BAN_ERROR
+            dc.save_outbox(item, ['status', 'last_error'])
+            logger.info('Outbox #%s не отправлен: получатель в стоп-листе', item.id)
+            continue
+        result.append(item)
+    return result
 
 def mark_outbox_sent(outbox_id: int):
     close_old_connections()

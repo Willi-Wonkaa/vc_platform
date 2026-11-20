@@ -2464,3 +2464,28 @@ class PortHealthCheck(models.Model):
         db_table = 'port_health_checks'
         indexes = [models.Index(fields=['port', 'checked_at'])]
         ordering = ['-checked_at']
+
+
+class HardBan(models.Model):
+    """REQ-ROLE-005: стоп-лист — люди, с которыми центр не работает ни при каких
+    обстоятельствах. НЕ путать с чёрным списком (`User.status == 'blacklisted'`).
+    Ключ — нормализованный Telegram-ник (без «@», нижний регистр); `telegram_id`
+    запоминается при первой встрече, чтобы смена ника не снимала бан. `note` —
+    причина, видна только менеджерам/техадмину. `last_replied_at` — когда бот в
+    последний раз ответил отбивкой (антиспам)."""
+    telegram_username = models.CharField(max_length=100, unique=True)
+    telegram_id = models.CharField(max_length=50, blank=True, default='', db_index=True)
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='hard_bans')
+    note = models.TextField(blank=True, default='')
+    added_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_replied_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'hard_bans'
+        ordering = ['-created_at']
+        verbose_name = 'Запись стоп-листа'
+        verbose_name_plural = 'Стоп-лист'
+
+    def __str__(self):
+        return f'@{self.telegram_username}'
