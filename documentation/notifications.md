@@ -50,3 +50,12 @@
 на тех же правилах отбора — `shift_reminders.planned`, `birthdays.planned`,
 `tg_bot.services.planned_feedback_requests`. **Добавляешь новый планировщик — добавь ему прогноз и
 подключи в `blog/services/notification_queue.py::_planned`.**
+
+## Оповещения в техническом боте (REQ-ADM-005)
+
+Каждая фактическая отправка (запись `bot_outbox` и прямой запрос оценки из диспетчера) пишет
+событие темы `notifications` (`blog/services/ops_events.py::user_notification`): тип, получатель,
+короткий текст, успех/ошибка. Недоставленное — когда попытки исчерпаны или бот заблокирован
+(тогда запись сразу `failed`, без повторов). `ops_bot/sender.py` сводит события одной группы
+(тип + одинаковый текст) за 60 секунд в одно сообщение со списком получателей
+(`blog/services/ops_bot.py::notification_groups`). Сбой телеметрии отправку не задевает.

@@ -7,7 +7,7 @@ import asyncio
 from asgiref.sync import sync_to_async
 
 from aiogram import Bot
-from aiogram.exceptions import TelegramAPIError
+from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError
 
 from tg_bot import services, keyboards as kb
 from tg_bot.templates_loader import render
@@ -16,6 +16,24 @@ from blog.logging_utils import get_bot_logger, actor
 logger = get_bot_logger(__name__)
 
 POLL_INTERVAL_SECONDS = 5
+
+
+def _report_sync(chat_id, text, kind, ok=True, error=''):
+    from blog.services import ops_events
+    ops_events.user_notification(chat_id, text, kind, ok=ok, error=error)
+
+
+async def _report(chat_id, text, kind, ok=True, error=''):
+    """Отправка оповещения → техбот (REQ-ADM-005). Сбой телеметрии отправку не задевает."""
+    try:
+        await sync_to_async(_report_sync)(chat_id, text, kind, ok, error)
+    except Exception:
+        logger.exception('Не удалось записать событие отправки для техбота.')
+
+
+def _outbox_kind(item):
+    from blog.services.notification_queue import outbox_kind
+    return outbox_kind(item)
 FEEDBACK_DELAY_HOURS = services.FEEDBACK_DELAY_HOURS
 REMINDERS_INTERVAL_SECONDS = 60
 JOURNEY_INTERVAL_SECONDS = 600  # REQ-STAT-002: граф путей — раз в 10 минут
@@ -43,7 +61,13 @@ async def _process_outbox_batch(bot: Bot):
             logger.info('Outbox #%s доставлен chat=%s', item.id, item.chat_id)
         except TelegramAPIError as e:
             logger.warning('Не удалось отправить outbox #%s: %s', item.id, e)
-            await sync_to_async(services.mark_outbox_failed)(item.id, str(e))
+            # Бот заблокирован — повторять бессмысленно, сразу «ошибка».
+            final = await sync_to_async(services.mark_outbox_failed)(
+                item.id, str(e), final=isinstance(e, TelegramForbiddenError))
+            if final:
+                await _report(item.chat_id, item.text, _outbox_kind(item), ok=False, error=str(e))
+            continue
+        await _report(item.chat_id, item.text, _outbox_kind(item))
 
 
 async def _process_feedback_requests(bot: Bot):
@@ -56,17 +80,20 @@ async def _process_feedback_requests(bot: Bot):
             await sync_to_async(services.mark_feedback_requested)(p.id)
             continue
         event = p.event_day.event
+        text = render('notify/feedback_request', title=event.title)
         try:
             await bot.send_message(
                 chat_id=user.telegram_id,
-                text=render('notify/feedback_request', title=event.title),
+                text=text,
                 reply_markup=kb.rating_keyboard(event.id),
             )
             logger.info('Запрос оценки отправлен: participation=%s %s event=%s', p.id, actor(user), event.id)
+            await _report(user.telegram_id, text, 'feedback_request')
         except TelegramAPIError as e:
             logger.warning(
                 'Не удалось отправить запрос оценки: participation=%s %s: %s', p.id, actor(user), e
             )
+            await _report(user.telegram_id, text, 'feedback_request', ok=False, error=str(e))
         await sync_to_async(services.mark_feedback_requested)(p.id)
 
 

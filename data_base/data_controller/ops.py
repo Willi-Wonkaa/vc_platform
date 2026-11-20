@@ -76,8 +76,13 @@ def create_ops_event(kind, text, payload=None):
     return OpsEvent.objects.create(kind=kind, text=text[:4000], payload=payload or {})
 
 
-def pending_ops_events(limit=50):
-    return list(OpsEvent.objects.filter(sent_at__isnull=True).order_by('pk')[:limit])
+def pending_ops_events(limit=50, kind=None, exclude_kind=None):
+    qs = OpsEvent.objects.filter(sent_at__isnull=True)
+    if kind:
+        qs = qs.filter(kind=kind)
+    if exclude_kind:
+        qs = qs.exclude(kind=exclude_kind)
+    return list(qs.order_by('pk')[:limit])
 
 
 def mark_ops_events_sent(ids):

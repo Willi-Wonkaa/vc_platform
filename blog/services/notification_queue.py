@@ -110,7 +110,8 @@ class QueueItem:
         return self.status == 'pending'
 
 
-def _outbox_kind(item) -> str:
+def outbox_kind(item) -> str:
+    """Тип записи bot_outbox для показа (пустой kind: с кнопкой «Подать заявку» — рассылка, иначе прочее)."""
     if item.kind:
         return item.kind
     return 'broadcast' if item.apply_event_id else 'other'
@@ -132,7 +133,7 @@ def _outbox(now, include_history):
             when = r.send_after or r.created_at
         source = QUEUE_SOURCE + (f' · добавил(а) {r.created_by.full_name}' if r.created_by_id else '')
         items.append(QueueItem(
-            key=f'outbox:{r.pk}', user=users.get(r.chat_id), chat_id=r.chat_id, kind=_outbox_kind(r),
+            key=f'outbox:{r.pk}', user=users.get(r.chat_id), chat_id=r.chat_id, kind=outbox_kind(r),
             text=r.text, when=when, status=r.status, source=source, queued_at=r.created_at,
             outbox_id=r.pk, error=r.last_error or '',
         ))

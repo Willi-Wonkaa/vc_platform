@@ -1,6 +1,7 @@
 """Фоновые циклы технического бота.
 
 - события (`ops_events`): деплой, регистрации, входы, ошибки → подписчикам по темам;
+  оповещения пользователям (тема notifications, REQ-ADM-005) — одной сводкой на группу;
 - поток действий (`interaction_log`) → тем, у кого включена тема «activity», пачками;
 - сторож основного бота: раз в минуту getMe (время ответа Telegram через наш прокси) и
   getWebhookInfo (pending_update_count: апдейты копятся — бот их не забирает).
@@ -46,14 +47,30 @@ def _event_text(event):
     return f'<code>{when}</code> {text}'[:4000]
 
 
-def _take_events():
-    events = dc.pending_ops_events(limit=500)
+NOTIFY_TOPIC = 'notifications'
+
+
+def _take_events(now=None):
+    """→ ([(ids, тема, текст)], пропущено). Оповещения пользователям не попадают под сброс
+    бэклога: их много, и они сводятся в одно сообщение на группу (окно — ops_events)."""
+    events = dc.pending_ops_events(limit=500, exclude_kind=NOTIFY_TOPIC)
     skipped = 0
     if len(events) > BACKLOG_LIMIT:
         skipped = len(events) - BACKLOG_LIMIT
         dc.mark_ops_events_sent([e.pk for e in events[:skipped]])
         events = events[skipped:]
-    return [(e.pk, e.kind, _event_text(e)) for e in events], skipped
+    result = [([e.pk], e.kind, _event_text(e)) for e in events]
+    notes = dc.pending_ops_events(limit=5000, kind=NOTIFY_TOPIC)
+    for ids, text in svc.notification_groups(notes, now or timezone.now(), ops_events.NOTIFY_WINDOW_SECONDS):
+        result.append((ids, NOTIFY_TOPIC, text))
+    return result, skipped
+
+
+async def _deliver(bot, events):
+    for ids, kind, text in events:
+        for s in await _db(_subscribers)(kind):
+            await _send(bot, s.telegram_id, text)
+        await _db(dc.mark_ops_events_sent)(ids)
 
 
 async def _send(bot, chat_id, text):
@@ -70,10 +87,7 @@ async def events_loop(bot):
             if skipped:
                 for s in await _db(_subscribers)('error'):
                     await _send(bot, s.telegram_id, f'⚠️ Пропущено {skipped} старых событий (бот долго не работал).')
-            for pk, kind, text in events:
-                for s in await _db(_subscribers)(kind):
-                    await _send(bot, s.telegram_id, text)
-                await _db(dc.mark_ops_events_sent)([pk])
+            await _deliver(bot, events)
         except Exception:
             logger.exception('ops: сбой рассылки событий')
         await asyncio.sleep(2)

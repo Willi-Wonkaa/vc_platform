@@ -257,3 +257,49 @@ def status_text(health):
         f'Очередь событий техбота: {pending}',
         f'За час: бот {s["bot"]["n"]} апдейтов, сайт {s["web"]["n"]} запросов',
     ])
+
+
+# --- оповещения пользователям: группировка (REQ-ADM-005) -----------------------------
+
+NOTIFY_NAMES_LIMIT = 30
+
+
+def _person(p):
+    name = h(p.get('name') or p.get('chat_id') or '?')
+    nick = (p.get('username') or '').lstrip('@')
+    return f'{name} (<a href="https://t.me/{h(nick)}">@{h(nick)}</a>)' if nick else name
+
+
+def _names(people, limit=NOTIFY_NAMES_LIMIT):
+    shown = ', '.join(people[:limit])
+    return shown + (f' и ещё {len(people) - limit}' if len(people) > limit else '')
+
+
+def notification_groups(events, now, window_seconds):
+    """События темы notifications → [(ids, текст)] по группам, чьё окно (`window_seconds` от
+    первого события группы) закрылось к `now`. Отправки группы после окна — следующим сообщением."""
+    from datetime import timedelta
+    window = timedelta(seconds=window_seconds)
+    groups = {}
+    for e in events:
+        key = (e.payload or {}).get('group') or f'single:{e.pk}'
+        bucket = groups.setdefault(key, [])
+        if not bucket or e.created_at - bucket[0].created_at <= window:
+            bucket.append(e)
+    result = []
+    for bucket in groups.values():
+        if now - bucket[0].created_at < window:
+            continue
+        p0 = bucket[0].payload or {}
+        ok = [_person(e.payload or {}) for e in bucket if (e.payload or {}).get('ok', True)]
+        failed = [f'{_person(e.payload or {})} — {h((e.payload or {}).get("error") or "ошибка")}'
+                  for e in bucket if not (e.payload or {}).get('ok', True)]
+        when = timezone.localtime(bucket[0].created_at).strftime('%d.%m %H:%M:%S')
+        head = f'<code>{when}</code> {p0.get("icon", "🔔")} <b>{h(p0.get("label", "Оповещение"))}</b> — «{h(p0.get("short", ""))}»'
+        lines = [head]
+        if ok:
+            lines.append(f'отправлено {len(ok)}: {_names(ok)}')
+        if failed:
+            lines.append(f'❌ не доставлено {len(failed)}: {_names(failed, 10)}')
+        result.append(([e.pk for e in bucket], '\n'.join(lines)[:4000]))
+    return result
