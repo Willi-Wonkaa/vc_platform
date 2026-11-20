@@ -1,4 +1,5 @@
 {% extends 'blog/base.html' %}
+{% load custom_tags %}
 {% block title %}{{ event_group.title }} — Дашборд дня{% endblock %}
 {% block content %}
 {% comment %}REQ-EVT-006: дашборд дня мероприятия. Числа — services/event_day_dashboard.py;
@@ -32,9 +33,9 @@
 
 <div class="card">
     <h3 class="day-dash-title">Итоги дня</h3>
-    <div class="day-donuts">
-        {% include 'blog/partials/_donut.html' with pct=total.arrived_pct value=total.arrived of=total.expected title='Пришли из ожидаемых' tone='arrived' %}
-        {% include 'blog/partials/_donut.html' with pct=total.ate_pct value=total.ate of=total.arrived title='Поели из пришедших' tone='ate' %}
+    <div class="pie-charts">
+        {% pie_chart 'Явка: пришли из ожидаемых' 'Пришли' total.arrived 'Ещё нет' total.expected 'arrived' %}
+        {% pie_chart 'Питание: поели из пришедших' 'Поели' total.ate 'Не поели' total.arrived 'ate' %}
     </div>
 </div>
 {% endwith %}

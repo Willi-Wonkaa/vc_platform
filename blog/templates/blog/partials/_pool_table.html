@@ -4,7 +4,7 @@
 is_manager, viewer, event_group, positions (pool.viewer_positions), table_id, next_url (куда
 вернуться после «Забрать»/«Вернуть»; пусто — страница пула), empty_text.{% endcomment %}
 <div class="table-scroll">
-<table class="responsive-table" data-sortable data-hideable-columns id="{{ table_id|default:'pool-table' }}">
+<table class="responsive-table pool-table" data-sortable data-hideable-columns id="{{ table_id|default:'pool-table' }}">
     <thead><tr>
         <th data-sort-key="name">ФИО</th>
         <th data-sort-key="tg">Telegram</th>
@@ -14,9 +14,8 @@ is_manager, viewer, event_group, positions (pool.viewer_positions), table_id, ne
         {% if pool_view == 'request' and selected_days %}<th data-sort-key="match" class="num">Совпало дней</th>{% endif %}
         <th data-sort-key="shifts" class="col-center">Смен за сезон</th>
         <th data-sort-key="events" class="col-center">Мероприятий за сезон</th>
-        <th data-sort-key="hours" class="col-center">Часов (сезон / всё)</th>
+        <th data-sort-key="hours" class="col-center">Часов сезон&nbsp;/&nbsp;всё</th>
         <th data-sort-key="stars" class="col-center">Звёзды</th>
-        <th>Статус</th>
         {% if is_manager %}<th data-sort-key="churn" class="num">Churn</th>{% endif %}
         <th>Забрал</th>
         <th>Действие</th>
@@ -24,7 +23,7 @@ is_manager, viewer, event_group, positions (pool.viewer_positions), table_id, ne
     <tbody>
     {% for row in rows %}
         <tr data-search="{{ row.user.last_name|default:'' }} {{ row.user.first_name|default:'' }} {{ row.user.telegram_username|default:'' }}">
-            <td data-label="ФИО" data-sort-value="{{ row.user.last_name|default:'' }}"><a href="{% url 'profile_detail' row.user.pk %}">{{ row.user.full_name }}</a></td>
+            <td data-label="ФИО" data-sort-value="{{ row.user.last_name|default:'' }}"><a href="{% url 'profile_detail' row.user.pk %}">{{ row.user.full_name }}</a>{% if row.blacklisted %} <span class="pill danger" title="Чёрный список">ЧС</span>{% endif %}</td>
             <td data-label="Telegram" data-sort-value="{{ row.user.telegram_username|default:'' }}">{{ row.user.telegram_username|tg_link }}</td>
             <td data-label="Возраст" class="num" data-sort-value="{{ row.age|default_if_none:'' }}">{{ row.age|default_if_none:"—" }}</td>
             <td data-label="Комментарий" class="wrap">{{ row.comment|default:"—" }}</td>
@@ -36,7 +35,6 @@ is_manager, viewer, event_group, positions (pool.viewer_positions), table_id, ne
             <td data-label="Мероприятий за сезон" class="col-center mono" data-sort-value="{{ row.user.season_event_count }}">{{ row.user.season_event_count }}</td>
             <td data-label="Часов" class="col-center mono" data-sort-value="{{ row.user.total_hours|unlocalize }}">{{ row.user.season_hours|num }} / {{ row.user.total_hours|num }}</td>
             <td data-label="Звёзды" class="col-center" data-sort-value="{{ row.stars }}">{{ row.stars }}</td>
-            <td data-label="Статус">{% if row.blacklisted %}<span class="pill danger">Чёрный список</span>{% else %}<span class="pill neutral">Активен</span>{% endif %}</td>
             {% if is_manager %}<td data-label="Churn" class="num" data-sort-value="{{ row.churn|unlocalize }}">{{ row.churn|num }}</td>{% endif %}
             <td data-label="Забрал">
                 {% if pool_view == 'day' %}{% if row.day.taken %}{{ row.day.taken_label }}{% else %}—{% endif %}

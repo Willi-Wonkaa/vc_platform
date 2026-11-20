@@ -5,7 +5,7 @@
 |---|---|
 | URL | `event_group_dashboard` → `/events/groups/<int:group_id>/dashboard/` |
 | Вьюха | `blog.views.event_dashboard.event_group_dashboard` (`blog/views/event_dashboard.py:17`) |
-| Шаблоны | `blog/event_group_dashboard.html`<br>`blog/partials/_donut.html` |
+| Шаблоны | `blog/event_group_dashboard.html` |
 | Доступ | `login_required`, `can_view_group_dashboard` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | [chip-select](../components/ui/chip-select.md), [datepicker](../components/ui/datepicker.md), [sortable-table](../components/ui/sortable-table.md) |

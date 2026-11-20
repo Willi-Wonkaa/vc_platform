@@ -1,2 +1,2 @@
 {% if positions|length == 1 %}<input type="hidden" name="position" value="{{ positions.0.pk }}">
-{% elif positions %}<select name="position" style="width:auto; margin:0;">{% for p in positions %}<option value="{{ p.pk }}">{{ p.title }}</option>{% endfor %}</select>{% endif %}
+{% elif positions %}<select name="position" class="pool-position-pick" title="Позиция, на которую забрать">{% for p in positions %}<option value="{{ p.pk }}">{{ p.title }}</option>{% endfor %}</select>{% endif %}

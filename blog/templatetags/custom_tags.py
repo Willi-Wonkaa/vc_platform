@@ -173,3 +173,57 @@ def tg_at(value):
     """Ник Telegram текстом: '@ник' или «—» (для PDF и мест, где ссылка не нужна)."""
     from blog.services.formatting import DASH, tg_handle
     return tg_handle(value) or DASH
+
+
+PIE_COLORS = {  # (часть, остаток) — классическая спокойная палитра, одинаковая в светлой/тёмной теме
+    'arrived': ('#4472C4', '#C9CED6'),
+    'ate': ('#ED7D31', '#C9CED6'),
+}
+
+
+@register.simple_tag
+def pie_chart(title, part_label, part, rest_label, whole, tone='arrived'):
+    """REQ-EVT-006: круговая диаграмма «часть / остаток» — два сектора с белым разделителем,
+    в секторе подпись и процент; заголовок и «n из m» под ней. Цвета — inline style, чтобы
+    оформление (minecraft и т. п.) не перекрашивало SVG."""
+    import math
+    from django.utils.html import escape
+    part, whole = int(part or 0), int(whole or 0)
+    part = max(0, min(part, whole))
+    fill_part, fill_rest = PIE_COLORS.get(tone, PIE_COLORS['arrived'])
+    cx = cy = 100
+    r = 92
+    out = [f'<figure class="pie-chart" title="{escape(title)}: {part} из {whole}">',
+           f'<figcaption class="pie-chart-title">{escape(title)}</figcaption>',
+           '<svg viewBox="0 0 200 200" role="img" aria-label="' + escape(f'{title}: {part} из {whole}') + '">']
+    if whole == 0:
+        out.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" style="fill:{fill_rest}"></circle>'
+                   f'<text x="{cx}" y="{cy}" class="pie-label pie-label--dark" text-anchor="middle" dominant-baseline="central">нет данных</text>')
+    else:
+        slices = [(part_label, part, fill_part, 'light'), (rest_label, whole - part, fill_rest, 'dark')]
+        full = [s for s in slices if s[1] == whole]
+        if full:
+            label, value, color, ink = full[0]
+            out.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" style="fill:{color}"></circle>'
+                       f'<text x="{cx}" y="{cy - 8}" class="pie-label pie-label--{ink}" text-anchor="middle">{escape(label)}</text>'
+                       f'<text x="{cx}" y="{cy + 14}" class="pie-label pie-label--{ink} pie-label--pct" text-anchor="middle">100%</text>')
+        else:
+            angle = -math.pi / 2
+            for label, value, color, ink in slices:
+                if value <= 0:
+                    continue
+                sweep = 2 * math.pi * value / whole
+                x1, y1 = cx + r * math.cos(angle), cy + r * math.sin(angle)
+                x2, y2 = cx + r * math.cos(angle + sweep), cy + r * math.sin(angle + sweep)
+                large = 1 if sweep > math.pi else 0
+                out.append(f'<path d="M{cx},{cy} L{x1:.2f},{y1:.2f} A{r},{r} 0 {large} 1 {x2:.2f},{y2:.2f} Z" '
+                           f'style="fill:{color};stroke:#fff;stroke-width:2"></path>')
+                mid = angle + sweep / 2
+                lx, ly = cx + r * 0.58 * math.cos(mid), cy + r * 0.58 * math.sin(mid)
+                pct = round(value * 100 / whole)
+                out.append(f'<text x="{lx:.1f}" y="{ly - 6:.1f}" class="pie-label pie-label--{ink}" text-anchor="middle">{escape(label)}</text>'
+                           f'<text x="{lx:.1f}" y="{ly + 12:.1f}" class="pie-label pie-label--{ink} pie-label--pct" text-anchor="middle">{pct}%</text>')
+                angle += sweep
+    out.append('</svg>')
+    out.append(f'<div class="pie-chart-sub mono">{part} из {whole}</div></figure>')
+    return mark_safe(''.join(out))

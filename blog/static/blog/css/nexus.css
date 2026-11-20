@@ -2173,17 +2173,6 @@ a.fn-tag:hover { filter: brightness(1.1); }
 .day-dash-quick a.pill { text-decoration: none; }
 .day-dash-kpis { margin-bottom: 1rem; }
 .day-dash-title { margin: 0 0 12px; }
-.day-donuts { display: flex; flex-wrap: wrap; gap: 24px 40px; }
-.donut { display: flex; align-items: center; gap: 14px; margin: 0; }
-.donut svg { width: 120px; height: 120px; flex: none; }
-.donut-track, .donut-fill { fill: none; stroke-width: 5; }
-.donut-track { stroke: var(--bg-input); }
-.donut-fill { stroke: var(--info); stroke-linecap: round; }
-.donut--arrived .donut-fill { stroke: var(--success); }
-.donut--ate .donut-fill { stroke: var(--warning); }
-.donut-pct { font: 700 8px var(--font-mono); fill: var(--text-primary); }
-.donut figcaption { display: flex; flex-direction: column; gap: 4px; color: var(--text-secondary); }
-.donut figcaption strong { color: var(--text-primary); }
 .daybars-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 8px; font-size: 13px; color: var(--text-secondary); }
 .daybars-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .daybars-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
@@ -2216,3 +2205,24 @@ a.fn-tag:hover { filter: brightness(1.1); }
 .roster-in.is-in { color: var(--success); }
 .roster-meal { font-size: 12px; color: var(--text-secondary); }
 .roster-meal.is-fed { color: var(--warning); }
+
+/* Итоги дня (REQ-EVT-006): классические круговые диаграммы; цвета секторов — inline в SVG. */
+.pie-charts { display: flex; flex-wrap: wrap; gap: 24px 48px; }
+.pie-chart { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pie-chart svg { width: 220px; height: 220px; }
+.pie-chart-title { font-weight: 700; color: var(--text-primary); text-align: center; }
+.pie-chart-sub { color: var(--text-secondary); font-size: 13px; }
+.pie-label { font: 600 13px var(--font-ui, sans-serif); }
+.pie-label--pct { font-size: 16px; font-weight: 700; }
+.pie-label--light { fill: #fff; }
+.pie-label--dark { fill: #2b2b33; }
+
+/* Таблица пула заявок (REQ-APP-004/005): компактно, чтобы «Забрать» помещалось на экран.
+   Заголовки — по слову в строке (word-spacing), мелкий шрифт, узкий выбор позиции. */
+.pool-table { font-size: .82rem; }
+.pool-table th { white-space: normal; word-spacing: 100vw; line-height: 1.15; vertical-align: bottom; padding: 8px 6px; font-size: .7rem; }
+.pool-table td { padding: 6px; }
+.pool-table td.wrap { min-width: 9rem; max-width: 16rem; }
+.pool-table .btn-sm { padding: 4px 8px; font-size: .75rem; }
+.pool-table form.inline { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.pool-position-pick { width: auto; max-width: 9rem; margin: 0; padding: 3px 6px; font-size: .75rem; }

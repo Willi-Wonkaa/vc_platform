@@ -75,7 +75,7 @@ def test_incomplete_profile_cannot_apply(self):
 | `REQ-EVT-003` «Закрыть всё мероприятие» | реализовано | [events.md](events.md) | `blog/tests/test_event_group_close.py` |
 | `REQ-EVT-004` Несколько приёмов пищи в смене | реализовано | [events.md](events.md) | `blog/tests/test_meal_slots.py` |
 | `REQ-EVT-005` Аналитика на странице функции | реализовано | [events.md](events.md) | `blog/tests/test_meal_slots.py` |
-| `REQ-EVT-006` Дашборд дня мероприятия | реализовано | [events.md](events.md) | `blog/tests/test_event_day_dashboard.py` |
+| `REQ-EVT-006` Дашборд дня мероприятия | реализовано | [events.md](events.md) | `blog/tests/test_event_day_dashboard.py`<br>`blog/tests/test_pie_chart.py` |
 | `REQ-EVT-007` Общий список волонтёров мероприятия | реализовано | [events.md](events.md) | `blog/tests/test_event_day_dashboard.py` |
 | `REQ-NTF-001` «Часы на Добро.ру выставлены» | реализовано | [notifications.md](notifications.md) | `blog/tests/test_dobro_hours_notice.py` |
 | `REQ-ROLE-001` Временный тимлид | реализовано | [roles.md](roles.md) | `blog/tests/test_roles_v2.py`<br>`blog/tests/test_user_table.py` |
