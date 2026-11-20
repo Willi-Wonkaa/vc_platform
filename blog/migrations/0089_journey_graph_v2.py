@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('blog', '0087_port_health_checks'),
+        ('blog', '0088_hard_ban'),
     ]
 
     operations = [
