@@ -17,15 +17,18 @@ def _has_telegram_chat(user: User) -> bool:
     return bool(user.telegram_id) and user.telegram_id.lstrip('-').isdigit()
 
 
-def enqueue(chat_id: str, text: str, apply_event=None):
-    return dc.create_outbox(chat_id, text, apply_event=apply_event)
+def enqueue(chat_id: str, text: str, apply_event=None, **opts):
+    """`opts` — kind / send_after / rating_event / created_by (см. dc.create_outbox, REQ-ADM-004)."""
+    return dc.create_outbox(chat_id, text, apply_event=apply_event, **opts)
 
 
-def notify_user(user: User, text: str, apply_event=None):
+def notify_user(user: User, text: str, apply_event=None, **opts):
     """Уведомление конкретному пользователю, если он приходил в бота. Если передан
-    `apply_event`, к сообщению прикрепляется кнопка «Подать заявку» на это меро."""
+    `apply_event`, к сообщению прикрепляется кнопка «Подать заявку» на это меро.
+    `opts` — тип/срок для очереди оповещений (см. `enqueue`). → запись очереди или None."""
     if user and _has_telegram_chat(user):
-        enqueue(user.telegram_id, text, apply_event=apply_event)
+        return enqueue(user.telegram_id, text, apply_event=apply_event, **opts)
+    return None
 
 
 def notify_event_staff(event, text: str):

@@ -55,13 +55,16 @@ def mark_outbox_sent(outbox_id: int):
     close_old_connections()
     dc.mark_outbox_sent(outbox_id)
 
-def mark_outbox_failed(outbox_id: int, error: str):
+def mark_outbox_failed(outbox_id: int, error: str, final: bool = False) -> bool:
+    """Ещё одна неудачная попытка. `final` — повторять бессмысленно (бот заблокирован).
+    → True, если попытки исчерпаны и запись помечена `failed`."""
     close_old_connections()
     item = dc.get_outbox(outbox_id)
     if not item:
-        return
+        return False
     item.attempts += 1
     item.last_error = str(error)[:1000]
-    if item.attempts >= MAX_ATTEMPTS:
+    if item.attempts >= MAX_ATTEMPTS or final:
         item.status = 'failed'
     dc.save_outbox(item, ['attempts', 'last_error', 'status'])
+    return item.status == 'failed'

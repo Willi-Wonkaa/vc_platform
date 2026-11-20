@@ -277,16 +277,14 @@ def get_participations(
     return list(qs)
 
 
-def get_participations_pending_feedback(before) -> List[Participation]:
+def get_participations_pending_feedback(before=None) -> List[Participation]:
     """Присутствовавшие участники завершённых дней меро старше `before`, кому ещё
-    не отправляли запрос "оцени мероприятие" (tg-bot.md §4.6)."""
-    return list(
-        Participation.objects.filter(
-            status='attended',
-            feedback_requested_at__isnull=True,
-            event_day__end_time__lte=before,
-        ).select_related('user', 'event_day__event')
-    )
+    не отправляли запрос "оцени мероприятие" (tg-bot.md §4.6). `before=None` — без
+    ограничения по времени окончания (прогноз очереди оповещений, REQ-ADM-004)."""
+    qs = Participation.objects.filter(status='attended', feedback_requested_at__isnull=True)
+    if before is not None:
+        qs = qs.filter(event_day__end_time__lte=before)
+    return list(qs.select_related('user', 'event_day__event'))
 
 
 def mark_feedback_requested(participation: Participation) -> None:

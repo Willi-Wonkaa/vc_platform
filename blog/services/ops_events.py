@@ -6,7 +6,8 @@
 
 Темы (каждую подписчик включает отдельно): deploy, registration, login, error
 (критические ошибки, медленный сайт > 3 с, медленный/молчащий бот), activity
-(поток действий — читается прямо из `interaction_log`).
+(поток действий — читается прямо из `interaction_log`), notifications (оповещения,
+отправленные пользователям, REQ-ADM-005 — группируются в ops_bot/sender.py).
 """
 import logging
 import time
@@ -183,6 +184,39 @@ def track_bot_update(*, user, telegram_id, username, kind, text, button='', dura
                  {'type': 'slow_bot', 'telegram_id': str(telegram_id), 'action': action, 'duration_ms': duration_ms})
     except Exception:
         logger.exception('ops: сбой учёта апдейта бота')
+
+
+# --- оповещения пользователям (REQ-ADM-005) -----------------------------------------
+
+NOTIFY_ICONS = {
+    'shift_reminder': '⏰', 'feedback_request': '⭐', 'birthday_greeting': '🎂', 'birthday_team': '🎂',
+    'broadcast': '📣', 'manual': '✍️', 'other': '🔔',
+}
+NOTIFY_WINDOW_SECONDS = 60  # отправки одной группы в этом окне — одним сообщением техбота
+
+
+def user_notification(chat_id, text, kind, ok=True, error=''):
+    """Бот отправил (или не смог отправить) оповещение пользователю → событие темы
+    notifications. Группа — тип + текст: одно напоминание всем участникам смены, одна
+    рассылка. Любой сбой глотается — отправке пользователю не мешает."""
+    try:
+        import hashlib
+        from blog.services.notification_queue import KIND_LABELS, shorten
+        user = dc.users_qs().filter(telegram_id=str(chat_id)).first()
+        name = (' '.join(filter(None, [user.last_name, user.first_name])) or user.full_name) if user else f'чат {chat_id}'
+        kind = kind or 'other'
+        digest = hashlib.sha1((text or '').encode('utf-8')).hexdigest()[:12]
+        payload = {
+            'type': 'user_notification', 'group': f'{kind}:{digest}', 'kind': kind,
+            'label': KIND_LABELS.get(kind, kind), 'icon': NOTIFY_ICONS.get(kind, '🔔'),
+            'short': shorten(text), 'chat_id': str(chat_id), 'user_id': user.pk if user else None,
+            'name': name, 'username': (user.telegram_username or '').lstrip('@') if user else '',
+            'ok': bool(ok), 'error': str(error)[:300],
+        }
+        status = 'отправлено' if ok else f'не доставлено ({payload["error"]})'
+        emit('notifications', f'{payload["icon"]} {payload["label"]} — {name}: {status}', payload)
+    except Exception:
+        logger.exception('ops: не удалось записать оповещение пользователю')
 
 
 def deploy(status, commit='', message=''):
