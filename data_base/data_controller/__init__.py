@@ -334,15 +334,16 @@ from .checkin import (  # noqa: F401
 )
 from .stars import volunteer_stars_qs, create_volunteer_star, delete_volunteer_star  # noqa: F401
 
-# Граф пользовательских путей (REQ-STAT-002).
+# Граф пользовательских путей (REQ-STAT-002/003).
 from .journey import (  # noqa: F401
     interactions_since, get_journey_cursor, set_journey_cursor, last_journey_step, create_journey_steps,
-    add_journey_edge, journey_edges_qs, journey_steps_qs, journey_atomic, user_by_pk,
+    journey_steps_without_role, set_journey_steps_role, journey_steps_rows, person_journey_steps,
+    journey_atomic, user_by_pk,
 )
 __all__ += [
     'interactions_since', 'get_journey_cursor', 'set_journey_cursor', 'last_journey_step',
-    'create_journey_steps', 'add_journey_edge', 'journey_edges_qs', 'journey_steps_qs', 'journey_atomic',
-    'user_by_pk',
+    'create_journey_steps', 'journey_steps_without_role', 'set_journey_steps_role', 'journey_steps_rows',
+    'person_journey_steps', 'journey_atomic', 'user_by_pk',
 ]
 
 # Мониторинг портов прода с тестового стенда (REQ-ADM-003).

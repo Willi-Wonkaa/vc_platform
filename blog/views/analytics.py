@@ -88,28 +88,38 @@ def _analytics_period(request):
 
 @tech_admin_required
 def analytics_dashboard(request):
+    return render(request, 'blog/analytics_dashboard.html', {})
+
+@tech_admin_required
+def analytics_journeys(request):
+    """REQ-STAT-002/003: отдельная страница графа путей (данные — JSON-эндпоинтами ниже)."""
     from blog.services import journey_graph
-    return render(request, 'blog/analytics_dashboard.html', {
+    gaps, default_gap = journey_graph.gap_choices()
+    return render(request, 'blog/analytics_journeys.html', {
         'journey_roles': journey_graph.ROLES, 'journey_sources': journey_graph.SOURCES,
-        'journey_default_roles': ['volunteer'], 'journey_default_sources': ['web'],
+        'journey_default_roles': ['volunteer'], 'journey_default_sources': ['web', 'bot'],
+        'journey_gaps': gaps, 'journey_default_gap': default_gap,
     })
 
 @tech_admin_required
 def analytics_journey_data(request):
-    """REQ-STAT-002: узлы/рёбра графа путей по выбранным ролям и площадкам."""
+    """REQ-STAT-002/003: узлы/рёбра графа путей по ролям, площадкам и порогу сессии."""
     from blog.services import journey_graph
     d_from, d_to = journey_graph.parse_range(request.GET.get('date_from'), request.GET.get('date_to'))
-    return JsonResponse(journey_graph.graph_data(request.GET.getlist('role'), request.GET.getlist('source'), d_from, d_to))
+    return JsonResponse(journey_graph.graph_data(
+        request.GET.getlist('role'), request.GET.getlist('source'), d_from, d_to,
+        gap_min=journey_graph.parse_gap(request.GET.get('gap'))))
 
 @tech_admin_required
 def analytics_journey_person(request):
-    """REQ-STAT-002: лента шагов одного человека за период."""
+    """REQ-STAT-002/003: путь одного человека — сессии с шагами под выбранный порог."""
     from blog.services import journey_graph
     d_from, d_to = journey_graph.parse_range(request.GET.get('date_from'), request.GET.get('date_to'))
+    gap = journey_graph.parse_gap(request.GET.get('gap'))
     uid = request.GET.get('user', '')
     if not uid.isdigit():
-        return JsonResponse({'steps': []})
-    return JsonResponse({'steps': journey_graph.person_path(int(uid), d_from, d_to)})
+        return JsonResponse({'sessions': [], 'gap_min': gap, 'truncated': False})
+    return JsonResponse(journey_graph.person_sessions(int(uid), d_from, d_to, gap_min=gap))
 
 @tech_admin_required
 @require_POST

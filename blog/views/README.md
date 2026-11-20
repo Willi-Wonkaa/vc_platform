@@ -31,7 +31,7 @@
 | **Отчётами / дашбордом / Добро.ру / экспортами** | [`reports.py`](reports.py) | `report_period`, `report_*_pdf`, `report_*_export`, `report_bundle`, `dobro_page`, `report_dobro_*`, `_dobro_rows`, `REPORT_VIEWS/TABLES` |
 | **Главной страницей / инцидентами** | [`dashboard.py`](dashboard.py) | `dashboard`, `incident_resolve` |
 | **Быстрым созданием справочника из формы** (AJAX «＋») | [`quick_create.py`](quick_create.py) | `quick_create_location/organization/organizer/category/volunteer/requirement` |
-| **Технической аналитикой** (дашборд нагрузки, логи, даунтаймы) | [`analytics.py`](analytics.py) | `analytics_dashboard`, `analytics_*_data`, `analytics_ping/leave/click`, `analytics_downtime_*`, `analytics_log_*` |
+| **Технической аналитикой** (дашборд нагрузки, логи, даунтаймы, граф путей) | [`analytics.py`](analytics.py) | `analytics_dashboard`, `analytics_journeys` (страница графа, REQ-STAT-002/003), `analytics_journey_data/person/refresh`, `analytics_*_data`, `analytics_ping/leave/click`, `analytics_downtime_*`, `analytics_log_*` |
 | **Общей инфраструктурой представления** | [`_common.py`](_common.py) | `is_ajax`, `modal_form_response`, капча-2FA (`render_captcha_modal`), `_safe_next`, `_referer_or`, `healthz`, а также shared-импорты (django, модели, формы, сервисы, `dc`, `logger`) |
 
 ## Как писать код здесь
