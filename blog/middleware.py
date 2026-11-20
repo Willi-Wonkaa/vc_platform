@@ -39,6 +39,29 @@ class TelegramWebAppFrameMiddleware:
         return response
 
 
+class HardBanMiddleware:
+    """REQ-ROLE-005: человек из стоп-листа с уже открытой сессией разлогинивается при
+    следующем запросе и видит нейтральную страницу. Ставится после AuthenticationMiddleware
+    и ДО ImpersonationMiddleware (проверяем того, кто реально вошёл). Статика и /healthz/ —
+    без проверки."""
+    SKIP_PREFIXES = ('/static/', '/healthz/')
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        user = getattr(request, 'user', None)
+        if (user is not None and user.is_authenticated and not request.path.startswith(self.SKIP_PREFIXES)
+                and not (getattr(request, 'session', None) is not None and request.session.get('impersonator_id'))):
+            from blog.services import hard_ban
+            if hard_ban.is_user_banned(user):
+                from blog.views.hard_ban import hard_ban_denied
+                from blog.logging_utils import get_web_logger
+                get_web_logger(__name__).warning('Стоп-лист: активная сессия user=%s разлогинена', user.pk)
+                return hard_ban_denied(request)
+        return self.get_response(request)
+
+
 class ImpersonationMiddleware:
     """REQ-ADM-002: сессия «под пользователем» (`session['impersonator_id']`) помечает
     все логи запроса — `actor()` дописывает `[via admin=<id>]`. Ставится после

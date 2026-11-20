@@ -28,6 +28,7 @@ SETTINGS_TABS = [
     {'key': 'team_leaders', 'icon': '⭐', 'title': 'Тим-лидеры', 'desc': 'Назначение и снятие роли ТЛ', 'url': 'settings'},
     {'key': 'managers', 'icon': '🛡️', 'title': 'Менеджеры', 'desc': 'Назначение и снятие роли менеджера', 'url': 'settings'},
     {'key': 'pgas_template', 'icon': '📄', 'title': 'Шаблон справки ПГАС', 'desc': 'Текст и плейсхолдеры справки ВЦ', 'url': 'settings'},
+    {'key': 'hard_ban', 'icon': '⛔', 'title': 'Стоп-лист', 'desc': 'С кем не работаем: бот — отбивка, вход закрыт', 'url': 'hard_ban_list'},
 ]
 
 SETTINGS_NATIVE_PANELS = {

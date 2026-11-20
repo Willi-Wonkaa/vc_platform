@@ -99,3 +99,4 @@ from .analytics import (  # noqa: F401
     analytics_journey_data, analytics_journey_person, analytics_journey_refresh,
 )
 from .demo import demo_page  # noqa: F401  # fest_platform: раздача независимой демки под /demo/
+from .hard_ban import hard_ban_list, hard_ban_add, hard_ban_delete, hard_ban_denied  # noqa: F401

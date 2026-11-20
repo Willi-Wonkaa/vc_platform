@@ -13,6 +13,7 @@
 | [`role_invitations.py`](role_invitations.py) | Приглашения с хешами токенов, отзыв ссылок и аудит использования без дублей; `role_invitation_uses_qs` для окна пользователей/времени; выдача ролей — в сервисе. |
 | [`legacy_import.py`](legacy_import.py) | CRUD отпечатков людей и источников смен, создание архивных мероприятий/позиций, одобренных заявок/участий с 0 часов и приватных комментариев. Все изменения логируются с актором. |
 | [`legacy_migration.py`](legacy_migration.py) | Поэтапная миграция: файлы баз и их колонки, строки базы → аккаунты, версии ФиП, сопоставления значений, происхождение загруженных ячеек (перенос/откат), смены без времени, назначение ТЛ; пул типовых позиций; расхождения анкет. Правила — `services/legacy_migration.py`, `profile_conflicts.py`, `position_pool.py`. |
+| [`hard_ban.py`](hard_ban.py) | Стоп-лист `HardBan` (REQ-ROLE-005): `hard_bans_qs`, `find_hard_bans` (по id/нику/пользователю), `hard_ban_usernames`, `hard_banned_telegram_ids`, `create/update/delete_hard_ban` (с аудитом). Нормализация и матчинг — `services/hard_ban.py`. |
 | [`_base.py`](_base.py) | Логгер канала `vc.db`, `actor`, generic-функции (`get_full_table`, `create_record_generic`), карта таблиц. |
 | [`users.py`](users.py) | Пользователи; роли менеджер/тим-лидер; матчинг и дозаполнение профиля из прошлых заявок. |
 | [`orgs.py`](orgs.py) | Организации, организаторы, их связи и взаимодействия, локации. |

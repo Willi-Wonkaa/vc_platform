@@ -348,3 +348,13 @@ __all__ += [
 # Мониторинг портов прода с тестового стенда (REQ-ADM-003).
 from .port_health import port_checks_qs, create_port_checks, delete_port_checks_before  # noqa: F401
 __all__ += ['port_checks_qs', 'create_port_checks', 'delete_port_checks_before']
+
+# Стоп-лист «не работаем с …» (REQ-ROLE-005).
+from .hard_ban import (  # noqa: F401
+    hard_bans_qs, get_hard_ban, find_hard_bans, hard_ban_usernames, hard_banned_telegram_ids,
+    create_hard_ban, update_hard_ban, delete_hard_ban,
+)
+__all__ += [
+    'hard_bans_qs', 'get_hard_ban', 'find_hard_bans', 'hard_ban_usernames', 'hard_banned_telegram_ids',
+    'create_hard_ban', 'update_hard_ban', 'delete_hard_ban',
+]

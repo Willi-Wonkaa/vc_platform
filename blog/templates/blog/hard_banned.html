@@ -1,0 +1,9 @@
+{% extends 'blog/base.html' %}
+{% comment %}REQ-ROLE-005: нейтральная страница для человека из стоп-листа — тот же текст,
+что у бота (tg_bot/templates_text/common/hard_banned.txt), без подробностей.{% endcomment %}
+{% block title %}Доступ недоступен{% endblock %}
+{% block content %}
+<div class="card">
+    <p class="landing-lead">{{ text|striptags }}</p>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% comment %}
+Панель «Стоп-лист» хаба настроек (REQ-ROLE-005): люди, с которыми не работаем ни при каких
+обстоятельствах. НЕ чёрный список (тот — статус пользователя в профиле). Только менеджер/техадмин;
+причина видна только здесь.
+{% endcomment %}
+<div class="settings-panel-head">
+    <h2>Стоп-лист</h2>
+</div>
+<p class="muted">Людям из этого списка бот отвечает стандартной отбивкой и больше ничего не делает, на сайт они не входят, уведомления им не уходят. Это не чёрный список: тот ставится в профиле тем, кого просто больше не берём на смены.</p>
+
+<div class="card">
+    <h3 style="margin-top:0;">Добавить</h3>
+    <form method="post" action="{% url 'hard_ban_add' %}" class="event-form">{% csrf_token %}
+        <div class="field">
+            <label for="hard-ban-usernames">Ники Telegram</label>
+            <textarea id="hard-ban-usernames" name="usernames" rows="3" required placeholder="@nick1, @nick2 — через пробел, запятую или с новой строки"></textarea>
+        </div>
+        <div class="field">
+            <label for="hard-ban-note">Причина (видят только менеджеры)</label>
+            <textarea id="hard-ban-note" name="note" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn danger">Добавить в стоп-лист</button>
+    </form>
+</div>
+
+{% include 'blog/partials/_table_search.html' with search_target="#hard-ban-table" search_placeholder="Поиск по нику, имени, причине…" %}
+
+<div class="card" style="padding:0; overflow:hidden;">
+    <table class="responsive-table" data-sortable data-hideable-columns id="hard-ban-table">
+        <thead><tr>
+            <th data-sort-key="nick">Ник</th><th>Профиль</th><th>Причина</th><th data-sort-key="added">Добавил</th><th></th>
+        </tr></thead>
+        <tbody>
+        {% for ban in bans %}
+            <tr data-search="{{ ban.telegram_username }} {{ ban.user.full_name|default:'' }} {{ ban.note }}">
+                <td data-label="Ник" data-sort-value="{{ ban.telegram_username }}">@{{ ban.telegram_username }}{% if ban.telegram_id %}<div class="muted">id {{ ban.telegram_id }}</div>{% endif %}</td>
+                <td data-label="Профиль">{% if ban.user %}<a href="{% url 'profile_detail' ban.user.id %}">{{ ban.user.full_name }}</a>{% else %}<span class="muted">не найден</span>{% endif %}</td>
+                <td data-label="Причина">{{ ban.note|default:"—"|linebreaksbr }}</td>
+                <td data-label="Добавил" data-sort-value="{{ ban.created_at|date:'c' }}">{{ ban.added_by.full_name|default:"—" }}<div class="muted">{{ ban.created_at|date:"d.m.Y H:i" }}</div></td>
+                <td data-label="">
+                    <form method="post" action="{% url 'hard_ban_delete' ban.id %}" class="inline" data-confirm="Убрать @{{ ban.telegram_username }} из стоп-листа?">
+                        {% csrf_token %}
+                        <button type="submit" class="btn secondary btn-sm">Убрать</button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">Стоп-лист пуст.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>

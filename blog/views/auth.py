@@ -5,6 +5,8 @@ dc=data_controller, logger, декораторы). Здесь только вь�
 """
 from ._common import *  # noqa: F401,F403
 from blog.services.account_merge import get_or_create_telegram_user
+from blog.services import hard_ban as hard_ban_service
+from .hard_ban import hard_ban_denied
 
 
 def _post_tg_login_redirect(request, user):
@@ -29,6 +31,9 @@ def login_view(request):
             login=form.cleaned_data['login'],
             password=form.cleaned_data['password'],
         )
+        if user is not None and hard_ban_service.is_user_banned(user):
+            logger.warning('Стоп-лист: вход по паролю отклонён user=%s', user.id)
+            return hard_ban_denied(request)
         if user is not None and user.status == 'blacklisted':
             logger.warning('Вход заблокированного пользователя отклонён: user=%s login=%s', user.id, user.login)
             messages.error(request, 'Доступ ограничен — обратитесь к менеджеру центра.')
@@ -76,6 +81,9 @@ def register_view(request):
     form = RegisterForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         data = form.cleaned_data
+        if hard_ban_service.is_username_banned(data['telegram_username']):
+            logger.warning('Стоп-лист: веб-регистрация с ником из списка отклонена')
+            return hard_ban_denied(request)
         # Telegram-username уже есть в базе — это тот же человек (решение 2026-11-13):
         # второй аккаунт не создаём, ведём в бота — он узнает человека и пришлёт вход.
         if dc.users_by_telegram_username(data['telegram_username']):
@@ -138,10 +146,15 @@ def telegram_login_callback(request):
         messages.error(request, 'Не удалось подтвердить вход через Telegram. Попробуйте ещё раз.')
         return redirect('login')
 
+    if hard_ban_service.find_for_telegram(payload['id'], payload.get('username')):
+        logger.warning('Стоп-лист: вход через Login Widget отклонён tg_id=%s', payload['id'])
+        return hard_ban_denied(request)
     user, created = get_or_create_telegram_user(
         payload['id'], payload.get('username'),
         first_name=payload.get('first_name'), last_name=payload.get('last_name'),
     )
+    if hard_ban_service.is_user_banned(user):
+        return hard_ban_denied(request)
     if user.status == 'blacklisted':
         logger.warning('Login Widget: вход заблокированного пользователя отклонён user=%s', user.id)
         messages.error(request, 'Доступ ограничен — обратитесь к менеджеру центра.')
@@ -187,6 +200,9 @@ def tg_link_login(request, token):
     if user is None:
         messages.error(request, 'Ссылка для входа недействительна или устарела. Запросите новую в боте.')
         return redirect('login')
+    if hard_ban_service.is_user_banned(user):
+        logger.warning('Стоп-лист: вход по ссылке из бота отклонён user=%s', user.id)
+        return hard_ban_denied(request)
     if user.status == 'blacklisted':
         messages.error(request, 'Доступ ограничен — обратитесь к менеджеру центра.')
         return redirect('login')
@@ -231,10 +247,15 @@ def webapp_auth(request):
         return JsonResponse({'error': 'Не удалось подтвердить данные Telegram.'}, status=400)
 
     tg_user = payload['user']
+    if hard_ban_service.find_for_telegram(tg_user['id'], tg_user.get('username')):
+        logger.warning('Стоп-лист: вход через Mini App отклонён tg_id=%s', tg_user['id'])
+        return JsonResponse({'error': hard_ban_service.reply_text()}, status=403)
     user, created = get_or_create_telegram_user(
         tg_user['id'], tg_user.get('username'),
         first_name=tg_user.get('first_name'), last_name=tg_user.get('last_name'),
     )
+    if hard_ban_service.is_user_banned(user):
+        return JsonResponse({'error': hard_ban_service.reply_text()}, status=403)
     if user.status == 'blacklisted':
         logger.warning('Mini App auth: вход заблокированного пользователя отклонён user=%s', user.id)
         return JsonResponse({'error': 'Доступ ограничен — обратитесь к менеджеру центра.'}, status=403)
