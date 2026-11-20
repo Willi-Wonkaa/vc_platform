@@ -2152,3 +2152,13 @@ a.fn-tag:hover { filter: brightness(1.1); }
 .port-hour--up { background: var(--success, #2e9e5b); }
 .port-hour--partial { background: var(--warning, #e0a800); }
 .port-hour--down { background: var(--danger, #d64545); }
+
+/* REQ-UI-002: иконки «был на сайте / начинал диалог с ботом» у ФИО в профиле
+   (partials/_presence_icons.html). Цветные — был, серые — не был. */
+.presence-icons { display: inline-flex; gap: 6px; margin-left: 10px; vertical-align: middle; }
+.presence-icon { display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: var(--radius-pill); cursor: help; }
+.presence-icon svg { width: 15px; height: 15px; }
+.presence-icon.is-off { color: var(--text-tertiary); background: var(--neutral-soft); opacity: .6; filter: grayscale(1); }
+.presence-icon--site.is-on { color: var(--accent); background: var(--accent-soft); }
+.presence-icon--bot.is-on { color: var(--info); background: var(--info-soft); }
