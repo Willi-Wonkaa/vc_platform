@@ -74,6 +74,8 @@
                     if (o.value === value) o.selected = on;
                     else if (on && single) o.selected = false;
                 });
+                // Подписчики (напр. дашборд дня, day-dashboard.js) перерисовываются без перезагрузки.
+                select.dispatchEvent(new CustomEvent('chips:change', { bubbles: true }));
             }
 
             // Число вариантов определяет режим показа. Пересчитывается на каждый

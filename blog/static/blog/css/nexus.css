@@ -2152,3 +2152,57 @@ a.fn-tag:hover { filter: brightness(1.1); }
 .port-hour--up { background: var(--success, #2e9e5b); }
 .port-hour--partial { background: var(--warning, #e0a800); }
 .port-hour--down { background: var(--danger, #d64545); }
+
+/* ===== Дашборд дня и общий список мероприятия (REQ-EVT-006/007) =====
+   Цвет показателя один во всех местах: ожидается — info (синий), пришли — success
+   (зелёный), поели — warning (оранжевый). Только переменные темы — работает в тёмной. */
+.day-dash-picker { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
+.day-dash-form { display: flex; align-items: flex-end; gap: 8px; margin: 0; }
+.day-dash-form .field { margin: 0; }
+.day-dash-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.day-dash-quick a.pill { text-decoration: none; }
+.day-dash-kpis { margin-bottom: 1rem; }
+.day-dash-title { margin: 0 0 12px; }
+.day-donuts { display: flex; flex-wrap: wrap; gap: 24px 40px; }
+.donut { display: flex; align-items: center; gap: 14px; margin: 0; }
+.donut svg { width: 120px; height: 120px; flex: none; }
+.donut-track, .donut-fill { fill: none; stroke-width: 5; }
+.donut-track { stroke: var(--bg-input); }
+.donut-fill { stroke: var(--info); stroke-linecap: round; }
+.donut--arrived .donut-fill { stroke: var(--success); }
+.donut--ate .donut-fill { stroke: var(--warning); }
+.donut-pct { font: 700 8px var(--font-mono); fill: var(--text-primary); }
+.donut figcaption { display: flex; flex-direction: column; gap: 4px; color: var(--text-secondary); }
+.donut figcaption strong { color: var(--text-primary); }
+.daybars-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 8px; font-size: 13px; color: var(--text-secondary); }
+.daybars-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.daybars-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.daybars-swatch--expected, .daybars-bar--expected { background: var(--info); fill: var(--info); }
+.daybars-swatch--arrived, .daybars-bar--arrived { background: var(--success); fill: var(--success); }
+.daybars-swatch--ate, .daybars-bar--ate { background: var(--warning); fill: var(--warning); }
+.daybars { position: relative; overflow-x: auto; padding-bottom: 4px; }
+.daybars svg { display: block; }
+.daybars-bar { cursor: default; outline: none; }
+.daybars-bar:hover, .daybars-bar:focus { opacity: .8; }
+.daybars-axis { stroke: var(--border-subtle); stroke-width: 1; }
+.daybars-value { font: 600 12px var(--font-mono); fill: var(--text-primary); }
+.daybars-label { font: 500 12px var(--font-ui); fill: var(--text-secondary); }
+.daybars-tip { position: absolute; z-index: 5; pointer-events: none; white-space: pre; background: var(--bg-card);
+  color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card); padding: 6px 10px; font-size: 12px; line-height: 1.45; }
+.day-dash-details { margin-top: 12px; }
+.day-dash-details summary { cursor: pointer; color: var(--text-secondary); }
+.roster-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.roster-toolbar input[type=search] { max-width: 360px; margin: 0; }
+.roster-legend { font-size: 13px; }
+.roster-card { padding: 0; overflow: hidden; }
+.roster-day.is-today { color: var(--accent); }
+.roster-cell { vertical-align: top; }
+.roster-shift { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.5; }
+.roster-shift + .roster-shift { margin-top: 2px; }
+.roster-fn { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+.roster-time { color: var(--text-secondary); font-size: 12px; }
+.roster-in { display: inline-flex; width: 16px; justify-content: center; color: var(--text-tertiary); font-weight: 700; }
+.roster-in.is-in { color: var(--success); }
+.roster-meal { font-size: 12px; color: var(--text-secondary); }
+.roster-meal.is-fed { color: var(--warning); }

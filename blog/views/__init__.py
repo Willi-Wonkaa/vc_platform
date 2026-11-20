@@ -48,6 +48,7 @@ from .pgas import (  # noqa: F401
 from .dashboard import (  # noqa: F401
     dashboard, incident_resolve,
 )
+from .event_dashboard import event_group_dashboard, event_group_roster  # noqa: F401
 from .events import (  # noqa: F401
     event_group_create, event_group_edit, event_group_detail, event_group_delete, event_group_open_recruitment, event_group_close_recruitment, event_group_close, event_group_hq_add, event_group_hq_remove, event_archive, event_archive_restore, event_group_roster_export, position_roster_export,
     public_event_list, public_event_detail, event_list, event_detail,
