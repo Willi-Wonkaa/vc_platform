@@ -19,15 +19,16 @@
 | `set_user_status(user, status)` | 207 | Меняет статус допуска пользователя (active/inactive/blacklisted) и, опционально, |
 | `set_user_verification(user)` | 225 | Проставляет/снимает менеджерскую верификацию для справки ПГАС. `verified_at=None` |
 | `get_users(name, telegram_username, telegram_id, phone)` | 239 |  |
-| `create_manager(user, assigned_by, total_events, season_events)` | 258 | Выдает роль менеджера. У менеджера всегда есть и профиль тим-лидера |
-| `create_team_leader(user, assigned_by, total_events, season_events)` | 277 | Выдает роль тим-лидера. |
-| `get_managers(user_id, is_active_only)` | 292 |  |
-| `reset_all_season_counters()` | 304 | Обнуляет сезонные счётчики (season_hours/season_event_count) у ВСЕХ пользователей |
-| `role_qs(kind)` | 312 | Ленивый queryset ролевой записи по виду ('team_lead'/'manager') — для сервиса |
-| `create_role(kind, user, assigned_by)` | 319 | Создаёт ролевую запись нужного вида. Бизнес-правило «менеджер ⇒ и тим-лидер» |
-| `revoke_roles(kind, users)` | 327 | Снимает активные роли `kind` у переданных пользователей (bulk). Возвращает список |
-| `has_active_role(kind, user)` | 339 |  |
-| `get_team_leaders(user_id, is_active_only)` | 343 |  |
+| `upsert_service_user(login, password, first_name, last_name)` | 257 | REQ-ADM-006: служебный волонтёр для мониторинга — создать или обновить пароль/имя. |
+| `create_manager(user, assigned_by, total_events, season_events)` | 279 | Выдает роль менеджера. У менеджера всегда есть и профиль тим-лидера |
+| `create_team_leader(user, assigned_by, total_events, season_events)` | 298 | Выдает роль тим-лидера. |
+| `get_managers(user_id, is_active_only)` | 313 |  |
+| `reset_all_season_counters()` | 325 | Обнуляет сезонные счётчики (season_hours/season_event_count) у ВСЕХ пользователей |
+| `role_qs(kind)` | 333 | Ленивый queryset ролевой записи по виду ('team_lead'/'manager') — для сервиса |
+| `create_role(kind, user, assigned_by)` | 340 | Создаёт ролевую запись нужного вида. Бизнес-правило «менеджер ⇒ и тим-лидер» |
+| `revoke_roles(kind, users)` | 348 | Снимает активные роли `kind` у переданных пользователей (bulk). Возвращает список |
+| `has_active_role(kind, user)` | 360 |  |
+| `get_team_leaders(user_id, is_active_only)` | 364 |  |
 <!-- generated:end -->
 
 ## Когда использовать

@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `tech_special` → `/tech/special/` |
-| Вьюха | `blog.views.tech_special.tech_special` (`blog/views/tech_special.py:7`) |
+| Вьюха | `blog.views.tech_special.tech_special` (`blog/views/tech_special.py:9`) |
 | Шаблоны | `blog/tech_special.html` |
 | Доступ | `tech_admin_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ✅ |

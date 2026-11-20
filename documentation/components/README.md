@@ -62,6 +62,7 @@
 | [`services.google_sheets`](py/services.google_sheets.md) | Google Sheets REST: только разрешённые Google URL, ключи не попадают в HTML/логи. |
 | [`services.handouts`](py/services.handouts.md) | Общие операции выдачи для QR и таблицы позиции; данные только через контроллер. |
 | [`services.hard_ban`](py/services.hard_ban.md) | Стоп-лист «не работаем с …» (REQ-ROLE-005). |
+| [`services.health_alerts`](py/services.health_alerts.md) | REQ-ADM-006: доставка красных оповещений хелсчека в технический бот. |
 | [`services.hq`](py/services.hq.md) | Штаб на день мероприятия (REQ-ROLE-002): назначение менеджером и проверка. |
 | [`services.impersonation`](py/services.impersonation.md) | Вход техадмина под пользователем (REQ-ADM-001, REQ-ADM-002). |
 | [`services.import_applications`](py/services.import_applications.md) | Импорт заявок из Excel (архитектура.md 4.2, db.md раздел applications). |

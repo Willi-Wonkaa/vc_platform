@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `tech_ports` → `/tech/ports/` |
-| Вьюха | `blog.views.tech_special.tech_ports` (`blog/views/tech_special.py:12`) |
+| Вьюха | `blog.views.tech_special.tech_ports` (`blog/views/tech_special.py:14`) |
 | Шаблоны | `blog/tech_ports.html` |
 | Доступ | `tech_admin_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ✅ |

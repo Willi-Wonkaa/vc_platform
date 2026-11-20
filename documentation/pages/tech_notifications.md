@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | URL | `tech_notifications` → `/tech/notifications/` |
-| Вьюха | `blog.views.tech_special.tech_notifications` (`blog/views/tech_special.py:43`) |
+| Вьюха | `blog.views.tech_special.tech_notifications` (`blog/views/tech_special.py:59`) |
 | Шаблоны | `blog/tech_notifications.html` |
 | Доступ | `tech_admin_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ✅ |
