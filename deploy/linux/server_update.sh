@@ -17,6 +17,8 @@ PROJECT_DIR="${PROJECT_DIR:-/opt/vc_platform}"
 REPO="${REPO:-https://github.com/Willi-Wonkaa/vc_platform.git}"
 BRANCH="${BRANCH:-main}"
 FORCE_ALL="${FORCE_ALL:-0}"   # FORCE_ALL=1 — перезапустить всё, как раньше
+# Тестовый стенд (2026-11-20): BOTS_ENABLED=0 в .env — основной бот и техбот не запускаются
+# (у стенда своя БД; бот с боевым токеном перехватил бы апдейты прода и слал бы рассылки).
 
 retry() {
   local n=1 delay=5
@@ -46,6 +48,8 @@ if [ ! -f .env ]; then
   echo "Нет $PROJECT_DIR/.env — создайте по образцу .env.example (DEBUG=False)." >&2
   exit 1
 fi
+BOTS_ENABLED=$(grep -E '^BOTS_ENABLED=' .env | tail -1 | cut -d= -f2- | tr -d "\"' " || true)
+if [ "$BOTS_ENABLED" = 0 ]; then echo "Стенд без ботов (BOTS_ENABLED=0)"; fi
 
 # --- Mini App: адрес и cookie (2026-11-14) ---------------------------------------------
 # Пустой WEBAPP_URL → в боте нет кнопки «Личный кабинет». Берём первый https-адрес из
@@ -122,7 +126,12 @@ fi
 [ -f /etc/nginx/sites-available/vc-platform ] || install -m 644 deploy/linux/nginx-vc-platform.conf /etc/nginx/sites-available/vc-platform
 ln -sf /etc/nginx/sites-available/vc-platform /etc/nginx/sites-enabled/vc-platform
 rm -f /etc/nginx/sites-enabled/default
-systemctl enable -q vc-platform vc-bot nginx
+if [ "$BOTS_ENABLED" = 0 ]; then
+  systemctl enable -q vc-platform nginx
+  systemctl disable -q --now vc-bot vc-ops-bot 2>/dev/null || true
+else
+  systemctl enable -q vc-platform vc-bot nginx
+fi
 nginx -t -q && systemctl reload nginx
 
 healthy() {
@@ -154,7 +163,9 @@ for page in / /public/events/ /login/ /register/; do
 done
 
 # --- 2. Основной бот (Telegram держит апдейты, пока он перезапускается — ничего не теряется)
-if [ "$BOT" = 1 ] || ! systemctl is-active -q vc-bot; then
+if [ "$BOTS_ENABLED" = 0 ]; then
+  echo "Бот: выключен на этом сервере (BOTS_ENABLED=0)"
+elif [ "$BOT" = 1 ] || ! systemctl is-active -q vc-bot; then
   echo "Бот: перезапуск"
   systemctl restart vc-bot
   sleep 5
@@ -162,7 +173,7 @@ if [ "$BOT" = 1 ] || ! systemctl is-active -q vc-bot; then
 fi
 
 # --- 3. Технический бот — только если задан его токен ---------------------------------
-if grep -q '^OPS_BOT_TOKEN=.\+' .env; then
+if [ "$BOTS_ENABLED" != 0 ] && grep -q '^OPS_BOT_TOKEN=.\+' .env; then
   systemctl enable -q vc-ops-bot
   if [ "$OPS" = 1 ] || ! systemctl is-active -q vc-ops-bot; then
     echo "Техбот: перезапуск"

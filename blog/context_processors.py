@@ -11,7 +11,10 @@ def role_flags(request):
     user = getattr(request, 'user', None)
     authenticated = bool(user and user.is_authenticated)
     from blog.services.qr_attendance import can_scan
+    from django.conf import settings
     return {
+        # Тестовый стенд: плашка в base.html (пусто на проде).
+        'stand_name': settings.STAND_NAME,
         'can_scan_qr': can_scan(user) if authenticated else False,
         # has_manager_access (не is_manager!): тех.админ получает полный доступ ко
         # всем менеджерским разделам UI, оставаясь при этом видимой ролью, кем был

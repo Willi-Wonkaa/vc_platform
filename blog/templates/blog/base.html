@@ -18,6 +18,7 @@
 <form hidden id="appearance-transport" data-dialog-url="{% url 'settings' %}?tab=appearance" action="{% url 'appearance_update' %}" method="post">{% csrf_token %}</form>
 {% endif %}
 <div class="appearance-notice" role="status" id="appearance-notice" hidden></div>
+{% if stand_name %}<div class="stand-banner" role="status">🧪 {{ stand_name }} — данные и рассылки не боевые</div>{% endif %}
 {% if user.is_authenticated %}
 <aside class="sidebar">
     {% if active_appearance.key == 'minecraft' %}<a class="world-wordmark" href="{% url 'dashboard' %}">RUNC<span>Вместе строим события</span></a>{% endif %}

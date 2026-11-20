@@ -65,6 +65,8 @@ BACKUP_KEEP_DAYS = env.int('BACKUP_KEEP_DAYS', default=14)
 # Публичный HTTPS-адрес сайта — нужен для кнопки запуска Mini App из бота
 # (Telegram требует HTTPS; для локальной разработки — туннель вроде ngrok/cloudflared).
 WEBAPP_URL = env('WEBAPP_URL', default='')
+# Тестовый стенд (2026-11-20): непустое имя — плашка на всех страницах «это не прод».
+STAND_NAME = env('STAND_NAME', default='')
 
 # Mini App = полный сайт внутри Telegram. В Telegram Web/Desktop он открыт во фрейме
 # (iframe) чужого домена: cookie с SameSite=Lax там не сохраняются — вход терялся бы на

@@ -2135,3 +2135,10 @@ a.fn-tag:hover { filter: brightness(1.1); }
 /* Страница входа: третий путь — «Уже наш волонтёр? Подтвердить в ТГ». */
 .login-volunteer { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-subtle); text-align: center; }
 .login-volunteer p { margin: 0 0 8px; font-size: 13px; color: var(--text-secondary); }
+
+/* Тестовый стенд (STAND_NAME в .env): заметная полоса сверху, чтобы не путать с продом. */
+.stand-banner {
+    position: sticky; top: 0; z-index: 1000;
+    padding: 6px 16px; text-align: center; font-size: .85rem; font-weight: 600;
+    background: var(--warning, #e0a800); color: #1f1f24;
+}

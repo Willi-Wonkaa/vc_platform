@@ -2,7 +2,7 @@ name: CI (tests)
 
 on:
   push:
-    branches: [main]
+    branches: [main, test]
   pull_request:
 
 # Прогон тестов перед деплоем (testing-audit.md, приоритет 1): раньше
