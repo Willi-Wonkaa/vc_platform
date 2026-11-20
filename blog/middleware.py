@@ -129,7 +129,8 @@ class ActivityTrackingMiddleware:
         session = getattr(request, 'session', None)
         if session is None:
             return False
-        return True
+        from blog.services.ops_events import is_monitoring
+        return not is_monitoring(request)  # REQ-ADM-006: монитор не в аналитике
 
     def _start(self, request):
         if not self._trackable(request):

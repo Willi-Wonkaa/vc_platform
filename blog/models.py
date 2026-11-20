@@ -133,6 +133,9 @@ class User(AbstractBaseUser):
     # Хеш пароля хранится в унаследованном от AbstractBaseUser поле `password`.
     login = models.CharField(max_length=50, unique=True, blank=True, null=True)
     web_credentials_set_at = models.DateTimeField(blank=True, null=True)
+    # REQ-ADM-006: служебный аккаунт (тестовый пользователь мониторинга) — не попадает в
+    # списки/статистику/рассылки (users_qs), поток действий, аналитику и события техбота.
+    is_service = models.BooleanField(default=False)
 
     # Подписка на уведомления бота о новых мероприятиях (Этап 8).
     notify_new_events = models.BooleanField(default=True)
@@ -2320,6 +2323,8 @@ OPS_TOPICS = (
     ('backup', 'Бэкап базы в конце дня'),
     ('ip', 'Новые IP на сайте'),
     ('notifications', 'Оповещения пользователям'),  # REQ-ADM-005
+
+    ('health', 'Хелсчеки (только падения и восстановления)'),
 )
 
 
@@ -2450,7 +2455,7 @@ class EventDayStaff(models.Model):
 
 class PortHealthCheck(models.Model):
     """REQ-ADM-003: одна проверка одного порта прода с тестового стенда (раз в минуту).
-    `stage` — где оборвалось: ok / dns / connect / tls / http / content."""
+    `stage` — где оборвалось: ok / dns / connect / tls / http / content / login / cabinet / events."""
     host = models.CharField(max_length=255)
     port = models.PositiveIntegerField()
     ok = models.BooleanField()
@@ -2461,6 +2466,12 @@ class PortHealthCheck(models.Model):
     tls_ms = models.PositiveIntegerField(null=True, blank=True)
     total_ms = models.PositiveIntegerField(null=True, blank=True)
     error = models.CharField(max_length=300, blank=True, default='')
+    # REQ-ADM-006: сценарий тестового пользователя (login — только если входили заново).
+    login_ms = models.PositiveIntegerField(null=True, blank=True)
+    cabinet_ms = models.PositiveIntegerField(null=True, blank=True)
+    events_ms = models.PositiveIntegerField(null=True, blank=True)
+    slow = models.BooleanField(default=False)          # жив, но шаг дольше 3 с
+    alert = models.CharField(max_length=8, blank=True, default='')  # отправлено оповещение: down / up / slow
     checked_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:

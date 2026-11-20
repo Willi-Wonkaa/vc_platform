@@ -7,7 +7,9 @@
 Темы (каждую подписчик включает отдельно): deploy, registration, login, error
 (критические ошибки, медленный сайт > 3 с, медленный/молчащий бот), activity
 (поток действий — читается прямо из `interaction_log`), notifications (оповещения,
-отправленные пользователям, REQ-ADM-005 — группируются в ops_bot/sender.py).
+отправленные пользователям, REQ-ADM-005 — группируются в ops_bot/sender.py), health (красные
+хелсчеки со стенда, REQ-ADM-006). Служебный пользователь мониторинга и гостевые запросы самого
+монитора (`is_monitoring`) в поток действий, «вход» и «новый IP» не попадают.
 """
 import logging
 import time
@@ -24,7 +26,16 @@ SLOW_MS = 3000
 # Поля форм, значения которых не пишем никогда (только имя поля).
 SENSITIVE = ('password', 'passwd', 'secret', 'token', 'csrf', 'code', 'captcha')
 SKIP_PATHS = ('/static/', '/media/', '/healthz/', '/favicon', '/analytics/ping/', '/analytics/leave/',
-              '/analytics/click/', '/analytics/perf/', '/robots.txt')
+              '/analytics/click/', '/analytics/perf/', '/robots.txt', '/tech/health-ingest/')
+MONITOR_UA_PREFIX = 'vc-port-health/'  # User-Agent проверок со стенда (REQ-ADM-003/006)
+
+
+def is_monitoring(request):
+    """REQ-ADM-006: запрос служебного пользователя мониторинга или гостевой запрос самого монитора."""
+    user = getattr(request, 'user', None)
+    if user is not None and user.is_authenticated:
+        return bool(getattr(user, 'is_service', False))
+    return request.META.get('HTTP_USER_AGENT', '').startswith(MONITOR_UA_PREFIX)
 
 
 def emit(kind, text, payload=None):
@@ -107,7 +118,7 @@ def _track_ip(info, user):
 def track_web_request(request, response, duration_ms):
     """Вызывается middleware после каждого ответа сайта."""
     try:
-        if request.path.startswith(SKIP_PATHS):
+        if request.path.startswith(SKIP_PATHS) or is_monitoring(request):
             return
         user = getattr(request, 'user', None)
         user = user if user is not None and user.is_authenticated else None
@@ -151,6 +162,8 @@ def registration(user, source, request=None):
 
 
 def login(user, request=None, method=''):
+    if getattr(user, 'is_service', False):  # REQ-ADM-006: вход монитора — не событие
+        return
     payload = {'user_id': user.pk, 'method': method}
     if request is not None:
         payload.update(request_info(request))

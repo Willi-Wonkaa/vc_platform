@@ -106,7 +106,7 @@ from .account_archive import (  # noqa: F401
 )
 from .account_merge import users_by_telegram_username, merge_user_into, fold_record, clean_telegram_username, user_history_size  # noqa: F401
 from .users import (  # noqa: F401
-    create_user, get_users,
+    create_user, get_users, upsert_service_user,
     get_user_by_telegram_id, get_user_by_id, get_user_by_login, is_login_taken,
     get_or_create_user_by_telegram_id, update_user_fields,
     set_user_status, set_user_verification,
@@ -216,7 +216,7 @@ __all__ = [
     'shift_meal_slots_qs', 'default_meal_slot', 'create_meal_slot', 'save_meal_slot_position', 'delete_meal_slot',
     'event_groups_qs', 'save_event_group',
     'apply_group_dobro_link', 'apply_group_letter', 'set_decision_role',
-    'create_user', 'get_users',
+    'create_user', 'get_users', 'upsert_service_user',
     'get_user_by_telegram_id', 'get_user_by_id', 'get_user_by_login', 'is_login_taken',
     'get_or_create_user_by_telegram_id', 'update_user_fields',
     'set_user_status', 'set_user_verification',
@@ -349,8 +349,10 @@ __all__ += [
 ]
 
 # Мониторинг портов прода с тестового стенда (REQ-ADM-003).
-from .port_health import port_checks_qs, create_port_checks, delete_port_checks_before  # noqa: F401
-__all__ += ['port_checks_qs', 'create_port_checks', 'delete_port_checks_before']
+from .port_health import (port_checks_qs, create_port_checks, delete_port_checks_before,  # noqa: F401
+                          recent_port_checks, last_port_alert, port_down_since)
+__all__ += ['port_checks_qs', 'create_port_checks', 'delete_port_checks_before',
+            'recent_port_checks', 'last_port_alert', 'port_down_since']
 
 # Стоп-лист «не работаем с …» (REQ-ROLE-005).
 from .hard_ban import (  # noqa: F401

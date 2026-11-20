@@ -1,4 +1,6 @@
 """«Спец. возможности» техадмина и вход под пользователем (REQ-ADM-001; documentation/specs/admin.md)."""
+import json
+
 from ._common import *  # noqa: F401,F403
 from blog.services import impersonation
 
@@ -15,6 +17,20 @@ def tech_ports(request):
     return render(request, 'blog/tech_ports.html', {
         'target': port_health.target(), 'ports': port_health.summary(), 'stages': port_health.STAGES,
     })
+
+
+@csrf_exempt
+@require_POST
+def tech_health_ingest(request):
+    """REQ-ADM-006: приём красного оповещения хелсчека со стенда (общий секрет) → очередь техбота."""
+    from blog.services import health_alerts
+    if not health_alerts.ingest_allowed(request.headers.get('X-Health-Secret')):
+        return HttpResponseForbidden('forbidden')
+    try:
+        data = json.loads(request.body or b'{}')
+    except ValueError:
+        return JsonResponse({'ok': False}, status=400)
+    return JsonResponse({'ok': health_alerts.ingest(data if isinstance(data, dict) else {})})
 
 
 @tech_admin_required

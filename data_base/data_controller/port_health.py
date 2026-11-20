@@ -21,3 +21,26 @@ def delete_port_checks_before(moment):
     if n:
         logger.info('DELETE port_health_checks: %s старше %s', n, moment.isoformat())
     return n
+
+
+def recent_port_checks(port, limit=1):
+    """Последние проверки порта (свежие первыми) — для решения об оповещении (REQ-ADM-006)."""
+    return list(PortHealthCheck.objects.filter(port=port).order_by('-checked_at', '-pk')[:limit])
+
+
+def last_port_alert(port, kinds):
+    """Последняя проверка порта, по которой было отправлено оповещение одного из видов."""
+    return PortHealthCheck.objects.filter(port=port, alert__in=kinds).order_by('-checked_at', '-pk').first()
+
+
+def port_down_since(port, before=None):
+    """Начало текущей (или предшествующей `before`) серии отказов: первая проверка после последней живой."""
+    qs = PortHealthCheck.objects.filter(port=port)
+    if before is not None:
+        qs = qs.filter(checked_at__lte=before)
+    last_ok = qs.filter(ok=True).order_by('-checked_at').first()
+    fails = qs.filter(ok=False)
+    if last_ok:
+        fails = fails.filter(checked_at__gt=last_ok.checked_at)
+    first = fails.order_by('checked_at').first()
+    return first.checked_at if first else None

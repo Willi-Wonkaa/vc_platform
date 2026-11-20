@@ -254,6 +254,27 @@ def get_users(
     return list(User.objects.filter(filters))
 
 
+def upsert_service_user(login: str, password: str, first_name: str, last_name: str) -> User:
+    """REQ-ADM-006: служебный волонтёр для мониторинга — создать или обновить пароль/имя.
+    telegram_id синтетический (`service:<login>`), оповещения выключены, `is_service=True`."""
+    from django.utils import timezone
+    user = User.objects.filter(login=login).first()
+    created = user is None
+    if created:
+        user = User(telegram_id=f'service:{login}', login=login)
+    user.first_name, user.last_name = first_name, last_name
+    user.is_service = True
+    user.status = 'active'
+    user.registration_status = 'registered'
+    user.notify_new_events = False
+    user.notify_applications = False
+    user.set_password(password)
+    user.web_credentials_set_at = timezone.now()
+    user.save()
+    logger.info('%s service user: id=%s login=%s', 'INSERT' if created else 'UPDATE', user.pk, login)
+    return user
+
+
 # --- ROLES: MANAGER / TEAM LEADER ---
 def create_manager(
     user: User,

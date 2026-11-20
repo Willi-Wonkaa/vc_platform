@@ -21,7 +21,7 @@ from .event_sheets import (  # noqa: F401
     google_sheets_settings, sheet_team_leader_bind,
 )
 from .tech_special import (  # noqa: F401
-    tech_special, tech_ports, tech_impersonate_start, tech_impersonate_stop,
+    tech_special, tech_ports, tech_health_ingest, tech_impersonate_start, tech_impersonate_stop,
     tech_notifications, tech_notifications_send, tech_notifications_cancel, tech_notifications_add,
 )
 from .qr_attendance import (  # noqa: F401

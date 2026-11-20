@@ -70,6 +70,16 @@ STAND_NAME = env('STAND_NAME', default='')
 # Мониторинг портов прода с тестового стенда (REQ-ADM-003): домен прода и порты; на проде пусто.
 PORT_HEALTH_TARGET = env('PORT_HEALTH_TARGET', default='')
 PORT_HEALTH_PORTS = env('PORT_HEALTH_PORTS', default='80,443,8443,587,53')
+# REQ-ADM-006 (стенд): тестовый пользователь для сценария «вход → ЛК → мероприятия»; пусто — без сценария.
+HEALTH_USER_LOGIN = env('HEALTH_USER_LOGIN', default='')
+HEALTH_USER_PASSWORD = env('HEALTH_USER_PASSWORD', default='')
+HEALTH_USER_NAME = env('HEALTH_USER_NAME', default='Мониторинг')  # маркер приветствия в ЛК
+HEALTH_SESSION_FILE = env('HEALTH_SESSION_FILE', default=str(BASE_DIR / '.port_health_session.json'))
+# REQ-ADM-006: красные оповещения. Прод: принимает их на /tech/health-ingest/ по этому секрету
+# (пусто — приём выключен). Стенд: тот же секрет + запасные чаты для отправки напрямую
+# (sendMessage через TG_API_URL токеном OPS_BOT_TOKEN), если прод не ответил.
+HEALTH_INGEST_SECRET = env('HEALTH_INGEST_SECRET', default='')
+HEALTH_ALERT_CHAT_IDS = [c.strip() for c in env.list('HEALTH_ALERT_CHAT_IDS', default=[]) if c.strip()]
 
 # Mini App = полный сайт внутри Telegram. В Telegram Web/Desktop он открыт во фрейме
 # (iframe) чужого домена: cookie с SameSite=Lax там не сохраняются — вход терялся бы на

@@ -234,6 +234,8 @@ urlpatterns = [
     path('tech/notifications/send/', views.tech_notifications_send, name='tech_notifications_send'),
     path('tech/notifications/cancel/', views.tech_notifications_cancel, name='tech_notifications_cancel'),
     path('tech/notifications/add/', views.tech_notifications_add, name='tech_notifications_add'),
+
+    path('tech/health-ingest/', views.tech_health_ingest, name='tech_health_ingest'),
     path('tech/impersonate/', views.tech_impersonate_start, name='tech_impersonate_start'),
     path('tech/impersonate/stop/', views.tech_impersonate_stop, name='tech_impersonate_stop'),
     path('analytics/ping/', views.analytics_ping, name='analytics_ping'),

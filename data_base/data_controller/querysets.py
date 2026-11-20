@@ -46,7 +46,9 @@ def event_staff_qs():
 
 
 def users_qs():
-    return User.objects.all()
+    """Люди платформы. Служебные аккаунты (мониторинг, REQ-ADM-006) — исключены: их нет
+    в списках, статистике, рассылках и оповещениях."""
+    return User.objects.exclude(is_service=True)
 
 
 def users_ranked_qs(order: str = 'recent'):
@@ -56,8 +58,8 @@ def users_ranked_qs(order: str = 'recent'):
         (last_event_at DESC), никогда не участвовавшие (NULL) — в самый конец.
     Срез/лимит и .count() навешивает вызывающая вьюха (users_picker_data)."""
     if order == 'name':
-        return User.objects.order_by('last_name', 'first_name')
-    return User.objects.order_by(F('last_event_at').desc(nulls_last=True), 'last_name', 'first_name')
+        return users_qs().order_by('last_name', 'first_name')
+    return users_qs().order_by(F('last_event_at').desc(nulls_last=True), 'last_name', 'first_name')
 
 
 def feedbacks_qs():

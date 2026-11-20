@@ -242,3 +242,6 @@ backups/
 
 # Собранный портал документации (manage.py docs build)
 docs_site/
+
+# REQ-ADM-006: cookie сессии тестового пользователя мониторинга (стенд)
+.port_health_session.json
