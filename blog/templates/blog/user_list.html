@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load static %}
 {% block title %}Пользователи{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="users" style="display:contents">
+    {% react_page_data 'users' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
 <h1>Пользователи</h1>
 
 {% url 'user_list' as search_url %}
@@ -36,5 +41,7 @@
     </div>
 </div>
 {% if active_appearance.key == 'minecraft' %}<img class="mc-table-bird" src="{% static 'blog/appearances/minecraft/scene/table-bird.png' %}" alt="" aria-hidden="true">{% endif %}
+</div>
+    </div>
 </div>
 {% endblock %}

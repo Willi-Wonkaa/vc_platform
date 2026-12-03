@@ -104,10 +104,11 @@ def user_table_context(*, full=False, page_number=None, owner_id, query='', role
                 user.telegram_username, user.telegram_id, user.status, user.table_age,
                 user.table_role, user.last_attended_day, user.season_hours, user.total_hours,
                 user.season_event_count, user.total_event_count, user.preferred_contact_methods,
+                user.season_shift_count, user.total_shift_count,
             ])
     # Version changes whenever the row markup changes. Local day also refreshes ages.
     digest = hashlib.sha256(json.dumps(
-        ['user-table-v6', owner_id, today, query, role, revision], default=str, ensure_ascii=False,
+        ['user-table-v7', owner_id, today, query, role, revision], default=str, ensure_ascii=False,
     ).encode()).hexdigest() if full else None
     return {'page_obj': page, 'manager_ids': manager_ids, 'team_leader_ids': team_leader_ids,
             'table_etag': '"' + digest + '"' if digest else None,

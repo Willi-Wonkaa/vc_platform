@@ -228,6 +228,17 @@ def _register(context):
     return payload
 
 
+def _users(context):
+    from blog.services.react_user_table import table_payload
+    return {
+        **table_payload(context),
+        'url': reverse('user_list'),
+        'owner': str(context['request'].user.pk),
+        'bird': static('blog/appearances/minecraft/scene/table-bird.png')
+        if getattr(context.get('active_appearance'), 'key', None) == 'minecraft' else '',
+    }
+
+
 @register.simple_tag(takes_context=True)
 def react_page_data(context, page):
     builders = {'public-events': _public_events, 'public-event': _public_event, 'dashboard': _dashboard,
@@ -240,5 +251,5 @@ def react_page_data(context, page):
                 'organizer-detail': react_directory.organizer,
                 'role-invitations': react_directory.invitations,
                 'event-archive': react_directory.event_archive,
-                'event-roster': react_event_day.roster, 'event-day': react_event_day.dashboard}
+                'event-roster': react_event_day.roster, 'event-day': react_event_day.dashboard, 'users': _users}
     return {'schema': 1, **builders[page](context)}

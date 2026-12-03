@@ -16,12 +16,14 @@ import Achievements from './pages/Achievements.jsx';
 
 import { Roster, EventDashboard } from './pages/EventDay.jsx';
 
+import Users from './pages/Users.jsx';
+
 const pages = { 'public-events': PublicEvents, 'public-event': PublicEvent, dashboard: Dashboard,
   'event-list': EventList, 'personal-qr': PersonalQR, login: Login, register: Register,
   'complete-profile': CompleteProfile, 'profile-stats': ProfileStats, 'account-link': AccountLink,
   'organization-detail': Organization, 'organizer-detail': Organizer,
   'role-invitations': RoleInvitations, 'event-archive': EventArchive, achievements: Achievements,
-  'event-roster': Roster, 'event-day': EventDashboard };
+  'event-roster': Roster, 'event-day': EventDashboard, users: Users };
 const active = new Map();
 const attempted = new WeakSet();
 

@@ -7,7 +7,7 @@
 - [Индекс экранов](../pages/README.md) (96 паспортов), [матрица доступа](../generated/access-matrix.md), [реестр компонентов](../components/README.md).
 - [Правила проекта](../../CLAUDE.md), [регламент](../agent-workflow.md), [клиентский JS](../../blog/static/blog/js/README.md).
 - Матрица — инвентаризация функциональности, не замена ACL или исходников. GET в матрице доступа не определяет разрешения POST; контекстные права проверяются сервером. Включены модалки и обработчики, которые индекс считает экранами.
-- React опубликован в рабочей ветке: dashboard, public_event_list, public_event_detail, event_list, personal_qr, login, register, complete_profile, account_link, profile_stats, organization_detail, organizer_detail, role_invitation_list, event_archive, profile_achievements, event_group_dashboard, event_group_roster (с Django fallback). Остальные экраны пока Django. Перед переносом проверить реальные шаблоны, AJAX-partials, тесты, маршруты и роли.
+- React опубликован в рабочей ветке: dashboard, public_event_list, public_event_detail, event_list, personal_qr, login, register, complete_profile, account_link, profile_stats, organization_detail, organizer_detail, role_invitation_list, event_archive, profile_achievements, event_group_dashboard, event_group_roster, user_list (с Django fallback). Остальные экраны пока Django. Перед переносом проверить реальные шаблоны, AJAX-partials, тесты, маршруты и роли.
 - `fest_platform` исключён.
 
 ## Единые владельцы компонентов
@@ -191,7 +191,7 @@
 - password-generator.js — единый внешний генератор для обоих представлений регистрации.
 - PageHeader / CardHeading / EmptyState / PostAction — общий каркас, состояния и POST-действия; PeriodStatCard — статистика по периодам.
 - DataTable поддерживает обычные таблицы без сортировки и скрытия.
-- Серверный поиск, пагинация, сложные модалки и специализированные редакторы ещё не перенесены.
+- Серверный поиск и пагинация пользователей: ServerTable, useServerTable; сложные модалки и специализированные редакторы ещё не перенесены.
 
 ## Критерии переноса
 
@@ -200,3 +200,7 @@
 ### Дашборд дня и общий список
 
 REQ-EVT-006/007: `react_event_day.py` передаёт серверные агрегаты и только разрешённые поля. `DataTable` поддерживает динамические столбцы, начальную сортировку, CSS-классы, легенду поиска. `ShiftCell` показывает явку и питание. `DayPicker`, `ChipSelect`, `DayBars`, `PieCharts` — адаптеры текущих канонических контроллеров и серверного SVG; не самостоятельные реализации. Контактные данные скрытой колонки отсутствуют также в JSON и поиске. Полный браузерный паритет ещё не подтверждён.
+
+### Серверная таблица пользователей
+
+Тот же manager_required маршрут, тот же user_table_context. Заголовок X-VC-Table-Format: json выбирает представление; Vary и ETag разделяют HTML/JSON. Сервер ищет до пагинации, клиент не повторяет поиск по части базы. React использует общий DataTable, VCTableOrder (включая фильтры чисел, множеств, исключений), AbortController, private HTTP-cache и сохраняет только предпочтение полной загрузки. Фильтры доступны после полной загрузки, открываются в панели вместо прежнего меню заголовка. Проверить браузерный паритет и размеры. Старый fallback не удалён. CI проверяет контракт и ACL.

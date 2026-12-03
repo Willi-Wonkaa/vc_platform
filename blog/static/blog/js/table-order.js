@@ -36,5 +36,28 @@
         return result;
     }
 
-    global.VCTableOrder = Object.freeze({nextDirection: nextDirection, sortRows: sortRows, hiddenRuns: hiddenRuns});
+    function cellSet(value) {
+        return String(value ?? '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+
+    function filterActive(f) {
+        if (f.type === 'number') return f.min !== null || f.max !== null;
+        if (f.type === 'set') return f.picked.size > 0;
+        return f.excluded.size > 0;
+    }
+
+    function passesFilter(value, f) {
+        if (!filterActive(f)) return true;
+        if (f.type === 'number') {
+            var n = parseFloat(String(value ?? '').replace(/\s/g, '').replace(',', '.'));
+            return !isNaN(n) && (f.min === null || n >= f.min) && (f.max === null || n <= f.max);
+        }
+        if (f.type === 'set') {
+            var any = cellSet(value).some(function (v) { return f.picked.has(v); });
+            return f.mode === 'exclude' ? !any : any;
+        }
+        return !f.excluded.has(String(value ?? '').trim());
+    }
+
+    global.VCTableOrder = Object.freeze({nextDirection: nextDirection, sortRows: sortRows, hiddenRuns: hiddenRuns, cellSet: cellSet, filterActive: filterActive, passesFilter: passesFilter});
 })(globalThis);

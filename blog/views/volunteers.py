@@ -143,10 +143,17 @@ def user_list(request):
     full = request.GET.get('all') == '1'
     context = user_table_context(full=full, page_number=request.GET.get('page'), owner_id=request.user.pk,
                                  query=request.GET.get('q', ''), role=request.GET.get('role', ''))
+    json_table = request.headers.get('X-VC-Table-Format') == 'json'
     etag = context['table_etag']
+    # Representation-specific validators: HTML and JSON must not share a 304.
+    if full and json_table and etag:
+        etag = etag[:-1] + '-json-v1"'
     requested_tags = [tag.removeprefix('W/') for tag in parse_etags(request.headers.get('If-None-Match', ''))]
     if full and etag and (etag in requested_tags or '*' in requested_tags):
         response = HttpResponseNotModified()
+    elif json_table:
+        from blog.services.react_user_table import table_payload
+        response = JsonResponse(table_payload(context))
     else:
         template = 'blog/partials/_user_list_rows.html' if is_ajax(request) else 'blog/user_list.html'
         response = render(request, template, context)
@@ -154,5 +161,5 @@ def user_list(request):
         response['ETag'] = etag
         # Browser keeps the complete table, revalidating permissions/data on every visit.
         patch_cache_control(response, private=True, no_cache=True)
-    patch_vary_headers(response, ['Cookie', 'X-Requested-With'])
+    patch_vary_headers(response, ['Cookie', 'X-Requested-With', 'X-VC-Table-Format'])
     return response

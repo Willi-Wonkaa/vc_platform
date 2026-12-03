@@ -107,3 +107,31 @@ class UserTableTests(TestCase):
         self.client.force_login(self.manager)
         self.assertEqual(self.client.get(self.url, {'all': '1', 'table_owner': self.target.pk},
                                         HTTP_X_REQUESTED_WITH='XMLHttpRequest').status_code, 403)
+
+
+    def test_react_json_uses_same_server_search_and_acl(self):
+        query = {'q': 'Данилова Алена', 'all': '1', 'table_owner': self.manager.pk}
+        response = self.client.get(self.url, query, HTTP_X_VC_TABLE_FORMAT='json')
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['total'], 1)
+        self.assertEqual(data['rows'][0]['id'], self.target.pk)
+        self.assertNotIn('password', data['rows'][0])
+        self.assertNotIn('phone', data['rows'][0])
+        self.assertIn('X-VC-Table-Format', response['Vary'])
+        self.assertIn('private', response['Cache-Control'])
+        self.assertEqual(self.client.get(self.url, query, HTTP_X_VC_TABLE_FORMAT='json',
+                         HTTP_IF_NONE_MATCH=response['ETag']).status_code, 304)
+        self.assertNotEqual(response['ETag'], self.full()['ETag'])
+        self.client.force_login(self.target)
+        self.assertEqual(self.client.get(self.url, query, HTTP_X_VC_TABLE_FORMAT='json').status_code, 403)
+
+    def test_react_json_pagination_and_owner(self):
+        first = self.client.get(self.url, HTTP_X_VC_TABLE_FORMAT='json').json()
+        self.assertEqual(len(first['rows']), 40)
+        self.assertEqual(first['nextPage'], 2)
+        second = self.client.get(self.url, {'page': 2}, HTTP_X_VC_TABLE_FORMAT='json').json()
+        self.assertEqual(len(second['rows']), 10)
+        self.assertIsNone(second['nextPage'])
+        self.assertEqual(self.client.get(self.url, {'table_owner': self.target.pk},
+                         HTTP_X_VC_TABLE_FORMAT='json').status_code, 403)

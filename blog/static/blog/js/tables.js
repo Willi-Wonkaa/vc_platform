@@ -264,24 +264,10 @@
             }
 
             function passes(row, idx) {
-                var f = filters[idx];
-                if (f.type === 'number') {
-                    if (f.min === null && f.max === null) return true;
-                    var n = cellNumber(row, idx);
-                    if (n === null) return false;
-                    return (f.min === null || n >= f.min) && (f.max === null || n <= f.max);
-                }
-                if (f.type === 'set') {
-                    if (!f.picked.size) return true;
-                    var any = cellSet(row, idx).some(function (v) { return f.picked.has(v); });
-                    return f.mode === 'exclude' ? !any : any;
-                }
-                return !(f.excluded.size && f.excluded.has(cellText(row, idx)));
+                return window.VCTableOrder.passesFilter(cellText(row, idx), filters[idx]);
             }
             function isActive(f) {
-                if (f.type === 'number') return f.min !== null || f.max !== null;
-                if (f.type === 'set') return f.picked.size > 0;
-                return f.excluded.size > 0;
+                return window.VCTableOrder.filterActive(f);
             }
             var counter = document.createElement('span');
             var resetBtn = document.createElement('button');

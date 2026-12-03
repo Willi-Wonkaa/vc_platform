@@ -27,13 +27,13 @@ function TableHeading({ column, index, direction, onSort, onHide, hideable, runs
         {column.label}
       </button> : column.label}
       {hideable && <button type="button" className="col-hide-btn" title="Скрыть колонку"
-        aria-label={'Скрыть колонку ' + column.label} onClick={() => onHide(index)}>👁</button>}
+        aria-label={'Скрыть колонку ' + (column.mobileLabel || column.label)} onClick={() => onHide(index)}>👁</button>}
       {runs.map(run => <Reveal key={run.start} run={run} onReveal={onReveal} />)}
     </th>
   );
 }
 
-export function DataTable({ id, columns, rows, search, emptyText, hideable = true, sortable = true, heading, tableClass = '', cardStyle, cardClass = '', defaultSort = null }) {
+export function DataTable({ id, columns, rows, search, emptyText, hideable = true, sortable = true, heading, tableClass = '', cardStyle, cardClass = '', defaultSort = null, rowFilter, toolbar, afterTable, busy = false }) {
   const order = window.VCTableOrder;
   if (!order || typeof window.searchMatches !== 'function') throw new Error('Shared table utilities unavailable');
   const [query, setQuery] = useState('');
@@ -50,7 +50,7 @@ export function DataTable({ id, columns, rows, search, emptyText, hideable = tru
     const col = columns.find(column => column.key === sort?.key);
     return col ? order.sortRows(rows, row => col.sortValue(row), sort.direction) : rows;
   }, [rows, columns, sort, order]);
-  const visible = sorted.filter(row => !search || window.searchMatches(row.searchText, applied));
+  const visible = sorted.filter(row => (!search || window.searchMatches(row.searchText, applied)) && (!rowFilter || rowFilter(row)));
   const runs = order.hiddenRuns(columns.length, index => hidden.has(index));
   const visibleCount = columns.length - hidden.size;
 
@@ -80,10 +80,11 @@ export function DataTable({ id, columns, rows, search, emptyText, hideable = tru
       {search && <TableSearch {...search} value={query} onChange={setQuery} />}
       <div className={("card " + cardClass).trim()} style={cardStyle}>
         {heading}
+        {toolbar}
         <div className="table-scroll">
           {/* Deliberately omit legacy data-sortable/data-hideable/data-table-filter:
               React owns this table's DOM. Legacy code owns only the fallback. */}
-          <table className={["responsive-table", tableClass].filter(Boolean).join(" ")} id={id}>
+          <table className={["responsive-table", tableClass].filter(Boolean).join(" ")} id={id} aria-busy={busy}>
             <thead><tr>{columns.map((column, index) => !hidden.has(index) && (
               <TableHeading key={column.key} {...{column, index}} direction={sort?.key === column.key ? sort.direction : null}
                 onSort={changeSort} onHide={hide} sortable={sortable && typeof column.sortValue === 'function'} hideable={hideable && visibleCount > 1 && !!column.label}
@@ -106,6 +107,7 @@ export function DataTable({ id, columns, rows, search, emptyText, hideable = tru
             </tbody>
           </table>
         </div>
+        {afterTable}
       </div>
     </>
   );
