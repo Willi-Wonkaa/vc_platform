@@ -1,6 +1,12 @@
 {% extends 'blog/base.html' %}
 {% block title %}{% if landing %}Волонтёры бегового сообщества{% else %}Актуальные мероприятия{% endif %}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="public-events" style="display:contents">
+    {% react_page_data 'public-events' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
+
 {% if landing %}
 <section class="guest-landing">
     <div class="card landing-hero">
@@ -67,4 +73,6 @@
     {% if bot_url %}<a href="{{ bot_url }}" class="btn secondary" target="_blank" rel="noopener">Подписаться на анонсы</a>{% endif %}
 </div>
 {% endfor %}
+    </div>
+</div>
 {% endblock %}

@@ -245,3 +245,7 @@ docs_site/
 
 # REQ-ADM-006: cookie сессии тестового пользователя мониторинга (стенд)
 .port_health_session.json
+
+# React generated output and local dependencies
+/frontend/node_modules/
+/blog/static/blog/react/pages.js

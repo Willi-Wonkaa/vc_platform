@@ -1,6 +1,12 @@
 {% extends 'blog/base.html' %}
 {% block title %}{{ event.title }}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="public-event" style="display:contents">
+    {% react_page_data 'public-event' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
+
 <div class="page-header">
     <h1>{{ event.title }}</h1>
 </div>
@@ -36,5 +42,7 @@
             Чтобы подать заявку, нужно войти в аккаунт.
         </p>
     {% endif %}
+</div>
+    </div>
 </div>
 {% endblock %}

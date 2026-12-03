@@ -1,4 +1,4 @@
-{% load static custom_tags %}<!DOCTYPE html>
+{% load static custom_tags react_pages %}<!DOCTYPE html>
 <html lang="ru" data-page="{{ request.resolver_match.url_name }}" data-appearance="{{ active_appearance.key }}" data-color-theme="{{ selected_color_theme }}"{% if selected_color_theme != 'system' %} data-theme="{{ selected_color_theme }}"{% endif %} data-appearance-owner="{% if user.is_authenticated %}{{ user.pk }}{% endif %}">
 <head>
     <meta charset="UTF-8">
@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="{% versioned_static 'blog/css/nexus.css' %}">
     <link rel="stylesheet" href="{% versioned_static 'blog/css/appearance-settings.css' %}">
     {% if active_appearance.stylesheet %}<link rel="stylesheet" href="{% versioned_static active_appearance.stylesheet %}">{% endif %}
+    {% react_bundle_url as react_bundle %}
+    {% if react_bundle %}<script defer src="{{ react_bundle }}"></script>{% endif %}
     {% block extra_head %}{% endblock %}
     {# Утилиты дат — единый источник истины для всех календарей; в <head>, т.к. нужны рано. #}
     <script src="{% versioned_static 'blog/js/calendar-utils.js' %}"></script>

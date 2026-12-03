@@ -2,7 +2,13 @@
 {% load custom_tags %}
 {% load static %}
 {% block title %}Главная{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="dashboard" style="display:contents">
+    {% react_page_data 'dashboard' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
+
 <h1>Здравствуйте, {{ user.full_name }}</h1>
 <span class="pill info"><span class="dot"></span>{{ role_label }}</span>
 {% if active_appearance.key == 'minecraft' %}{% include 'blog/partials/_minecraft_welcome.html' %}{% endif %}
@@ -72,5 +78,7 @@
         <a href="{% url 'pending_applications' %}" class="btn secondary">Необработанные заявки</a>
         <a href="{% url 'report_period' %}" class="btn secondary">Отчёт за период</a>
     {% endif %}
+</div>
+    </div>
 </div>
 {% endblock %}

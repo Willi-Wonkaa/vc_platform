@@ -1,6 +1,14 @@
+# Build React independently; Python runtime does not need Node.
+FROM node:22-bookworm-slim AS frontend
+WORKDIR /app/frontend
+COPY frontend/package.json ./
+RUN npm install --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
+
 # Единый образ для web (gunicorn) и bot (long polling) — оба запускаются из одного
-# кода, различается только команда (см. docker-compose.yml). Multi-stage не используем:
-# образ и так небольшой, а общий слой зависимостей кэшируется между web и bot.
+# кода, различается только команда (см. docker-compose.yml). React не увеличивает Python-рантайм:
+# Python-слой общий для web и bot; React собирается отдельно выше.
 FROM python:3.10-slim AS base
 
 # Системные зависимости:
@@ -38,6 +46,7 @@ RUN pip install --upgrade pip && pip install -r requirements.txt
 
 # Затем код приложения.
 COPY . .
+COPY --from=frontend /app/blog/static/blog/react/pages.js /app/blog/static/blog/react/pages.js
 
 # Непривилегированный пользователь — не гоняем контейнеры от root.
 # chmod на entrypoint: executable-бит может теряться при копировании/архивации кода,
