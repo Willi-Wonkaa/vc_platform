@@ -7,9 +7,10 @@ import Dashboard from './pages/Dashboard.jsx';
 
 import EventList from './pages/EventList.jsx';
 import PersonalQR from './pages/PersonalQR.jsx';
+import { Login, Register } from './pages/Auth.jsx';
 
 const pages = { 'public-events': PublicEvents, 'public-event': PublicEvent, dashboard: Dashboard,
-  'event-list': EventList, 'personal-qr': PersonalQR };
+  'event-list': EventList, 'personal-qr': PersonalQR, login: Login, register: Register };
 const active = new Map();
 const attempted = new WeakSet();
 
@@ -48,6 +49,13 @@ function mount(host) {
     fallback.replaceWith(target);
     host.dataset.reactMounted = 'true';
     active.set(host, root);
+    // Attach existing widget controllers only after the root is connected.
+    // Other React pages own their own table/list DOM; no legacy initialization.
+    if (['login', 'register'].includes(host.dataset.reactPage)) {
+      for (const name of ['initPasswordToggle', 'initDatepickers', 'initPhoneMasks', 'initPasswordGenerator']) {
+        if (typeof window[name] === 'function') window[name](target);
+      }
+    }
   } catch (error) {
     root?.unmount();
     console.error('RUNC React page could not mount; Django fallback retained.', error);

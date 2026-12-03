@@ -57,3 +57,27 @@ class ReactPageTests(TestCase):
         self.assertEqual(len(manager['stats']), 5)
         self.assertIn(reverse('pending_applications'), [action['url'] for action in manager['actions']])
         self.assertTrue(manager['csrfToken'])
+
+    def test_login_payload_keeps_next_and_never_renders_password(self):
+        target = reverse('event_list')
+        url = reverse('login') + '?next=' + target
+        data = self.payload(self.client.post(url, {'login': 'nonexistent', 'password': 'never-in-html-987'}))
+        self.assertEqual(data['next'], target)
+        self.assertEqual(parse_qs(urlsplit(data['registerUrl']).query)['next'], [target])
+        self.assertEqual([field['name'] for field in data['fields']], ['login', 'password'])
+        self.assertNotIn('never-in-html-987', str(data))
+        self.assertTrue(data['csrfToken'])
+
+    def test_registration_payload_preserves_widgets_and_errors(self):
+        response = self.client.post(reverse('register'), {
+            'last_name': 'Тест', 'password': 'never-render-123', 'password2': 'different-987',
+        })
+        data = self.payload(response)
+        fields = {field['name']: field for field in data['fields']}
+        self.assertIn('data-datepicker', fields['birthday']['widgetHtml'])
+        self.assertIn('data-phone-mask', fields['phone']['widgetHtml'])
+        self.assertTrue(fields['first_name']['errors'])
+        self.assertFalse(data['consent'])
+        self.assertTrue(data['consentErrors'])
+        self.assertNotIn('never-render-123', str(data))
+        self.assertNotIn('different-987', str(data))

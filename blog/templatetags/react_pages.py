@@ -178,8 +178,58 @@ def _personal_qr(context):
     return {'imageUrl': reverse('personal_qr_png')}
 
 
+def _auth_field(bound):
+    """Pass only Django-rendered, escaped widget markup; never serialize a password value."""
+    # PasswordInput normally suppresses bound values. Enforce it explicitly so
+    # a future widget setting cannot expose credentials in the React payload.
+    if bound.name in ('password', 'password2'):
+        widget = bound.field.widget
+        if getattr(widget, 'render_value', False):
+            raise ValueError('Password widgets must not render submitted values')
+    return {
+        'name': bound.name,
+        'id': bound.id_for_label,
+        'label': _text(bound.label),
+        'required': bound.field.required,
+        'widgetHtml': str(bound.as_widget()),
+        'errors': [_text(error) for error in bound.errors],
+    }
+
+
+def _auth_form(context):
+    return {
+        'csrfToken': get_token(context['request']),
+        'next': _text(context.get('next')),
+        'fields': [_auth_field(field) for field in context['form'] if field.name != 'pd_consent'],
+        'errors': [_text(error) for error in context['form'].non_field_errors()],
+    }
+
+
+def _login(context):
+    payload = _auth_form(context)
+    target = payload['next']
+    payload.update({
+        'registerUrl': reverse('register') + ('?' + urlencode({'next': target}) if target else ''),
+        'botUrl': _text(context.get('volunteer_bot_url')),
+    })
+    return payload
+
+
+def _register(context):
+    payload = _auth_form(context)
+    consent = context['form']['pd_consent']
+    payload.update({
+        'loginUrl': reverse('login'),
+        'policyUrl': _text(context.get('pd_policy_url')),
+        'consent': bool(consent.value()),
+        'consentErrors': [_text(error) for error in consent.errors],
+    })
+    return payload
+
+
 @register.simple_tag(takes_context=True)
 def react_page_data(context, page):
     builders = {'public-events': _public_events, 'public-event': _public_event, 'dashboard': _dashboard,
-                'event-list': _event_list, 'personal-qr': _personal_qr}
+                'event-list': _event_list, 'personal-qr': _personal_qr,
+                'login': _login, 'register': _register}
     return {'schema': 1, **builders[page](context)}

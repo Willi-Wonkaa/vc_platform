@@ -1,6 +1,12 @@
 {% extends 'blog/base.html' %}
 {% block title %}Вход{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="login" style="display:contents">
+    {% react_page_data 'login' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
+
 <div class="card" style="max-width:380px; margin: 3rem auto;">
     <h2>Вход в систему</h2>
     <form method="post">
@@ -21,5 +27,8 @@
         <a href="{{ volunteer_bot_url }}" class="btn secondary" target="_blank" rel="noopener" style="width:100%; justify-content:center;">Уже наш волонтёр? Подтвердить в ТГ</a>
     </div>
     {% endif %}
+</div>
+
+    </div>
 </div>
 {% endblock %}

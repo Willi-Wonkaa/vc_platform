@@ -79,7 +79,7 @@
          'bindConfirmForms', 'initCategoryChips', 'initShiftChips', 'initDatepickers',
          'initDateRangePair', 'initTimepickers', 'initInfiniteScroll',
          'bindRoleForms', 'initAttendanceHoursInputs', 'initPositionHandouts', 'initLetterEditor',
-         'initPasswordToggle', 'initToasts', 'initExperienceCopy',
+         'initPasswordToggle', 'initPasswordGenerator', 'initToasts', 'initExperienceCopy',
          'initAchievementPopup', 'initQrScanner', 'initProfileCompletion', 'initMigrationJobs', 'initMappingRows', 'initFapColumns', 'initRolePlans', 'initFunctionPoolSelect', 'initShiftRoles', 'initPhoneMasks', 'initRowToggles', 'initDayBars'].forEach(function (fn) {
             if (typeof window[fn] === 'function') window[fn](root);
         });
