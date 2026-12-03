@@ -1,6 +1,12 @@
 {% extends 'blog/base.html' %}
 {% block title %}Статистика — {{ target.full_name }}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="profile-stats" style="display:contents">
+    {% react_page_data 'profile-stats' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
+
 {% comment %}Страница «Моя статистика» — карточки-слепки за периоды (месяц/сезон ПГАС)
 под шаринг (achievements.md §«Периодическая статистика»). Каждая карточка самодостаточна,
 чтобы её можно было «фоточкой» выложить в канал. Данные — build_period_stats.{% endcomment %}
@@ -24,5 +30,8 @@
     {% for card in months %}
         {% include 'blog/partials/_stat_card.html' with card=card %}
     {% endfor %}
+</div>
+
+    </div>
 </div>
 {% endblock %}

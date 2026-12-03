@@ -1,7 +1,13 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
 {% block title %}Архив мероприятий{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="event-archive" style="display:contents">
+    {% react_page_data 'event-archive' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
+
 <div class="page-header">
     <div><a href="{% url 'settings' %}">Настройки</a><h1>Архив мероприятий</h1></div>
 </div>
@@ -35,4 +41,7 @@
 {% else %}
 <div class="card landing-empty"><h3>Архив пуст</h3><p class="landing-muted">Здесь появятся мероприятия, которые удалили за последние сутки.</p></div>
 {% endif %}
+
+    </div>
+</div>
 {% endblock %}

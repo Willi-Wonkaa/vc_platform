@@ -7,7 +7,7 @@
 - [Индекс экранов](../pages/README.md) (96 паспортов), [матрица доступа](../generated/access-matrix.md), [реестр компонентов](../components/README.md).
 - [Правила проекта](../../CLAUDE.md), [регламент](../agent-workflow.md), [клиентский JS](../../blog/static/blog/js/README.md).
 - Матрица — инвентаризация функциональности, не замена ACL или исходников. GET в матрице доступа не определяет разрешения POST; контекстные права проверяются сервером. Включены модалки и обработчики, которые индекс считает экранами.
-- React опубликован в рабочей ветке: dashboard, public_event_list, public_event_detail, event_list, personal_qr, login, register (с Django fallback). Остальные экраны пока Django. Перед переносом проверить реальные шаблоны, AJAX-partials, тесты, маршруты и роли.
+- React опубликован в рабочей ветке: dashboard, public_event_list, public_event_detail, event_list, personal_qr, login, register, complete_profile, account_link, profile_stats, organization_detail, organizer_detail, role_invitation_list, event_archive (с Django fallback). Остальные экраны пока Django. Перед переносом проверить реальные шаблоны, AJAX-partials, тесты, маршруты и роли.
 - `fest_platform` исключён.
 
 ## Единые владельцы компонентов
@@ -189,6 +189,8 @@
 - QRCodeView — личный QR через защищённый PNG, без секретного токена в JSON.
 - Form / FormField / FormErrors / SubmitButton — вход и регистрация; DjangoWidget временно переиспользует существующие виджеты.
 - password-generator.js — единый внешний генератор для обоих представлений регистрации.
+- PageHeader / CardHeading / EmptyState / PostAction — общий каркас, состояния и POST-действия; PeriodStatCard — статистика по периодам.
+- DataTable поддерживает обычные таблицы без сортировки и скрытия.
 - Серверный поиск, пагинация, сложные модалки и специализированные редакторы ещё не перенесены.
 
 ## Критерии переноса

@@ -67,3 +67,11 @@ DjangoWidget — переходный адаптер только для дов�
 Генератор пароля вынесен из inline-script в password-generator.js; оба представления
 используют один инициализатор. Секреты не передаются в payload. Проверить браузерный
 паритет перед снятием fallback; сложные модалки и серверная пагинация ещё не перенесены.
+
+## Расширение миграции
+
+React + fallback: complete_profile, account_link, profile_stats, organization_detail,
+organizer_detail, role_invitation_list, event_archive. Общие Content (PageHeader,
+CardHeading, EmptyState, PostAction, TelegramLink, AppearanceIcon), PeriodStatCard,
+DataTable (в том числе без сортировки) и Form. Раздельные payload-модули
+react_profile.py / react_directory.py. Серверный поиск и сложные модалки не заменены.

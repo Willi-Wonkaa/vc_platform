@@ -1,6 +1,12 @@
 {% extends 'blog/base.html' %}
 {% block title %}Подтвердите личность{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="account-link" style="display:contents">
+    {% react_page_data 'account-link' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
+
 <div class="card account-link">
 {% if known_account %}
     <p class="landing-kicker">Вы уже есть в нашей базе</p>
@@ -42,5 +48,8 @@
     </div>
     <p class="landing-muted account-link-note">Ссылка в бота действует 5 минут. Подтвердить можно и позже: «Профиль → Редактировать → Подтвердить телеграм».</p>
 {% endif %}
+</div>
+
+    </div>
 </div>
 {% endblock %}

@@ -16,15 +16,15 @@ function Reveal({ run, onReveal }) {
     aria-label="Показать скрытые колонки" onClick={() => onReveal(run)}>{run.direction}</button>;
 }
 
-function TableHeading({ column, index, direction, onSort, onHide, hideable, runs, onReveal }) {
+function TableHeading({ column, index, direction, onSort, onHide, hideable, runs, onReveal, sortable }) {
   return (
-    <th scope="col" className={'sortable-th' + (hideable ? ' hideable-th' : '') + (runs.length ? ' has-reveal' : '')}
+    <th scope="col" className={(sortable ? 'sortable-th' : '') + (hideable ? ' hideable-th' : '') + (runs.length ? ' has-reveal' : '')}
       aria-sort={direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none'}
       data-sort-dir={direction || undefined}>
-      <button type="button" onClick={() => onSort(column.key)}
+      {sortable ? <button type="button" onClick={() => onSort(column.key)}
         style={{ border: 0, background: 'none', color: 'inherit', font: 'inherit', cursor: 'pointer', padding: 0, textAlign: 'inherit' }}>
         {column.label}
-      </button>
+      </button> : column.label}
       {hideable && <button type="button" className="col-hide-btn" title="Скрыть колонку"
         aria-label={'Скрыть колонку ' + column.label} onClick={() => onHide(index)}>👁</button>}
       {runs.map(run => <Reveal key={run.start} run={run} onReveal={onReveal} />)}
@@ -32,7 +32,7 @@ function TableHeading({ column, index, direction, onSort, onHide, hideable, runs
   );
 }
 
-export function DataTable({ id, columns, rows, search, emptyText, hideable = true }) {
+export function DataTable({ id, columns, rows, search, emptyText, hideable = true, sortable = true, heading, tableClass = '', cardStyle }) {
   const order = window.VCTableOrder;
   if (!order || typeof window.searchMatches !== 'function') throw new Error('Shared table utilities unavailable');
   const [query, setQuery] = useState('');
@@ -77,14 +77,15 @@ export function DataTable({ id, columns, rows, search, emptyText, hideable = tru
   return (
     <>
       {search && <TableSearch {...search} value={query} onChange={setQuery} />}
-      <div className="card">
+      <div className="card" style={cardStyle}>
+        {heading}
         <div className="table-scroll">
           {/* Deliberately omit legacy data-sortable/data-hideable/data-table-filter:
               React owns this table's DOM. Legacy code owns only the fallback. */}
-          <table className="responsive-table" id={id}>
+          <table className={["responsive-table", tableClass].filter(Boolean).join(" ")} id={id}>
             <thead><tr>{columns.map((column, index) => !hidden.has(index) && (
               <TableHeading key={column.key} {...{column, index}} direction={sort?.key === column.key ? sort.direction : null}
-                onSort={changeSort} onHide={hide} hideable={hideable && visibleCount > 1 && !!column.label}
+                onSort={changeSort} onHide={hide} sortable={sortable && typeof column.sortValue === 'function'} hideable={hideable && visibleCount > 1 && !!column.label}
                 runs={runs.filter(run => run.anchor === index)} onReveal={reveal} />
             ))}</tr></thead>
             <tbody>

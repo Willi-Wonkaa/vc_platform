@@ -1,7 +1,13 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
 {% block title %}{{ organization.name }}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="organization-detail" style="display:contents">
+    {% react_page_data 'organization-detail' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
+
 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
     <h1 style="margin:0;">{{ organization.name }}</h1>
     <a href="{% url 'organization_edit' organization.id %}" class="btn secondary" data-modal data-modal-title="Редактировать: {{ organization.name }}">Редактировать</a>
@@ -48,5 +54,8 @@
         {% endfor %}
         </tbody>
     </table>
+</div>
+
+    </div>
 </div>
 {% endblock %}

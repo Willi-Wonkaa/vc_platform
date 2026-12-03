@@ -1,7 +1,13 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
 {% block title %}{{ organizer.first_name }} {{ organizer.last_name }}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="organizer-detail" style="display:contents">
+    {% react_page_data 'organizer-detail' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
+
 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
     <h1 style="margin:0;">{{ organizer.first_name }} {{ organizer.last_name }}</h1>
     <a href="{% url 'organizer_edit' organizer.id %}" class="btn secondary" data-modal data-modal-title="Редактировать: {{ organizer.first_name }} {{ organizer.last_name }}">Редактировать</a>
@@ -53,5 +59,8 @@
     {% empty %}
         <p>Записей о взаимодействии пока нет.</p>
     {% endfor %}
+</div>
+
+    </div>
 </div>
 {% endblock %}

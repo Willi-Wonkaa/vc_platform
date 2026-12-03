@@ -15,6 +15,7 @@ from django.urls import reverse
 
 from blog.services.formatting import fmt_date, fmt_num, fmt_time
 from blog.templatetags.custom_tags import versioned_static
+from blog.templatetags import react_directory, react_profile
 
 register = template.Library()
 BUNDLE = 'blog/react/pages.js'
@@ -231,5 +232,11 @@ def _register(context):
 def react_page_data(context, page):
     builders = {'public-events': _public_events, 'public-event': _public_event, 'dashboard': _dashboard,
                 'event-list': _event_list, 'personal-qr': _personal_qr,
-                'login': _login, 'register': _register}
+                'login': _login, 'register': _register,
+                'complete-profile': _auth_form, 'account-link': react_profile.account_link,
+                'profile-stats': react_profile.profile_stats,
+                'organization-detail': react_directory.organization,
+                'organizer-detail': react_directory.organizer,
+                'role-invitations': react_directory.invitations,
+                'event-archive': react_directory.event_archive}
     return {'schema': 1, **builders[page](context)}
