@@ -14,11 +14,14 @@ import { RoleInvitations, EventArchive } from './pages/AdminLists.jsx';
 
 import Achievements from './pages/Achievements.jsx';
 
+import { Roster, EventDashboard } from './pages/EventDay.jsx';
+
 const pages = { 'public-events': PublicEvents, 'public-event': PublicEvent, dashboard: Dashboard,
   'event-list': EventList, 'personal-qr': PersonalQR, login: Login, register: Register,
   'complete-profile': CompleteProfile, 'profile-stats': ProfileStats, 'account-link': AccountLink,
   'organization-detail': Organization, 'organizer-detail': Organizer,
-  'role-invitations': RoleInvitations, 'event-archive': EventArchive, achievements: Achievements };
+  'role-invitations': RoleInvitations, 'event-archive': EventArchive, achievements: Achievements,
+  'event-roster': Roster, 'event-day': EventDashboard };
 const active = new Map();
 const attempted = new WeakSet();
 
@@ -57,6 +60,11 @@ function mount(host) {
     fallback.replaceWith(target);
     host.dataset.reactMounted = 'true';
     active.set(host, root);
+    if (host.dataset.reactPage === 'event-day') {
+      for (const name of ['initDatepickers', 'initCategoryChips', 'initDayBars']) {
+        if (typeof window[name] === 'function') window[name](target);
+      }
+    }
     if (host.dataset.reactPage === 'achievements' && typeof window.initAchievementPopup === 'function') window.initAchievementPopup(target);
     // Attach existing widget controllers only after the root is connected.
     // Other React pages own their own table/list DOM; no legacy initialization.

@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
 {% block title %}{{ event_group.title }} — Дашборд дня{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="event-day" style="display:contents">
+    {% react_page_data 'event-day' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
 {% comment %}REQ-EVT-006: дашборд дня мероприятия. Числа — services/event_day_dashboard.py;
 столбики рисует day-dashboard.js (initDayBars) из json_script, кольца — серверный SVG.{% endcomment %}
 <div class="page-header">
@@ -79,4 +84,6 @@
     </details>
 </div>
 {% endif %}
+    </div>
+</div>
 {% endblock %}

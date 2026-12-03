@@ -203,3 +203,38 @@ class RosterTests(DayDashboardBase):
             ShiftAttendance.objects.create(shift=self.nav_today, user=user, entered_at=timezone.now())
         with self.assertNumQueries(8):
             edd.group_roster(self.group)
+
+
+    def test_REQ_EVT_007_react_payload_does_not_expose_phone_to_temporary_leader(self):
+        import json
+        import re
+        def payload(response):
+            raw = re.search(r'<script id="runc-react-data" type="application/json">(.*?)</script>',
+                            response.content.decode(), re.S)
+            self.assertIsNotNone(raw)
+            return json.loads(raw.group(1))
+        leader = f.make_user()
+        f.assign_team_leader(self.reg, leader)
+        self.client.force_login(leader)
+        restricted = payload(self.client.get(self.roster_url))
+        self.assertFalse(restricted['showPhone'])
+        self.assertTrue(restricted['rows'])
+        for row in restricted['rows']:
+            self.assertNotIn('phone', row)
+            self.assertNotIn('+79111111110', row['searchText'])
+        self.client.force_login(self.manager)
+        allowed = payload(self.client.get(self.roster_url))
+        self.assertTrue(allowed['showPhone'])
+        self.assertIn('+79111111110', [row['phone'] for row in allowed['rows']])
+
+    def test_REQ_EVT_006_react_payload_keeps_server_totals(self):
+        import json
+        import re
+        self.client.force_login(self.manager)
+        response = self.client.get(self.dashboard_url)
+        raw = re.search(r'<script id="runc-react-data" type="application/json">(.*?)</script>',
+                        response.content.decode(), re.S)
+        self.assertIsNotNone(raw)
+        data = json.loads(raw.group(1))
+        self.assertEqual([metric['value'] for metric in data['metrics']], [4, 3, 1, 2])
+        self.assertEqual(len(data['rows']), 2)

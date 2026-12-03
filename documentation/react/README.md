@@ -7,7 +7,7 @@
 - [Индекс экранов](../pages/README.md) (96 паспортов), [матрица доступа](../generated/access-matrix.md), [реестр компонентов](../components/README.md).
 - [Правила проекта](../../CLAUDE.md), [регламент](../agent-workflow.md), [клиентский JS](../../blog/static/blog/js/README.md).
 - Матрица — инвентаризация функциональности, не замена ACL или исходников. GET в матрице доступа не определяет разрешения POST; контекстные права проверяются сервером. Включены модалки и обработчики, которые индекс считает экранами.
-- React опубликован в рабочей ветке: dashboard, public_event_list, public_event_detail, event_list, personal_qr, login, register, complete_profile, account_link, profile_stats, organization_detail, organizer_detail, role_invitation_list, event_archive, profile_achievements (с Django fallback). Остальные экраны пока Django. Перед переносом проверить реальные шаблоны, AJAX-partials, тесты, маршруты и роли.
+- React опубликован в рабочей ветке: dashboard, public_event_list, public_event_detail, event_list, personal_qr, login, register, complete_profile, account_link, profile_stats, organization_detail, organizer_detail, role_invitation_list, event_archive, profile_achievements, event_group_dashboard, event_group_roster (с Django fallback). Остальные экраны пока Django. Перед переносом проверить реальные шаблоны, AJAX-partials, тесты, маршруты и роли.
 - `fest_platform` исключён.
 
 ## Единые владельцы компонентов
@@ -196,3 +196,7 @@
 ## Критерии переноса
 
 Тесты паритета сначала; impact-анализ; один общий компонент, параметры вместо копий. Сессии, CSRF, формы, URL и серверные операции сохраняются. После переноса: сборка, collectstatic, Django check, тесты всех затронутых ролей и сценариев, docs sync, браузерная проверка мобильной версии и обеих тем. Старый DOM/JS удалять только после проверки. Сейчас локальные команды недоступны; не считать тесты пройденными. Журнал work-history не изменён: append-only контракт не поддерживается доступным API без чтения файла.
+
+### Дашборд дня и общий список
+
+REQ-EVT-006/007: `react_event_day.py` передаёт серверные агрегаты и только разрешённые поля. `DataTable` поддерживает динамические столбцы, начальную сортировку, CSS-классы, легенду поиска. `ShiftCell` показывает явку и питание. `DayPicker`, `ChipSelect`, `DayBars`, `PieCharts` — адаптеры текущих канонических контроллеров и серверного SVG; не самостоятельные реализации. Контактные данные скрытой колонки отсутствуют также в JSON и поиске. Полный браузерный паритет ещё не подтверждён.

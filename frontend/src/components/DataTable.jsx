@@ -2,11 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 // Only complete local datasets at this stage. Server-backed lists must keep
 // the existing pager/search until the server contract has a tested adapter.
-export function TableSearch({ value, onChange, placeholder, label }) {
+export function TableSearch({ value, onChange, placeholder, label, children, className = '' }) {
   return (
-    <div className="card">
+    <div className={("card " + className).trim()}>
       <input type="search" value={value} onChange={event => onChange(event.target.value)}
         placeholder={placeholder} aria-label={label} />
+      {children}
     </div>
   );
 }
@@ -18,7 +19,7 @@ function Reveal({ run, onReveal }) {
 
 function TableHeading({ column, index, direction, onSort, onHide, hideable, runs, onReveal, sortable }) {
   return (
-    <th scope="col" className={(sortable ? 'sortable-th' : '') + (hideable ? ' hideable-th' : '') + (runs.length ? ' has-reveal' : '')}
+    <th scope="col" className={(column.headerClass || '') + ' ' + (sortable ? 'sortable-th' : '') + (hideable ? ' hideable-th' : '') + (runs.length ? ' has-reveal' : '')}
       aria-sort={direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none'}
       data-sort-dir={direction || undefined}>
       {sortable ? <button type="button" onClick={() => onSort(column.key)}
@@ -32,12 +33,12 @@ function TableHeading({ column, index, direction, onSort, onHide, hideable, runs
   );
 }
 
-export function DataTable({ id, columns, rows, search, emptyText, hideable = true, sortable = true, heading, tableClass = '', cardStyle }) {
+export function DataTable({ id, columns, rows, search, emptyText, hideable = true, sortable = true, heading, tableClass = '', cardStyle, cardClass = '', defaultSort = null }) {
   const order = window.VCTableOrder;
   if (!order || typeof window.searchMatches !== 'function') throw new Error('Shared table utilities unavailable');
   const [query, setQuery] = useState('');
   const [applied, setApplied] = useState('');
-  const [sort, setSort] = useState(null);
+  const [sort, setSort] = useState(defaultSort);
   const [hidden, setHidden] = useState(() => new Set());
   useEffect(() => {
     const timer = setTimeout(() => setApplied(query), 200);
@@ -77,7 +78,7 @@ export function DataTable({ id, columns, rows, search, emptyText, hideable = tru
   return (
     <>
       {search && <TableSearch {...search} value={query} onChange={setQuery} />}
-      <div className="card" style={cardStyle}>
+      <div className={("card " + cardClass).trim()} style={cardStyle}>
         {heading}
         <div className="table-scroll">
           {/* Deliberately omit legacy data-sortable/data-hideable/data-table-filter:
@@ -92,7 +93,7 @@ export function DataTable({ id, columns, rows, search, emptyText, hideable = tru
               {visible.map((row, rowIndex) => (
                 <tr key={row.id} data-href={row.href || undefined}>
                   {columns.map((column, index) => !hidden.has(index) && (
-                    <td key={column.key} data-label={column.label} className={rowIndex === 0 && runs.some(run => run.anchor === index) ? 'has-reveal' : undefined}>
+                    <td key={column.key} data-label={column.mobileLabel || column.label} className={[column.cellClass, rowIndex === 0 && runs.some(run => run.anchor === index) ? 'has-reveal' : ''].filter(Boolean).join(" ")}>
                       {column.render(row)}
                       {rowIndex === 0 && runs.filter(run => run.anchor === index).map(run => <Reveal key={run.start} run={run} onReveal={reveal} />)}
                     </td>

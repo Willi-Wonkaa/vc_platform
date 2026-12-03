@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
 {% block title %}{{ event_group.title }} — Общий список{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="event-roster" style="display:contents">
+    {% react_page_data 'event-roster' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
 {% comment %}REQ-EVT-007: общий список волонтёров мероприятия × дни (services/event_day_dashboard.py).
 Телефон — только show_phone (менеджер, штаб, тимлиды функций; не временный тимлид).{% endcomment %}
 <div class="page-header">
@@ -54,5 +59,7 @@
     {% else %}
     <p class="event-dash-muted">Одобренных на смены этого мероприятия пока нет.</p>
     {% endif %}
+</div>
+    </div>
 </div>
 {% endblock %}
