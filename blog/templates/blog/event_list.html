@@ -1,7 +1,13 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
 {% block title %}Мероприятия{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="event-list" style="display:contents">
+    {% react_page_data 'event-list' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
+
 <div class="page-header">
     <h1>Мероприятия</h1>
     {% if is_manager %}<a href="{% url 'event_group_create' %}" class="btn" data-modal data-modal-title="Новое мероприятие">+ Новое мероприятие</a>{% endif %}
@@ -47,6 +53,9 @@
             {% endfor %}
             </tbody>
         </table>
+    </div>
+</div>
+
     </div>
 </div>
 {% endblock %}

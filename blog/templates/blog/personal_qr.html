@@ -1,3 +1,12 @@
 {% extends 'blog/base.html' %}
 {% block title %}Мой QR-код{% endblock %}
-{% block content %}<div class="card">{% include 'blog/partials/_personal_qr.html' %}</div>{% endblock %}
+{% load react_pages %}
+{% block content %}
+<div data-react-page="personal-qr" style="display:contents">
+    {% react_page_data 'personal-qr' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
+<div class="card">{% include 'blog/partials/_personal_qr.html' %}</div>
+    </div>
+</div>
+{% endblock %}

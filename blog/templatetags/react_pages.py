@@ -146,7 +146,40 @@ def _dashboard(context):
     }
 
 
+def _event_list(context):
+    """Existing service aggregates only; never compute counts in the browser."""
+    rows = []
+    for group in context.get('event_groups', ()):
+        tone, label = {
+            'logged': ('success', 'Проставлено'),
+            'pending': ('warning', 'Не проставлено'),
+        }.get(group.dobro_status, ('neutral', 'Не требуется'))
+        rows.append({
+            'id': group.pk,
+            'href': reverse('event_group_detail', args=[group.pk]),
+            'title': _text(group.title),
+            'managers': _text(group.managers_label),
+            'searchText': f'{group.title} {group.managers_label}',
+            'recruit': {
+                'approved': group.approved, 'needed': group.needed,
+                'percent': group.recruit_percent, 'displayPercent': fmt_num(group.recruit_percent),
+            },
+            'applications': {
+                'approved': group.applications_processed, 'needed': group.applications_total,
+                'percent': group.applications_percent, 'displayPercent': fmt_num(group.applications_percent),
+            },
+            'dobro': {'status': group.dobro_status, 'tone': tone, 'label': label},
+        })
+    return {'rows': rows, 'createUrl': reverse('event_group_create') if context.get('is_manager') else ''}
+
+
+def _personal_qr(context):
+    # The protected image endpoint keeps the permanent QR token out of JSON.
+    return {'imageUrl': reverse('personal_qr_png')}
+
+
 @register.simple_tag(takes_context=True)
 def react_page_data(context, page):
-    builders = {'public-events': _public_events, 'public-event': _public_event, 'dashboard': _dashboard}
+    builders = {'public-events': _public_events, 'public-event': _public_event, 'dashboard': _dashboard,
+                'event-list': _event_list, 'personal-qr': _personal_qr}
     return {'schema': 1, **builders[page](context)}

@@ -5,7 +5,11 @@ import PublicEvents from './pages/PublicEvents.jsx';
 import PublicEvent from './pages/PublicEvent.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 
-const pages = { 'public-events': PublicEvents, 'public-event': PublicEvent, dashboard: Dashboard };
+import EventList from './pages/EventList.jsx';
+import PersonalQR from './pages/PersonalQR.jsx';
+
+const pages = { 'public-events': PublicEvents, 'public-event': PublicEvent, dashboard: Dashboard,
+  'event-list': EventList, 'personal-qr': PersonalQR };
 const active = new Map();
 const attempted = new WeakSet();
 

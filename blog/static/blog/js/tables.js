@@ -51,20 +51,9 @@
                             return (+a.dataset.origIndex || 0) - (+b.dataset.origIndex || 0);
                         });
                     } else {
-                        var allNumeric = rows.every(function (r) {
-                            var v = cellValue(r, index);
-                            return v === '' || !isNaN(parseFloat(v));
-                        });
-                        rows.sort(function (a, b) {
-                            var va = cellValue(a, index), vb = cellValue(b, index);
-                            var cmp;
-                            if (allNumeric) {
-                                cmp = (parseFloat(va) || 0) - (parseFloat(vb) || 0);
-                            } else {
-                                cmp = va.localeCompare(vb, 'ru');
-                            }
-                            return next === 'asc' ? cmp : -cmp;
-                        });
+                        rows = window.VCTableOrder.sortRows(rows, function (row) {
+                            return cellValue(row, index);
+                        }, next);
                     }
                     rows.forEach(function (r) { tbody.appendChild(r); });
             }
@@ -76,7 +65,7 @@
                 th.classList.add('sortable-th');
                 th.addEventListener('click', function () {
                     var current = th.getAttribute('data-sort-dir');
-                    var next = current === 'asc' ? 'desc' : (current === 'desc' ? null : 'asc');
+                    var next = window.VCTableOrder.nextDirection(current);
                     clearIndicators(th);
                     if (next) th.setAttribute('data-sort-dir', next);
                     else th.removeAttribute('data-sort-dir');
@@ -178,26 +167,13 @@
             // ставит одну стрелку на ближайшей видимой соседней колонке.
             function drawRevealMarkers() {
                 clearRevealMarkers();
-                var n = headers.length;
-                var i = 0;
-                while (i < n) {
-                    if (!hidden[i]) { i++; continue; }
-                    var start = i;
-                    while (i < n && hidden[i]) { i++; }
-                    var end = i - 1; // [start..end] — прогон скрытых колонок
-                    var rightVisible = i < n ? i : -1;        // ближайшая видимая справа
-                    var leftVisible = start - 1 >= 0 ? start - 1 : -1; // ближайшая видимая слева
-                    var anchorIndex, direction;
-                    if (rightVisible !== -1) { anchorIndex = rightVisible; direction = '◂'; }
-                    else if (leftVisible !== -1) { anchorIndex = leftVisible; direction = '▸'; }
-                    else { continue; } // скрыты все колонки — возвращать некуда (не бывает, «глаз» не у всех)
-
-                    placeReveal(headers[anchorIndex], direction, start, end);
-                    // Дублируем стрелку на первую ячейку тела той же колонки, чтобы
-                    // указатель был виден и в области данных, а не только в шапке.
-                    var anchorCells = bodyCells(anchorIndex);
-                    if (anchorCells.length) placeReveal(anchorCells[0], direction, start, end);
-                }
+                window.VCTableOrder.hiddenRuns(headers.length, function (index) {
+                    return !!hidden[index];
+                }).forEach(function (run) {
+                    placeReveal(headers[run.anchor], run.direction, run.start, run.end);
+                    var anchorCells = bodyCells(run.anchor);
+                    if (anchorCells.length) placeReveal(anchorCells[0], run.direction, run.start, run.end);
+                });
             }
 
             function placeReveal(anchorEl, direction, start, end) {
