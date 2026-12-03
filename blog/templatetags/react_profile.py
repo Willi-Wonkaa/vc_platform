@@ -48,3 +48,28 @@ def account_link(context):
         'verifyUrl': '' if known else reverse('verify_telegram_start'),
         'csrfToken': '' if known else get_token(context['request']),
     }
+
+
+def achievements(context):
+    """Only the existing achievement presentation groups; no recalculation."""
+    from blog.services.formatting import fmt_date
+    target = context['target']
+    groups = []
+    for group in context.get('achievement_groups', ()):
+        items = []
+        for card in group['items']:
+            items.append({
+                'title': card['title'], 'step': card.get('step_label') or '',
+                'icon': card['icon'], 'description': card['description'],
+                'tierClass': card['tier_class'], 'tier': card['tier_name'],
+                'earned': bool(card['earned']),
+                'date': fmt_date(card['earned_at']) if card.get('earned_at') else '',
+                'percent': card.get('holders_percent'), 'holders': card.get('holders_count'),
+            })
+        groups.append({'title': group['group'], 'items': items})
+    return {
+        'title': 'Мои достижения' if context.get('is_owner') else f'Достижения: {target.full_name}',
+        'profileUrl': reverse('profile_detail', args=[target.pk]),
+        'minecraft': getattr(context.get('active_appearance'), 'key', None) == 'minecraft',
+        'earned': context['earned_count'], 'total': context['total_count'], 'groups': groups,
+    }

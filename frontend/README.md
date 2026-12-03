@@ -75,3 +75,5 @@ organizer_detail, role_invitation_list, event_archive. Общие Content (PageH
 CardHeading, EmptyState, PostAction, TelegramLink, AppearanceIcon), PeriodStatCard,
 DataTable (в том числе без сортировки) и Form. Раздельные payload-модули
 react_profile.py / react_directory.py. Серверный поиск и сложные модалки не заменены.
+
+- `Achievements` использует общие `AchievementCard` / `AchievementPopup`; поведение пока принадлежит `initAchievementPopup`.

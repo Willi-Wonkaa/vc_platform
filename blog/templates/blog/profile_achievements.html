@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}Достижения — {{ target.full_name }}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="achievements" style="display:contents">
+    {% react_page_data 'achievements' as react_payload %}
+    {{ react_payload|json_script:"runc-react-data" }}
+    <div data-react-fallback style="display:contents">
 {% comment %}Отдельная страница «Мои достижения» (achievements.md). Каждая карточка —
 значок с рамкой по уровню сложности (tier); series раскрыт по ступеням. Данные —
 build_profile_achievements: achievement_groups = [{group, items:[card,…]}].{% endcomment %}
@@ -49,6 +54,8 @@ build_profile_achievements: achievement_groups = [{group, items:[card,…]}].{% 
         <div class="achievement-popup-desc" data-ach-popup-desc></div>
         <div class="achievement-popup-meta" data-ach-popup-meta></div>
         <div class="achievement-popup-date" data-ach-popup-date></div>
+    </div>
+</div>
     </div>
 </div>
 {% endblock %}

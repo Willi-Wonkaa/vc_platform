@@ -12,11 +12,13 @@ import { CompleteProfile, ProfileStats, AccountLink } from './pages/ProfileExtra
 import { Organization, Organizer } from './pages/Directory.jsx';
 import { RoleInvitations, EventArchive } from './pages/AdminLists.jsx';
 
+import Achievements from './pages/Achievements.jsx';
+
 const pages = { 'public-events': PublicEvents, 'public-event': PublicEvent, dashboard: Dashboard,
   'event-list': EventList, 'personal-qr': PersonalQR, login: Login, register: Register,
   'complete-profile': CompleteProfile, 'profile-stats': ProfileStats, 'account-link': AccountLink,
   'organization-detail': Organization, 'organizer-detail': Organizer,
-  'role-invitations': RoleInvitations, 'event-archive': EventArchive };
+  'role-invitations': RoleInvitations, 'event-archive': EventArchive, achievements: Achievements };
 const active = new Map();
 const attempted = new WeakSet();
 
@@ -55,6 +57,7 @@ function mount(host) {
     fallback.replaceWith(target);
     host.dataset.reactMounted = 'true';
     active.set(host, root);
+    if (host.dataset.reactPage === 'achievements' && typeof window.initAchievementPopup === 'function') window.initAchievementPopup(target);
     // Attach existing widget controllers only after the root is connected.
     // Other React pages own their own table/list DOM; no legacy initialization.
     if (['login', 'register', 'complete-profile'].includes(host.dataset.reactPage)) {

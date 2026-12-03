@@ -81,3 +81,19 @@ class ReactPageTests(TestCase):
         self.assertTrue(data['consentErrors'])
         self.assertNotIn('never-render-123', str(data))
         self.assertNotIn('different-987', str(data))
+
+    def test_achievement_payload_preserves_server_groups(self):
+        from blog.templatetags.react_profile import achievements
+        user = f.make_user()
+        data = achievements({
+            'target': user, 'is_owner': True, 'earned_count': 0, 'total_count': 1,
+            'achievement_groups': [{'group': 'Тест', 'items': [{
+                'title': 'Первый старт', 'step_label': '', 'icon': '🏅',
+                'description': 'Условие', 'tier_class': 'tier-test',
+                'tier_name': 'Уровень', 'earned': False, 'earned_at': None,
+                'holders_percent': 0, 'holders_count': 0,
+            }]}],
+        })
+        self.assertEqual(data['profileUrl'], reverse('profile_detail', args=[user.pk]))
+        self.assertEqual(data['groups'][0]['items'][0]['percent'], 0)
+        self.assertFalse(data['groups'][0]['items'][0]['earned'])

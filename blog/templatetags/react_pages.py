@@ -235,6 +235,7 @@ def react_page_data(context, page):
                 'login': _login, 'register': _register,
                 'complete-profile': _auth_form, 'account-link': react_profile.account_link,
                 'profile-stats': react_profile.profile_stats,
+                'achievements': react_profile.achievements,
                 'organization-detail': react_directory.organization,
                 'organizer-detail': react_directory.organizer,
                 'role-invitations': react_directory.invitations,
