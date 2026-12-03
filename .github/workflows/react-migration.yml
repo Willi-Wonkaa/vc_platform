@@ -1,0 +1,57 @@
+name: React migration checks
+
+on:
+  push:
+    branches: [feature/react-frontend]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: react-migration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SECRET_KEY: ci-react-migration-test-key
+      DEBUG: 'True'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install frontend dependencies
+        run: npm --prefix frontend install --no-audit --no-fund
+      - name: Shared JavaScript tests
+        run: npm --prefix frontend test
+      - name: Build React
+        run: npm --prefix frontend run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+      - name: Install backend dependencies
+        run: pip install -r requirements.txt
+      - name: Collect static
+        run: python manage.py collectstatic --noinput
+      - name: Django check
+        run: python manage.py check
+      - name: Focused migration and regression tests
+        run: |
+          python manage.py test \
+            blog.tests.test_react_pages \
+            blog.tests.test_guest_landing \
+            blog.tests.test_auth_flows \
+            blog.tests.test_login_after_registration \
+            blog.tests.test_site_volunteer_login \
+            blog.tests.test_personal_data_consent \
+            blog.tests.test_event_groups \
+            blog.tests.test_architecture_guard \
+            blog.tests.test_static_revisions
+      - name: Full Django suite
+        run: python manage.py test blog.tests --parallel auto
