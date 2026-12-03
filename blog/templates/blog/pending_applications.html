@@ -1,8 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
-{% load static %}
+{% load static react_pages %}
 {% block title %}Заявки{% endblock %}
 {% block content %}
+<div data-react-page="pending-applications" style="display:contents">
+    {% react_page_data 'pending-applications' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header">
     <h1>Заявки</h1>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -57,6 +61,8 @@
     </table>
 </div>
 {% if active_appearance.key == 'minecraft' %}<div class="mc-table-vines" aria-hidden="true"><img class="mc-asset-light" src="{% static 'blog/appearances/minecraft/scene/table-vines-day.png' %}" alt=""><img class="mc-asset-dark" src="{% static 'blog/appearances/minecraft/scene/table-vines-night.png' %}" alt=""></div>{% endif %}
+</div>
+    </div>
 </div>
 
 {% comment %}Заявки на мероприятие целиком (пул, REQ-APP-005): по таблице на мероприятие, только

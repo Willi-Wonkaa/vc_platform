@@ -2,9 +2,9 @@ import React from 'react';
 
 // Django's native POST/redirect/validation contract is unchanged. No credential
 // values are persisted in React state or sent to a different endpoint.
-export function Form({ csrfToken, next, children, id, action }) {
+export function Form({ csrfToken, next, children, id, action, className, onSubmit }) {
   return (
-    <form method="post" id={id} action={action || undefined}>
+    <form method="post" id={id} action={action || undefined} className={className} onSubmit={onSubmit}>
       <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
       {next && <input type="hidden" name="next" value={next} />}
       {children}
@@ -19,8 +19,8 @@ export function FormErrors({ errors = [], className = 'field-error' }) {
 // Transitional adapter: only Django's own BoundField.as_widget() output enters
 // this isolated subtree. React never renders its children; the existing date,
 // phone and password initializers own them. Never use for arbitrary API HTML.
-export function DjangoWidget({ field }) {
-  return <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: field.widgetHtml }} />;
+export function DjangoWidget({ field, as: Wrapper = 'div' }) {
+  return <Wrapper style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: field.widgetHtml }} />;
 }
 
 export function FormField({ field, markRequired = false, afterWidget, help }) {

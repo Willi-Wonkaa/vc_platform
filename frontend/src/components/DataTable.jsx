@@ -2,11 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 // Only complete local datasets at this stage. Server-backed lists must keep
 // the existing pager/search until the server contract has a tested adapter.
-export function TableSearch({ value, onChange, placeholder, label, children, className = '' }) {
+export function TableSearch({ value, onChange, placeholder, label, children, className = '', style, inputStyle, inputId }) {
   return (
-    <div className={("card " + className).trim()}>
+    <div className={("card " + className).trim()} style={style}>
       <input type="search" value={value} onChange={event => onChange(event.target.value)}
-        placeholder={placeholder} aria-label={label} />
+        placeholder={placeholder} aria-label={label} id={inputId} style={inputStyle} />
       {children}
     </div>
   );
@@ -33,13 +33,14 @@ function TableHeading({ column, index, direction, onSort, onHide, hideable, runs
   );
 }
 
-export function DataTable({ id, columns, rows, search, emptyText, hideable = true, sortable = true, heading, tableClass = '', cardStyle, cardClass = '', defaultSort = null, rowFilter, toolbar, afterTable, busy = false }) {
+export function DataTable({ id, cardId, columns, rows, search, emptyText, hideable = true, sortable = true, heading, tableClass = '', cardStyle, cardClass = '', defaultSort = null, rowFilter, rowClass, toolbar, afterTable, busy = false, rowLimit, scrollClass = 'table-scroll' }) {
   const order = window.VCTableOrder;
   if (!order || typeof window.searchMatches !== 'function') throw new Error('Shared table utilities unavailable');
   const [query, setQuery] = useState('');
   const [applied, setApplied] = useState('');
   const [sort, setSort] = useState(defaultSort);
   const [hidden, setHidden] = useState(() => new Set());
+  const [expanded, setExpanded] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setApplied(query), 200);
     return () => clearTimeout(timer);
@@ -51,6 +52,7 @@ export function DataTable({ id, columns, rows, search, emptyText, hideable = tru
     return col ? order.sortRows(rows, row => col.sortValue(row), sort.direction) : rows;
   }, [rows, columns, sort, order]);
   const visible = sorted.filter(row => (!search || window.searchMatches(row.searchText, applied)) && (!rowFilter || rowFilter(row)));
+  const displayed = rowLimit && !expanded ? visible.slice(0, rowLimit) : visible;
   const runs = order.hiddenRuns(columns.length, index => hidden.has(index));
   const visibleCount = columns.length - hidden.size;
 
@@ -78,10 +80,10 @@ export function DataTable({ id, columns, rows, search, emptyText, hideable = tru
   return (
     <>
       {search && <TableSearch {...search} value={query} onChange={setQuery} />}
-      <div className={("card " + cardClass).trim()} style={cardStyle}>
+      <div className={cardClass === null ? undefined : ("card " + cardClass).trim()} style={cardStyle} id={cardId}>
         {heading}
         {toolbar}
-        <div className="table-scroll">
+        <div className={scrollClass}>
           {/* Deliberately omit legacy data-sortable/data-hideable/data-table-filter:
               React owns this table's DOM. Legacy code owns only the fallback. */}
           <table className={["responsive-table", tableClass].filter(Boolean).join(" ")} id={id} aria-busy={busy}>
@@ -91,8 +93,8 @@ export function DataTable({ id, columns, rows, search, emptyText, hideable = tru
                 runs={runs.filter(run => run.anchor === index)} onReveal={reveal} />
             ))}</tr></thead>
             <tbody>
-              {visible.map((row, rowIndex) => (
-                <tr key={row.id} data-href={row.href || undefined}>
+              {displayed.map((row, rowIndex) => (
+                <tr key={row.id} data-href={row.href || undefined} className={rowClass?.(row)}>
                   {columns.map((column, index) => !hidden.has(index) && (
                     <td key={column.key} data-label={column.mobileLabel || column.label} className={[column.cellClass, rowIndex === 0 && runs.some(run => run.anchor === index) ? 'has-reveal' : ''].filter(Boolean).join(" ")}>
                       {column.render(row)}
@@ -107,6 +109,12 @@ export function DataTable({ id, columns, rows, search, emptyText, hideable = tru
             </tbody>
           </table>
         </div>
+        {rowLimit && visible.length > rowLimit ? (
+          <button type="button" className="btn secondary btn-sm table-collapse-toggle" aria-expanded={expanded}
+            style={{ margin: '10px 20px 16px' }} onClick={() => setExpanded(value => !value)}>
+            {expanded ? 'Свернуть' : `Показать все (${visible.length})`}
+          </button>
+        ) : null}
         {afterTable}
       </div>
     </>

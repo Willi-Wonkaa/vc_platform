@@ -1,4 +1,7 @@
 """Пул заявок на мероприятие: подача, таблица, «Забрать», «Вернуть в пул» и /events в боте."""
+import json
+import re
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -152,6 +155,33 @@ class PoolTableTests(PoolBase):
         self.assertEqual(response.context['pool_view'], 'day')
         self.assertEqual(len(response.context['rows']), 3)
         self.assertContains(response, 'все дни')
+
+    def test_react_pool_keeps_positions_and_return_actions_for_the_viewer(self):
+        """ТЛ видит свои позиции, а вернуть может только свой день. Менеджер видит оба действия."""
+        request = pool.my_request(self.volunteer, self.group)
+        day = request.days.get(day=self.a2.day)
+        pool.take_days(self.manager, self.group, self.pos_b, [day])
+
+        for viewer, positions, can_return in (
+            (self.tl, {self.pos_a.pk}, False), (self.manager, {self.pos_a.pk, self.pos_b.pk}, True),
+        ):
+            with self.subTest(user=viewer.pk):
+                self.client.force_login(viewer)
+                response = self.client.get(self.url())
+                self.assertEqual(response.status_code, 200)
+                match = re.search(
+                    r'<script id="runc-react-pool-table" type="application/json">(.*?)</script>',
+                    response.content.decode(), re.S,
+                )
+                self.assertIsNotNone(match)
+                payload = json.loads(match[1])
+                self.assertEqual({item['id'] for item in payload['positions']}, positions)
+                self.assertEqual(payload['showChurn'], can_return)
+                taken = next(item for item in payload['rows'] if item['id'] == day.pk)
+                self.assertFalse(taken['canTake'])
+                self.assertEqual(bool(taken['days'][0]['returnUrl']), can_return)
+                if not can_return:
+                    self.assertNotIn('churn', taken)
 
     def test_single_day_filter_keeps_rows_per_day(self):
         """REQ-APP-004: один выбранный день — по-прежнему строки по дням, только этот день."""

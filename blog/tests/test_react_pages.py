@@ -10,15 +10,90 @@ from . import factories as f
 
 
 class ReactPageTests(TestCase):
-    def payload(self, response):
+    def payload(self, response, script_id='runc-react-data'):
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
-        match = re.search(r'<script id="runc-react-data" type="application/json">(.*?)</script>', html, re.S)
+        match = re.search(rf'<script id="{script_id}" type="application/json">(.*?)</script>', html, re.S)
         self.assertIsNotNone(match)
         self.assertIn('data-react-fallback', html)
         data = json.loads(match.group(1))
         self.assertEqual(data['schema'], 1)
         return data
+
+    def test_public_experience_has_no_owner_controls_or_private_contact(self):
+        user = f.make_user(email='private-contact@example.com')
+        event = f.make_event(title='Волонтёрский забег')
+        f.make_participation(user, f.make_shift(event, days_from_now=-2))
+        data = self.payload(self.client.get(reverse('public_experience', args=[user.experience_token])))
+        self.assertEqual(data['name'], user.full_name)
+        self.assertEqual(data['experience']['total'], 1)
+        self.assertEqual(data['experience']['rows'][0]['href'], reverse('event_detail', args=[event.pk]))
+        self.assertFalse(data['experience']['addUrl'])
+        self.assertNotIn('private-contact@example.com', str(data))
+
+    def test_own_profile_payload_keeps_application_and_modal_links(self):
+        user = f.make_user()
+        event = f.make_event()
+        f.make_application(event, user=user, shifts=[f.make_shift(event)], status='rejected')
+        self.client.force_login(user)
+        data = self.payload(self.client.get(reverse('profile_detail', args=[user.pk])))
+        self.assertEqual(data['applications'][0]['statusLabel'], 'Резерв')
+        self.assertEqual(data['applications'][0]['href'], reverse('event_detail', args=[event.pk]))
+        self.assertEqual(data['qrUrl'], reverse('personal_qr'))
+        self.assertEqual(data['experience']['addUrl'], reverse('external_experience_add'))
+        self.assertTrue(data['experience']['csrfToken'])
+
+    def test_pending_application_keeps_server_actions_and_permissions(self):
+        volunteer = f.make_user()
+        event = f.make_event()
+        application = f.make_application(event, user=volunteer, shifts=[f.make_shift(event)])
+        url = reverse('pending_applications') + '?source=menu'
+        self.client.force_login(volunteer)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_login(f.make_manager())
+        data = self.payload(self.client.get(url))
+        self.assertEqual(data['pendingCount'], 1)
+        self.assertEqual(data['rows'][0]['processUrl'], reverse('application_process', args=[application.pk]))
+        self.assertEqual(data['next'], url)
+        self.assertTrue(data['csrfToken'])
+
+    def test_location_form_reuses_django_validation_and_ajax_partial(self):
+        url = reverse('location_create')
+        self.client.force_login(f.make_manager())
+        response = self.client.post(url, {'name': ''})
+        data = self.payload(response)
+        name = next(field for field in data['fields'] if field['name'] == 'name')
+        self.assertTrue(name['errors'])
+        self.assertTrue(data['csrfToken'])
+        ajax = self.client.get(url, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertContains(ajax, 'data-modal-form')
+        self.assertNotContains(ajax, 'data-react-page')
+
+    def test_import_form_preserves_fixed_position_and_multipart_post(self):
+        event = f.make_event()
+        url = reverse('import_preview') + f'?event={event.pk}'
+        self.client.force_login(f.make_manager())
+        data = self.payload(self.client.get(url))
+        self.assertEqual(data['action'], url)
+        self.assertEqual(data['fixedEvent']['id'], event.pk)
+        self.assertEqual(data['enctype'], 'multipart/form-data')
+        self.assertIn('type="file"', data['fields'][0]['widgetHtml'])
+
+    def test_position_shift_payload_omits_staff_contacts_and_actions_for_volunteer(self):
+        event = f.make_event()
+        shift = f.make_shift(event, chat_link='https://t.me/staff-only-chat')
+        url = reverse('event_detail', args=[event.pk])
+        self.client.force_login(f.make_user())
+        response = self.client.get(url)
+        self.assertNotContains(response, 'https://t.me/staff-only-chat')
+        data = self.payload(response, 'runc-react-position-shifts')
+        self.assertIsNone(data['rows'][0]['staff'])
+        self.assertFalse(data['rows'][0]['editUrl'])
+        self.client.force_login(f.make_manager())
+        row = self.payload(self.client.get(url), 'runc-react-position-shifts')['rows'][0]
+        self.assertEqual(row['staff']['chatUrl'], shift.chat_link)
+        self.assertEqual(row['editUrl'], reverse('event_shift_edit', args=[event.pk, shift.pk]))
+        self.assertFalse(row['deleteUrl'])
 
     def test_guest_payload_only_contains_published_events(self):
         visible = f.make_event(title='Публичное </script><script>')

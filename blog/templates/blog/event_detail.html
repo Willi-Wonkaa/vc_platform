@@ -2,7 +2,12 @@
 {% load custom_tags %}
 {% load l10n %}
 {% block title %}{{ event.title }}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="position-header" style="display:contents">
+    {% react_page_data 'position-header' as react_payload %}
+    {{ react_payload|json_script:'runc-react-position-header' }}
+    <div data-react-fallback style="display:contents">
 {% if event.event_group_id %}
 <p><a href="{% url 'event_list' %}">Мероприятия</a> / <a href="{% url 'event_group_detail' event.event_group_id %}">{{ event.event_group.title }}</a> / Функция</p>
 {% if event.event_group.sheet_link.google_url %}<p><a href="{{ event.event_group.sheet_link.google_url }}" target="_blank" rel="noopener noreferrer">Общая Google Таблица мероприятия ↗</a></p>{% endif %}
@@ -67,6 +72,9 @@
     <p style="margin:0;"><span class="pill neutral"><span class="dot"></span>Позиция завершена</span> — заявки, явка и набор больше не редактируются, доступен только просмотр.</p>
 </div>
 {% endif %}
+
+    </div>
+</div>
 
 {% comment %}Мини-дашборд менеджера — сводка по позиции вверху страницы: ID (виден
 только менеджеру), тим-лидеры, ответственный менеджер (+смена), общий % набора и по дням.{% endcomment %}
@@ -237,6 +245,10 @@
     {% if event.people_helped is not None %}<p>Людям помогли: {{ event.people_helped }}</p>{% endif %}
 </div>
 
+<div data-react-page="position-shifts" style="display:contents">
+    {% react_page_data 'position-shifts' as react_payload %}
+    {{ react_payload|json_script:'runc-react-position-shifts' }}
+    <div data-react-fallback style="display:contents">
 <div class="card" style="padding:0; overflow:hidden;">
     <h3 style="padding:20px 20px 0;">Смены</h3>
     <p style="padding:0 20px; color:var(--text-secondary); font-size:13px;">Ближайшая/идущая смена — сверху, прошедшие уходят в конец списка.</p>
@@ -311,6 +323,9 @@
     {% if is_manager and event.event_status != 'finished' %}
         <div style="padding:16px 20px;"><a href="{% url 'event_shift_add' event.id %}" class="btn secondary" data-modal data-modal-title="Новая смена: {{ event.title }}">+ Добавить смену</a></div>
     {% endif %}
+</div>
+
+    </div>
 </div>
 
 {% if is_participant %}

@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
 {% block title %}Отчёты{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="report-views" style="display:contents">
+    {% react_page_data 'report-views' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <h1>Отчёты</h1>
 
 {% comment %}Тип отчёта (Дашборд/Таблицы/Добро.ру) — в самом верху; охват (период/
@@ -15,6 +20,9 @@
             <span class="rt-desc">{{ v.desc }}</span>
         </button>
         {% endfor %}
+    </div>
+</div>
+
     </div>
 </div>
 

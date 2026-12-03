@@ -12,10 +12,14 @@ from django.middleware.csrf import get_token
 from django.template.defaultfilters import truncatewords
 from django.templatetags.static import static
 from django.urls import reverse
+from django.utils.encoding import force_str
 
 from blog.services.formatting import fmt_date, fmt_num, fmt_time
 from blog.templatetags.custom_tags import versioned_static
-from blog.templatetags import react_directory, react_profile, react_event_day
+from blog.templatetags import (
+    react_applications, react_directory, react_event_day, react_hubs, react_navigation,
+    react_positions, react_profile, react_volunteer,
+)
 
 register = template.Library()
 BUNDLE = 'blog/react/pages.js'
@@ -179,14 +183,13 @@ def _personal_qr(context):
     return {'imageUrl': reverse('personal_qr_png')}
 
 
-def _auth_field(bound):
+def _form_field(bound):
     """Pass only Django-rendered, escaped widget markup; never serialize a password value."""
     # PasswordInput normally suppresses bound values. Enforce it explicitly so
     # a future widget setting cannot expose credentials in the React payload.
-    if bound.name in ('password', 'password2'):
-        widget = bound.field.widget
-        if getattr(widget, 'render_value', False):
-            raise ValueError('Password widgets must not render submitted values')
+    widget = bound.field.widget
+    if getattr(widget, 'input_type', None) == 'password' and getattr(widget, 'render_value', False):
+        raise ValueError('Password widgets must not render submitted values')
     return {
         'name': bound.name,
         'id': bound.id_for_label,
@@ -201,7 +204,7 @@ def _auth_form(context):
     return {
         'csrfToken': get_token(context['request']),
         'next': _text(context.get('next')),
-        'fields': [_auth_field(field) for field in context['form'] if field.name != 'pd_consent'],
+        'fields': [_form_field(field) for field in context['form'] if field.name != 'pd_consent'],
         'errors': [_text(error) for error in context['form'].non_field_errors()],
     }
 
@@ -239,17 +242,82 @@ def _users(context):
     }
 
 
+def _standalone_fields(form) -> dict:
+    fields, hidden = [], []
+    errors = [force_str(error) for error in form.non_field_errors()]
+    for bound in form:
+        field = _form_field(bound)
+        if bound.is_hidden:
+            hidden.append({'name': field['name'], 'widgetHtml': field['widgetHtml']})
+            errors.extend(f'({bound.name}) {error}' for error in field['errors'])
+            continue
+        field.update({
+            'help': _text(bound.help_text), 'helpId': f'{bound.auto_id}_helptext' if bound.auto_id else '',
+            'fieldset': bool(bound.use_fieldset), 'cssClass': bound.css_classes(),
+        })
+        fields.append(field)
+    return {'fields': fields, 'hidden': hidden, 'errors': errors}
+
+
+def _standalone_form(context) -> dict:
+    """Стандартная Django-форма в полном экране, с прежней AJAX-модалкой."""
+    return {
+        **_standalone_fields(context['form']),
+        'title': _text(context.get('title')) or _text(context.get('form_title')),
+        'maxWidth': context.get('form_width'), 'csrfToken': get_token(context['request']),
+        'enctype': context.get('form_enctype') or 'application/x-www-form-urlencoded',
+        'button': _text(context.get('submit_label')) or 'Сохранить',
+    }
+
+
+def _excel_import(context) -> dict:
+    """Загрузка файла на прежний маршрут, включая привязку к позиции."""
+    position = context.get('fixed_event')
+    return {
+        **_standalone_fields(context['form']),
+        'csrfToken': get_token(context['request']), 'enctype': 'multipart/form-data',
+        'fixedEvent': {'id': position.pk, 'title': position.title} if position else None,
+        'action': reverse('import_preview') + (f'?event={position.pk}' if position else ''),
+    }
+
+
+_BUILDERS = {
+    'public-events': _public_events,
+    'public-event': _public_event,
+    'dashboard': _dashboard,
+    'navigation': react_navigation.navigation,
+    'login': _login,
+    'register': _register,
+    'complete-profile': _auth_form,
+    'account-link': react_profile.account_link,
+    'own-profile': react_volunteer.own_profile,
+    'public-experience': react_volunteer.public_experience,
+    'profile-stats': react_profile.profile_stats,
+    'achievements': react_profile.achievements,
+    'event-list': _event_list,
+    'event-archive': react_directory.event_archive,
+    'group-positions': react_positions.group_positions,
+    'position-header': react_positions.position_header,
+    'position-shifts': react_positions.position_shifts,
+    'pending-applications': react_applications.pending,
+    'pool-table': react_applications.pool_table,
+    'excel-import': _excel_import,
+    'standalone-form': _standalone_form,
+    'event-roster': react_event_day.roster,
+    'event-day': react_event_day.dashboard,
+    'personal-qr': _personal_qr,
+    'report-views': react_hubs.report_views,
+    'personal-settings': react_hubs.personal_settings,
+    'management-settings': react_hubs.management_settings,
+    'organization-detail': react_directory.organization,
+    'organizer-detail': react_directory.organizer,
+    'role-invitations': react_directory.invitations,
+    'tech-tools': react_hubs.tech_tools,
+    'users': _users,
+}
+
+
 @register.simple_tag(takes_context=True)
 def react_page_data(context, page):
-    builders = {'public-events': _public_events, 'public-event': _public_event, 'dashboard': _dashboard,
-                'event-list': _event_list, 'personal-qr': _personal_qr,
-                'login': _login, 'register': _register,
-                'complete-profile': _auth_form, 'account-link': react_profile.account_link,
-                'profile-stats': react_profile.profile_stats,
-                'achievements': react_profile.achievements,
-                'organization-detail': react_directory.organization,
-                'organizer-detail': react_directory.organizer,
-                'role-invitations': react_directory.invitations,
-                'event-archive': react_directory.event_archive,
-                'event-roster': react_event_day.roster, 'event-day': react_event_day.dashboard, 'users': _users}
-    return {'schema': 1, **builders[page](context)}
+    """Готовит разрешённые поля конкретного React-корня для json_script."""
+    return {'schema': 1, **_BUILDERS[page](context)}

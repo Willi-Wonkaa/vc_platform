@@ -1,4 +1,4 @@
-{% load custom_tags l10n %}{% comment %}Таблица пула заявок на мероприятие (REQ-APP-004/005) — одна на три места:
+{% load custom_tags l10n react_pages %}{% comment %}Таблица пула заявок на мероприятие (REQ-APP-004/005) — одна на три места:
 страница пула (`event_group_pool`), карточка «Заявки» на странице мероприятия и раздел пула на
 странице «Заявки». Параметры: rows (pool.pool_rows), pool_view ('request'|'day'), selected_days,
 is_manager, viewer, event_group, positions (pool.viewer_positions), table_id, next_url (куда
@@ -9,6 +9,11 @@ is_manager, viewer, event_group, positions (pool.viewer_positions), table_id, ne
 соседних ячейках одной формы (атрибут form). Без data-hideable-columns и с изолированной
 прокруткой (.pool-scroll) — широкая таблица с формами не подвисает при прокрутке.{% endcomment %}
 {% with tid=table_id|default:'pool-table' %}
+{% with react_pool_id='runc-react-'|add:tid %}
+<div data-react-page="pool-table" style="display:contents">
+    {% react_page_data 'pool-table' as react_payload %}
+    {{ react_payload|json_script:react_pool_id }}
+    <div data-react-fallback style="display:contents">
 <div class="pool-scroll">
 <table class="responsive-table pool-table" data-sortable id="{{ tid }}">
     <thead><tr>
@@ -80,4 +85,7 @@ is_manager, viewer, event_group, positions (pool.viewer_positions), table_id, ne
     </tbody>
 </table>
 </div>
+    </div>
+</div>
+{% endwith %}
 {% endwith %}

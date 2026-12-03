@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}Импорт заявок{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="excel-import" style="display:contents">
+    {% react_page_data 'excel-import' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <h1>Импорт заявок из Excel</h1>
 {% if fixed_event %}
 <div class="card">
@@ -16,4 +21,7 @@
         <button type="submit" class="btn">Загрузить и посмотреть превью</button>
     </form>
 </div>
+    </div>
+</div>
+
 {% endblock %}

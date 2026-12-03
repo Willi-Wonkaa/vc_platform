@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load static %}
 {% block title %}Настройки{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="management-settings" style="display:contents">
+    {% react_page_data 'management-settings' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <div class="settings-heading">
     <h1>Настройки</h1>
     <div class="event-toolbar"><a href="{% url 'role_invitation_list' %}" class="btn secondary">Ссылки приглашения</a><a href="{% url 'legacy_migration' %}" class="btn secondary">Миграция старой базы</a><a href="{% url 'event_archive' %}" class="btn secondary">Архив мероприятий</a>{% if is_tech_admin %}<a href="{% url 'account_merge_admin' %}" class="btn secondary">Объединить аккаунты</a><a href="{% url 'account_archive' %}" class="btn secondary">Удалённые аккаунты</a>{% endif %}</div>
@@ -25,6 +30,9 @@
             <span class="rt-desc">{{ tab.desc }}</span>
         </button>
         {% endif %}{% endfor %}
+    </div>
+</div>
+
     </div>
 </div>
 

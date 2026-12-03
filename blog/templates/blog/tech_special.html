@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}Спец. возможности{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="tech-tools" style="display:contents">
+    {% react_page_data 'tech-tools' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header"><div><a href="{% url 'analytics_dashboard' %}">Техническая диагностика</a><h1>Спец. возможности</h1></div></div>
 <p class="landing-muted">Исключительные инструменты технического администратора. Действия в режиме «под пользователем» помечаются в логах.</p>
 <div class="card">
@@ -28,4 +33,7 @@
         <button type="submit" class="btn">Войти</button>
     </form>
 </div>
+    </div>
+</div>
+
 {% endblock %}

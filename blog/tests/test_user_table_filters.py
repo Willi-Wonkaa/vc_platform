@@ -30,8 +30,8 @@ class UserTableFilterMarkupTests(TestCase):
 
     def _row(self):
         html = self.client.get(reverse('user_list')).content.decode()
-        start = html.index(f'/profile/{self.person.pk}/') if f'/profile/{self.person.pk}/' in html else html.index('Иванова')
-        return html, html[html.rfind('<tr', 0, start):html.index('</tr>', start)]
+        start = html.index(f'<tr data-href="{reverse("profile_detail", args=[self.person.pk])}"')
+        return html, html[start:html.index('</tr>', start)]
 
     def test_full_name_split_into_three_columns(self):
         html, row = self._row()

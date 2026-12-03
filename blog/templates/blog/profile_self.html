@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
 {% block title %}Профиль{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="own-profile" style="display:contents">
+    {% react_page_data 'own-profile' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}Страница профиля ГЛАЗАМИ ВЛАДЕЛЬЦА (сам смотрит себя). Управленческий вид
 (менеджер/ТЛ на чужом профиле) — отдельный файл profile_manage.html.{% endcomment %}
 <div class="page-header profile-header">
@@ -114,4 +119,6 @@
     {% endif %}
 </div>
     {% endif %}
+    </div>
+</div>
 {% endblock %}

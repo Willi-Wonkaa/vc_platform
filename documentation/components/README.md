@@ -90,6 +90,7 @@
 | [`services.profile_conflicts`](py/services.profile_conflicts.md) | Расхождения анкеты с загруженными старыми базами (решение пользователя 2026-11-11). |
 | [`services.qr_attendance`](py/services.qr_attendance.md) | Персональный QR и ACL фактического входа/выхода; db.md, раздел QR. |
 | [`services.qr_style`](py/services.qr_style.md) | ОТКЛЮЧЕНО 2026-11-18 (не используется): ~8% кодов не читал сканер сайта (jsQR) — |
+| [`services.react_user_table`](py/services.react_user_table.md) | Presentation-only JSON contract for the existing manager-protected users list. |
 | [`services.report_builders`](py/services.report_builders.md) | Сборка конкретных отчётов в DOCX (reports_template.md) поверх `DocxBuilder`. |
 | [`services.report_exports`](py/services.report_exports.md) | Сырые построчные выгрузки и данные для отчётов-документов |
 | [`services.reports`](py/services.reports.md) | Отчёт за период и вспомогательная аналитика (ERP-дашборд «Отчёты»). |

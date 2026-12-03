@@ -25,8 +25,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
       - name: Install frontend dependencies
-        run: npm --prefix frontend install --no-audit --no-fund
+        run: npm --prefix frontend ci --no-audit --no-fund
       - name: Shared JavaScript tests
         run: npm --prefix frontend test
       - name: Build React
@@ -41,10 +43,14 @@ jobs:
         run: python manage.py collectstatic --noinput
       - name: Django check
         run: python manage.py check
+      - name: Documentation check
+        run: python manage.py docs check
       - name: Focused migration and regression tests
         run: |
           python manage.py test \
             blog.tests.test_react_pages \
+            blog.tests.test_react_navigation \
+            blog.tests.test_application_pool \
             blog.tests.test_guest_landing \
             blog.tests.test_auth_flows \
             blog.tests.test_login_after_registration \

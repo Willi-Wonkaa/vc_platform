@@ -19,10 +19,14 @@
 {% if user.is_authenticated %}
 <form hidden id="appearance-transport" data-dialog-url="{% url 'settings' %}?tab=appearance" action="{% url 'appearance_update' %}" method="post">{% csrf_token %}</form>
 {% endif %}
+{% react_page_data 'navigation' as react_navigation %}
+{{ react_navigation|json_script:'runc-react-navigation' }}
 <div class="appearance-notice" role="status" id="appearance-notice" hidden></div>
 {% if stand_name %}<div class="stand-banner" role="status">🧪 {{ stand_name }} — данные и рассылки не боевые</div>{% endif %}
 {% if user.is_authenticated %}
 <aside class="sidebar">
+    <div data-react-page="sidebar-nav" data-react-props="runc-react-navigation" style="display:contents">
+    <div data-react-fallback style="display:contents">
     {% if active_appearance.key == 'minecraft' %}<a class="world-wordmark" href="{% url 'dashboard' %}">RUNC<span>Вместе строим события</span></a>{% endif %}
     <a href="{% url 'profile_detail' user.id %}" class="sidebar-account">
         <div class="avatar-placeholder">{% if minecraft_avatar_asset %}<img class="mc-avatar" src="{% static minecraft_avatar_asset %}" alt="Аватар {{ user.full_name }}">{% else %}{{ user.full_name|slice:":1"|upper }}{% endif %}</div>
@@ -54,6 +58,8 @@
     <a href="{% url 'tech_special' %}" data-track="nav:tech_special" class="nav-link {% if request.resolver_match.url_name == 'tech_special' %}active{% endif %}" title="Спец. возможности"><span class="icon">🛠</span><span class="nav-label"> Спец. возможности</span></a>
     {% endif %}
 
+    </div>
+    </div>
     <div class="sidebar-footer">
         <button type="button" class="theme-toggle" id="theme-toggle" title="Тема">
             <span class="icon" id="theme-icon">{% include 'blog/partials/_appearance_icon.html' with name='moon' fallback='🌙' %}</span><span class="theme-label" id="theme-label"> Тёмная тема</span>
@@ -72,6 +78,8 @@
 {% comment %}Гостевой хедер: статус «Гость» слева (клик → вход) + кнопка «Войти».
 Оформление — в классах nexus.css (.guest-header/.guest-account/…), а не инлайн, чтобы
 использовать переменные темы и корректно работать в тёмной/светлой (hot_fix_1 §D).{% endcomment %}
+<div data-react-page="guest-header" data-react-props="runc-react-navigation" style="display:contents">
+<div data-react-fallback style="display:contents">
 <header class="guest-header">
     <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="guest-account" title="Войти в аккаунт">
         <span class="avatar-placeholder guest-avatar">👤</span>
@@ -85,6 +93,8 @@
         <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="btn">Войти</a>
     </div>
 </header>
+</div>
+</div>
 {% endif %}
 
 <div class="page-wrapper{% if not user.is_authenticated %} page-wrapper-guest{% endif %}">
@@ -109,11 +119,15 @@
 </div>
 
 {% if not user.is_authenticated %}
+<div data-react-page="guest-banner" data-react-props="runc-react-navigation" style="display:contents">
+<div data-react-fallback style="display:contents">
 <div class="guest-banner">
     <span>Войдите, чтобы подавать заявки и вести свой профиль.</span>
     <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="btn">Войти</a>
 </div>
 <div class="guest-banner-spacer"></div>
+</div>
+</div>
 {% endif %}
 
 <div class="modal-backdrop" id="modal-backdrop" hidden>
@@ -153,6 +167,8 @@
 
 {% if user.is_authenticated %}
 <nav class="bottom-tabbar">
+    <div data-react-page="mobile-tabs" data-react-props="runc-react-navigation" style="display:contents">
+    <div data-react-fallback style="display:contents">
     <a href="{% url 'dashboard' %}" data-mtab="dashboard" class="tab-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
         <span class="tab-icon">{% include 'blog/partials/_appearance_icon.html' with name='home' fallback='🏠' %}</span>Главная
     </a>
@@ -171,6 +187,8 @@
         <span class="tab-icon">{% include 'blog/partials/_appearance_icon.html' with name='user' fallback='👤' %}</span>Профиль
     </a>
     {% endif %}
+    </div>
+    </div>
     {% comment %}«Ещё» — доступ к остальным разделам, которые не влезают в 5 слотов таббара:
     у волонтёра — Настройки/тема/гид/выход; у менеджера ещё Пользователи/Отчёты/Добро.ру;
     у тех-админа — Аналитика. Без этого пункта на телефоне часть функций недостижима.{% endcomment %}
@@ -185,6 +203,8 @@
     <div class="more-sheet" id="more-sheet" role="dialog" aria-modal="true" aria-label="Дополнительные разделы">
         <div class="more-sheet-handle"></div>
 
+        <div data-react-page="more-nav" data-react-props="runc-react-navigation" style="display:contents">
+        <div data-react-fallback style="display:contents">
         <a href="{% url 'profile_detail' user.id %}" class="more-item {% if request.resolver_match.url_name == 'profile_detail' %}active{% endif %}">
             <span class="more-icon">{% include 'blog/partials/_appearance_icon.html' with name='user' fallback='👤' %}</span><span>Профиль и статистика</span>
         </a>
@@ -212,6 +232,8 @@
         </a>
         {% endif %}
 
+        </div>
+        </div>
         <div class="more-section-title">Ещё</div>
         <a href="{% url 'settings' %}" class="more-item {% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
             <span class="more-icon">{% include 'blog/partials/_appearance_icon.html' with name='settings' fallback='⚙️' %}</span><span>Настройки</span>
