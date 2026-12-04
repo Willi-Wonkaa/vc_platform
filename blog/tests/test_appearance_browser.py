@@ -60,3 +60,33 @@ class AppearanceBrowserTests(StaticLiveServerTestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         print(result.stdout)
+
+
+    def test_react_completion_workflows(self):
+        """Настоящий браузер: React-графики, окно достижений, AJAX и повторный POST."""
+        from blog.models import EventGroup, Location
+        manager = make_manager()
+        group = EventGroup.objects.create(title='React browser regression')
+        event = make_event(title='Регистрация', event_group=group)
+        shift = make_shift(event)
+        second = make_event(title='Навигация', event_group=group)
+        make_shift(second, day=shift.day)
+        make_application(event, user=manager, shifts=[shift], status='approved')
+        device = Client()
+        device.force_login(manager)
+        result = subprocess.run(
+            ['node', str(settings.BASE_DIR / 'blog/tests/browser/react-completion.cjs')],
+            input=json.dumps({
+                'origin': self.live_server_url,
+                'cookieName': settings.SESSION_COOKIE_NAME,
+                'cookie': device.cookies[settings.SESSION_COOKIE_NAME].value,
+                'userId': manager.pk,
+                'day': reverse('event_group_dashboard', args=[group.pk]) + '?day=' + shift.day.isoformat(),
+                'achievements': reverse('profile_achievements', args=[manager.pk]),
+                'createLocation': reverse('location_create'),
+            }),
+            text=True, encoding='utf-8', capture_output=True, timeout=120,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue(Location.objects.filter(name='React browser test location').exists())
+        print(result.stdout)
