@@ -91,8 +91,7 @@ const authWidgets = ['initPasswordToggle', 'initDatepickers', 'initPhoneMasks', 
 const eventFormWidgets = ['initEventForm', 'initCharCounters', 'initPhoneMasks'];
 const initializers = {
   login: authWidgets, register: authWidgets, 'complete-profile': authWidgets,
-  'event-day': ['initDatepickers', 'initCategoryChips', 'initDayBars'],
-  achievements: ['initAchievementPopup'],
+  'event-day': ['initDatepickers'],
   'own-profile': ['initExperienceCopy', 'initProfileCompletion'],
   'standalone-form': ['initCharCounters', 'initDatepickers', 'initTimepickers', 'initPhoneMasks'],
   'modal-form': ['initCharCounters', 'initDatepickers', 'initTimepickers', 'initPhoneMasks'],
@@ -103,7 +102,6 @@ const initializers = {
   'position-comments': ['initCharCounters'],
   'settings-seasons': ['initDatepickers'],
   'group-hq': ['initCategoryChips'],
-  'pool-filters': ['initCategoryChips'],
   'profile-editor': ['initCharCounters', 'initDatepickers', 'initPhoneMasks', 'initProfileCompletion'],
   'profile-conflicts': ['initSubmitLocks'],
   'report-scope': ['initDateRangePair'],

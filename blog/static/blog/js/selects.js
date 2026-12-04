@@ -347,6 +347,7 @@
                 if (!backdrop.hidden) renderPage(true);
             },
             isFor: function (token) { return cfg && cfg.token === token; },
+            closeFor: function (token) { if (cfg && cfg.token === token) closeModal(); },
         };
         return selectModal;
     }
@@ -358,6 +359,10 @@
     // при том же порядке нет. Выбранные значения уходят скрытыми input[name=field]
     // перед сабмитом формы.
     // ----------------------------------------------------------------------
+    function closeSelectModalFor(token) {
+        if (selectModal) selectModal.closeFor(token);
+    }
+
     var USER_FILTERS = {
         team_lead: function (u) { return u.is_team_lead; },
         not_team_lead: function (u) { return !u.is_team_lead; },

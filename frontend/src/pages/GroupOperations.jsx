@@ -3,6 +3,7 @@ import { ConfirmedForm, Form } from '../components/Form.jsx';
 import { PageHeader } from '../components/Content.jsx';
 import { DataTable } from '../components/DataTable.jsx';
 import { UserPicker } from '../components/UserPicker.jsx';
+import { ChipSelect } from '../components/ChipSelect.jsx';
 
 export function PoolFilters({ title, groupUrl, days, selected, query, hideTaken }) {
   return <>
@@ -10,14 +11,7 @@ export function PoolFilters({ title, groupUrl, days, selected, query, hideTaken 
     <p className="muted">Волонтёры, подавшие заявку на всё мероприятие: строка на каждый день. Выберите несколько дней — человек соберётся в одну строку со счётчиком совпавших дней. «Забрать» создаёт заявку на вашу позицию и одобряет смены в эти дни.</p>
     <form method="get" className="card" style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
       <div className="field" style={{ minWidth: 260, flex: 1 }}>
-        <label htmlFor="pool-days-filter">Дни</label>
-        <div className="category-chips" data-chip-select="pool-days-filter" data-chip-empty="Все дни">
-          <div className="cat-chips-row" data-chips-selected="" />
-          <div className="cat-chips-available-wrap"><div className="cat-chips-row" data-chips-available="" /></div>
-        </div>
-        <select multiple hidden id="pool-days-filter" name="days" defaultValue={selected}>
-          {days.map(day => <option value={day.value} key={day.value}>{day.label}</option>)}
-        </select>
+        <ChipSelect id="pool-days-filter" name="days" label="Дни" empty="Все дни" options={days} defaultValue={selected} />
       </div>
       <input type="search" name="q" defaultValue={query} placeholder="Поиск по имени, @нику…" style={{ maxWidth: 260, margin: 0 }} />
       <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}>

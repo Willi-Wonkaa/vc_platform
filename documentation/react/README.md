@@ -7,7 +7,7 @@
 - [Индекс экранов](../pages/README.md) (96 паспортов), [матрица доступа](../generated/access-matrix.md), [реестр компонентов](../components/README.md).
 - [Правила проекта](../../CLAUDE.md), [регламент](../agent-workflow.md), [клиентский JS](../../blog/static/blog/js/README.md).
 - Матрица — инвентаризация функциональности, не замена ACL или исходников. GET в матрице доступа не определяет разрешения POST; контекстные права проверяются сервером. Включены модалки и обработчики, которые индекс считает экранами.
-- React опубликован в рабочей ветке: dashboard, public_event_list, public_event_detail, event_list, personal_qr, login, register, complete_profile, account_link, profile_stats, organization_detail, organizer_detail, role_invitation_list, event_archive, profile_achievements, event_group_dashboard, event_group_roster, user_list (с Django fallback). Остальные экраны пока Django. Перед переносом проверить реальные шаблоны, AJAX-partials, тесты, маршруты и роли.
+- Актуальное покрытие областей и границы задачи: [план миграции](../react-migration.md). Реестр корней: [main.jsx](../../frontend/src/main.jsx). Исторический список ниже не является статусом полного переноса. Остаток работ: [finalization-plan.md](finalization-plan.md).
 - `fest_platform` исключён.
 
 ## Единые владельцы компонентов
@@ -191,7 +191,8 @@
 - password-generator.js — единый внешний генератор для обоих представлений регистрации.
 - PageHeader / CardHeading / EmptyState / PostAction — общий каркас, состояния и POST-действия; PeriodStatCard — статистика по периодам.
 - DataTable поддерживает обычные таблицы без сортировки и скрытия.
-- Серверный поиск и пагинация пользователей: ServerTable, useServerTable; сложные модалки и специализированные редакторы ещё не перенесены.
+- ServerTable / useServerTable — серверные таблицы. Формы, специализированные редакторы и модалки имеют React-корни, но часть поведения ещё делегируется прежним контроллерам.
+- ChipSelect — React-состояние статического локального выбора на дашборде дня и фильтре пула, общий modal-picker для >40 вариантов. DayBars и AchievementPopup — React-представление и обработчики. Остальные потребители старых контроллеров сохраняются до паритета.
 
 ## Критерии переноса
 
