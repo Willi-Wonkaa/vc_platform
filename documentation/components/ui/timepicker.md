@@ -8,10 +8,9 @@
 | Поведение | `blog/static/blog/js/calendar.js` |
 | Признак в шаблоне | `data-timepicker\b` |
 
-**Где используется** (2):
+**Где используется** (1):
 
 - `blog/partials/_event_form_body.html`
-- `blog/tech_notifications.html`
 <!-- generated:end -->
 
 ## Что это и как выглядит

@@ -10,6 +10,7 @@ from django.utils import timezone
 from blog.models import PortHealthCheck
 from blog.services import port_health
 from . import factories as f
+from .react_payloads import payload
 
 
 def _row(port, ok, minutes_ago, stage='ok'):
@@ -68,6 +69,5 @@ class PortHealthTests(TestCase):
         with self.settings(ANALYTICS_ADMIN_TG_IDS=[str(admin.telegram_id)]):
             self.client.force_login(admin)
             page = self.client.get(reverse('tech_ports'))
-        self.assertEqual(page.status_code, 200)
-        self.assertContains(page, '443')
-        self.assertContains(page, 'не жив')
+        port = next(row for row in payload(self, page)['ports'] if row['id'] == 443)
+        self.assertIs(port['alive'], False)

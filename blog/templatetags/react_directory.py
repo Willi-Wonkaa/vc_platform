@@ -4,9 +4,10 @@ Keep all access and data selection in the existing Django views. Use the same
 formatting and status helpers as the original templates.
 """
 from django.middleware.csrf import get_token
-from django.template.defaultfilters import date, timeuntil
+from django.template.defaultfilters import timeuntil
 from django.urls import reverse
 
+from blog.templatetags.react_formatting import date
 from blog.services.formatting import fmt_num, tg_username
 from blog.templatetags.custom_tags import event_status_pill
 

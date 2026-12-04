@@ -28,13 +28,13 @@ BUNDLE = 'blog/react/pages.js'
 
 @register.simple_tag
 def react_bundle_url():
-    """Unbuilt checkouts retain Django rendering, including manifest storage."""
+    """Возвращает адрес сборки, если он доступен через статику Django."""
     if settings.DEBUG and not finders.find(BUNDLE):
         return ''
     try:
         return versioned_static(BUNDLE)
     except ValueError:
-        # WhiteNoise manifest may predate the optional React build.
+        # В манифесте может ещё отсутствовать актуальная сборка.
         return ''
 
 

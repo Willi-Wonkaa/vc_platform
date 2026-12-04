@@ -3,12 +3,13 @@
 from urllib.parse import urlencode
 
 from django.middleware.csrf import get_token
-from django.template.defaultfilters import date, truncatechars
+from django.template.defaultfilters import truncatechars
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.formats import localize
 from django.utils.timezone import template_localtime
 
+from blog.templatetags.react_formatting import date
 from blog.services.formatting import fmt_num, tg_username
 from blog.services.position_pool import position_full_title
 

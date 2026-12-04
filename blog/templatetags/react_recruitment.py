@@ -1,9 +1,9 @@
 """Отображение решений, явки и выдачи по сменам без изменения серверных операций."""
 
 from django.middleware.csrf import get_token
-from django.template.defaultfilters import date
 from django.urls import reverse
 
+from blog.templatetags.react_formatting import date
 from blog.services.formatting import fmt_num, tg_username
 
 

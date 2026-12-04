@@ -8,10 +8,10 @@
 | Шаблоны | `blog/organizer_form.html`<br>`blog/partials/_organizer_form_body.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |
-| Компоненты | [chip-select](../components/ui/chip-select.md), [modal-form](../components/ui/modal-form.md) |
+| Компоненты | — |
 | Сервисы и данные | — |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | [`organizer_detail`](organizer_detail.md) |
+| Откуда ведут ссылки | — |
 | Куда ведёт | — |
 <!-- generated:end -->
 

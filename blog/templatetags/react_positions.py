@@ -1,11 +1,11 @@
 """Шапка позиции и смены из существующего контекста страницы мероприятия."""
 
 from django.middleware.csrf import get_token
-from django.template.defaultfilters import date, time
 from django.urls import reverse
 from django.utils.formats import localize
 from django.utils.timezone import template_localtime
 
+from blog.templatetags.react_formatting import date, time
 from blog.services.formatting import fmt_num
 from blog.templatetags.custom_tags import chip_color, event_date_range, event_status_pill, has_open_shift, star_rating
 

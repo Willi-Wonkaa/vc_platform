@@ -8,11 +8,11 @@
 | Шаблоны | `blog/qr_scanner.html` |
 | Доступ | `login_required`, `can_scan`, `has_manager_access` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ✅ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
-| Компоненты | [modal](../components/ui/modal.md), [qr-scanner](../components/ui/qr-scanner.md) |
+| Компоненты | — |
 | Сервисы и данные | `can_scan` ([services.qr_attendance](../components/py/services.qr_attendance.md))<br>`has_manager_access` ([services.roles](../components/py/services.roles.md))<br>`scanner_grants_qs` ([data_controller.qr_attendance](../components/py/data_controller.qr_attendance.md)) |
 | Пути CJM | [CJM — Жизненный цикл мероприятия](../journeys/event-web.html) — «Проходит» |
 | Откуда ведут ссылки | [`profile_detail`](profile_detail.md) |
-| Куда ведёт | [`qr_scanner_grant`](qr_scanner_grant.md), `qr_scanner_revoke` |
+| Куда ведёт | — |
 <!-- generated:end -->
 
 ## Зачем страница

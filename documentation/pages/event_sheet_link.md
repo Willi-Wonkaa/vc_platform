@@ -11,7 +11,7 @@
 | Компоненты | [modal-form](../components/ui/modal-form.md) |
 | Сервисы и данные | `apply_prepared_sheet` ([services.event_sheets](../components/py/services.event_sheets.md))<br>`event_groups_qs` ([data_controller.event_groups](../components/py/data_controller.event_groups.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | [`event_group_detail`](event_group_detail.md), [`event_sheet`](event_sheet.md) |
+| Откуда ведут ссылки | [`event_group_detail`](event_group_detail.md) |
 | Куда ведёт | — |
 <!-- generated:end -->
 

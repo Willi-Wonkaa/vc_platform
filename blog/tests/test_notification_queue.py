@@ -19,6 +19,7 @@ from blog.services import notification_queue as nq
 from blog.services import shift_reminders
 from tg_bot import notifier
 from . import factories as f
+from .react_payloads import payload
 
 TECH_ID = '900'
 
@@ -109,10 +110,11 @@ class ListingTests(QueueBase):
     def test_page_renders_table(self):
         self.client.force_login(self.admin)
         response = self.client.get(reverse('tech_notifications'))
-        self.assertContains(response, 'Сообщение из очереди')
-        self.assertContains(response, 'Напоминание о смене')
-        self.assertContains(response, 'по расписанию')
-        self.assertContains(response, 'data-sortable')
+        rows = payload(self, response)['rows']
+        self.assertIn('Сообщение из очереди', {row['shortText'] for row in rows})
+        self.assertIn('Напоминание о смене', {row['kind'] for row in rows})
+        self.assertIn('по расписанию', {row['queued'] for row in rows})
+        self.assertTrue(all(row['sortWhen'] for row in rows))
 
     def test_forecast_writes_nothing(self):
         nq.collect()
@@ -126,8 +128,10 @@ class ListingTests(QueueBase):
         self.assertTrue(all(i.user == self.anna for i in items))
         self.client.force_login(self.admin)
         response = self.client.get(reverse('tech_notifications'), {'user': [self.boris.pk]})
-        self.assertNotContains(response, 'Сообщение из очереди')
-        self.assertContains(response, 'Сидоров')
+        rows = payload(self, response)['rows']
+        self.assertTrue(rows)
+        self.assertTrue(all(row['name'] == self.boris.full_name for row in rows))
+        self.assertNotIn('Сообщение из очереди', {row['shortText'] for row in rows})
 
     def test_filter_by_kind(self):
         """REQ-ADM-004: фильтр по типу оповещения."""
@@ -140,7 +144,7 @@ class ListingTests(QueueBase):
         self.client.force_login(self.admin)
         response = self.client.get(reverse('tech_notifications'))
         self.assertEqual(len(response.context['items']), 50)
-        self.assertContains(response, 'Показать ещё')
+        self.assertEqual(payload(self, response)['more'], '?limit=100')
         response = self.client.get(reverse('tech_notifications'), {'limit': 100})
         self.assertEqual(len(response.context['items']), response.context['total'])
         self.assertGreater(response.context['total'], 60)
@@ -155,8 +159,8 @@ class ListingTests(QueueBase):
         self.assertEqual(nq.shorten('коротко'), 'коротко')
         self.client.force_login(self.admin)
         response = self.client.get(reverse('tech_notifications'))
-        self.assertContains(response, item.short_text)
-        self.assertContains(response, f'title="{long.strip()}"')
+        row = next(row for row in payload(self, response)['rows'] if row['shortText'] == item.short_text)
+        self.assertEqual(row['fullText'], long.strip())
 
 
 class SendNowTests(QueueBase):

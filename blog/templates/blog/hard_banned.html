@@ -7,10 +7,5 @@
 <div data-react-page="hard-banned" style="display:contents">
     {% react_page_data 'hard-banned' as react_payload %}
     {{ react_payload|json_script:'runc-react-data' }}
-    <div data-react-fallback style="display:contents">
-<div class="card">
-    <p class="landing-lead">{{ text|striptags }}</p>
-</div>
-    </div>
 </div>
 {% endblock %}

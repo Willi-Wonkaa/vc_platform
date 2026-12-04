@@ -6,7 +6,7 @@ import PublicEvent from './pages/PublicEvent.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 
 import EventList from './pages/EventList.jsx';
-import PersonalQR from './pages/PersonalQR.jsx';
+import PersonalQR, { PersonalQRModal } from './pages/PersonalQR.jsx';
 import { Login, Register } from './pages/Auth.jsx';
 import { CompleteProfile, ProfileStats, AccountLink } from './pages/ProfileExtras.jsx';
 import { Organization, Organizer } from './pages/Directory.jsx';
@@ -49,7 +49,7 @@ import { MigrationBase, MigrationGroup, MigrationHub, MigrationJob } from './pag
 import QrResult from './pages/QrResult.jsx';
 
 const pages = { 'public-events': PublicEvents, 'public-event': PublicEvent, dashboard: Dashboard,
-  'event-list': EventList, 'personal-qr': PersonalQR, login: Login, register: Register,
+  'event-list': EventList, 'personal-qr': PersonalQR, 'personal-qr-modal': PersonalQRModal, login: Login, register: Register,
   'complete-profile': CompleteProfile, 'profile-stats': ProfileStats, 'account-link': AccountLink,
   'organization-detail': Organization, 'organizer-detail': Organizer,
   'role-invitations': RoleInvitations, 'event-archive': EventArchive, achievements: Achievements,
@@ -139,8 +139,7 @@ class RenderBoundary extends React.Component {
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-// Render in a detached root first. Do not remove the Django fallback unless
-// React successfully renders; only one copy of interactive controls stays in DOM.
+// Render in a detached root first so controllers only see a complete view.
 function mount(host) {
   if (!host.isConnected || attempted.has(host)) return;
   attempted.add(host);
@@ -150,7 +149,7 @@ function mount(host) {
     ? document.getElementById(host.dataset.reactProps)
     : host.querySelector(':scope > script[type="application/json"]');
   const fallback = host.querySelector(':scope > [data-react-fallback]');
-  if (!Component || !script || !fallback) return;
+  if (!Component || !script) return;
 
   let root, target;
   try {
@@ -163,11 +162,13 @@ function mount(host) {
     flushSync(() => root.render(
       <RenderBoundary onError={() => { failed = true; }}><Component {...props} /></RenderBoundary>
     ));
-    if (failed || !target.hasChildNodes()) {
+    if (failed) throw new Error('Component render failed: ' + page);
+    if (fallback && !target.hasChildNodes()) {
       root.unmount();
       return;
     }
-    fallback.replaceWith(target);
+    if (fallback) fallback.replaceWith(target);
+    else host.append(target);
     // Старые контроллеры виджетов работают только внутри подключённого корня.
     for (const name of initializers[page] ?? []) {
       if (typeof window[name] === 'function') window[name](target);
@@ -175,9 +176,18 @@ function mount(host) {
     host.dataset.reactMounted = 'true';
     active.set(host, root);
   } catch (error) {
-    if (target?.parentNode === host) target.replaceWith(fallback);
     root?.unmount();
-    console.error('RUNC React page could not mount; Django fallback retained.', error);
+    if (target?.parentNode === host) {
+      if (fallback) target.replaceWith(fallback);
+      else target.remove();
+    }
+    if (!fallback) {
+      const message = document.createElement('p');
+      message.setAttribute('role', 'alert');
+      message.textContent = 'Не удалось загрузить интерфейс. Обновите страницу.';
+      host.append(message);
+    }
+    console.error('RUNC React page could not mount.', error);
   }
 }
 

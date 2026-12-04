@@ -2,38 +2,4 @@
 <div data-react-page="settings-team-leaders" style="display:contents">
     {% react_page_data 'settings-team-leaders' as react_payload %}
     {{ react_payload|json_script:'runc-react-settings-team-leaders' }}
-    <div data-react-fallback style="display:contents">
-{% comment %}Панель «Тим-лидеры» настроек: назначение и снятие роли ТЛ. Переиспользует
-общую секцию _role_section.html (капча + пикер волонтёров).{% endcomment %}
-<div class="settings-panel-head">
-    <h2>Тим-лидеры</h2>
-</div>
-{% include 'blog/partials/_role_section.html' with action='assign_team_lead' title='Назначить тим-лидером' hint='Выбранные волонтёры получат роль тим-лидера. Список содержит только тех, кто ещё не является тим-лидером.' empty_text='Никто не выбран' submit_label='Назначить тим-лидером' submit_class='' confirm_verb='назначить тим-лидером' picker_filter='not_team_lead' section=role_sections.assign_team_lead %}
-
-{% include 'blog/partials/_role_section.html' with action='revoke_team_lead' title='Снять роль тим-лидера' hint='У выбранных пользователей роль тим-лидера будет отозвана. Список содержит только действующих тим-лидеров.' empty_text='Никто не выбран' submit_label='Снять роль тим-лидера' submit_class='danger' confirm_verb='снять роль тим-лидера у' picker_filter='team_lead' section=role_sections.revoke_team_lead %}
-
-{% comment %}REQ-ROLE-003: временный тим-лидер — тим-лидер одной позиции без роли ТЛ («испытательный
-срок»). На своей позиции — права ТЛ, вне её — волонтёр. Сделать постоянным — в профиле.{% endcomment %}
-<div class="card" style="margin-top:1rem;">
-    <h3 style="margin-top:0;">Назначить временным тим-лидером на позицию</h3>
-    <p class="muted">Человек станет тим-лидером только выбранной позиции. Вне её у него права волонтёра. Менеджеры видят его как «Тим-лидер (временный)»; сделать постоянным — кнопкой в профиле.</p>
-    <form method="post" action="{% url 'settings_temp_team_lead' %}" class="event-form">{% csrf_token %}
-        <div class="field">
-            <label for="temp-tl-position">Мероприятие и позиция</label>
-            <select id="temp-tl-position" name="position" required>
-                <option value="">— выберите позицию —</option>
-                {% for id, title in temp_tl_positions %}<option value="{{ id }}">{{ title }}</option>{% endfor %}
-            </select>
-        </div>
-        <div class="field">
-            <label>Кто</label>
-            <div class="category-chips" data-chip-select data-chip-single data-select-remote="users" data-field-name="user" data-empty-text="Не выбран">
-                <div class="cat-chips-search"><input type="text" placeholder="Начните вводить имя или фамилию…" data-chips-search readonly></div>
-                <div class="cat-chips-row" data-chips-selected></div>
-            </div>
-        </div>
-        <button type="submit" class="btn">Назначить временным тим-лидером</button>
-    </form>
-</div>
-    </div>
 </div>

@@ -8,15 +8,12 @@
 | Поведение | `blog/static/blog/js/calendar.js` |
 | Признак в шаблоне | `data-datepicker\b` |
 
-**Где используется** (7):
+**Где используется** (4):
 
 - `blog/analytics_journeys.html`
 - `blog/event_group_dashboard.html`
-- `blog/legacy_migration_base.html`
-- `blog/legacy_migration_group.html`
 - `blog/partials/_event_form_body.html`
 - `blog/pgas_certificate_issue.html`
-- `blog/tech_notifications.html`
 <!-- generated:end -->
 
 ## Что это и как выглядит

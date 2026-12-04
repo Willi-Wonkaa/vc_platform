@@ -12,7 +12,7 @@
 | Сервисы и данные | — |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
 | Откуда ведут ссылки | — |
-| Куда ведёт | [`dashboard`](dashboard.md), [`register`](register.md), `verify_telegram_start` |
+| Куда ведёт | — |
 <!-- generated:end -->
 
 ## Зачем страница

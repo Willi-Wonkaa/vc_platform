@@ -77,7 +77,7 @@ sessionStorage отдельно от черновика, по оператору
 | [`calendar-utils.js`](calendar-utils.js) | `window.CalendarUtils` — единый источник дат (MONTHS/DOW/parseISO/toISO/fmt/sameDay). Грузится в `<head>` (нужен рано). |
 | [`ui.js`](ui.js) | Оболочка: dblclick по строке таблицы, сайдбар, переключатель темы, мобильный лист «Ещё», счётчики символов, показ/скрытие пароля, тосты (`showToast`). |
 | [`modal.js`](modal.js) | AJAX-модалки/bottom-sheet: `openModal`/`closeModal`, мягкая навигация, `loadModal`, `bindModalForm`, `initPageContent` (навешивает все `init*` по data-атрибутам). |
-| [`forms.js`](forms.js) | Формы: форма меро, связка организация↔организатор, чипы смен, форма заявки (динамическая подгрузка смен). |
+| [`forms.js`](forms.js) | Чипы смен, обработчики форм и динамическая подгрузка смен в заявке. |
 | [`calendar.js`](calendar.js) | Календари/время: одиночный `data-datepicker`, диапазон дат (report period), `data-timepicker`. Берёт даты из `CalendarUtils`. |
 | [`selects.js`](selects.js) | Выбор «n из m»: chip-select (инлайн/модалка по числу вариантов), общая модалка выбора, remote user-picker (URL — `VC_URLS.usersPickerData`). |
 | [`tables.js`](tables.js) | Таблицы-списки: сортировка, скрытие/возврат колонок, инструменты отчётных таблиц (колонки+фильтр), поиск строк, infinite-scroll, сворачивание. |

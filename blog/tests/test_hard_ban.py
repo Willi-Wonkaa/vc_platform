@@ -19,6 +19,7 @@ from blog.services import hard_ban
 from blog.services.web_auth import issue_auth_token
 from tg_bot.middlewares import HardBanMiddleware
 from . import factories as f
+from .react_payloads import payload
 from .test_auth_flows import BOT_TOKEN, _login_widget_payload, _webapp_init_data
 
 TECH_ID = '777000777'
@@ -101,16 +102,17 @@ class HardBanManagementTests(TestCase):
         HardBan.objects.create(telegram_username='seen_nick', note='причина-для-менеджера')
         self.client.force_login(self.manager)
         r = self.client.get(reverse('hard_ban_list'), HTTP_X_REQUESTED_WITH='XMLHttpRequest')
-        self.assertEqual(r.status_code, 200)
-        self.assertContains(r, 'причина-для-менеджера')
-        self.assertContains(r, '@seen_nick')
+        row = payload(self, r, 'runc-react-settings-hard-ban')['rows'][0]
+        self.assertEqual(row['note'], 'причина-для-менеджера')
+        self.assertEqual(row['nick'], 'seen_nick')
 
     def test_settings_hub_has_tab(self):
         """REQ-ROLE-005: раздел — в хабе настроек."""
         self.client.force_login(self.manager)
         r = self.client.get(reverse('settings') + '?tab=hard_ban')
-        self.assertEqual(r.status_code, 200)
-        self.assertContains(r, 'Стоп-лист')
+        data = payload(self, r)
+        self.assertEqual(data['active'], 'hard_ban')
+        self.assertIn(('hard_ban', 'Стоп-лист'), {(tab['key'], tab['title']) for tab in data['tabs']})
 
 
 class HardBanBotTests(TestCase):
@@ -194,7 +196,7 @@ class HardBanWebLoginTests(TestCase):
         """REQ-ROLE-005: логин/пароль."""
         r = self.client.post(reverse('login'), {'login': 'banned', 'password': 'correct-pass'})
         self.assertEqual(r.status_code, 403)
-        self.assertContains(r, 'не можем вам ничем помочь', status_code=403)
+        self.assertIn('не можем вам ничем помочь', payload(self, r, status=403)['message'])
         self._assert_not_logged_in()
 
     def test_login_widget_denied(self):

@@ -5,23 +5,6 @@
 <div data-react-page="excel-import" style="display:contents">
     {% react_page_data 'excel-import' as react_payload %}
     {{ react_payload|json_script:'runc-react-data' }}
-    <div data-react-fallback style="display:contents">
-<h1>Импорт заявок из Excel</h1>
-{% if fixed_event %}
-<div class="card">
-    <p style="margin:0;">Загрузка на мероприятие: <b>{{ fixed_event.title }}</b> — колонка
-    «Мероприятие» в файле будет проигнорирована, все заявки пойдут именно на него.</p>
-</div>
-{% endif %}
-<div class="card" style="max-width:500px;">
-    <form method="post" enctype="multipart/form-data" action="{% url 'import_preview' %}{% if fixed_event %}?event={{ fixed_event.id }}{% endif %}">
-        {% csrf_token %}
-        {% if fixed_event %}<input type="hidden" name="event" value="{{ fixed_event.id }}">{% endif %}
-        {{ form.as_p }}
-        <button type="submit" class="btn">Загрузить и посмотреть превью</button>
-    </form>
-</div>
-    </div>
 </div>
 
 {% endblock %}

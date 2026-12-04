@@ -2,6 +2,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 
 from blog.tests.factories import make_manager, make_user
+from .react_payloads import payload
 
 
 class AppearanceTests(TestCase):
@@ -24,7 +25,7 @@ class AppearanceTests(TestCase):
     def test_default_and_volunteer_settings(self):
         response = self.client.get(reverse('settings'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'class="btn secondary appearance-launcher"')
+        self.assertEqual(payload(self, response)['appearanceUrl'], reverse('settings') + '?tab=appearance')
         self.assertNotContains(response, 'name="appearance"')
         self.assertContains(response, 'data-appearance="minecraft"')
 
@@ -83,8 +84,10 @@ class AppearanceTests(TestCase):
     def test_appearance_window_uses_shared_modal_without_confirmation(self):
         response = self.client.get(reverse('settings') + '?tab=appearance', HTTP_X_REQUESTED_WITH='XMLHttpRequest')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'data-appearance-form')
-        self.assertContains(response, 'name="appearance"')
+        data = payload(self, response, 'runc-react-appearance-settings')
+        self.assertEqual(data['action'], self.url)
+        self.assertEqual({option['key'] for option in data['options']}, {'minecraft', 'nexus'})
+        self.assertTrue(data['csrfToken'])
         self.assertNotContains(response, '<html')
         self.assertNotContains(response, 'type="submit"')
         self.assertNotContains(response, 'Сохранить оформление')

@@ -3,8 +3,9 @@
 from urllib.parse import urlencode
 
 from django.middleware.csrf import get_token
-from django.template.defaultfilters import date
 from django.urls import reverse
+
+from blog.templatetags.react_formatting import date
 
 
 def _taken(wish, group_id) -> dict:

@@ -5,10 +5,6 @@
 <div data-react-page="personal-settings" style="display:contents">
     {% react_page_data 'personal-settings' as react_payload %}
     {{ react_payload|json_script:'runc-react-data' }}
-    <div data-react-fallback style="display:contents">
-<div class="settings-heading"><div><h1>Настройки</h1><p class="appearance-intro">Ваше личное пространство.</p></div>{% include 'blog/partials/_appearance_launcher.html' %}</div>
-<div class="card personal-settings-card"><h2>Всё по вашему вкусу</h2><p>Выберите оформление и цветовую тему с помощью кнопки с палитрой справа. Изменения сохраняются сразу и действуют на всех ваших устройствах.</p></div>
-    </div>
 </div>
 
 {% endblock %}

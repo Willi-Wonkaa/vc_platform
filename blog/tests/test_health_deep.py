@@ -14,6 +14,7 @@ from blog.models import InteractionLog, OpsEvent, PortHealthCheck, User, WebSess
 from blog.services import health_alerts, port_health
 from data_base import data_controller as dc
 from . import factories as f
+from .react_payloads import payload
 
 LOGIN_PAGE = '<form><input name="csrfmiddlewaretoken" value="tok123"><input name="password"></form>'
 CABINET = '<h1>Здравствуйте, Мониторинг Тест</h1>'
@@ -349,6 +350,9 @@ class PageStepsTests(TestCase):
         with self.settings(ANALYTICS_ADMIN_TG_IDS=[str(admin.telegram_id)]):
             self.client.force_login(admin)
             page = self.client.get(reverse('tech_ports'))
-        self.assertContains(page, 'медленно')
-        self.assertContains(page, 'ЛК 120 мс')
-        self.assertContains(page, 'мероприятия 4200 мс')
+        port = next(row for row in payload(self, page)['ports'] if row['id'] == 443)
+        steps = {step['label']: step for step in port['steps']}
+        self.assertTrue(port['last']['slow'])
+        self.assertEqual(steps['ЛК']['ms'], 120)
+        self.assertEqual(steps['мероприятия']['ms'], 4200)
+        self.assertTrue(steps['мероприятия']['slow'])

@@ -6,6 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 from . import factories as f
+from .react_payloads import payload
 
 
 class RoleInvitationTests(TestCase):
@@ -43,7 +44,7 @@ class RoleInvitationTests(TestCase):
         invitation, token = create_invitation(self.manager, 'team_lead', hours=1)
         with patch('django.utils.timezone.now', return_value=invitation.expires_at):
             response = self.client.get(reverse('role_invitation_accept', args=[token]))
-        self.assertContains(response, 'срок данной ссылки истек')
+        self.assertIn('срок данной ссылки истек', payload(self, response)['message'])
 
     def test_active_anonymous_invite_returns_after_login(self):
         from blog.services.role_invitations import create_invitation
@@ -63,11 +64,13 @@ class RoleInvitationTests(TestCase):
         self.assertEqual(self.client.get(reverse('role_invitation_create')).status_code, 403)
         self.client.force_login(self.manager)
         response = self.client.post(reverse('role_invitation_create'), {'role': 'manager', 'hours': 3}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
-        self.assertContains(response, 'readonly')
-        self.assertContains(response, '/join/')
+        data = payload(self, response, 'runc-react-invitation-created-modal')
+        self.assertIn('/join/', data['url'])
+        self.assertEqual(data['listUrl'], reverse('role_invitation_list'))
         response = self.client.post(reverse('role_invitation_create'), {'role': 'admin', 'hours': 3})
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'errorlist')
+        fields = payload(self, response)['fields']
+        self.assertTrue(next(field for field in fields if field['name'] == 'role')['errors'])
 
     def test_certificate_controls_hidden_in_profile_and_settings(self):
         self.client.force_login(self.manager)

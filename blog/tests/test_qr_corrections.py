@@ -7,6 +7,7 @@ from django.utils import timezone
 from blog.models import EventGroup, ShiftAttendance, ShiftMeal, EventBadge
 from blog.services import qr_attendance as qr
 from . import factories as f
+from .react_payloads import payload
 
 
 class QRCorrectionTests(TestCase):
@@ -78,8 +79,13 @@ class QRCorrectionTests(TestCase):
         self.shift.save(update_fields=['start_time', 'end_time'])
         self.client.force_login(self.manager)
         response = self.client.post(reverse('qr_scan'), {'token': self.token})
-        self.assertContains(response, f'data-shift-id="{self.shift.pk}"')
-        self.assertNotContains(response, 'checked disabled')
+        data = payload(self, response, 'runc-react-qr-result')
+        row = next(row for row in data['shifts'] if row['id'] == self.shift.pk)
+        self.assertTrue(row['canMark'])
+        self.assertTrue(row['in'])
+        self.assertTrue(row['out'])
+        self.assertTrue(row['meals'][0]['checked'])
+        self.assertTrue(data['badges'][0]['checked'])
         self.commit('in', False)
         rows = qr.scan_context(self.manager, self.token)['shift_rows']
         self.assertIn(self.shift.pk, [row['shift'].pk for row in rows])

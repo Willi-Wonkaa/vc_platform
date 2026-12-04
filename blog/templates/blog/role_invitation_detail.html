@@ -5,8 +5,5 @@
 <div data-react-page="invitation-detail" style="display:contents">
     {% react_page_data 'invitation-detail' as react_payload %}
     {{ react_payload|json_script:'runc-react-data' }}
-    <div data-react-fallback style="display:contents">
-{% include 'blog/partials/_role_invitation_detail.html' %}
-    </div>
 </div>
 {% endblock %}

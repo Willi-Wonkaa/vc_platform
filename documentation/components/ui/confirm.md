@@ -8,20 +8,12 @@
 | Поведение | `blog/static/blog/js/misc.js` |
 | Признак в шаблоне | `data-confirm\b` |
 
-**Где используется** (15):
+**Где используется** (7):
 
-- `blog/account_archive.html`
-- `blog/event_close.html`
 - `blog/event_detail.html`
-- `blog/event_group_close.html`
-- `blog/legacy_migration_group.html`
 - `blog/partials/_event_group_hq.html`
 - `blog/partials/_role_section.html`
-- `blog/partials/_settings_categories.html`
-- `blog/partials/_settings_hard_ban.html`
 - `blog/partials/_settings_letters.html`
-- `blog/partials/_settings_perks.html`
-- `blog/partials/_settings_requirements.html`
 - `blog/partials/_volunteer_wishes_table.html`
 - `blog/position_list.html`
 - `blog/profile_manage.html`

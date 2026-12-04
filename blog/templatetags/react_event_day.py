@@ -1,7 +1,7 @@
 """Presentation contracts for REQ-EVT-006/007; existing service owns ACL and counts."""
-from django.template.defaultfilters import date
 from django.urls import reverse
 
+from blog.templatetags.react_formatting import date
 from blog.services.formatting import fmt_time, tg_username
 from blog.templatetags.custom_tags import pie_chart
 

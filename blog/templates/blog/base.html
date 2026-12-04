@@ -99,6 +99,7 @@
 
 <div class="page-wrapper{% if not user.is_authenticated %} page-wrapper-guest{% endif %}">
     <main id="page-main">
+        {% if not react_bundle %}<p role="status">Часть интерфейса недоступна без сборки фронтенда.</p>{% endif %}
         {% if impersonating %}{% include 'blog/partials/_impersonation_banner.html' %}{% endif %}
         {% if messages %}
         <ul class="messages">

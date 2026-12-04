@@ -8,10 +8,10 @@
 | Шаблоны | `blog/external_experience_form.html` |
 | Доступ | `login_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ✅ · Волонтёр ✅ · Тимлид (чужое меро) ✅ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
-| Компоненты | [modal-form](../components/ui/modal-form.md) |
+| Компоненты | — |
 | Сервисы и данные | — |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | [`profile_detail`](profile_detail.md), [`public_experience`](public_experience.md) |
+| Откуда ведут ссылки | [`profile_detail`](profile_detail.md) |
 | Куда ведёт | — |
 <!-- generated:end -->
 

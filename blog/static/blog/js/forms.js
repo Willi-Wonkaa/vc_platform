@@ -1,6 +1,6 @@
 /*
  * static/blog/js/forms.js
- * Поведение форм: форма меро, связка организация↔организатор, чипы смен,
+ * Поведение форм: форма мероприятия, чипы смен,
  * форма заявки (динамическая подгрузка смен).
  *
  * Часть распила инлайнового JS base.html (см. static/blog/js/README.md).
@@ -14,102 +14,6 @@
         initDateRangePair(root);
         initTimepickers(root);
         initApplicationForm(root);
-        initOrgOrganizerLink(root);
-    }
-
-    // ======================================================================
-    // Зависимая фильтрация выбора «организация ↔ организатор» в форме меро.
-    // Выбрал организацию → в списке организаторов остаются только связанные с ней
-    // (OrganizerOrganizationLink), и наоборот. «＋» (создание новой записи) и уже
-    // выбранное значение не прячем никогда. Кнопка «показать всех» снимает фильтр.
-    // Источник связей — data-org-links (JSON [{organization, organizer}, …]).
-    // ======================================================================
-    function initOrgOrganizerLink(root) {
-        root.querySelectorAll('[data-org-links]').forEach(function (wrap) {
-          if (wrap.dataset.orgLinkInit) return;
-          wrap.dataset.orgLinkInit = '1';
-          // Зависимая фильтрация — вспомогательная; её сбой не должен ломать форму меро.
-          try {
-            var links;
-            try { links = JSON.parse(wrap.getAttribute('data-org-links') || '[]'); }
-            catch (e) { links = []; }
-            var orgSelect = document.getElementById(wrap.getAttribute('data-org-select'));
-            var organizerSelect = document.getElementById(wrap.getAttribute('data-organizer-select'));
-            if (!orgSelect || !organizerSelect) return;
-
-            // Индексы связей в обе стороны: организация → set(организаторов) и обратно.
-            var organizersByOrg = {}, orgsByOrganizer = {};
-            links.forEach(function (l) {
-                (organizersByOrg[l.organization] = organizersByOrg[l.organization] || {})[l.organizer] = 1;
-                (orgsByOrganizer[l.organizer] = orgsByOrganizer[l.organizer] || {})[l.organization] = 1;
-            });
-
-            // Подсказки/кнопки сброса живут в соседних полях (организация и организатор),
-            // поэтому ищем от общего контейнера, а не только внутри wrap.
-            var scope = wrap.parentNode || wrap;
-            var organizerHint = scope.querySelector('[data-org-filter-hint]');
-            var orgHint = scope.querySelector('[data-organizer-filter-hint]');
-            var suppress = { organizer: false, org: false }; // «показать всех» снял фильтр
-
-            // Прячем в select те option, чей id не входит в allowed (кроме пустого «—»
-            // и текущего выбранного). Возвращает, был ли реально применён фильтр.
-            function filterSelect(select, allowed) {
-                var applied = false;
-                Array.prototype.forEach.call(select.options, function (opt) {
-                    if (!opt.value) { opt.hidden = false; return; }        // «— не выбрано —»
-                    if (opt.selected) { opt.hidden = false; return; }      // текущее значение
-                    var ok = !allowed || allowed[opt.value];
-                    opt.hidden = !ok;
-                    if (!ok) applied = true;
-                });
-                return applied;
-            }
-
-            // Есть ли у ключа хотя бы одна связь (иначе фильтровать нельзя — иначе
-            // спрячем ВСЕ варианты и поле станет пустым/непригодным).
-            function hasAny(map) { for (var k in map) return true; return false; }
-
-            function apply() {
-                // Организация выбрана и у неё есть связанные организаторы → фильтруем
-                // (если менеджер не нажал «показать всех»). Нет связей — показываем всех.
-                var orgVal = orgSelect.value;
-                var orgAllowed = orgVal ? (organizersByOrg[orgVal] || {}) : null;
-                if (orgVal && !suppress.organizer && hasAny(orgAllowed)) {
-                    var applied = filterSelect(organizerSelect, orgAllowed);
-                    if (organizerHint) organizerHint.hidden = !applied;
-                } else {
-                    filterSelect(organizerSelect, null);
-                    if (organizerHint) organizerHint.hidden = true;
-                }
-                // Симметрично: организатор выбран и у него есть связанные организации.
-                var organizerVal = organizerSelect.value;
-                var organizerAllowed = organizerVal ? (orgsByOrganizer[organizerVal] || {}) : null;
-                if (organizerVal && !suppress.org && hasAny(organizerAllowed)) {
-                    var applied2 = filterSelect(orgSelect, organizerAllowed);
-                    if (orgHint) orgHint.hidden = !applied2;
-                } else {
-                    filterSelect(orgSelect, null);
-                    if (orgHint) orgHint.hidden = true;
-                }
-            }
-
-            orgSelect.addEventListener('change', function () { suppress.organizer = false; apply(); });
-            organizerSelect.addEventListener('change', function () { suppress.org = false; apply(); });
-
-            var resetOrganizer = scope.querySelector('[data-org-filter-reset]');
-            if (resetOrganizer) resetOrganizer.addEventListener('click', function () {
-                suppress.organizer = true; filterSelect(organizerSelect, null);
-                if (organizerHint) organizerHint.hidden = true;
-            });
-            var resetOrg = scope.querySelector('[data-organizer-filter-reset]');
-            if (resetOrg) resetOrg.addEventListener('click', function () {
-                suppress.org = true; filterSelect(orgSelect, null);
-                if (orgHint) orgHint.hidden = true;
-            });
-
-            apply(); // применить сразу (напр. при редактировании с уже выбранной парой)
-          } catch (e) { /* фильтрация опциональна — не мешаем сохранению меро */ }
-        });
     }
 
     // ======================================================================

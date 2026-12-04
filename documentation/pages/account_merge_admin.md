@@ -8,11 +8,11 @@
 | Шаблоны | `blog/account_merge_admin.html` |
 | Доступ | `tech_admin_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ✅ |
-| Компоненты | [chip-select](../components/ui/chip-select.md), [chip-single](../components/ui/chip-single.md), [user-picker](../components/ui/user-picker.md) |
+| Компоненты | — |
 | Сервисы и данные | `admin_merge_accounts` ([services.account_merge](../components/py/services.account_merge.md))<br>`get_user_by_id` ([data_controller.users](../components/py/data_controller.users.md))<br>`merge_preview` ([services.account_merge](../components/py/services.account_merge.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | [`tech_special`](tech_special.md) |
-| Куда ведёт | [`profile_detail`](profile_detail.md), [`settings`](settings.md) |
+| Откуда ведут ссылки | — |
+| Куда ведёт | — |
 <!-- generated:end -->
 
 ## Зачем страница

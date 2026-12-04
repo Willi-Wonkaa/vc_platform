@@ -1,8 +1,9 @@
 """Отображение мероприятий и пула из выбранных Django полей."""
 
 from django.middleware.csrf import get_token
-from django.template.defaultfilters import date
 from django.urls import reverse
+
+from blog.templatetags.react_formatting import date
 
 
 def pool_filters(context) -> dict:

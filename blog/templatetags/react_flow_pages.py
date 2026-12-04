@@ -1,9 +1,10 @@
 """Поля отдельных экранов подтверждений и приглашений."""
 
 from django.middleware.csrf import get_token
-from django.template.defaultfilters import date, striptags
+from django.template.defaultfilters import striptags
 from django.urls import reverse
 
+from blog.templatetags.react_formatting import date
 from blog.services.formatting import fmt_dt
 
 

@@ -1,9 +1,10 @@
 """Разрешённые данные технических экранов."""
 
 from django.middleware.csrf import get_token
-from django.template.defaultfilters import date, timeuntil
+from django.template.defaultfilters import timeuntil
 from django.urls import reverse
 
+from blog.templatetags.react_formatting import date
 from blog.services.formatting import tg_username
 
 

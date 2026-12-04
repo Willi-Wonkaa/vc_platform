@@ -12,6 +12,7 @@ from django.utils import timezone
 from blog.models import EventGroup, Event, EventShift, Participation
 from blog.services import event_archive
 from . import factories as f
+from .react_payloads import payload
 
 
 class EventArchiveTests(TestCase):
@@ -92,7 +93,9 @@ class EventArchiveViewsTests(TestCase):
         self.assertFalse(EventGroup.objects.filter(pk=self.group.pk).exists())
         self.assertContains(self.client.get(reverse('settings')), reverse('event_archive'))
         archive = self.client.get(reverse('event_archive'))
-        self.assertContains(archive, 'Ночной забег')
+        row = payload(self, archive)['rows'][0]
+        self.assertEqual(row['name'], 'Ночной забег')
+        self.assertEqual(row['restoreUrl'], reverse('event_archive_restore', args=[self.group.pk]))
 
     def test_restore_from_archive_page(self):
         self.delete_with_captcha()

@@ -27,6 +27,7 @@ from blog.models import (
 )
 from blog.services import legacy_migration as lm
 from . import factories as f
+from .react_payloads import payload
 
 FAP = Path(__file__).resolve().parents[1] / 'resources' / 'fap' / 'marathon-2026-mentors.xlsx'
 PROFILE = ['Комментарий координатора', 'Комментарий тим-лидера', 'Имя', 'Фамилия', 'Дата рождения',
@@ -317,19 +318,21 @@ class MigrationViewsTests(MigrationTestCase):
         self.marathon(base)
         self.client.force_login(self.manager)
         response = self.client.get(reverse('legacy_migration'))
-        self.assertContains(response, 'Московский марафон 2026')
-        self.assertContains(response, 'не сопоставлены значения')
-        self.assertContains(response, 'База 2026')
+        hub = payload(self, response)
+        self.assertEqual(hub['groups'][0]['title'], 'Московский марафон 2026')
+        self.assertTrue(any('не сопоставлены значения' in column['state']['label']
+                            for column in hub['groups'][0]['pending']))
+        self.assertEqual(hub['bases'][0]['year'], 2026)
         detail = self.client.get(reverse('legacy_migration_base', args=[base.pk]))
-        self.assertContains(detail, 'БФБ')
+        self.assertTrue(any('БФБ' in row['header'] for row in payload(self, detail)['columns']))
         self.client.force_login(f.make_team_leader())
         self.assertEqual(self.client.get(reverse('legacy_migration')).status_code, 403)
 
     def test_settings_points_to_migration(self):
         self.client.force_login(self.manager)
         response = self.client.get(reverse('settings'))
-        self.assertContains(response, reverse('legacy_migration'))
-        self.assertContains(response, 'Миграция старой базы')
+        self.assertIn({'url': reverse('legacy_migration'), 'label': 'Миграция старой базы'},
+                      payload(self, response)['links'])
 
     def test_full_flow_through_pages(self):
         self.client.force_login(self.manager)
@@ -349,7 +352,8 @@ class MigrationViewsTests(MigrationTestCase):
             'action': 'attach_fap', 'workbook': SimpleUploadedFile(FAP.name, FAP.read_bytes())})
         self.assertEqual(FapDocument.objects.filter(event_group=group).count(), 1)
         page = self.client.get(reverse('legacy_migration_group', args=[group.pk]))
-        self.assertContains(page, '7.2 - Тим-лидер волонтёров зоны выдачи номеров')
+        self.assertTrue(any(row['raw'].startswith('7.2 - Тим-лидер волонтёров зоны выдачи номеров')
+                            for row in payload(self, page)['rows']))
         data = {'action': 'save_mappings'}
         for i, row in enumerate(page.context['rows']):
             data[f'key_{i}'] = row['key']
@@ -441,8 +445,10 @@ class BackgroundJobTests(MigrationTestCase):
             migration_jobs.start_people(self.manager, base)
         self.client.force_login(self.manager)
         page = self.client.get(reverse('legacy_migration'))
-        self.assertContains(page, 'Да, отменить')
-        self.assertContains(page, 'Идёт загрузка')
+        data = payload(self, page, 'runc-react-migration-job')
+        self.assertEqual(data['state']['status'], 'running')
+        self.assertTrue(data['state']['label'].startswith('Идёт загрузка'))
+        self.assertEqual(data['url'], reverse('legacy_migration_job', args=[job.pk]))
         self.client.post(reverse('legacy_migration_job', args=[job.pk]), {'action': 'cancel', 'next': reverse('legacy_migration')})
         job.refresh_from_db()
         self.assertTrue(job.cancel_requested)
@@ -569,12 +575,16 @@ class HubUploadTests(MigrationTestCase):
         response = self.post('upload_fap', 'workbooks', 'pusto.xlsx', base_xlsx(headers=['что-то']).replace(b'xl/workbook.xml', b'xl/workbook.xml'))
         self.assertFalse(FapDocument.objects.exists())
 
-    def test_upload_forms_live_inside_list_cards(self):
-        page = self.client.get(self.url).content.decode()
-        bases, library = page.index('id="bases"'), page.index('id="fap-library"')
-        self.assertLess(bases, page.index('name="workbook"'))
-        self.assertLess(page.index('name="workbook"'), library)
-        self.assertLess(library, page.index('name="workbooks"'))
+    def test_upload_forms_have_distinct_actions_and_file_controls(self):
+        data = payload(self, self.client.get(self.url))
+        for key, action, file_field in (
+            ('baseForm', 'upload_base', 'workbook'), ('fapForm', 'upload_fap', 'workbooks'),
+        ):
+            form = data[key]
+            self.assertEqual(form['enctype'], 'multipart/form-data')
+            self.assertIn(f'value="{action}"', form['hidden'][0]['widgetHtml'])
+            self.assertTrue(any(field['name'] == file_field and 'type="file"' in field['widgetHtml']
+                                for field in form['fields']))
 
 
 class BaseFapTableTests(MigrationTestCase):
@@ -670,11 +680,11 @@ class MigrationPreviewTests(MigrationTestCase):
 
     def test_page_shows_preview_and_single_function_column(self):
         self.client.force_login(self.manager)
-        page = self.client.get(reverse('legacy_migration_group', args=[self.group.pk])).content.decode()
-        self.assertIn('Итог: функции, тим-лидеры, смены', page)
-        self.assertIn('Волонтёры дистанции', page)
-        self.assertNotIn('name="role_0"', page)
-        self.assertIn('Добавить функцию из пула', page)
+        data = payload(self, self.client.get(reverse('legacy_migration_group', args=[self.group.pk])))
+        self.assertIn('Волонтёры дистанции', {item['name'] for item in data['preview']['functions']})
+        self.assertTrue(all('selected_role' not in row for row in data['rows']))
+        self.assertTrue(any(row['teamLead'] for row in data['rows']))
+        self.assertTrue(data['positions'])
 
 
 @override_settings(MIGRATION_JOBS_INLINE=True)

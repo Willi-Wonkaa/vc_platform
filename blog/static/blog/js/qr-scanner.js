@@ -56,7 +56,7 @@ function initQrScanner(root) {
             });
             var html = await response.text();
             if (!response.ok) throw new Error(response.status === 403 ? 'Нет права на это действие.' : html);
-            if (!html.includes('data-qr-result')) throw new Error('Войдите в систему заново.');
+            if (!html.includes('data-qr-response')) throw new Error('Войдите в систему заново.');
             return html;
         }
         function remember() {

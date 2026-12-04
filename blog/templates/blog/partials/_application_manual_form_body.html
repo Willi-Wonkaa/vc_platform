@@ -11,38 +11,4 @@ volunteer) открывает вложенную мини-форму профи�
 <div data-react-page="manual-application" style="display:contents">
     {% react_page_data 'manual-application' as react_payload %}
     {{ react_payload|json_script:'runc-react-manual-application' }}
-    <div data-react-fallback style="display:contents">
-<form method="post" action="{% url 'application_manual_create' %}{% if fixed_event %}?event={{ fixed_event.id }}{% endif %}" data-modal-form>
-    {% csrf_token %}
-
-    {% if fixed_event %}
-        <input type="hidden" name="event" value="{{ fixed_event.id }}">
-        <p style="margin-top:0;">Мероприятие: <b>{{ fixed_event.title }}</b> — заявки будут добавлены именно на него.</p>
-    {% else %}
-        <div class="field">
-            <label>Мероприятие</label>
-            <select name="event" required>
-                <option value="">— выберите мероприятие —</option>
-                {% for e in events %}<option value="{{ e.id }}">{{ e.title }}</option>{% endfor %}
-            </select>
-        </div>
-    {% endif %}
-
-    <div class="field">
-        <label>Волонтёры</label>
-        <div class="category-chips" data-chip-select data-select-remote="users" data-field-name="users" data-empty-text="Волонтёры не выбраны">
-            <div class="cat-chips-search">
-                <input type="text" placeholder="Начните вводить имя или фамилию…" data-chips-search readonly>
-            </div>
-            <div class="cat-chips-row" data-chips-selected></div>
-            <button type="button" class="btn secondary btn-sm add-ref-btn" data-add-ref-picker="volunteer" style="margin-top:8px;">＋ Создать нового волонтёра</button>
-        </div>
-        <div class="field-hint">Нет волонтёра в списке — «＋ Создать нового»: заполните профиль (фамилия, имя и Telegram или телефон), он сразу появится в выбранных.</div>
-    </div>
-
-    <div class="modal-footer-actions" style="display:flex; justify-content:flex-end; gap:10px; margin-top:1rem;">
-        <button type="submit" class="btn">{{ submit_label|default:'Добавить' }}</button>
-    </div>
-</form>
-    </div>
 </div>

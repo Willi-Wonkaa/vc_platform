@@ -23,6 +23,7 @@ from blog.models import EventGroup, VolunteerWish
 from blog.services import volunteer_wishes as wishes
 from tg_bot import services as bot_services
 from . import factories as f
+from .react_payloads import payload
 
 TODAY = datetime.date(2026, 11, 11)
 
@@ -270,7 +271,9 @@ class WishWebTests(TestCase):
         response = self.client.post(reverse('volunteer_wish_add'), {'text': 'хочет на скорость'})
         self.assertEqual(response.status_code, 200)
         self.assertFalse(VolunteerWish.objects.exists())
-        self.assertContains(response, 'юзернейм')
+        form = payload(self, response, 'runc-react-modal-form')
+        field = next(field for field in form['fields'] if field['name'] == 'text')
+        self.assertTrue(any('юзернейм' in error for error in field['errors']))
 
     def test_event_group_page_shows_table_only_to_staff(self):
         wish, _ = wishes.add_wishes_from_message(self.tl, '@a_name хочет на скорость', source='web')

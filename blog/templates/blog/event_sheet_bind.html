@@ -5,8 +5,5 @@
 <div data-react-page="standalone-form" style="display:contents">
     {% react_page_data 'standalone-form' as react_payload %}
     {{ react_payload|json_script:'runc-react-data' }}
-    <div data-react-fallback style="display:contents">
-<h1>{{ title }}</h1><div class="card">{% include 'blog/partials/_modal_form.html' %}</div>
-    </div>
 </div>
 {% endblock %}

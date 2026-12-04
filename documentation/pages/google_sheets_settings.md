@@ -11,7 +11,7 @@
 | Компоненты | — |
 | Сервисы и данные | `google_sheets_connection` ([data_controller.event_sheets](../components/py/data_controller.event_sheets.md))<br>`save_credentials` ([services.google_sheets](../components/py/services.google_sheets.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | [`event_sheet`](event_sheet.md) |
+| Откуда ведут ссылки | — |
 | Куда ведёт | [`event_list`](event_list.md) |
 <!-- generated:end -->
 

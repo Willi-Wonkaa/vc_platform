@@ -1,1 +1,5 @@
-<img class="personal-qr-image" src="{% url 'personal_qr_png' %}" alt="Личный QR-код" width="396" height="396">
+{% load react_pages %}
+<div data-react-page="personal-qr-modal" style="display:contents">
+    {% react_page_data 'personal-qr' as react_payload %}
+    {{ react_payload|json_script:'runc-react-personal-qr' }}
+</div>

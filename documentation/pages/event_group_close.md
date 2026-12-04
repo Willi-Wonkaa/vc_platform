@@ -8,11 +8,11 @@
 | Шаблоны | `blog/event_group_close.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |
-| Компоненты | [confirm](../components/ui/confirm.md) |
+| Компоненты | — |
 | Сервисы и данные | `close_group_positions` ([services.event_closing](../components/py/services.event_closing.md))<br>`event_groups_qs` ([data_controller.event_groups](../components/py/data_controller.event_groups.md))<br>`unfinished_positions` ([services.event_closing](../components/py/services.event_closing.md)) |
 | Пути CJM | [CJM — Менеджер](../journeys/manager-web.html) — «Закрыть всё мероприятие» |
 | Откуда ведут ссылки | [`event_group_detail`](event_group_detail.md) |
-| Куда ведёт | [`event_group_detail`](event_group_detail.md) |
+| Куда ведёт | — |
 <!-- generated:end -->
 
 ## Зачем страница

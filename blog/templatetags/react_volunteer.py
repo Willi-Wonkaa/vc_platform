@@ -1,11 +1,12 @@
 """Разрешённые данные личного профиля и публичного опыта."""
 
 from django.middleware.csrf import get_token
-from django.template.defaultfilters import date, floatformat
+from django.template.defaultfilters import floatformat
 from django.urls import reverse
 from django.utils.formats import date_format, localize
 from django.utils.timezone import template_localtime
 
+from blog.templatetags.react_formatting import date
 from blog.services.formatting import fmt_num, tg_handle, tg_username
 from blog.services.position_pool import position_full_title
 from blog.templatetags.custom_tags import experience_copy_data

@@ -6,24 +6,6 @@
 <div data-react-page="report-views" style="display:contents">
     {% react_page_data 'report-views' as react_payload %}
     {{ react_payload|json_script:'runc-react-data' }}
-    <div data-react-fallback style="display:contents">
-<h1>Отчёты</h1>
-
-{% comment %}Тип отчёта (Дашборд/Таблицы/Добро.ру) — в самом верху; охват (период/
-мероприятия) выбирается под ним. Общий визуальный язык кнопок-карточек (nexus.css).{% endcomment %}
-<div class="card report-views-card">
-    <div class="report-types" id="report-views">
-        {% for v in views %}
-        <button type="button" class="report-type report-view-btn {% if v.key == active_view %}active{% endif %}" data-view="{{ v.key }}">
-            <span class="rt-icon">{{ v.icon }}</span>
-            <span class="rt-title">{{ v.title }}</span>
-            <span class="rt-desc">{{ v.desc }}</span>
-        </button>
-        {% endfor %}
-    </div>
-</div>
-
-    </div>
 </div>
 
 <div class="card report-scope-card" id="report-scope-card">
@@ -200,7 +182,7 @@
 
         function initPanel(root) {
             // Переиспользуем поведения таблиц/пикеров/подтверждений на свежем контенте.
-            ['initSortableTables', 'initReportTableTools', 'initTableFilter', 'initCharCounters',
+            ['initSortableTables', 'initReportTableTools', 'initCharCounters',
              'bindConfirmForms'].forEach(function (fn) {
                 if (typeof window[fn] === 'function') window[fn](root);
             });

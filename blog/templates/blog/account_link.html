@@ -5,51 +5,5 @@
 <div data-react-page="account-link" style="display:contents">
     {% react_page_data 'account-link' as react_payload %}
     {{ react_payload|json_script:"runc-react-data" }}
-    <div data-react-fallback style="display:contents">
-
-<div class="card account-link">
-{% if known_account %}
-    <p class="landing-kicker">Вы уже есть в нашей базе</p>
-    <h1>Войдите через Telegram-бота</h1>
-    <p class="landing-lead">
-        Этот Telegram уже привязан к профилю волонтёра — с историей мероприятий, часами и
-        достижениями. Чтобы не заводить второй аккаунт, войдите в свой: бот узнает вас по
-        Telegram и пришлёт ссылку для входа на сайт.
-    </p>
-    <ol class="account-link-steps">
-        <li>Нажмите «Войти через бота»{% if bot_username %} — откроется @{{ bot_username }}{% endif %}.</li>
-        <li>Нажмите «Старт» — бот сохранит {% if chosen_login %}логин <b>{{ chosen_login }}</b> и пароль, которые вы только что ввели{% else %}логин и пароль{% endif %}, и пришлёт ссылку входа.</li>
-        <li>Откройте ссылку — вы на сайте в своём профиле. Дальше входите по этому логину и паролю.</li>
-    </ol>
-    <div class="landing-actions">
-        {% if weblogin_url %}<a href="{{ weblogin_url }}" class="btn" target="_blank" rel="noopener">Войти через бота</a>{% endif %}
-        <a href="{% url 'register' %}" class="btn secondary">Это не мой Telegram</a>
-    </div>
-{% else %}
-    <p class="landing-kicker">Почти готово</p>
-    <h1>Похоже, вы уже волонтёрили с нами</h1>
-    <p class="landing-lead">
-        Ваш Telegram или номер телефона уже есть в нашей базе — вместе с историей мероприятий,
-        часами и достижениями. Подтвердите через бота, что это вы, и мы объединим профили:
-        история появится в этом аккаунте, а входить на сайт можно будет с только что
-        заданным логином и паролем.
-    </p>
-    <ol class="account-link-steps">
-        <li>Нажмите «Подтвердить через Telegram» — откроется бот{% if bot_username %} @{{ bot_username }}{% endif %}.</li>
-        <li>В боте нажмите «Старт», затем «Да, это я».</li>
-        <li>Вернитесь сюда и обновите страницу — профиль уже будет объединён.</li>
-    </ol>
-    <div class="landing-actions">
-        <form method="post" action="{% url 'verify_telegram_start' %}">
-            {% csrf_token %}
-            <button type="submit" class="btn">Подтвердить через Telegram</button>
-        </form>
-        <a href="{% url 'dashboard' %}" class="btn secondary">Позже</a>
-    </div>
-    <p class="landing-muted account-link-note">Ссылка в бота действует 5 минут. Подтвердить можно и позже: «Профиль → Редактировать → Подтвердить телеграм».</p>
-{% endif %}
-</div>
-
-    </div>
 </div>
 {% endblock %}

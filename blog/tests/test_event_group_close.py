@@ -6,6 +6,7 @@ from django.urls import reverse
 from blog.models import EventGroup
 from blog.services.event_recruitment import close_group_recruitment, group_has_open_recruitment
 from . import factories as f
+from .react_payloads import payload
 
 
 class CloseGroupRecruitmentTests(TestCase):
@@ -73,14 +74,15 @@ class CloseGroupTests(TestCase):
     def test_button_and_screen(self):
         page = self.client.get(reverse('event_group_detail', args=[self.group.pk]))
         self.assertContains(page, self.url)
-        screen = self.client.get(self.url)
-        for e in (self.ready, self.no_number, self.not_ready):
-            self.assertContains(screen, e.title)
+        data = payload(self, self.client.get(self.url))
+        self.assertEqual({row['title'] for row in data['rows']},
+                         {event.title for event in (self.ready, self.no_number, self.not_ready)})
 
     def test_prefills_people_helped(self):
         self.ready.people_helped = 11
         self.ready.save()
-        self.assertContains(self.client.get(self.url), 'value="11"')
+        data = payload(self, self.client.get(self.url))
+        self.assertEqual(next(row['peopleHelped'] for row in data['rows'] if row['id'] == self.ready.pk), 11)
 
     def test_finishes_ready_skips_others(self):
         response = self._post()
@@ -124,4 +126,5 @@ class CloseGroupTests(TestCase):
         self.client.post(url, {'people_helped': '9'})
         self.ready.refresh_from_db()
         self.assertEqual((self.ready.event_status, self.ready.people_helped), ('finished', 9))
-        self.assertContains(self.client.get(reverse('event_close', args=[self.no_number.pk])), 'data-confirm')
+        screen = self.client.get(reverse('event_close', args=[self.no_number.pk]))
+        self.assertTrue(payload(self, screen)['row']['checklist']['ready'])

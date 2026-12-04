@@ -5,30 +5,5 @@
 <div data-react-page="complete-profile" style="display:contents">
     {% react_page_data 'complete-profile' as react_payload %}
     {{ react_payload|json_script:"runc-react-data" }}
-    <div data-react-fallback style="display:contents">
-
-<div class="card" style="max-width:420px; margin: 3rem auto;">
-    <h2>Заполните профиль</h2>
-    <p style="color:var(--text-secondary); font-size:0.9rem;">
-        Чтобы подавать заявки на мероприятия, укажите имя. Остальные поля — по желанию.
-    </p>
-    <form method="post">
-        {% csrf_token %}
-        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
-        {% for field in form %}
-        <div class="field">
-            {{ field.label_tag }}
-            {{ field }}
-            {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
-        </div>
-        {% endfor %}
-        <div class="event-form-actions">
-            <button type="submit" class="btn">Сохранить</button>
-        </div>
-    </form>
-</div>
-
-    </div>
 </div>
 {% endblock %}

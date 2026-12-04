@@ -8,9 +8,9 @@
 | Поведение | `blog/static/blog/js/calendar.js` |
 | Признак в шаблоне | `data-range-pair\b` |
 
-**Где используется** (1):
+**Где используется** (0):
 
-- `blog/partials/_report_scope.html`
+- нигде
 <!-- generated:end -->
 
 ## Что это и как выглядит

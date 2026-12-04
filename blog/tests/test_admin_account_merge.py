@@ -14,6 +14,7 @@ from django.utils import timezone
 from blog.models import User, Participation, UserComment, TeamLeader
 from blog.services.account_merge import admin_merge_accounts, merge_preview
 from . import factories as f
+from .react_payloads import payload
 
 
 @override_settings(ANALYTICS_ADMIN_TG_IDS=['900'])
@@ -113,7 +114,7 @@ class MergeKeepsSessionsTests(TestCase):
 
 @override_settings(ANALYTICS_ADMIN_TG_IDS=['900'])
 class MergePreviewFilterTests(TestCase):
-    def test_rows_marked_same_and_toggle_present(self):
+    def test_preview_payload_marks_rows_that_can_be_hidden(self):
         admin = f.make_user(telegram_id='900')
         a = f.make_user(telegram_id='legacy:x', first_name='Иван', last_name='Иванов', phone='+79000000001', email='')
         b = f.make_user(telegram_id='legacy:y', first_name='Иван', last_name='Петров', phone='', email='i@x.ru')
@@ -122,10 +123,11 @@ class MergePreviewFilterTests(TestCase):
         self.assertTrue(rows['phone']['same'])          # одно пустое
         self.assertFalse(rows['last_name']['same'])     # реальная разница
         self.client.force_login(admin)
-        page = self.client.post(reverse('account_merge_admin'), {'action': 'preview', 'first': a.pk, 'second': b.pk}).content.decode()
-        self.assertIn('data-toggle-rows', page)
-        self.assertIn('Скрыть одинаковые поля или где одно пустое', page)
-        self.assertIn('data-same', page)
+        page = self.client.post(reverse('account_merge_admin'), {'action': 'preview', 'first': a.pk, 'second': b.pk})
+        visible = {row['label']: row['same'] for row in payload(self, page)['preview']['rows']}
+        self.assertTrue(visible['first_name'])
+        self.assertTrue(visible['phone'])
+        self.assertFalse(visible['last_name'])
 
 
 @override_settings(ANALYTICS_ADMIN_TG_IDS=['900'])

@@ -8,11 +8,11 @@
 | Шаблоны | `blog/role_invitations.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |
-| Компоненты | [modal](../components/ui/modal.md), [sortable-table](../components/ui/sortable-table.md) |
+| Компоненты | — |
 | Сервисы и данные | `invitation_rows` ([services.role_invitations](../components/py/services.role_invitations.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | [`role_invitation_create`](role_invitation_create.md) |
-| Куда ведёт | [`role_invitation_create`](role_invitation_create.md), [`role_invitation_detail`](role_invitation_detail.md), `role_invitation_revoke` |
+| Откуда ведут ссылки | — |
+| Куда ведёт | — |
 <!-- generated:end -->
 
 ## Зачем страница

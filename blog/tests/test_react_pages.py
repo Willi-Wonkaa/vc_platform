@@ -1,24 +1,16 @@
-"""React payload contract: same visibility, URLs and CSRF as Django fallback."""
-import json
-import re
+"""Контракт React: поля для текущих прав, серверные URL и CSRF."""
 from urllib.parse import parse_qs, urlsplit
 
 from django.test import TestCase
 from django.urls import reverse
 
 from . import factories as f
+from .react_payloads import payload
 
 
 class ReactPageTests(TestCase):
     def payload(self, response, script_id='runc-react-data'):
-        self.assertEqual(response.status_code, 200)
-        html = response.content.decode()
-        match = re.search(rf'<script id="{script_id}" type="application/json">(.*?)</script>', html, re.S)
-        self.assertIsNotNone(match)
-        self.assertIn('data-react-fallback', html)
-        data = json.loads(match.group(1))
-        self.assertEqual(data['schema'], 1)
-        return data
+        return payload(self, response, script_id)
 
     def test_public_experience_has_no_owner_controls_or_private_contact(self):
         user = f.make_user(email='private-contact@example.com')
@@ -66,9 +58,10 @@ class ReactPageTests(TestCase):
         self.assertTrue(name['errors'])
         self.assertTrue(data['csrfToken'])
         ajax = self.client.get(url, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
-        self.assertContains(ajax, 'data-modal-form')
         self.assertContains(ajax, 'data-react-page="modal-form"')
         self.assertNotContains(ajax, '<body')
+        self.assertNotContains(ajax, 'data-react-fallback')
+        self.assertTrue(self.payload(ajax, 'runc-react-modal-form')['csrfToken'])
 
     def test_import_form_preserves_fixed_position_and_multipart_post(self):
         event = f.make_event()

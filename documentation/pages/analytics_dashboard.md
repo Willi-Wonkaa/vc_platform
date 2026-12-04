@@ -11,8 +11,8 @@
 | Компоненты | — |
 | Сервисы и данные | — |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | [`analytics_journeys`](analytics_journeys.md), [`tech_special`](tech_special.md) |
-| Куда ведёт | `analytics_clicks_data`, `analytics_downtime_add`, `analytics_downtimes_data`, `analytics_duration_data`, [`analytics_journeys`](analytics_journeys.md), `analytics_load_data`, `analytics_log_download`, `analytics_online_data`, `analytics_top_bot_commands_data`, `analytics_top_pages_data` |
+| Откуда ведут ссылки | [`analytics_journeys`](analytics_journeys.md) |
+| Куда ведёт | `analytics_clicks_data`, `analytics_downtime_add`, `analytics_downtimes_data`, `analytics_duration_data`, `analytics_load_data`, `analytics_online_data`, `analytics_top_bot_commands_data`, `analytics_top_pages_data` |
 <!-- generated:end -->
 
 ## Зачем страница

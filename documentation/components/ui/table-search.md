@@ -8,16 +8,10 @@
 | Поведение | `blog/static/blog/js/tables.js::initTableFilter` |
 | Признак в шаблоне | `data-table-filter\b|_table_search\.html` |
 
-**Где используется** (13):
+**Где используется** (7):
 
 - `blog/event_group_roster.html`
 - `blog/event_list.html`
-- `blog/partials/_settings_categories.html`
-- `blog/partials/_settings_hard_ban.html`
-- `blog/partials/_settings_locations.html`
-- `blog/partials/_settings_organizations.html`
-- `blog/partials/_settings_organizers.html`
-- `blog/partials/_settings_perks.html`
 - `blog/partials/_table_search.html`
 - `blog/pending_applications.html`
 - `blog/position_list.html`

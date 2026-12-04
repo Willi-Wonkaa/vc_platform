@@ -8,10 +8,9 @@
 | Поведение | `blog/static/blog/js/misc.js` |
 | Признак в шаблоне | `data-copy-text\b` |
 
-**Где используется** (2):
+**Где используется** (1):
 
 - `blog/partials/_experience_block.html`
-- `blog/partials/_role_invitation_created.html`
 <!-- generated:end -->
 
 ## Что это и как выглядит

@@ -12,7 +12,7 @@
 | Сервисы и данные | `ensure_builtin_fonts` ([services.letter_render](../components/py/services.letter_render.md))<br>`get_letter_fonts` ([data_controller.letters](../components/py/data_controller.letters.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
 | Откуда ведут ссылки | — |
-| Куда ведёт | `letter_font_file`, `letter_font_upload`, `letter_template_background`, `letter_template_preview`, `letter_template_save_fields`, `letter_template_upload_bg`, [`settings`](settings.md) |
+| Куда ведёт | — |
 <!-- generated:end -->
 
 ## Зачем страница

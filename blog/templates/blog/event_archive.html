@@ -6,42 +6,5 @@
 <div data-react-page="event-archive" style="display:contents">
     {% react_page_data 'event-archive' as react_payload %}
     {{ react_payload|json_script:"runc-react-data" }}
-    <div data-react-fallback style="display:contents">
-
-<div class="page-header">
-    <div><a href="{% url 'settings' %}">Настройки</a><h1>Архив мероприятий</h1></div>
-</div>
-<p class="landing-muted">
-    Удалённые мероприятия хранятся здесь {{ ttl_hours|num }} часа: их не видно в списках, боте и рассылках,
-    но все функции, смены, заявки и явка сохранены. «Вернуть» восстанавливает мероприятие целиком.
-    По истечении срока оно удаляется окончательно.
-</p>
-{% if items %}
-<div class="card table-scroll">
-    <table class="responsive-table">
-        <thead><tr><th>Мероприятие</th><th>Удалил</th><th>Когда</th><th>Удалится окончательно</th><th></th></tr></thead>
-        <tbody>
-        {% for item in items %}
-            <tr>
-                <td data-label="Мероприятие"><b>{{ item.group.title }}</b></td>
-                <td data-label="Удалил">{% if item.group.archived_by %}{{ item.group.archived_by.last_name }} {{ item.group.archived_by.first_name }}{% else %}—{% endif %}</td>
-                <td data-label="Когда">{{ item.group.archived_at|date:"d.m.Y H:i" }}</td>
-                <td data-label="Удалится">{{ item.purge_at|date:"d.m.Y H:i" }} ({{ item.purge_at|timeuntil }})</td>
-                <td>
-                    <form method="post" action="{% url 'event_archive_restore' item.group.pk %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn">Вернуть</button>
-                    </form>
-                </td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-</div>
-{% else %}
-<div class="card landing-empty"><h3>Архив пуст</h3><p class="landing-muted">Здесь появятся мероприятия, которые удалили за последние сутки.</p></div>
-{% endif %}
-
-    </div>
 </div>
 {% endblock %}

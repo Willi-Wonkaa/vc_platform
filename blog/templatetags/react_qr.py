@@ -1,8 +1,10 @@
 """Отображение страницы сканера. Токены и результаты чтения выдаёт только QR-сервис."""
 
 from django.middleware.csrf import get_token
-from django.template.defaultfilters import date, floatformat
+from django.template.defaultfilters import floatformat
 from django.urls import reverse
+
+from blog.templatetags.react_formatting import date
 
 
 def scanner(context) -> dict:

@@ -7,6 +7,7 @@ from django.urls import reverse
 from blog.logging_utils import actor, get_web_logger
 from blog.models import InteractionLog, OpsEvent
 from . import factories as f
+from .react_payloads import payload
 
 TECH_ID = '900'
 
@@ -26,8 +27,7 @@ class AccessTests(TechSpecialBase):
         """REQ-ADM-001: страница доступна техадмину."""
         self.client.force_login(self.admin)
         response = self.client.get(reverse('tech_special'))
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Войти под пользователем')
+        self.assertEqual(payload(self, response)['loginUrl'], reverse('tech_impersonate_start'))
 
     def test_others_forbidden(self):
         """REQ-ADM-001: менеджеру и волонтёру — 403, вход под пользователем недоступен."""

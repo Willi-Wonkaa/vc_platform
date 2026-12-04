@@ -8,9 +8,9 @@
 | Поведение | `blog/static/blog/js/qr-scanner.js::initQrScanner` |
 | Признак в шаблоне | `data-qr-scanner\b` |
 
-**Где используется** (1):
+**Где используется** (0):
 
-- `blog/qr_scanner.html`
+- нигде
 <!-- generated:end -->
 
 ## Что это и как выглядит

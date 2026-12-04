@@ -18,6 +18,7 @@ from blog.services import hq, roles
 from blog.services.bot_checkin import checkin_recipients
 from blog.services.qr_attendance import can_mark_shift, can_scan
 from . import factories as f
+from .react_payloads import payload
 
 
 class TemporaryTeamLeaderTests(TestCase):
@@ -173,7 +174,10 @@ class AssignTemporaryTeamLeaderTests(TestCase):
     def test_settings_page_shows_form(self):
         from django.urls import reverse
         self.client.force_login(f.make_manager())
-        self.assertContains(self.client.get(reverse("settings") + "?tab=team_leaders&partial=1"), "временным тим-лидером")
+        response = self.client.get(reverse('settings') + '?tab=team_leaders&partial=1')
+        data = payload(self, response, 'runc-react-settings-team-leaders')
+        self.assertEqual(data['temporaryUrl'], reverse('settings_temp_team_lead'))
+        self.assertIn(self.position.pk, {pk for pk, _ in data['positions']})
 
     def test_volunteer_cannot_assign(self):
         self.client.force_login(self.person)

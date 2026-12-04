@@ -11,7 +11,7 @@
 | Компоненты | [chip-select](../components/ui/chip-select.md), [chip-single](../components/ui/chip-single.md), [datepicker](../components/ui/datepicker.md), [user-picker](../components/ui/user-picker.md) |
 | Сервисы и данные | `gap_choices` ([services.journey_graph](../components/py/services.journey_graph.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | [`analytics_dashboard`](analytics_dashboard.md), [`tech_special`](tech_special.md) |
+| Откуда ведут ссылки | — |
 | Куда ведёт | [`analytics_dashboard`](analytics_dashboard.md), `analytics_journey_data`, `analytics_journey_person`, `analytics_journey_refresh` |
 <!-- generated:end -->
 

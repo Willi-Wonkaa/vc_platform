@@ -8,7 +8,7 @@
 | Поведение | `blog/static/blog/js/tables.js` |
 | Признак в шаблоне | `data-sortable\b` |
 
-**Где используется** (23):
+**Где используется** (12):
 
 - `blog/event_detail.html`
 - `blog/event_group_dashboard.html`
@@ -16,22 +16,11 @@
 - `blog/event_list.html`
 - `blog/partials/_experience_block.html`
 - `blog/partials/_pool_table.html`
-- `blog/partials/_report_dobro.html`
-- `blog/partials/_report_tables.html`
-- `blog/partials/_role_invitation_detail.html`
-- `blog/partials/_settings_categories.html`
-- `blog/partials/_settings_hard_ban.html`
-- `blog/partials/_settings_locations.html`
-- `blog/partials/_settings_organizations.html`
-- `blog/partials/_settings_organizers.html`
-- `blog/partials/_settings_perks.html`
 - `blog/partials/_volunteer_wishes_table.html`
 - `blog/pending_applications.html`
 - `blog/position_list.html`
 - `blog/profile_manage.html`
 - `blog/profile_self.html`
-- `blog/role_invitations.html`
-- `blog/tech_notifications.html`
 - `blog/user_list.html`
 <!-- generated:end -->
 

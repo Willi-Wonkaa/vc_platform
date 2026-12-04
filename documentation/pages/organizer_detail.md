@@ -8,11 +8,11 @@
 | Шаблоны | `blog/organizer_detail.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |
-| Компоненты | [modal](../components/ui/modal.md) |
+| Компоненты | — |
 | Сервисы и данные | `organizations_qs` ([data_controller.querysets](../components/py/data_controller.querysets.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | [`organization_detail`](organization_detail.md) |
-| Куда ведёт | [`event_detail`](event_detail.md), [`organization_detail`](organization_detail.md), [`organizer_edit`](organizer_edit.md) |
+| Откуда ведут ссылки | — |
+| Куда ведёт | — |
 <!-- generated:end -->
 
 ## Зачем страница

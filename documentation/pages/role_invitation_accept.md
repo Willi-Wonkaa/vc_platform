@@ -12,7 +12,7 @@
 | Сервисы и данные | `claim_invitation` ([services.role_invitations](../components/py/services.role_invitations.md))<br>`get_invitation` ([services.role_invitations](../components/py/services.role_invitations.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
 | Откуда ведут ссылки | — |
-| Куда ведёт | [`dashboard`](dashboard.md) |
+| Куда ведёт | — |
 <!-- generated:end -->
 
 ## Зачем страница

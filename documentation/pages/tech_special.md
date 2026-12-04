@@ -8,11 +8,11 @@
 | Шаблоны | `blog/tech_special.html` |
 | Доступ | `tech_admin_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ⛔ · Техадмин ✅ |
-| Компоненты | [chip-select](../components/ui/chip-select.md), [chip-single](../components/ui/chip-single.md), [user-picker](../components/ui/user-picker.md) |
+| Компоненты | — |
 | Сервисы и данные | — |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | [`tech_notifications`](tech_notifications.md), [`tech_ports`](tech_ports.md) |
-| Куда ведёт | [`account_archive`](account_archive.md), [`account_merge_admin`](account_merge_admin.md), [`analytics_dashboard`](analytics_dashboard.md), [`analytics_journeys`](analytics_journeys.md), `tech_impersonate_start`, [`tech_notifications`](tech_notifications.md), [`tech_ports`](tech_ports.md) |
+| Откуда ведут ссылки | — |
+| Куда ведёт | — |
 <!-- generated:end -->
 
 ## Зачем страница

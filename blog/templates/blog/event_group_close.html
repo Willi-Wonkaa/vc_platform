@@ -5,42 +5,5 @@
 <div data-react-page="close-event-group" style="display:contents">
     {% react_page_data 'close-event-group' as react_payload %}
     {{ react_payload|json_script:'runc-react-data' }}
-    <div data-react-fallback style="display:contents">
-<h1>Закрыть всё мероприятие</h1>
-<p style="color:var(--text-secondary);">«{{ event_group.title }}»</p>
-
-{% if rows %}
-<form method="post" data-confirm="Завершить все готовые позиции мероприятия «{{ event_group.title }}»? Неготовые и без числа помощи будут пропущены. Это действие нельзя отменить.">
-    {% csrf_token %}
-    {% for row in rows %}
-    <div class="card">
-        <h3>{{ row.event.title }}</h3>
-        <ul class="checklist">
-            <li class="{% if row.checklist.no_unmarked_attendance %}checklist-ok{% else %}checklist-bad{% endif %}">Явка отмечена у всех участников</li>
-            <li class="{% if row.checklist.no_open_entries %}checklist-ok{% else %}checklist-bad{% endif %}">Все вошедшие участники отметили выход</li>
-            <li class="{% if row.checklist.all_days_past %}checklist-ok{% else %}checklist-bad{% endif %}">Все дни позиции уже прошли</li>
-            <li class="{% if row.checklist.no_pending_applications %}checklist-ok{% else %}checklist-bad{% endif %}">Все заявки обработаны{% if not row.checklist.no_pending_applications %} <span class="field-hint">— необработанных: {{ row.checklist.pending_applications_count }}</span>{% endif %}</li>
-            <li class="{% if row.checklist.no_approved_without_user %}checklist-ok{% else %}checklist-bad{% endif %}">У одобренных заявок есть профиль волонтёра</li>
-        </ul>
-        {% if row.checklist.ready %}
-        <div class="field" style="max-width:320px;">
-            <label for="id_people_helped_{{ row.event.id }}">Людей получили помощь</label>
-            <input type="number" min="0" name="people_helped_{{ row.event.id }}" id="id_people_helped_{{ row.event.id }}" value="{{ row.event.people_helped|default_if_none:'' }}">
-        </div>
-        {% else %}
-        <p style="color:var(--danger); font-size:14px;">Не готова — будет пропущена.</p>
-        {% endif %}
-    </div>
-    {% endfor %}
-    <div class="event-form-actions">
-        <a href="{% url 'event_group_detail' event_group.id %}" class="btn secondary">Отмена</a>
-        <button type="submit" class="btn danger">Завершить готовые позиции</button>
-    </div>
-</form>
-{% else %}
-<p class="pill neutral"><span class="dot"></span>Все позиции мероприятия уже завершены.</p>
-<a href="{% url 'event_group_detail' event_group.id %}" class="btn secondary">← К мероприятию</a>
-{% endif %}
-    </div>
 </div>
 {% endblock %}

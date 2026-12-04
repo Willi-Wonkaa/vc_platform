@@ -11,8 +11,8 @@
 | Компоненты | — |
 | Сервисы и данные | `summary` ([services.port_health](../components/py/services.port_health.md))<br>`target` ([services.port_health](../components/py/services.port_health.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
-| Откуда ведут ссылки | [`tech_special`](tech_special.md) |
-| Куда ведёт | [`tech_special`](tech_special.md) |
+| Откуда ведут ссылки | — |
+| Куда ведёт | — |
 <!-- generated:end -->
 
 ## Зачем страница

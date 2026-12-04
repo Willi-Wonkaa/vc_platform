@@ -11,7 +11,7 @@
 | Компоненты | [modal](../components/ui/modal.md), [sortable-table](../components/ui/sortable-table.md), [table-search](../components/ui/table-search.md) |
 | Сервисы и данные | `applications_qs` ([data_controller.querysets](../components/py/data_controller.querysets.md))<br>`pending_overview` ([services.application_pool](../components/py/services.application_pool.md)) |
 | Пути CJM | [CJM — Менеджер](../journeys/manager-web.html) — «Заявки и участники»<br>[CJM — Тим-лидер](../journeys/team-leader-web.html) — «Заявки на рассмотрении» |
-| Откуда ведут ссылки | [`dashboard`](dashboard.md), [`import_preview`](import_preview.md) |
+| Откуда ведут ссылки | — |
 | Куда ведёт | [`application_manual_create`](application_manual_create.md), `application_process`, [`application_process_all`](application_process_all.md), [`event_detail`](event_detail.md), [`event_group_detail`](event_group_detail.md), [`event_group_pool`](event_group_pool.md), [`import_preview`](import_preview.md), `pool_return`, `pool_take`, [`profile_detail`](profile_detail.md) |
 <!-- generated:end -->
 

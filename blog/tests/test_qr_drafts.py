@@ -8,6 +8,7 @@ from django.utils import timezone
 from blog.models import EventGroup, ShiftAttendance
 from blog.services import qr_attendance as qr
 from . import factories as f
+from .react_payloads import payload
 
 
 class QRDraftTests(TestCase):
@@ -67,10 +68,11 @@ class QRDraftTests(TestCase):
     def test_card_size_ticket_and_commit_csrf(self):
         self.client.force_login(self.manager)
         response = self.client.post(reverse('qr_scan'), {'token': self.token})
-        self.assertContains(response, 'Размер футболки')
-        self.assertContains(response, 'XL')
-        self.assertContains(response, 'data-qr-mark="lunch"')
-        self.assertContains(response, 'data-qr-mark="badge"')
+        data = payload(self, response, 'runc-react-qr-result')
+        self.assertEqual(data['shirt'], 'XL')
+        self.assertTrue(data['shifts'][0]['meals'])
+        self.assertTrue(data['badges'])
+        self.assertTrue(data['ticket'])
         self.assertTrue(response.context['scan_ticket'])
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.manager)
@@ -80,7 +82,7 @@ class QRDraftTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.get(reverse('profile_detail', args=[self.user.pk]))
         self.assertNotContains(response, 'Личная анкета')
-        self.assertContains(response, 'profile-completion--compact')
+        self.assertIn('percent', payload(self, response)['progress'])
         for operator in (self.manager, f.make_team_leader()):
             self.client.force_login(operator)
             self.assertContains(self.client.get(reverse('profile_detail', args=[self.user.pk])), 'Личная анкета')

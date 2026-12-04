@@ -2,40 +2,4 @@
 <div data-react-page="settings-locations" style="display:contents">
     {% react_page_data 'settings-locations' as react_payload %}
     {{ react_payload|json_script:'runc-react-data' }}
-    <div data-react-fallback style="display:contents">
-{% comment %}
-Панель «Локации» внутри страницы настроек (agent-workflow.md §4). Раньше была отдельной
-страницей location_list.html; теперь тот же контент рендерится в блоке настроек (AJAX-
-подгрузка по кнопке хедера) и как partial для infinite-независимой подгрузки. Разметку
-таблицы/поиска не дублируем — переиспользуем _table_search и общие data-* поведения таблиц.
-{% endcomment %}
-<div class="settings-panel-head">
-    <h2>Локации</h2>
-    <a href="{% url 'location_create' %}" class="btn" data-modal data-modal-title="Новая локация">+ Новая локация</a>
-</div>
-
-{% include 'blog/partials/_table_search.html' with search_target="#locations-table" search_placeholder="Поиск по названию, описанию…" %}
-
-<div class="card" style="padding:0; overflow:hidden;">
-    <table class="responsive-table" data-sortable data-hideable-columns id="locations-table">
-        <thead><tr><th data-sort-key="name">Название</th><th data-sort-key="description">Описание</th><th data-sort-key="map">Карта</th><th></th></tr></thead>
-        <tbody>
-        {% for location in locations %}
-            <tr data-search="{{ location.name }} {{ location.description }}">
-                <td data-label="Название" data-sort-value="{{ location.name }}">{{ location.name }}</td>
-                <td data-label="Описание" data-sort-value="{{ location.description }}">{{ location.description|default:"—"|truncatechars:120 }}</td>
-                <td data-label="Карта" data-sort-value="{{ location.map_link }}">
-                    {% if location.map_link %}<a href="{{ location.map_link }}" target="_blank" rel="noopener">Открыть карту →</a>{% else %}—{% endif %}
-                </td>
-                <td data-label="">
-                    <a href="{% url 'location_edit' location.id %}" class="btn secondary btn-sm" data-modal data-modal-title="Редактировать: {{ location.name }}">Изменить</a>
-                </td>
-            </tr>
-        {% empty %}
-            <tr><td colspan="4">Локаций пока нет.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
-</div>
-    </div>
 </div>

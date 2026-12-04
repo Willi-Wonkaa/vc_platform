@@ -2,42 +2,4 @@
 <div data-react-page="event-group-editor" style="display:contents">
     {% react_page_data 'event-group-editor' as react_payload %}
     {{ react_payload|json_script:'runc-react-event-group-editor' }}
-    <div data-react-fallback style="display:contents">
-<form method="post" enctype="multipart/form-data" data-modal-form>
-    {% csrf_token %}
-    {{ form.non_field_errors }}
-    <div class="field">
-        {{ form.title.label_tag }}{{ form.title }}{{ form.title.errors }}
-    </div>
-    <div class="field">
-        {{ form.dobro_ru_link.label_tag }}{{ form.dobro_ru_link }}{{ form.dobro_ru_link.errors }}
-        <span class="event-dash-muted">{{ form.dobro_ru_link.help_text }}</span>
-    </div>
-    <div class="field">
-        {{ form.letter.label_tag }}{{ form.letter }}{{ form.letter.errors }}
-        <span class="event-dash-muted">{{ form.letter.help_text }}</span>
-    </div>
-    <div class="field">
-        {{ form.managers.label_tag }}
-        <div class="category-chips" data-chip-select="{{ form.managers.id_for_label }}" data-chip-empty="Менеджеры не назначены">
-            <div class="cat-chips-row" data-chips-selected></div>
-            <div class="cat-chips-available-wrap">
-                <div class="cat-chips-available-label">Доступные менеджеры:</div>
-                <div class="cat-chips-row" data-chips-available></div>
-            </div>
-        </div>
-        {{ form.managers }}{{ form.managers.errors }}
-    </div>
-    <div class="field">
-        {{ form.workbook.label_tag }}{{ form.workbook }}{{ form.workbook.errors }}
-        <span class="event-dash-muted">Позиции, смены и ответственные будут созданы из вкладки «Смены».</span>
-    </div>
-    <div class="field">
-        <div class="fap-label-row">{{ form.google_url.label_tag }}{% include 'blog/partials/_sheet_help.html' %}</div>
-        {{ form.google_url }}{{ form.google_url.errors }}
-        <span class="event-dash-muted">Выберите один источник: файл или ссылку. Можно добавить таблицу позже.</span>
-    </div>
-    <button type="submit" class="btn">Сохранить</button>
-</form>
-    </div>
 </div>

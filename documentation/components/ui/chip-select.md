@@ -8,29 +8,16 @@
 | Поведение | `blog/static/blog/js/selects.js::initChipSelects` |
 | Признак в шаблоне | `data-chip-select\b` |
 
-**Где используется** (21):
+**Где используется** (8):
 
-- `blog/account_merge_admin.html`
 - `blog/analytics_journeys.html`
 - `blog/event_group_dashboard.html`
 - `blog/event_group_pool.html`
-- `blog/legacy_migration_base.html`
-- `blog/partials/_application_form_body.html`
-- `blog/partials/_application_manual_form_body.html`
 - `blog/partials/_event_form_body.html`
-- `blog/partials/_event_group_form.html`
 - `blog/partials/_event_group_hq.html`
-- `blog/partials/_function_pool_form.html`
-- `blog/partials/_organization_form_body.html`
-- `blog/partials/_organizer_form_body.html`
-- `blog/partials/_pool_request_form.html`
 - `blog/partials/_role_section.html`
-- `blog/partials/_settings_requirements.html`
-- `blog/partials/_settings_team_leaders.html`
 - `blog/partials/_volunteer_wish_form.html`
 - `blog/pgas_certificate_issue.html`
-- `blog/tech_notifications.html`
-- `blog/tech_special.html`
 <!-- generated:end -->
 
 ## Что это и как выглядит

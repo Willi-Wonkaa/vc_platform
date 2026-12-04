@@ -6,34 +6,6 @@
 <div data-react-page="management-settings" style="display:contents">
     {% react_page_data 'management-settings' as react_payload %}
     {{ react_payload|json_script:'runc-react-data' }}
-    <div data-react-fallback style="display:contents">
-<div class="settings-heading">
-    <h1>Настройки</h1>
-    <div class="event-toolbar"><a href="{% url 'role_invitation_list' %}" class="btn secondary">Ссылки приглашения</a><a href="{% url 'legacy_migration' %}" class="btn secondary">Миграция старой базы</a><a href="{% url 'event_archive' %}" class="btn secondary">Архив мероприятий</a>{% if is_tech_admin %}<a href="{% url 'account_merge_admin' %}" class="btn secondary">Объединить аккаунты</a><a href="{% url 'account_archive' %}" class="btn secondary">Удалённые аккаунты</a>{% endif %}</div>
-    <button type="button" class="companion-launch" id="companion-launch" style="max-width:320px;">
-        <img src="{% static 'blog/companion/goose_0.jpg' %}" alt="Компаньон">
-        <span class="companion-launch-text">
-            <span class="companion-launch-title">Гайд по настройкам</span>
-            <span class="companion-launch-desc">Гусь проведёт по разделам за руку</span>
-        </span>
-    </button>
-    {% include 'blog/partials/_appearance_launcher.html' %}
-</div>
-
-<div class="card settings-hub-card">
-    <div class="report-types settings-tabs" id="settings-tabs">
-        {% for tab in tabs %}{% if tab.key != 'pgas_template' %}
-        <button type="button" class="report-type settings-tab {% if tab.key == active_tab %}active{% endif %}"
-                data-tab="{{ tab.key }}" data-url="{{ tab.url }}">
-            <span class="rt-icon">{{ tab.icon }}</span>
-            <span class="rt-title">{{ tab.title }}</span>
-            <span class="rt-desc">{{ tab.desc }}</span>
-        </button>
-        {% endif %}{% endfor %}
-    </div>
-</div>
-
-    </div>
 </div>
 
 <div class="settings-panel" id="settings-panel" data-active-url="{{ active_url }}">

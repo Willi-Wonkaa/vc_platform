@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.utils import timezone
 from blog.services import role_invitations as invitations
 from . import factories as f
+from .react_payloads import payload
 
 
 class InvitationDetailsTests(TestCase):
@@ -18,9 +19,10 @@ class InvitationDetailsTests(TestCase):
     def test_manager_sees_unique_user_time_profile_and_modal_link(self):
         self.client.force_login(self.manager)
         response = self.client.get(self.url, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
-        self.assertContains(response, reverse('profile_detail', args=[self.user.pk]))
-        self.assertContains(response, self.user.full_name)
-        self.assertContains(response, 'МСК')
+        row, = payload(self, response, 'runc-react-invitation-detail')['rows']
+        self.assertEqual(row['url'], reverse('profile_detail', args=[self.user.pk]))
+        self.assertEqual(row['name'], self.user.full_name)
+        self.assertEqual(row['date'], timezone.localtime(response.context['uses'][0].used_at).strftime('%d.%m.%Y %H:%M:%S'))
         self.assertEqual(len(response.context['uses']), 1)
         self.assertNotContains(response, '<html')
         self.assertContains(self.client.get(reverse('role_invitation_list')), self.url)
@@ -30,7 +32,8 @@ class InvitationDetailsTests(TestCase):
         self.invitation.revoked_at = timezone.now()
         self.invitation.save(update_fields=['expires_at', 'revoked_at'])
         self.client.force_login(self.manager)
-        self.assertContains(self.client.get(self.url), self.user.full_name)
+        data = payload(self, self.client.get(self.url))
+        self.assertEqual([row['name'] for row in data['rows']], [self.user.full_name])
 
     def test_access_and_missing_invitation(self):
         self.client.force_login(self.user)

@@ -8,11 +8,11 @@
 | Шаблоны | `blog/event_close.html` |
 | Доступ | `manager_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ⛔ · Волонтёр ⛔ · Тимлид (чужое меро) ⛔ · Тимлид (своё меро) ⛔ · Менеджер ✅ · Техадмин ✅ |
-| Компоненты | [confirm](../components/ui/confirm.md) |
+| Компоненты | — |
 | Сервисы и данные | `event_closing_checklist` ([services.applications](../components/py/services.applications.md))<br>`finish_position` ([services.event_closing](../components/py/services.event_closing.md)) |
 | Пути CJM | [CJM — Жизненный цикл мероприятия](../journeys/event-web.html) — «Завершено»<br>[CJM — Жизненный цикл мероприятия](../journeys/event-web.html) — «Завершение блокируется»<br>[CJM — Менеджер](../journeys/manager-web.html) — «Завершить»<br>[CJM — Тим-лидер](../journeys/team-leader-web.html) — «Меро завершено менеджером» |
 | Откуда ведут ссылки | [`event_detail`](event_detail.md) |
-| Куда ведёт | [`event_detail`](event_detail.md) |
+| Куда ведёт | — |
 <!-- generated:end -->
 
 ## Зачем страница

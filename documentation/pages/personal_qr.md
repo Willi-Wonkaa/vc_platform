@@ -5,14 +5,14 @@
 |---|---|
 | URL | `personal_qr` → `/profile/qr/` |
 | Вьюха | `blog.views.qr_attendance.personal_qr` (`blog/views/qr_attendance.py:11`) |
-| Шаблоны | `blog/personal_qr.html`<br>`blog/partials/_personal_qr.html` |
+| Шаблоны | `blog/personal_qr.html` |
 | Доступ | `login_required` |
 | Доступ по ролям (измерено) | Гость 🔒 · Волонтёр без профиля ✅ · Волонтёр ✅ · Тимлид (чужое меро) ✅ · Тимлид (своё меро) ✅ · Менеджер ✅ · Техадмин ✅ |
 | Компоненты | — |
 | Сервисы и данные | — |
 | Пути CJM | [Волонтёр — сайт](../journeys/volunteer-web.html) — «Мой QR» |
 | Откуда ведут ссылки | [`profile_detail`](profile_detail.md) |
-| Куда ведёт | `personal_qr_png` |
+| Куда ведёт | — |
 <!-- generated:end -->
 
 ## Зачем страница

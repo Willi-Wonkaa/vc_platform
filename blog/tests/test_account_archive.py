@@ -13,6 +13,7 @@ from django.utils import timezone
 from blog.models import User, Participation, UserComment, TeamLeader, Application, AccountArchive
 from blog.services import account_archive
 from . import factories as f
+from .react_payloads import payload
 
 
 @override_settings(ANALYTICS_ADMIN_TG_IDS=['900'])
@@ -71,7 +72,9 @@ class AccountArchiveTests(TestCase):
         record = self.archive()
         self.client.force_login(self.admin)
         self.assertContains(self.client.get(reverse('settings')), reverse('account_archive'))
-        self.assertContains(self.client.get(reverse('account_archive')), 'Удаляемая')
+        row = payload(self, self.client.get(reverse('account_archive')))['rows'][0]
+        self.assertIn('Удаляемая', row['name'])
+        self.assertEqual(row['restore'], reverse('account_archive_restore', args=[record.pk]))
         self.client.post(reverse('account_archive_restore', args=[record.pk]))
         self.assertTrue(User.objects.filter(pk=self.user_pk).exists())
 

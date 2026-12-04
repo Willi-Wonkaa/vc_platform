@@ -12,7 +12,7 @@
 | Сервисы и данные | `archived_groups` ([services.event_archive](../components/py/services.event_archive.md))<br>`purge_expired` ([services.account_archive](../components/py/services.account_archive.md)) |
 | Пути CJM | ⚠ экран не входит ни в один путь CJM |
 | Откуда ведут ссылки | — |
-| Куда ведёт | `event_archive_restore`, [`settings`](settings.md) |
+| Куда ведёт | — |
 <!-- generated:end -->
 
 ## Зачем страница

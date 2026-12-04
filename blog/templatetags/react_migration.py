@@ -1,9 +1,10 @@
 """Данные экранов старого импорта. Сами операции остаются в сервисах миграции."""
 
 from django.middleware.csrf import get_token
-from django.template.defaultfilters import date, truncatechars
+from django.template.defaultfilters import truncatechars
 from django.urls import reverse
 
+from blog.templatetags.react_formatting import date
 from blog.services.formatting import fmt_time
 
 

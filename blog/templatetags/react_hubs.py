@@ -1,10 +1,10 @@
 """Разметка переключателей настроек, отчётов и технических инструментов."""
 
 from django.middleware.csrf import get_token
-from django.template.defaultfilters import date
 from django.templatetags.static import static
 from django.urls import reverse
 
+from blog.templatetags.react_formatting import date
 from blog.templatetags.custom_tags import chip_color
 
 

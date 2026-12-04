@@ -20,6 +20,7 @@ from blog.services.applications import process_application
 from blog.services.applications import event_closing_checklist
 from blog.services.formatting import fmt_dt, fmt_date
 from . import factories as f
+from .react_payloads import payload
 
 
 class PersonalQRTests(TestCase):
@@ -81,7 +82,7 @@ class PersonalQRTests(TestCase):
     def test_qr_modal_is_private_and_contains_only_image(self):
         self.client.force_login(f.make_user(registration_status='guest', phone=None))
         response = self.client.get(reverse('personal_qr'), HTTP_X_REQUESTED_WITH='XMLHttpRequest')
-        self.assertContains(response, '<img')
+        self.assertEqual(payload(self, response, 'runc-react-personal-qr')['imageUrl'], reverse('personal_qr_png'))
         self.assertNotContains(response, '<form')
         response = self.client.get(reverse('personal_qr_png'))
         self.assertEqual(response['Content-Type'], 'image/png')
@@ -197,8 +198,9 @@ class QRCheckInTests(TestCase):
         self.assertEqual(self.client.post(reverse('qr_scan'), {'token': self.token}).status_code, 403)
         self.client.force_login(self.manager)
         response = self.client.post(reverse('qr_scan'), {'token': self.token})
-        self.assertContains(response, self.volunteer.full_name)
-        self.assertContains(response, 'Ближайшая смена')
+        data = payload(self, response, 'runc-react-qr-result')
+        self.assertEqual(data['name'], self.volunteer.full_name)
+        self.assertEqual(data['shifts'][0]['id'], self.shift.pk)
         csrf_client = Client(enforce_csrf_checks=True)
         csrf_client.force_login(self.manager)
         self.assertEqual(csrf_client.post(reverse('qr_scan'), {'token': self.token}).status_code, 403)
@@ -248,9 +250,11 @@ class QRCardAndEnrollmentTests(TestCase):
         qr.mark_scan(self.manager, self.token, shift.pk, 'in')
         qr.mark_scan(self.manager, self.token, shift.pk, 'out')
         response = self.client.post(reverse('qr_scan'), {'token': self.token})
-        self.assertContains(response, reverse('profile_detail', args=[self.volunteer.pk]))
-        self.assertContains(response, 'Последняя отмеченная смена')
-        self.assertContains(response, 'data-qr-shifts-table')
+        data = payload(self, response, 'runc-react-qr-result')
+        self.assertEqual(data['profileUrl'], reverse('profile_detail', args=[self.volunteer.pk]))
+        self.assertEqual(data['last']['shift']['id'], shift.pk)
+        self.assertEqual(data['last']['shift']['start'], fmt_dt(shift.start_time))
+        self.assertTrue(data['last']['exited'])
         self.assertEqual(response.context['last_attendance'].shift_id, shift.pk)
 
     def test_existing_entry_is_checked_and_exit_uses_checkbox(self):
@@ -258,16 +262,17 @@ class QRCardAndEnrollmentTests(TestCase):
         f.make_participation(self.volunteer, shift, status='pending', hours=0)
         qr.mark_scan(self.manager, self.token, shift.pk, 'in')
         response = self.client.post(reverse('qr_scan'), {'token': self.token})
-        self.assertContains(response, 'type="checkbox"')
-        self.assertContains(response, 'data-qr-mark="out"')
-        self.assertNotContains(response, 'checked disabled')
+        row = payload(self, response, 'runc-react-qr-result')['shifts'][0]
+        self.assertTrue(row['in'])
+        self.assertFalse(row['out'])
+        self.assertTrue(row['canMark'])
 
     def test_card_opens_for_registered_user_with_incomplete_name(self):
         self.volunteer.first_name = None
         self.volunteer.last_name = None
         self.volunteer.save(update_fields=['first_name', 'last_name'])
         response = self.client.post(reverse('qr_scan'), {'token': self.token})
-        self.assertContains(response, 'data-qr-result')
+        self.assertEqual(payload(self, response, 'runc-react-qr-result')['avatar'], '')
 
     def test_enroll_tomorrow_is_approved_but_has_no_entry(self):
         from blog.models import Application, ApplicationShiftDecision
@@ -325,8 +330,9 @@ class QRCardAndEnrollmentTests(TestCase):
     def test_enrollment_endpoint_returns_refreshed_card_and_notice(self):
         shift = self.shift_at(timezone.now() + timedelta(days=1))
         response = self.client.post(reverse('qr_enroll'), {'token': self.token, 'shift_id': shift.pk})
-        self.assertContains(response, 'data-qr-result')
-        self.assertContains(response, 'Записан на смену')
+        data = payload(self, response, 'runc-react-qr-result')
+        self.assertIn('Записан на смену', data['notice'])
+        self.assertEqual(data['shifts'][0]['id'], shift.pk)
         self.assertEqual(response.context['nearest_shift'].pk, shift.pk)
 
     def test_enrollment_scope_is_enforced_for_picker_and_direct_request(self):
