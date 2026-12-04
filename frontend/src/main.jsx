@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
+import { mountModalChrome } from './components/ModalChrome.jsx';
 import PublicEvents from './pages/PublicEvents.jsx';
 import PublicEvent from './pages/PublicEvent.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -140,7 +141,6 @@ class RenderBoundary extends React.Component {
 // Render in a detached root first so controllers only see a complete view.
 function mount(host) {
   if (!host.isConnected || attempted.has(host)) return;
-  attempted.add(host);
   const page = host.dataset.reactPage;
   const Component = Object.prototype.hasOwnProperty.call(pages, page) ? pages[page] : undefined;
   const script = host.dataset.reactProps
@@ -148,6 +148,7 @@ function mount(host) {
     : host.querySelector(':scope > script[type="application/json"]');
   const fallback = host.querySelector(':scope > [data-react-fallback]');
   if (!Component || !script) return;
+  attempted.add(host);
 
   let root, target;
   try {
@@ -191,25 +192,38 @@ function mount(host) {
 
 // Django's shell and soft navigation remain in charge of routes and permissions.
 // Reconcile on replacement of page content; unmount removed React roots.
-function reconcile(records) {
+function unmountDetached() {
   for (const [host, root] of active) {
     if (!host.isConnected) {
       root.unmount();
       active.delete(host);
     }
   }
+}
+
+function mountWithin(container) {
+  unmountDetached();
+  if (container.matches?.(hostSelector)) mount(container);
+  container.querySelectorAll(hostSelector).forEach(mount);
+}
+
+function reconcile(records) {
+  unmountDetached();
   for (const { addedNodes } of records) {
     for (const node of addedNodes) {
       if (node.nodeType !== Node.ELEMENT_NODE || !node.isConnected) continue;
-      if (node.matches(hostSelector)) mount(node);
-      node.querySelectorAll(hostSelector).forEach(mount);
+      const containingHost = node.closest(hostSelector);
+      if (containingHost) mount(containingHost);
+      mountWithin(node);
     }
   }
 }
 
 if (!window.__runcReactPages) {
   window.__runcReactPages = true;
-  document.querySelectorAll(hostSelector).forEach(mount);
+  window.VCReactMount = mountWithin;
+  mountModalChrome();
+  mountWithin(document);
   const observer = new MutationObserver(reconcile);
   observer.observe(document.body, { childList: true, subtree: true });
 }

@@ -7,25 +7,66 @@
  * Грузится обычным <script> (не модуль) — все init-функции и хелперы остаются в
  * глобальном scope, как раньше; initPageContent зовёт их через window[fn].
  */
+    // The modal shell is a stable host for React roots and QR drafts. All
+    // requests belong to an opening, not to a particular HTML form node.
+    function createModalLifecycle() {
+        var generation = 0, request = null, post = null;
+        function invalidate() {
+            if (request) request.abort();
+            request = null;
+            post = null;
+            return ++generation;
+        }
+        return {
+            open: invalidate, close: invalidate,
+            current: function () { return generation; },
+            isCurrent: function (id) { return id === generation; },
+            get: function () {
+                if (request) request.abort();
+                request = new AbortController();
+                return request;
+            },
+            beginPost: function (id) {
+                if (id !== generation || post !== null) return false;
+                post = id;
+                return true;
+            },
+            endPost: function (id) { if (post === id) post = null; },
+            posting: function () { return post !== null; },
+        };
+    }
+    window.VCModalLifecycle = Object.freeze({create: createModalLifecycle});
+    var modalLifecycle = createModalLifecycle();
+    var modalRestoreFocus = null, modalPreviousOverflow = '';
+
     function openModal(title) {
-        modalTitle.textContent = title || '';
+        modalLifecycle.open();
+        if (modalBackdrop.hidden) {
+            modalRestoreFocus = document.activeElement;
+            modalPreviousOverflow = document.body.style.overflow;
+        }
+        if (window.VCModalChrome) window.VCModalChrome.setTitle(title || '');
+        else modalTitle.textContent = title || '';
         modalBackdrop.hidden = false;
         document.body.style.overflow = 'hidden';
     }
 
     function closeModal(force) {
         if (force !== true) {
+            if (modalLifecycle.posting()) return false;
             var beforeClose = new CustomEvent('modal:before-close', {cancelable: true});
             modalBackdrop.dispatchEvent(beforeClose);
             if (beforeClose.defaultPrevented) return false;
         }
+        modalLifecycle.close();
         modalBackdrop.hidden = true;
-        modalBody.innerHTML = '';
-        document.body.style.overflow = '';
-        // Time-picker списки рендерятся напрямую в <body> (position:fixed, чтобы не
-        // обрезаться overflow модалки) — их нужно убрать вручную, иначе останутся сиротами.
+        modalBody.replaceChildren();
+        document.body.style.overflow = modalPreviousOverflow;
+        // Time-picker lists are appended to body, outside the modal root.
         document.querySelectorAll('.timepicker-list').forEach(function (el) { el.remove(); });
         modalBackdrop.dispatchEvent(new CustomEvent('modal:closed'));
+        if (modalRestoreFocus && modalRestoreFocus.isConnected) modalRestoreFocus.focus();
+        modalRestoreFocus = null;
         return true;
     }
 
@@ -75,6 +116,7 @@
     // Переинициализация интерактивных компонентов внутри свежеподменённого блока
     // страницы (то же самое, что делается один раз при обычной загрузке страницы).
     function initPageContent(root) {
+        if (window.VCReactMount) window.VCReactMount(root);
         ['initSortableTables', 'initHideableColumns', 'initTableFilter', 'initCharCounters',
          'bindConfirmForms', 'initCategoryChips', 'initShiftChips', 'initDatepickers',
          'initDateRangePair', 'initTimepickers', 'initInfiniteScroll',
@@ -94,96 +136,144 @@
         });
     }
 
+    var boundModalForms = new WeakSet();
+
+    function modalMessage(text, parent) {
+        var message = parent.querySelector('[data-modal-request-error]');
+        if (!message) {
+            message = document.createElement('p');
+            message.setAttribute('data-modal-request-error', '');
+            message.setAttribute('role', 'alert');
+            message.className = 'field-error';
+            parent.appendChild(message);
+        }
+        message.textContent = text;
+    }
+
+    function readModalResponse(response) {
+        if (response.redirected) return {redirect: response.url};
+        var type = response.headers.get('content-type') || '';
+        if (type.indexOf('application/json') !== -1) {
+            if (!response.ok) throw new Error('Modal request failed');
+            return response.json().then(function (data) { return {json: data}; });
+        }
+        // Bound Django forms may respond with validation HTML (200/400/422).
+        if (!response.ok && response.status !== 400 && response.status !== 422)
+            throw new Error('Modal request failed');
+        return response.text().then(function (html) { return {html: html}; });
+    }
+
     function bindModalForm(formUrl) {
         var form = modalBody.querySelector('[data-modal-form], form');
-        if (!form) return;
-        // Оформление сохраняется по change в appearance.js; общий submit ему не нужен.
+        if (!form || boundModalForms.has(form)) return;
         if (form.matches('[data-appearance-form]')) return;
+        boundModalForms.add(form);
+        var version = modalLifecycle.current();
         form.addEventListener('submit', function (event) {
+            if (event.defaultPrevented) return;
             event.preventDefault();
-            var submitBtn = form.querySelector('button[type=submit]');
+            if (!modalLifecycle.beginPost(version)) return;
+            var submitBtn = event.submitter || form.querySelector('button[type=submit]');
+            // Build FormData before disabling the submitter; preserve multipart
+            // upload, native form semantics and the existing CSRF field.
+            var body = event.submitter ? new FormData(form, event.submitter) : new FormData(form);
             if (submitBtn) submitBtn.disabled = true;
-
+            var previousError = form.querySelector('[data-modal-request-error]');
+            if (previousError) previousError.remove();
+            form.setAttribute('aria-busy','true');
             fetch(form.getAttribute('action') || formUrl, {
-                method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                body: new FormData(form),
+                method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}, body:body,
             })
-            .then(function (r) {
-                var contentType = r.headers.get('content-type') || '';
-                if (contentType.indexOf('application/json') !== -1) {
-                    return r.json().then(function (data) { return { redirect: data.redirect }; });
-                }
-                return r.text().then(function (html) { return { html: html }; });
-            })
+            .then(readModalResponse)
             .then(function (result) {
-                if (result.redirect) {
-                    closeModal();
-                    navigateSoft(result.redirect);
+                if (!modalLifecycle.isCurrent(version) || modalBackdrop.hidden) return;
+                var redirect = result.redirect || (result.json && result.json.redirect);
+                if (redirect) {
+                    modalLifecycle.endPost(version);
+                    if (closeModal()) navigateSoft(redirect);
                     return;
                 }
+                if (typeof result.html !== 'string') throw new Error('Unexpected modal response');
                 document.querySelectorAll('.timepicker-list').forEach(function (el) { el.remove(); });
                 modalBody.innerHTML = result.html;
-                initModalFormContent(formUrl);
-                if (submitBtn) submitBtn.disabled = false;
+                initModalFormContent(formUrl, true);
             })
             .catch(function () {
-                if (submitBtn) submitBtn.disabled = false;
+                if (modalLifecycle.isCurrent(version) && form.isConnected) {
+                    modalMessage('Не удалось отправить форму. Проверьте соединение и повторите попытку.', form);
+                }
+            })
+            .finally(function () {
+                modalLifecycle.endPost(version);
+                if (form.isConnected) {
+                    form.removeAttribute('aria-busy');
+                    if (submitBtn) submitBtn.disabled = false;
+                }
             });
         });
     }
 
     function initModalFormContent(formUrl, initializeRolePlans) {
         var content = modalBody.firstChild;
+        var version = modalLifecycle.current();
         function initialize() {
-            if (modalBody.firstChild !== content) return;
+            if (!modalLifecycle.isCurrent(version) || modalBody.firstChild !== content) return;
             initCharCounters(modalBody);
             initEventForm(modalBody);
             if (initializeRolePlans && typeof window.initRolePlans === 'function') window.initRolePlans(modalBody);
             if (initializeRolePlans && typeof window.initFunctionPoolSelect === 'function') window.initFunctionPoolSelect(modalBody);
             bindModalForm(formUrl);
         }
-        if (modalBody.querySelector('[data-react-page]')) {
-            // Дождаться замены временной разметки наблюдателем React.
+        if (window.VCReactMount) {
+            window.VCReactMount(modalBody);
+            initialize();
+        } else if (modalBody.querySelector('[data-react-page]')) {
             queueMicrotask(initialize);
         } else {
             initialize();
         }
     }
 
-    // Запомненные URL профиля для «повторного клика»: если сервер ответил
-    // profile_incomplete, первый клик показывает плашку, второй — ведёт на заполнение.
-    var pendingProfileRedirect = {};
+    var pendingProfileRedirect = Object.create(null);
 
     function loadModal(url, title) {
+        if (!modalBackdrop.hidden && !closeModal()) return;
         openModal(title);
+        var version = modalLifecycle.current(), controller = modalLifecycle.get();
         modalBody.innerHTML = '<p style="color:var(--text-secondary);">Загрузка…</p>';
-        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-            .then(function (r) {
-                var ct = r.headers.get('content-type') || '';
-                if (ct.indexOf('application/json') !== -1) {
-                    return r.json().then(function (data) { return { json: data }; });
-                }
-                return r.text().then(function (html) { return { html: html }; });
-            })
+        fetch(url, {headers:{'X-Requested-With':'XMLHttpRequest'},signal:controller.signal})
+            .then(readModalResponse)
             .then(function (result) {
-                // Профиль не заполнен: не показываем форму — показываем плашку с призывом
-                // заполнить ФИО/ТГ/телефон и кнопку перехода в личный кабинет. Если по этой
-                // же кнопке кликнули повторно — сразу переносим на заполнение профиля.
+                if (!modalLifecycle.isCurrent(version) || modalBackdrop.hidden) return;
+                if (result.redirect) { closeModal(); navigateSoft(result.redirect); return; }
                 if (result.json && result.json.profile_incomplete) {
+                    var target = new URL(result.json.profile_url, window.location.origin);
+                    if (target.origin !== window.location.origin) throw new Error('Unexpected redirect');
                     if (pendingProfileRedirect[url]) {
-                        window.location.href = result.json.profile_url;
+                        window.location.href = target.href;
                         return;
                     }
-                    pendingProfileRedirect[url] = result.json.profile_url;
-                    modalBody.innerHTML =
-                        '<p style="margin-top:0;">' + (result.json.message || 'Заполните профиль, чтобы подать заявку.') + '</p>' +
-                        '<a href="' + result.json.profile_url + '" class="btn">Перейти в личный кабинет</a>';
+                    pendingProfileRedirect[url] = target.href;
+                    // Treat server message as text, never as interpolated HTML.
+                    var text = document.createElement('p');
+                    text.style.marginTop = '0';
+                    text.textContent = result.json.message || 'Заполните профиль, чтобы подать заявку.';
+                    var link = document.createElement('a');
+                    link.href = target.href;
+                    link.className = 'btn';
+                    link.textContent = 'Перейти в личный кабинет';
+                    modalBody.replaceChildren(text, link);
                     return;
                 }
+                if (typeof result.html !== 'string') throw new Error('Unexpected modal response');
                 document.querySelectorAll('.timepicker-list').forEach(function (el) { el.remove(); });
                 modalBody.innerHTML = result.html;
                 initModalFormContent(url, true);
+            })
+            .catch(function(error) {
+                if (error.name === 'AbortError' || !modalLifecycle.isCurrent(version) || modalBackdrop.hidden) return;
+                modalBody.replaceChildren();
+                modalMessage('Не удалось загрузить окно. Закройте его и попробуйте снова.', modalBody);
             });
     }
 
