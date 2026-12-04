@@ -31,3 +31,8 @@
 ## Когда НЕ использовать
 
 - Одна дата — [datepicker](datepicker.md).
+
+## React
+
+`Calendar.jsx::DateRangePicker` — общий диапазон для `ReportScope`; передаёт `change`
+на существующий скрытый `startId` только после второго клика. Общий `CalendarUtils.rangeClick`.

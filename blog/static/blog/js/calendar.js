@@ -79,9 +79,7 @@
                 document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) cal.hidden = true; });
                 input.addEventListener('change', function () {
                     var raw = input.value.trim();
-                    var m = raw.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-                    var parsed = m ? new Date(+m[3], +m[2] - 1, +m[1]) : dpParseISO(raw);
-                    if (m && (parsed.getDate() !== +m[1] || parsed.getMonth() !== +m[2] - 1)) parsed = null;
+                    var parsed = window.CalendarUtils.parseInput(raw);
                     if (!raw && keepEmpty) {
                         selected = null;
                     } else if (!parsed) {
@@ -120,9 +118,8 @@
 
             function renderMonth() {
                 var year = viewMonth.getFullYear(), month = viewMonth.getMonth();
-                var firstDay = new Date(year, month, 1);
-                var startOffset = (firstDay.getDay() + 6) % 7;
-                var daysInMonth = new Date(year, month + 1, 0).getDate();
+                var grid = window.CalendarUtils.monthGrid(viewMonth);
+                var startOffset = grid.offset, daysInMonth = grid.days.length;
                 var today = new Date();
 
                 var html = '<div class="cal-head">'
@@ -265,9 +262,8 @@
 
             function renderCal(block, viewMonth, onNav) {
                 var year = viewMonth.getFullYear(), month = viewMonth.getMonth();
-                var firstDay = new Date(year, month, 1);
-                var startOffset = (firstDay.getDay() + 6) % 7;
-                var daysInMonth = new Date(year, month + 1, 0).getDate();
+                var grid = window.CalendarUtils.monthGrid(viewMonth);
+                var startOffset = grid.offset, daysInMonth = grid.days.length;
 
                 var html = '<div class="cal-head">'
                     + '<button type="button" data-nav="-1" title="Предыдущий месяц">‹</button>'
@@ -299,23 +295,11 @@
             // кликнули раньше начала); третий клик снова начинает новый — и так по кругу.
             var pickingEnd = false;
             function onDayClick(date) {
-                var rangeComplete;
-                if (!pickingEnd) {
-                    // Первый клик — начало НОВОГО диапазона (start=end), ждём второй клик.
-                    rangeStart = date;
-                    rangeEnd = date;
-                    pickingEnd = true;
-                    rangeComplete = false;
-                } else if (date < rangeStart) {
-                    rangeEnd = rangeStart;
-                    rangeStart = date;
-                    pickingEnd = false;
-                    rangeComplete = true;
-                } else {
-                    rangeEnd = date;
-                    pickingEnd = false;
-                    rangeComplete = true;
-                }
+                var next = window.CalendarUtils.rangeClick(rangeStart, pickingEnd, date);
+                rangeStart = next.start;
+                rangeEnd = next.end;
+                pickingEnd = next.pickingEnd;
+                var rangeComplete = !pickingEnd;
                 startInput.value = dpToISO(rangeStart);
                 endInput.value = dpToISO(rangeEnd);
                 // change диспатчим ТОЛЬКО когда диапазон закрыт (после второго клика) —
@@ -373,11 +357,7 @@
             list.hidden = true;
             document.body.appendChild(list);
 
-            var options = [];
-            for (var h = 0; h < 24; h++) {
-                options.push(tpPad(h) + ':00');
-                options.push(tpPad(h) + ':30');
-            }
+            var options = window.CalendarUtils.timeOptions();
 
             function positionList() {
                 var rect = input.getBoundingClientRect();

@@ -1,4 +1,5 @@
 import React from 'react';
+import { DateRangePicker } from '../components/Calendar.jsx';
 
 const presets = [['today', 'Сегодня'], ['week', 'Неделя'], ['month', 'Месяц'], ['season', 'Сезон'], ['last_season', 'Пр. сезон']];
 const statuses = [['all', 'Все'], ['ongoing', 'Идущие'], ['past', 'Прошедшие']];
@@ -13,10 +14,7 @@ export default function ReportScope({ period, status, start, end, label, chips }
       <button type="button" className="btn secondary btn-sm" id="rs-custom-toggle" title="Задать произвольный диапазон">📅 Даты…</button>
     </div></div>
     <div className="rs-custom" id="rs-custom-panel" hidden>
-      <div className="rs-cal-pair" data-range-pair="">
-        <input type="text" data-range-start="" id="rs-date-from" defaultValue={start} hidden />
-        <input type="text" data-range-end="" id="rs-date-to" defaultValue={end} hidden />
-      </div>
+      <DateRangePicker start={start} end={end} startId="rs-date-from" endId="rs-date-to" />
     </div>
     <div className="report-scope-row"><div className="rs-status">
       <span className="rs-label">Мероприятия:</span>

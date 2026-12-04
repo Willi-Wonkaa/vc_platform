@@ -38,3 +38,9 @@
 ## Подводные камни
 
 - Не форматируй даты в JS вручную — `CalendarUtils.fmt/parseISO/toISO`. На сервере — `services/formatting.py` (`fmt_date`).
+
+## React
+
+`frontend/src/components/Calendar.jsx::DatePicker` — общий компонент (ISO в скрытом поле,
+popup/inline, выбор года, очистка, ручной ввод). Использует тот же `CalendarUtils`;
+для Django-виджетов пока действует прежний адаптер. Не добавлять `data-datepicker` на React-поле.

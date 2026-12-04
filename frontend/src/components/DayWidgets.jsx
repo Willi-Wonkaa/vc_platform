@@ -1,11 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { ChipSelect } from './ChipSelect.jsx';
+import { DatePicker } from './Calendar.jsx';
 
 // Date and server-rendered pie charts retain their existing contracts.
 export function DayPicker({ day }) {
   return <form method="get" className="day-dash-form">
     <div className="field"><label htmlFor="day-dash-day">День</label>
-      <input type="text" id="day-dash-day" name="day" defaultValue={day} data-datepicker="" data-dp-popup="" autoComplete="off" />
+      <DatePicker id="day-dash-day" name="day" defaultValue={day} popup />
     </div><button type="submit" className="btn">Показать</button>
   </form>;
 }

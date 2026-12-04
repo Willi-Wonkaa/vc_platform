@@ -3,6 +3,7 @@ import { EmptyState, PageHeader, TelegramLink } from '../components/Content.jsx'
 import { DataTable } from '../components/DataTable.jsx';
 import { ConfirmedForm, Form } from '../components/Form.jsx';
 import { UserPicker } from '../components/UserPicker.jsx';
+import { DatePicker, TimePicker } from '../components/Calendar.jsx';
 
 const pickerHint = 'ФИО, @telegram или телефон…';
 const tableStyle = { padding: 0, overflow: 'hidden' };
@@ -137,8 +138,8 @@ function QueueForm({ addUrl, csrfToken, today, time }) {
       <div className="field"><label>Кому</label><UserPicker placeholder={pickerHint} fieldName="users" emptyText="Никто не выбран" multiple /></div>
       <div className="field"><label htmlFor="nq-text">Текст</label><textarea name="text" id="nq-text" rows={4} required /></div>
       <div className="field-row" style={{ display: 'flex', gap: 12 }}>
-        <div className="field"><label htmlFor="nq-date">Дата</label><input id="nq-date" type="text" name="date" defaultValue={today} data-datepicker="" data-dp-popup="" autoComplete="off" /></div>
-        <div className="field"><label htmlFor="nq-time">Время</label><input id="nq-time" type="text" name="time" defaultValue={time} data-timepicker="" autoComplete="off" /></div>
+        <div className="field"><label htmlFor="nq-date">Дата</label><DatePicker id="nq-date" name="date" defaultValue={today} popup /></div>
+        <div className="field"><label htmlFor="nq-time">Время</label><TimePicker id="nq-time" name="time" defaultValue={time} /></div>
       </div>
       <button type="submit" className="btn">Добавить в очередь</button>
     </Form>

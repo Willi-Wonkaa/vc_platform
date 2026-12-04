@@ -63,7 +63,7 @@
         modalBody.replaceChildren();
         document.body.style.overflow = modalPreviousOverflow;
         // Time-picker lists are appended to body, outside the modal root.
-        document.querySelectorAll('.timepicker-list').forEach(function (el) { el.remove(); });
+        document.querySelectorAll('.timepicker-list:not([data-react-timepicker])').forEach(function (el) { el.remove(); });
         modalBackdrop.dispatchEvent(new CustomEvent('modal:closed'));
         if (modalRestoreFocus && modalRestoreFocus.isConnected) modalRestoreFocus.focus();
         modalRestoreFocus = null;
@@ -194,7 +194,7 @@
                     return;
                 }
                 if (typeof result.html !== 'string') throw new Error('Unexpected modal response');
-                document.querySelectorAll('.timepicker-list').forEach(function (el) { el.remove(); });
+                document.querySelectorAll('.timepicker-list:not([data-react-timepicker])').forEach(function (el) { el.remove(); });
                 modalBody.innerHTML = result.html;
                 initModalFormContent(formUrl, true);
             })
@@ -266,7 +266,7 @@
                     return;
                 }
                 if (typeof result.html !== 'string') throw new Error('Unexpected modal response');
-                document.querySelectorAll('.timepicker-list').forEach(function (el) { el.remove(); });
+                document.querySelectorAll('.timepicker-list:not([data-react-timepicker])').forEach(function (el) { el.remove(); });
                 modalBody.innerHTML = result.html;
                 initModalFormContent(url, true);
             })

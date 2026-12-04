@@ -1,6 +1,7 @@
 import React from 'react';
 import { PageHeader } from '../components/Content.jsx';
 import { UserPicker } from '../components/UserPicker.jsx';
+import { DatePicker } from '../components/Calendar.jsx';
 
 function AnalyticsCard({ id, title, hint, children }) {
   return <div className="card analytics-card" id={id}>
@@ -143,8 +144,8 @@ export function AnalyticsJourneys({ backUrl, graphUrl, personUrl, refreshUrl, ro
           <div className="field field--narrow"><label htmlFor="jg-gap">Новая сессия после паузы</label>
             <select name="gap" id="jg-gap" defaultValue={defaultGap}>{gaps.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
           </div>
-          <div className="field field--narrow"><label htmlFor="jg-date-from">С</label><input type="text" id="jg-date-from" name="date_from" data-datepicker="" data-dp-popup="" autoComplete="off" /></div>
-          <div className="field field--narrow"><label htmlFor="jg-date-to">По</label><input type="text" id="jg-date-to" name="date_to" data-datepicker="" data-dp-popup="" autoComplete="off" /></div>
+          <div className="field field--narrow"><label htmlFor="jg-date-from">С</label><DatePicker id="jg-date-from" name="date_from" popup /></div>
+          <div className="field field--narrow"><label htmlFor="jg-date-to">По</label><DatePicker id="jg-date-to" name="date_to" popup /></div>
           <div className="field"><label>&nbsp;</label><button type="submit" className="btn">Показать</button>{' '}
             <button type="button" className="btn secondary" data-jg-refresh="">Пересчитать новые логи</button>
             <span data-jg-status="" className="jg-hint" />
