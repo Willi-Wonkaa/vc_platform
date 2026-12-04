@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="report-dobro" style="display:contents">
+    {% react_page_data 'report-dobro' as react_payload %}
+    {{ react_payload|json_script:'runc-react-report-dobro' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}
 Панель «Добро.ру» ERP-хаба отчётов. Таблица — ПО ОДНОМУ МЕРОПРИЯТИЮ охвата (см.
 views._dobro_rows): каждое меро периода в таблице, даже без ссылки Добро.ру (тогда в
@@ -66,5 +71,7 @@ views._dobro_rows): каждое меро периода в таблице, да
         {% endfor %}
         </tbody>
     </table>
+    </div>
+</div>
     </div>
 </div>

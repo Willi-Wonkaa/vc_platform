@@ -6,6 +6,8 @@ blog/services/import_applications.py) — не был покрыт ни одни
 превью → коммит через HTTP, как это делает менеджер в браузере.
 """
 import io
+import json
+import re
 
 import openpyxl
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -50,6 +52,14 @@ class ImportPreviewTests(TestCase):
         self.assertEqual(r.status_code, 200)
         rows = self.client.session['import_rows']
         self.assertTrue(rows[0]['event_missing'])
+        match = re.search(r'<script id="runc-react-data" type="application/json">(.*?)</script>', r.content.decode(), re.S)
+        self.assertIsNotNone(match)
+        payload = json.loads(match[1])
+        self.assertTrue(payload['blocked'])
+        self.assertTrue(payload['rows'][0]['missing'])
+        self.assertEqual(payload['commitUrl'], reverse('import_commit'))
+        self.assertEqual([item['title'] for item in payload['missingEvents']], ['Несуществующее меро'])
+        self.assertNotIn('event_id', payload['rows'][0])
 
     def test_preview_missing_name_column_errors(self):
         upload = _xlsx_upload([['Импорт-меро', '', '', '', '', '']], header=['Мероприятие', 'X', 'X', 'X', 'X', 'X'])

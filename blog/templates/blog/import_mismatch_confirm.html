@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}Расхождение названий мероприятия{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="import-mismatch" style="display:contents">
+    {% react_page_data 'import-mismatch' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header">
     <h1>Расхождение с названием мероприятия</h1>
     <a href="{% url 'event_detail' fixed_event.id %}" class="btn secondary">← К мероприятию</a>
@@ -34,5 +39,7 @@
             <a href="{% url 'event_detail' fixed_event.id %}" class="btn secondary">Отмена</a>
         </div>
     </form>
+</div>
+    </div>
 </div>
 {% endblock %}

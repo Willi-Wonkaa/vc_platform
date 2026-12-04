@@ -154,7 +154,10 @@
         // Часы: редактируются только у пришедших.
         var hoursInput = row.querySelector('[data-attendance-hours]');
         if (hoursInput) {
-            if (hours !== undefined && hours !== null) hoursInput.value = hours;
+            if (hours !== undefined && hours !== null) {
+                hoursInput.value = hours;
+                hoursInput.dataset.savedHours = hoursInput.value;
+            }
             hoursInput.disabled = (status !== 'attended');
         }
         var hoursCell = row.querySelector('[data-hours-cell]');
@@ -163,10 +166,10 @@
         if (attendanceCell) attendanceCell.setAttribute('data-sort-value', status);
     }
 
-    function sendParticipationStatus(row, id, status) {
+    function sendParticipationStatus(row, url, status) {
         var buttons = row.querySelectorAll('[data-attendance-set]');
         buttons.forEach(function (b) { b.disabled = true; });
-        fetch('/participations/' + id + '/set-status/', {
+        fetch(url, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
@@ -180,13 +183,17 @@
         .finally(function () { buttons.forEach(function (b) { b.disabled = false; }); });
     }
 
-    document.querySelectorAll('[data-attendance-set]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var id = btn.getAttribute('data-participation-id');
-            var row = btn.closest('[data-participation-row]');
-            sendParticipationStatus(row, id, btn.getAttribute('data-attendance-set'));
+    function initAttendanceButtons(root) {
+        root.querySelectorAll('[data-attendance-set]').forEach(function (btn) {
+            if (btn.dataset.attendanceInit) return;
+            btn.dataset.attendanceInit = '1';
+            btn.addEventListener('click', function () {
+                var url = btn.dataset.attendanceUrl || ('/participations/' + btn.dataset.participationId + '/set-status/');
+                sendParticipationStatus(btn.closest('[data-participation-row]'), url, btn.dataset.attendanceSet);
+            });
         });
-    });
+    }
+    initAttendanceButtons(document);
 
     // ======================================================================
     // «Показать/скрыть резерв» на смене: строки резерва (data-reserve="<shiftId>")
@@ -195,13 +202,13 @@
     // перезагрузки — иначе при выводе кого-то из резерва (approve/reject → reload)
     // резерв снова схлопывался бы, хотя пользователь его открывал.
     // ======================================================================
-    var RESERVE_KEY = 'reserveOpen:' + location.pathname;
+    function reserveKey() { return 'reserveOpen:' + location.pathname; }
     function reserveOpenSet() {
-        try { return new Set(JSON.parse(sessionStorage.getItem(RESERVE_KEY) || '[]')); }
+        try { return new Set(JSON.parse(sessionStorage.getItem(reserveKey()) || '[]')); }
         catch (e) { return new Set(); }
     }
     function reserveSave(set) {
-        try { sessionStorage.setItem(RESERVE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+        try { sessionStorage.setItem(reserveKey(), JSON.stringify(Array.from(set))); } catch (e) {}
     }
     function setReserveState(btn, shiftId, show, store) {
         var rows = document.querySelectorAll('tr[data-reserve="' + shiftId + '"]');
@@ -214,9 +221,11 @@
             reserveSave(set);
         }
     }
-    (function initReserveToggles() {
+    function initReserveToggles(root) {
         var open = reserveOpenSet();
-        document.querySelectorAll('[data-reserve-toggle]').forEach(function (btn) {
+        root.querySelectorAll('[data-reserve-toggle]').forEach(function (btn) {
+            if (btn.dataset.reserveInit) return;
+            btn.dataset.reserveInit = '1';
             var shiftId = btn.getAttribute('data-reserve-toggle');
             if (open.has(shiftId)) setReserveState(btn, shiftId, true, false);
             btn.addEventListener('click', function () {
@@ -224,33 +233,39 @@
                 setReserveState(btn, shiftId, show, true);
             });
         });
-    })();
+    }
+    initReserveToggles(document);
 
     // ======================================================================
     // Блокировка кнопки формы после первого клика (защита от двойной обработки):
     // форма с data-disable-on-submit при отправке дизейблит свою submit-кнопку.
     // ======================================================================
-    document.querySelectorAll('form[data-disable-on-submit]').forEach(function (form) {
-        form.addEventListener('submit', function (event) {
-            if (event.defaultPrevented) return;
-            var btn = form.querySelector('button[type=submit]');
-            if (btn) { btn.disabled = true; btn.dataset.submitting = '1'; }
-            if (form.dataset.submittingText) {
-                if (btn) btn.textContent = form.dataset.submittingText;
-                form.setAttribute('aria-busy', 'true');
-                var status = form.querySelector('[data-submit-status]');
-                if (status) status.hidden = false;
-            }
+    function initSubmitLocks(root) {
+        root.querySelectorAll('form[data-disable-on-submit]').forEach(function (form) {
+            if (form.dataset.submitLockInit) return;
+            form.dataset.submitLockInit = '1';
+            form.addEventListener('submit', function (event) {
+                if (event.defaultPrevented) return;
+                var btn = form.querySelector('button[type=submit]');
+                if (btn) { btn.disabled = true; btn.dataset.submitting = '1'; }
+                if (form.dataset.submittingText) {
+                    if (btn) btn.textContent = form.dataset.submittingText;
+                    form.setAttribute('aria-busy', 'true');
+                    var status = form.querySelector('[data-submit-status]');
+                    if (status) status.hidden = false;
+                }
+            });
         });
-    });
+    }
+    initSubmitLocks(document);
 
     // Ручная правка часов участия тим-лидером прямо в таблице явки — сохраняется на blur
     // и по Enter (чтобы не слать запрос на каждый набранный символ).
     function sendParticipationHours(input) {
-        var id = input.getAttribute('data-participation-id');
+        var url = input.dataset.hoursUrl || ('/participations/' + input.dataset.participationId + '/set-hours/');
         var row = input.closest('[data-participation-row]');
         input.disabled = true;
-        fetch('/participations/' + id + '/set-hours/', {
+        fetch(url, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
@@ -262,6 +277,7 @@
         .then(function (data) {
             if (data.error) { alert(data.error); return; }
             input.value = data.hours;
+            input.dataset.savedHours = input.value;
             var cell = input.closest('[data-hours-cell]');
             if (cell) cell.setAttribute('data-sort-value', data.hours);
         })
@@ -273,9 +289,9 @@
         (root || document).querySelectorAll('[data-attendance-hours]').forEach(function (input) {
             if (input.dataset.hoursInit) return;
             input.dataset.hoursInit = '1';
-            var lastSaved = input.value;
+            input.dataset.savedHours = input.value;
             input.addEventListener('change', function () {
-                if (input.value !== lastSaved) { lastSaved = input.value; sendParticipationHours(input); }
+                if (input.value !== input.dataset.savedHours) sendParticipationHours(input);
             });
             input.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') { e.preventDefault(); input.blur(); }

@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="report-dashboard" style="display:contents">
+    {% react_page_data 'report-dashboard' as react_payload %}
+    {{ react_payload|json_script:'runc-react-report-dashboard' }}
+    <div data-react-fallback style="display:contents">
 {% load custom_tags %}
 {% comment %}
 Панель «Дашборд» ERP-хаба отчётов. KPI-плитки (переиспользуют .stat-grid/.stat-tile) +
@@ -138,3 +143,5 @@ CSS-переменные, адаптивно, без сети). Данные —
     })();
 </script>
 {% endif %}
+    </div>
+</div>

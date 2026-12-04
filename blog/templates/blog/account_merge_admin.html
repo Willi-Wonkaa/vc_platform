@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
 {% block title %}Объединение аккаунтов{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="account-merge" style="display:contents">
+    {% react_page_data 'account-merge' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header"><div><a href="{% url 'settings' %}">Настройки</a><h1>Объединение аккаунтов</h1></div></div>
 <p class="landing-muted">Для дублей одного человека. Останется аккаунт с бо́льшими правами (иначе — где больше
 истории); в него переносится всё из второго: смены, заявки, часы, достижения, комментарии, роли. Различающиеся
@@ -56,4 +61,6 @@
     </form>
 </div>
 {% endif %}
+    </div>
+</div>
 {% endblock %}

@@ -1,3 +1,12 @@
 {% extends 'blog/base.html' %}
 {% block title %}Приглашение{% endblock %}
-{% block content %}<div class="card"><p>{{ invitation_message }}</p><a class="btn secondary" href="{% url 'dashboard' %}">На главную</a></div>{% endblock %}
+{% load react_pages %}
+{% block content %}
+<div data-react-page="invitation-status" style="display:contents">
+    {% react_page_data 'invitation-status' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
+<div class="card"><p>{{ invitation_message }}</p><a class="btn secondary" href="{% url 'dashboard' %}">На главную</a></div>
+    </div>
+</div>
+{% endblock %}

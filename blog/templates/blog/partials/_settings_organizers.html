@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="settings-organizers" style="display:contents">
+    {% react_page_data 'settings-organizers' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 {% load custom_tags %}
 {% comment %}
 Панель «Организаторы» внутри настроек (agent-workflow.md §4). Контент перенесён из
@@ -27,4 +32,6 @@ page-header страницы.
         {% endfor %}
         </tbody>
     </table>
+</div>
+    </div>
 </div>

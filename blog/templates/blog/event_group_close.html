@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}Закрыть всё мероприятие: {{ event_group.title }}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="close-event-group" style="display:contents">
+    {% react_page_data 'close-event-group' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <h1>Закрыть всё мероприятие</h1>
 <p style="color:var(--text-secondary);">«{{ event_group.title }}»</p>
 
@@ -36,4 +41,6 @@
 <p class="pill neutral"><span class="dot"></span>Все позиции мероприятия уже завершены.</p>
 <a href="{% url 'event_group_detail' event_group.id %}" class="btn secondary">← К мероприятию</a>
 {% endif %}
+    </div>
+</div>
 {% endblock %}

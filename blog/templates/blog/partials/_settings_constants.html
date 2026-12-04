@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="settings-constants" style="display:contents">
+    {% react_page_data 'settings-constants' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}Панель «Константы системы» настроек. Контент перенесён из settings.html.{% endcomment %}
 <div class="settings-panel-head">
     <h2>Константы системы</h2>
@@ -21,4 +26,6 @@
         {% endfor %}
         </tbody>
     </table>
+</div>
+    </div>
 </div>

@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}Подтверждение: принять все заявки{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="approve-all" style="display:contents">
+    {% react_page_data 'approve-all' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <h1>Принять все заявки?</h1>
 {% if event %}<p style="color:var(--text-secondary);">«{{ event.title }}»</p>{% endif %}
 
@@ -17,5 +22,7 @@
         <button type="submit" class="btn danger">Да, принять всех</button>
         <a href="{{ redirect_url }}" class="btn secondary">Нет, вернуться к заявкам</a>
     </form>
+</div>
+    </div>
 </div>
 {% endblock %}

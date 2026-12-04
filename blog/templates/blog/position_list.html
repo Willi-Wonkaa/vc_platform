@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags react_pages %}
 {% block title %}{{ event_group.title }} — Функции{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="group-toolbar" style="display:contents">
+    {% react_page_data 'group-toolbar' as react_payload %}
+    {{ react_payload|json_script:'runc-react-group-toolbar' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header">
     <div><a href="{% url 'event_list' %}">Мероприятия</a><h1>{{ event_group.title }}</h1><h2>Функции</h2></div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -18,6 +23,9 @@
         {% if pool_has_open_days or pool_my_request %}<a href="{% url 'pool_request_create' event_group.pk %}" class="btn secondary" data-modal data-modal-title="Подать заявку на мероприятие">{% if pool_my_request %}Моя заявка на мероприятие{% else %}Подать заявку на мероприятие{% endif %}</a>{% endif %}
         <a href="{% url 'application_create' %}" class="btn {% if is_manager %}secondary{% endif %}" data-modal data-modal-title="Подать заявку на позицию" data-tour="events-apply">📝 Подать заявку</a>
         {% if is_manager %}<a href="{% url 'event_group_edit' event_group.id %}" class="btn secondary" data-modal data-modal-title="Редактировать мероприятие">Мероприятие: изменить</a><a href="{% url 'event_group_delete' event_group.id %}" class="btn danger" data-modal data-modal-title="Удалить мероприятие">Удалить</a><a href="{% url 'event_create' %}?group={{ event_group.id }}" class="btn" data-modal data-modal-title="Новая функция: {{ event_group.title }}" data-tour="events-create">+ Функция</a>{% if group_recruitment_open %}<form method="post" action="{% url 'event_group_close_recruitment' event_group.id %}" class="inline" data-confirm="Закрыть набор на всё мероприятие «{{ event_group.title }}»? Набор закроется на всех открытых сменах всех функций.">{% csrf_token %}<button type="submit" class="btn secondary">Закрыть набор на всё мероприятие</button></form>{% else %}<form method="post" action="{% url 'event_group_open_recruitment' event_group.id %}" class="inline" data-confirm="Открыть набор на всё мероприятие «{{ event_group.title }}»? Все функции будут опубликованы, набор откроется на все будущие смены (кроме уже укомплектованных).">{% csrf_token %}<button type="submit" class="btn secondary">Открыть набор на всё мероприятие</button></form>{% endif %}{% if has_unfinished_positions %}<a href="{% url 'event_group_close' event_group.id %}" class="btn danger">Закрыть всё мероприятие</a>{% endif %}{% endif %}
+    </div>
+</div>
+
     </div>
 </div>
 
@@ -155,6 +163,10 @@
 </div>
 
 {% if wish_table %}
+<div data-react-page="group-wishes" style="display:contents">
+    {% react_page_data 'group-wishes' as react_payload %}
+    {{ react_payload|json_script:'runc-react-group-wishes' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}Табличка желающих: люди, попросившиеся заранее, ещё до создания мероприятия
 (documentation/volunteer-wishes.md). Подходящие по названию/датам — сверху, остальные
 не забранные — в раскрывашке, чтобы никого не потерять.{% endcomment %}
@@ -174,6 +186,8 @@
         {% include 'blog/partials/_volunteer_wishes_table.html' with wishes=wish_table.others table_id='group-wishes-others' take_group=event_group %}
     </details>
     {% endif %}
+</div>
+    </div>
 </div>
 {% endif %}
 

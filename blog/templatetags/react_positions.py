@@ -3,9 +3,11 @@
 from django.middleware.csrf import get_token
 from django.template.defaultfilters import date, time
 from django.urls import reverse
+from django.utils.formats import localize
+from django.utils.timezone import template_localtime
 
 from blog.services.formatting import fmt_num
-from blog.templatetags.custom_tags import event_date_range, event_status_pill, has_open_shift
+from blog.templatetags.custom_tags import chip_color, event_date_range, event_status_pill, has_open_shift, star_rating
 
 
 def _toolbar(event, context) -> dict | None:
@@ -145,3 +147,99 @@ def group_positions(context) -> dict:
             } if not staff_view else None,
         })
     return {'staffView': staff_view, 'hidePassed': context['hide_passed'], 'rows': rows}
+
+
+def _contact(user) -> dict:
+    return {'name': user.full_name, 'url': reverse('profile_detail', args=[user.pk])}
+
+
+def _dashboard(context) -> dict | None:
+    if not context['can_view_applications']:
+        return None
+    manager = context.get('event_manager')
+    return {
+        'id': context['event'].pk, 'leaders': [_contact(staff.user) for staff in context['team_leads']],
+        'manager': _contact(manager) if manager else None, 'needed': context['needed'],
+        'approved': context['approved_count'], 'percent': context['recruit_percent'], 'overflow': context['recruit_overflow'],
+        'days': [{
+            'id': entry['shift'].pk, 'day': date(entry['shift'].day, 'd.m.y'), 'shortDay': date(entry['shift'].day, 'd.m'),
+            'approved': entry['approved_count'], 'needed': entry['needed'], 'percent': entry['percent'],
+            'overflow': entry['recruit_overflow'],
+        } for entry in context['shifts_with_recruitment']] if context['needed'] else [],
+    }
+
+
+def _meal_counts(meals) -> list[dict]:
+    return [{'title': meal['title'], 'issued': meal['issued']} for meal in meals]
+
+
+def _situation(context) -> dict | None:
+    stats = context.get('position_stats')
+    if not stats:
+        return None
+    total = stats['total']
+    return {
+        'total': {key: total[key] for key in ('approved', 'needed', 'new', 'arrived', 'people', 'on_shift', 'badges')},
+        'meals': _meal_counts(total['meals']),
+        'shifts': [{
+            **{key: row[key] for key in ('approved', 'needed', 'arrived', 'on_shift', 'badges', 'new', 'arrived_pct')},
+            'id': row['shift'].pk, 'day': date(row['shift'].day, 'd.m.y'),
+            'label': date(row['shift'].day, 'd.m') + ' ' + time(row['shift'].start_time, 'H:i'),
+            'meals': _meal_counts(row['meals']),
+        } for row in stats['shifts']],
+    }
+
+
+def position_overview(context) -> dict:
+    """Общие данные, а также разрешённые служебные сводки позиции."""
+    event = context['event']
+    is_manager = context.get('is_manager')
+    logs = context.get('application_change_logs')
+    dobro = None
+    if is_manager and context['is_finished'] and event.dobro_ru_link_kind != 'none':
+        dobro = {'url': event.dobro_ru_link, 'logged': event.dobro_ru_hours_logged,
+                 'toggleUrl': reverse('event_dobro_toggle', args=[event.pk])}
+    return {
+        'status': event_status_pill(event), 'description': event.description or 'Без описания',
+        'location': event.location.name if event.location else '—',
+        'organization': event.organization.name if event.organization else '—',
+        'scale': event.get_scale_display() if event.scale else '', 'peopleHelped': event.people_helped,
+        'categories': [{'id': item.id, 'title': item.name, 'tone': chip_color(item.id)} for item in context['categories']],
+        'perks': [{'id': item.id, 'title': item.name, 'tone': chip_color(item.id)} for item in context['perks']],
+        'requirements': [{'id': item.id, 'title': item.title, 'tone': chip_color(item.id), 'description': item.description}
+                         for item in context['requirements']],
+        'published': (localize(template_localtime(event.published_at)) or '') if is_manager else None,
+        'announcementUrl': event.post_in_chanel_link, 'dashboard': _dashboard(context), 'situation': _situation(context),
+        'dobro': dobro, 'markReadUrl': reverse('event_change_log_mark_read', args=[event.pk]) if logs else '',
+        'logs': [{'id': log.pk, 'kind': log.kind, 'text': log.text, 'created': date(log.created_at, 'd.m.Y H:i')}
+                 for log in logs] if logs else [],
+        'csrfToken': get_token(context['request']) if dobro or logs else '',
+    }
+
+
+def participant_feedback(context) -> dict:
+    """Отзывы и ссылки в части страницы, которую вьюха разрешила участнику."""
+    event = context['event']
+    return {
+        'count': context['volunteers_count'], 'chat': event.chat_link, 'dobro': event.dobro_ru_link,
+        'submitted': bool(context.get('my_feedback')), 'reviewCount': context['feedback_count'],
+        'average': fmt_num(context['avg_rating']) if context['avg_rating'] else '',
+        'reviewUrl': reverse('event_feedback_add', args=[event.pk]) if context.get('feedback_form') else '',
+        'reviews': [{
+            'id': review.pk, 'rating': fmt_num(review.rating), 'stars': star_rating(review.rating),
+            'date': date(review.created_at, 'd.m.Y H:i'), 'comment': review.comment,
+        } for review in context['feedbacks']],
+        'csrfToken': get_token(context['request']) if context.get('feedback_form') else '',
+    }
+
+
+def position_comments(context) -> dict:
+    """Внутренние комментарии без автора и доступная форма добавления."""
+    form = context.get('comment_form')
+    return {
+        'comments': [{'id': item.pk, 'text': item.text, 'date': date(item.created_at, 'd.m.Y H:i')}
+                     for item in context['comments']] if context['can_manage_applications'] else [],
+        'form': {'widgetHtml': str(form['text'].as_widget())} if form else None,
+        'url': reverse('event_comment_add', args=[context['event'].pk]) if form else '',
+        'csrfToken': get_token(context['request']) if form else '',
+    }

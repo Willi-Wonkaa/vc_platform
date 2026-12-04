@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="event-shift-editor" style="display:contents">
+    {% react_page_data 'event-shift-editor' as react_payload %}
+    {{ react_payload|json_script:'runc-react-event-shift-editor' }}
+    <div data-react-fallback style="display:contents">
 <form method="post" data-modal-form class="event-form">
     {% csrf_token %}
 
@@ -55,3 +60,5 @@
         <button type="submit" class="btn">{{ submit_label|default:'Добавить' }}</button>
     </div>
 </form>
+    </div>
+</div>

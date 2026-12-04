@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="group-hq" style="display:contents">
+    {% react_page_data 'group-hq' as react_payload %}
+    {{ react_payload|json_script:'runc-react-group-hq' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}Штаб по дням мероприятия (REQ-ROLE-002): назначает менеджер. Штаб в свой день видит все
 позиции и набор, сканирует QR, получает запросы чек-ина. Выбор человека — общий user-picker.{% endcomment %}
 <div class="card" style="margin-top:1rem;">
@@ -39,4 +44,6 @@
         <button type="submit" class="btn secondary">Назначить штабом</button>
     </form>
     {% endif %}
+</div>
+    </div>
 </div>

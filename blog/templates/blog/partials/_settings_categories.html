@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="settings-categories" style="display:contents">
+    {% react_page_data 'settings-categories' as react_payload %}
+    {{ react_payload|json_script:'runc-react-settings-categories' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}
 Панель «Функции и позиции» внутри страницы настроек (agent-workflow.md §4): общий пул
 функций (EventCategory — прежние «категории») и типовых позиций внутри функций
@@ -92,4 +97,6 @@
         {% endfor %}
         </tbody>
     </table>
+</div>
+    </div>
 </div>

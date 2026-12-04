@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}Табличка желающих{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="wishes" style="display:contents">
+    {% react_page_data 'wishes' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header">
     <div><a href="{% url 'profile_detail' request.user.pk %}">Профиль</a><h1>Табличка желающих</h1></div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -23,5 +28,7 @@
 {% include 'blog/partials/_table_search.html' with search_target='#wishes-table' search_placeholder='Поиск по имени, @юзернейму, забегу, позиции…' %}
 <div class="card" style="padding:0; overflow:hidden;">
     {% include 'blog/partials/_volunteer_wishes_table.html' with wishes=wishes table_id='wishes-table' empty_text='Здесь пока никого. Нажмите «+ Добавить желающих» и вставьте сообщение из чата.' %}
+</div>
+    </div>
 </div>
 {% endblock %}

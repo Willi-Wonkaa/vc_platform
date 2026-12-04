@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}Порты прода{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="port-health" style="display:contents">
+    {% react_page_data 'port-health' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}REQ-ADM-003: мониторинг портов прода с тестового стенда (blog/services/port_health.py).{% endcomment %}
 <div class="page-header">
     <div><a href="{% url 'tech_special' %}">Спец. возможности</a><h1>Порты прода</h1></div>
@@ -57,4 +62,6 @@
     {% endfor %}
 </div>
 {% endif %}
+    </div>
+</div>
 {% endblock %}

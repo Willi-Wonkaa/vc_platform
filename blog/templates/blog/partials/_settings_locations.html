@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="settings-locations" style="display:contents">
+    {% react_page_data 'settings-locations' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}
 Панель «Локации» внутри страницы настроек (agent-workflow.md §4). Раньше была отдельной
 страницей location_list.html; теперь тот же контент рендерится в блоке настроек (AJAX-
@@ -31,4 +36,6 @@
         {% endfor %}
         </tbody>
     </table>
+</div>
+    </div>
 </div>

@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="report-scope" style="display:contents">
+    {% react_page_data 'report-scope' as react_payload %}
+    {{ react_payload|json_script:'runc-react-report-scope' }}
+    <div data-react-fallback style="display:contents">
 {% load custom_tags %}
 <div class="report-scope-row">
     <div class="rs-daterange">
@@ -41,5 +46,7 @@ Airbnb-подсветкой диапазона (initDateRangePair, base.html).{%
     </div>
     <div class="rs-chips" id="rs-chips">
         {% include 'blog/partials/_report_chips.html' %}
+    </div>
+</div>
     </div>
 </div>

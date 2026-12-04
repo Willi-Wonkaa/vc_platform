@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="qr-result" style="display:contents">
+    {% react_page_data 'qr-result' as react_payload %}
+    {{ react_payload|json_script:'runc-react-qr-result' }}
+    <div data-react-fallback style="display:contents">
 <section class="qr-person-card" data-qr-result data-scan-ticket="{{ scan_ticket }}" data-scan-time="{{ scanned_at|date:'c' }}"{% if suggested_entry_shift %} data-suggested-entry="{{ suggested_entry_shift }}"{% endif %}>
     <header class="qr-person-header">
         <span class="qr-person-avatar" aria-hidden="true">{{ scanned_user.first_name|default:''|first }}{{ scanned_user.last_name|default:''|first }}</span>
@@ -73,3 +78,5 @@
     <p data-qr-mark-status class="qr-mark-error" role="alert"></p>
     <p data-qr-draft-status class="field-hint" role="status"></p>
 </section>
+    </div>
+</div>

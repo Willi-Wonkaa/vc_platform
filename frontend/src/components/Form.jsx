@@ -2,14 +2,20 @@ import React from 'react';
 
 // Django's native POST/redirect/validation contract is unchanged. No credential
 // values are persisted in React state or sent to a different endpoint.
-export function Form({ csrfToken, next, children, id, action, className, onSubmit }) {
+export function Form({ csrfToken, next, children, action, ...attributes }) {
   return (
-    <form method="post" id={id} action={action || undefined} className={className} onSubmit={onSubmit}>
+    <form method="post" action={action || undefined} {...attributes}>
       <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
       {next && <input type="hidden" name="next" value={next} />}
       {children}
     </form>
   );
+}
+
+export function ConfirmedForm({ question, ...props }) {
+  return <Form {...props} onSubmit={event => {
+    if (question && !window.confirm(question)) event.preventDefault();
+  }} />;
 }
 
 export function FormErrors({ errors = [], className = 'field-error' }) {

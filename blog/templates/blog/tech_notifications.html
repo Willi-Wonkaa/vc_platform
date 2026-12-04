@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}Очередь оповещений{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="notification-queue" style="display:contents">
+    {% react_page_data 'notification-queue' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}REQ-ADM-004: очередь bot_outbox + прогноз планировщиков (blog/services/notification_queue.py).{% endcomment %}
 <div class="page-header">
     <div><a href="{% url 'tech_special' %}">Спец. возможности</a><h1>Очередь оповещений</h1></div>
@@ -91,5 +96,7 @@
         </div>
         <button type="submit" class="btn">Добавить в очередь</button>
     </form>
+</div>
+    </div>
 </div>
 {% endblock %}

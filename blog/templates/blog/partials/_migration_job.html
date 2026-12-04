@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="migration-job" style="display:contents">
+    {% react_page_data 'migration-job' as react_payload %}
+    {{ react_payload|json_script:'runc-react-migration-job' }}
+    <div data-react-fallback style="display:contents">
 {% load custom_tags %}
 {% comment %}
 Фоновая загрузка миграции (blog/services/migration_jobs.py): процент обновляет
@@ -16,4 +21,6 @@ legacy-migration.js → initMigrationJobs; отмена — встроенное
         <button type="submit" class="btn danger btn-sm">Да, отменить</button>
         <button type="button" class="btn secondary btn-sm" data-job-confirm-no>Нет</button>
     </form>
+</div>
+    </div>
 </div>

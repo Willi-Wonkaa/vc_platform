@@ -24,7 +24,7 @@ function Field({ field }) {
   </>;
 }
 
-function Fields({ fields, hidden, errors }) {
+export function Fields({ fields, hidden, errors }) {
   return <>
     <ErrorList errors={errors} nonField />
     {fields.map(field => <Field key={field.name} field={field} />)}
@@ -32,17 +32,21 @@ function Fields({ fields, hidden, errors }) {
   </>;
 }
 
-export default function StandaloneForm({ title, maxWidth, csrfToken, enctype, fields, hidden, errors, button }) {
+export function ModalForm({ csrfToken, enctype, fields, hidden, errors, button }) {
+  return <form method="post" encType={enctype} data-modal-form="">
+    <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
+    <Fields {...{ fields, hidden, errors }} />
+    <div className="modal-footer-actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: '1rem' }}>
+      <button type="submit" className="btn">{button}</button>
+    </div>
+  </form>;
+}
+
+export default function StandaloneForm({ title, maxWidth, ...form }) {
   return <>
     <h1>{title}</h1>
     <div className="card" style={maxWidth ? { maxWidth } : undefined}>
-      <form method="post" encType={enctype} data-modal-form="">
-        <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
-        <Fields {...{ fields, hidden, errors }} />
-        <div className="modal-footer-actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: '1rem' }}>
-          <button type="submit" className="btn">{button}</button>
-        </div>
-      </form>
+      <ModalForm {...form} />
     </div>
   </>;
 }

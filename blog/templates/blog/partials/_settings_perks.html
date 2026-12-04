@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="settings-perks" style="display:contents">
+    {% react_page_data 'settings-perks' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}
 Панель «Плюшки» внутри страницы настроек (agent-workflow.md §4) — справочник плюшек
 мероприятий (EventPerk, бонусы волонтёрам за участие) с созданием/редактированием/
@@ -30,4 +35,6 @@
         {% endfor %}
         </tbody>
     </table>
+</div>
+    </div>
 </div>

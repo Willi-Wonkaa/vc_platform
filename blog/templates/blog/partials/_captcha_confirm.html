@@ -1,3 +1,10 @@
+{% load react_pages %}
+{% if not extra_hidden %}
+<div data-react-page="captcha-modal" style="display:contents">
+    {% react_page_data 'captcha-modal' as react_payload %}
+    {{ react_payload|json_script:'runc-react-captcha-modal' }}
+    <div data-react-fallback style="display:contents">
+{% endif %}
 {% comment %}
 Переиспользуемое окно-подтверждение с капчей-2FA (решить пример x+y). Загружается в общую
 модалку (data-modal) по GET-эндпоинту, который кладёт ответ в сессию и отдаёт этот partial.
@@ -31,3 +38,7 @@ _check_captcha и, если верно, выполняет действие и �
         <button type="submit" class="btn danger">{{ submit_label|default:'Подтвердить' }}</button>
     </div>
 </form>
+{% if not extra_hidden %}
+    </div>
+</div>
+{% endif %}

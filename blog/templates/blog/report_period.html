@@ -77,8 +77,10 @@
                     .then(function (r) { return r.text(); })
                     .then(function (html) {
                         scopeBody.innerHTML = html;
-                        bindScopeBody();
-                        window.initDateRangePair && window.initDateRangePair(scopeBody);
+                        queueMicrotask(function () {
+                            bindScopeBody();
+                            window.initDateRangePair && window.initDateRangePair(scopeBody);
+                        });
                     });
             });
             // Панель режима считается по тому же (уже обновлённому в URL) охвату.
@@ -177,7 +179,7 @@
                     chip.addEventListener('dblclick', function (e) {
                         e.preventDefault();
                         clearTimeout(clickTimer); // не переключать охват — это «проваливание»
-                        window.open('/events/' + chip.getAttribute('data-id') + '/', '_blank');
+                        window.open(chip.dataset.eventUrl || ('/events/' + chip.getAttribute('data-id') + '/'), '_blank');
                     });
                     chip.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
                 });
@@ -251,7 +253,7 @@
                 box.addEventListener('change', function () {
                     var id = box.getAttribute('data-dobro-toggle');
                     box.disabled = true;
-                    fetch('/reports/dobro/' + id + '/toggle/', {
+                    fetch(box.dataset.toggleUrl || ('/reports/dobro/' + id + '/toggle/'), {
                         method: 'POST',
                         headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': getReportCsrf() },
                     })
@@ -291,7 +293,7 @@
                     function save() {
                         var url = input.value.trim();
                         var body = new URLSearchParams(); body.append('url', url);
-                        fetch('/reports/dobro/' + id + '/set-link/', {
+                        fetch(cell.dataset.editUrl || ('/reports/dobro/' + id + '/set-link/'), {
                             method: 'POST',
                             headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': getReportCsrf(), 'Content-Type': 'application/x-www-form-urlencoded' },
                             body: body.toString(),
@@ -334,7 +336,7 @@
                     .then(function (r) { return r.text(); })
                     .then(function (html) {
                         panel.innerHTML = html;
-                        initPanel(panel);
+                        queueMicrotask(function () { initPanel(panel); });
                         panelLoaded = true;
                         if (pushView) {
                             var p = currentParams(); p.set('view', viewKey);

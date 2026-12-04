@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="settings-seasons" style="display:contents">
+    {% react_page_data 'settings-seasons' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}Панель «Сезоны» настроек. Контент перенесён из settings.html.{% endcomment %}
 <div class="settings-panel-head">
     <h2>Сезоны</h2>
@@ -33,4 +38,6 @@
         {{ season_form.as_p }}
         <button type="submit" class="btn secondary">Добавить сезон</button>
     </form>
+</div>
+    </div>
 </div>

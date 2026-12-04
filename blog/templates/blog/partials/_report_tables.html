@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="report-tables" style="display:contents">
+    {% react_page_data 'report-tables' as react_payload %}
+    {{ react_payload|json_script:'runc-react-report-tables' }}
+    <div data-react-fallback style="display:contents">
 {% load custom_tags %}
 {% comment %}
 Панель «Таблицы» (ERP) хаба отчётов: под-выбор таблицы (сегментированный переключатель) +
@@ -236,3 +241,5 @@ initReportTableTools в base.html — без перезагрузки) + сам�
         </div>
     </div>
 {% endif %}
+    </div>
+</div>

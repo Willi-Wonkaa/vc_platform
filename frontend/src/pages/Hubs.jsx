@@ -1,6 +1,7 @@
 import React from 'react';
 import { PageHeader } from '../components/Content.jsx';
 import { Form } from '../components/Form.jsx';
+import { UserPicker } from '../components/UserPicker.jsx';
 
 function TileText({ tile }) {
   return <>
@@ -85,11 +86,7 @@ export function TechTools({ backUrl, loginUrl, links, csrfToken }) {
       <Form action={loginUrl} csrfToken={csrfToken}>
         <div className="field">
           <label>Пользователь</label>
-          <div className="category-chips" data-chip-select="" data-chip-single="" data-select-remote="users"
-            data-field-name="user" data-empty-text="Не выбран">
-            <div className="cat-chips-search"><input type="text" placeholder="ФИО, @telegram или телефон…" data-chips-search="" readOnly /></div>
-            <div className="cat-chips-row" data-chips-selected="" />
-          </div>
+          <UserPicker placeholder="ФИО, @telegram или телефон…" />
         </div>
         <button type="submit" className="btn">Войти</button>
       </Form>

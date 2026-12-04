@@ -1,3 +1,4 @@
+{% load react_pages %}
 {% comment %}
 Модальная форма ручного добавления заявок волонтёров менеджером (application_manual_create).
 За раз — на одно меро, на нескольких волонтёров. Выбор волонтёров — теми же ЧИПАМИ, что и
@@ -7,6 +8,10 @@ volunteer) открывает вложенную мини-форму профи�
 волонтёр сразу попадает в пул выбора; в его заявке источник = «Добавлен менеджером».
 Мероприятие либо зафиксировано (fixed_event), либо выбирается из списка.
 {% endcomment %}
+<div data-react-page="manual-application" style="display:contents">
+    {% react_page_data 'manual-application' as react_payload %}
+    {{ react_payload|json_script:'runc-react-manual-application' }}
+    <div data-react-fallback style="display:contents">
 <form method="post" action="{% url 'application_manual_create' %}{% if fixed_event %}?event={{ fixed_event.id }}{% endif %}" data-modal-form>
     {% csrf_token %}
 
@@ -39,3 +44,5 @@ volunteer) открывает вложенную мини-форму профи�
         <button type="submit" class="btn">{{ submit_label|default:'Добавить' }}</button>
     </div>
 </form>
+    </div>
+</div>

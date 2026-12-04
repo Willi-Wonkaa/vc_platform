@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="settings-organizations" style="display:contents">
+    {% react_page_data 'settings-organizations' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 {% load custom_tags %}
 {% comment %}
 Панель «Организации» внутри настроек (agent-workflow.md §4). Контент перенесён из
@@ -26,4 +31,6 @@ organizations_list.html.
         {% endfor %}
         </tbody>
     </table>
+</div>
+    </div>
 </div>

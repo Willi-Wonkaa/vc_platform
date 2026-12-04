@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}{{ event_group.title }} — Таблица смен{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="event-sheet" style="display:contents">
+    {% react_page_data 'event-sheet' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header">
     <div><a href="{% url 'event_group_detail' event_group.pk %}">{{ event_group.title }}</a><h1>Таблица смен</h1></div>
     <div class="fap-actions">
@@ -40,5 +45,7 @@
     <div class="table-scroll"><table class="responsive-table"><thead><tr><th>Направление / позиция</th><th>Ответственный</th></tr></thead><tbody>
     {% for item in zone_responsibles %}<tr><td data-label="Направление">{{ item.direction.name }}{% if item.position %} · {{ item.position.event.title }}{% endif %}</td><td data-label="Ответственный">{{ item.display_name }}</td></tr>{% empty %}<tr><td colspan="2">Ответственные не указаны.</td></tr>{% endfor %}
     </tbody></table></div>
+</div>
+    </div>
 </div>
 {% endblock %}

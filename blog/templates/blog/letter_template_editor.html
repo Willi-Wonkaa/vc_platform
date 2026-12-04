@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}Редактор письма: {{ template.title }}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="letter-editor" style="display:contents">
+    {% react_page_data 'letter-editor' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}
 Редактор благодарственного письма (letter-templates.md): подложка = PNG первой страницы
 PDF-фона, поверх — перетаскиваемые/ресайзимые прямоугольники-поля. Поведение — в
@@ -130,5 +135,6 @@ static/blog/js/letter_editor.js (навешивается по data-letter-edito
     {% csrf_token %}
 </form>
 {% endif %}
-
+    </div>
+</div>
 {% endblock %}

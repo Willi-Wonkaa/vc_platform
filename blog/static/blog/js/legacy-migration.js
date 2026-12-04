@@ -61,8 +61,6 @@
             poll();
         });
     }
-    initMigrationJobs(document);
-
     function initMappingRows(root) {
         root.querySelectorAll('[data-mapping-row]').forEach(function (row) {
             if (row.dataset.mappingInit) return;

@@ -450,5 +450,4 @@
     }
 
     window.initLetterEditor = initLetterEditor;
-    initLetterEditor(document);
 })();

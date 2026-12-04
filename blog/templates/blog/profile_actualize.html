@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}Уточнение данных профиля{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="profile-conflicts" style="display:contents">
+    {% react_page_data 'profile-conflicts' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header"><h1>Уточните данные профиля</h1><a class="btn secondary" href="{% url 'profile_edit' %}">Редактировать профиль</a></div>
 {% if conflicts %}
 <div class="card">
@@ -28,4 +33,6 @@
 {% else %}
 <div class="card"><p>Все данные профиля актуальны — уточнять нечего.</p><a class="btn" href="{% url 'profile_detail' user.pk %}">Открыть профиль</a></div>
 {% endif %}
+    </div>
+</div>
 {% endblock %}

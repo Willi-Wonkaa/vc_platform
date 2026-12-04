@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
 {% block title %}Удалённые аккаунты{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="account-archive" style="display:contents">
+    {% react_page_data 'account-archive' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header"><div><a href="{% url 'settings' %}">Настройки</a><h1>Удалённые аккаунты</h1></div></div>
 <p class="landing-muted">
     Удалённые аккаунты хранятся здесь {{ ttl_days }} дней в отдельной базе: их нет нигде в системе, но все данные
@@ -35,4 +40,6 @@
 {% else %}
 <div class="card landing-empty"><h3>Архив пуст</h3><p class="landing-muted">Здесь появятся аккаунты, удалённые за последние {{ ttl_days }} дней.</p></div>
 {% endif %}
+    </div>
+</div>
 {% endblock %}

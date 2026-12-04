@@ -76,6 +76,10 @@
     </div>
 </div>
 
+<div data-react-page="position-overview" style="display:contents">
+    {% react_page_data 'position-overview' as react_payload %}
+    {{ react_payload|json_script:'runc-react-position-overview' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}Мини-дашборд менеджера — сводка по позиции вверху страницы: ID (виден
 только менеджеру), тим-лидеры, ответственный менеджер (+смена), общий % набора и по дням.{% endcomment %}
 {% if can_view_applications %}
@@ -245,6 +249,9 @@
     {% if event.people_helped is not None %}<p>Людям помогли: {{ event.people_helped }}</p>{% endif %}
 </div>
 
+    </div>
+</div>
+
 <div data-react-page="position-shifts" style="display:contents">
     {% react_page_data 'position-shifts' as react_payload %}
     {{ react_payload|json_script:'runc-react-position-shifts' }}
@@ -329,6 +336,11 @@
 </div>
 
 {% if is_participant %}
+<div data-react-page="position-feedback" style="display:contents">
+    {% react_page_data 'position-feedback' as react_payload %}
+    {{ react_payload|json_script:'runc-react-position-feedback' }}
+    <div data-react-fallback style="display:contents">
+{% if is_participant %}
 <div class="card">
     <h3 data-tour="event-participant">👥 Для участников позиции</h3>
     <p>Волонтёров участвовало: {{ volunteers_count }}</p>
@@ -370,7 +382,15 @@
 </div>
 {% endif %}
 
+    </div>
+</div>
+{% endif %}
+
 {% if can_view_applications %}
+<div data-react-page="position-recruitment" style="display:contents">
+    {% react_page_data 'position-recruitment' as react_payload %}
+    {{ react_payload|json_script:'runc-react-position-recruitment' }}
+    <div data-react-fallback style="display:contents">
 <div class="card" id="applications" style="padding:0; overflow:hidden;">
     <div style="padding:20px 20px 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <h3 style="padding:0; margin:0;">Набор: {{ approved_count }} из {{ needed }} (осталось {{ remaining }})</h3>
@@ -548,8 +568,15 @@
     </div>
     {% endfor %}
 </div>
+    </div>
+</div>
 {% endif %}
 
+{% if can_manage_applications or comment_form %}
+<div data-react-page="position-comments" style="display:contents">
+    {% react_page_data 'position-comments' as react_payload %}
+    {{ react_payload|json_script:'runc-react-position-comments' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}Блок комментариев к позиции — внизу страницы (после набора/явки),
 чтобы не оттеснять оперативную работу с заявками наверх.{% endcomment %}
 {% if can_manage_applications and comments %}
@@ -574,4 +601,8 @@
     </form>
 </div>
 {% endif %}
+    </div>
+</div>
+{% endif %}
+
 {% endblock %}

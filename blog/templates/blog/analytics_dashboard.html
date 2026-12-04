@@ -26,7 +26,12 @@
     .log-actions { display: flex; justify-content: flex-end; margin-bottom: 0.5rem; }
 </style>
 {% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="analytics-dashboard" style="display:contents">
+    {% react_page_data 'analytics-dashboard' as react_payload %}
+    {{ react_payload|json_script:'runc-react-analytics-dashboard' }}
+    <div data-react-fallback style="display:contents">
 <h1>Техническая аналитика</h1>
 <p class="hint">Нагрузка системы, время отклика, сценарии использования веба и бота. Данные реальные, обновляются без перезагрузки страницы.</p>
 
@@ -158,12 +163,15 @@
     </div>
 
 </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-(function () {
+window.initAnalyticsDashboard = function () {
     'use strict';
+    if (typeof ApexCharts !== 'function') return;
 
     function get(url) {
         return fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(function (r) { return r.json(); });
@@ -469,6 +477,6 @@
     });
 
     resetLogViewer('web');
-})();
+};
 </script>
 {% endblock %}

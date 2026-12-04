@@ -14,11 +14,12 @@ from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.encoding import force_str
 
-from blog.services.formatting import fmt_date, fmt_num, fmt_time
+from blog.services.formatting import fmt_date, fmt_num, fmt_time, tg_username
 from blog.templatetags.custom_tags import versioned_static
 from blog.templatetags import (
-    react_applications, react_directory, react_event_day, react_hubs, react_navigation,
-    react_positions, react_profile, react_volunteer,
+    react_admin, react_applications, react_directory, react_event_day, react_flow_pages, react_groups, react_hubs,
+    react_migration, react_navigation,
+    react_positions, react_profile, react_qr, react_recruitment, react_reports, react_settings, react_volunteer, react_wishes,
 )
 
 register = template.Library()
@@ -281,7 +282,274 @@ def _excel_import(context) -> dict:
     }
 
 
+def _position_feedback(context) -> dict:
+    form = context.get('feedback_form')
+    return {**react_positions.participant_feedback(context), 'fields': _standalone_fields(form) if form else None}
+
+
+def _settings_seasons(context) -> dict:
+    return {**react_settings.seasons(context), 'fields': _standalone_fields(context['season_form'])}
+
+
+def _profile_edit_field(bound) -> dict:
+    field = {**_form_field(bound), 'help': _text(bound.help_text)}
+    if bound.name == 'preferred_contact_methods':
+        field['options'] = [{'html': option.tag(), 'label': str(option.choice_label)} for option in bound]
+        del field['widgetHtml']
+    if bound.name == 'dobro_ru_id':
+        field['absent'] = _form_field(bound.form['dobro_ru_absent'])
+    return field
+
+
+def _profile_editor(context) -> dict:
+    """Редактирование текущего профиля либо анкеты, выбранной защищённой вьюхой."""
+    request = context['request']
+    user = context.get('target') or request.user
+    own = user.pk == request.user.pk
+    form = context['form']
+    progress = form.completion
+    return {
+        'title': 'Редактирование профиля' if own else f'Редактирование профиля: {user.full_name}',
+        'profileUrl': reverse('profile_detail', args=[user.pk]), 'next': _text(context.get('next')),
+        'progress': {key: progress[key] for key in ('percent', 'filled', 'total')},
+        'action': reverse('profile_edit') if own else reverse('profile_admin_edit', args=[user.pk]),
+        'telegram': tg_username(user.telegram_username), 'verified': user.telegram_verified,
+        'verifyUrl': reverse('verify_telegram_start') if own and not user.telegram_verified else '',
+        'missing': list(context.get('missing_fields') or ()), 'csrfToken': get_token(request),
+        'errors': [str(error) for error in form.non_field_errors()],
+        'sections': [{'key': section['key'], 'title': section['title'],
+                      'fields': [_profile_edit_field(field) for field in section['fields']]} for section in form.sections],
+    }
+
+
+def _profile_comment_form(context) -> dict:
+    return {
+        'title': context['title'], 'action': reverse('profile_comment_add', args=[context['target'].pk]),
+        'fields': _standalone_fields(context['form']), 'csrfToken': get_token(context['request']),
+        'submit': context.get('submit_label') or 'Добавить комментарий',
+    }
+
+
+def _external_experience_form(context) -> dict:
+    return {'title': context['title'], 'fields': _standalone_fields(context['form']),
+            'csrfToken': get_token(context['request']), 'submit': context.get('submit_label') or 'Сохранить'}
+
+
+def _application_cancel(context) -> dict:
+    form = context['form']
+    shifts = form['shifts'] if 'shifts' in form.fields else None
+    return {
+        'title': context['title'], 'submit': context.get('submit_label') or 'Отменить заявку',
+        'csrfToken': get_token(context['request']), 'reason': _form_field(form['reason']),
+        'errors': [_text(error) for error in form.non_field_errors()],
+        'shifts': {'id': shifts.id_for_label, 'label': shifts.label, 'options': [
+            {'id': option.id_for_label, 'value': str(option.data['value']), 'label': option.choice_label,
+             'selected': option.data['selected']} for option in shifts
+        ]} if shifts else None,
+    }
+
+
+def _google_sheets_settings(context) -> dict:
+    connection = context.get('google_connection')
+    return {
+        'backUrl': reverse('event_list'), 'email': connection.client_email if connection else '',
+        'fields': _standalone_fields(context['form']), 'csrfToken': get_token(context['request']),
+    }
+
+
+def _named_form(context, names, submit='Сохранить') -> dict:
+    form = context['form']
+    return {
+        'fields': {name: _form_field(form[name]) for name in names if name in form.fields},
+        'errors': [_text(error) for error in form.non_field_errors()],
+        'submit': context.get('submit_label') or submit,
+        'csrfToken': get_token(context['request']),
+    }
+
+
+def _application_form(context) -> dict:
+    application = context.get('application')
+    return {
+        **_named_form(context, ('event', 'selected_shifts', 'functions', 'role_in_event'), 'Отправить заявку'),
+        'cancelUrl': reverse('application_cancel', args=[application.pk]) if application else '',
+    }
+
+
+def _manual_application(context) -> dict:
+    fixed = context.get('fixed_event')
+    return {
+        'csrfToken': get_token(context['request']),
+        'action': reverse('application_manual_create') + (f'?event={fixed.pk}' if fixed else ''),
+        'fixed': {'id': fixed.pk, 'title': fixed.title} if fixed else None,
+        'events': [{'id': event.pk, 'title': event.title} for event in context.get('events') or ()] if not fixed else [],
+        'submit': context.get('submit_label') or 'Добавить',
+    }
+
+
+def _pool_request_form(context) -> dict:
+    return {
+        **_named_form(context, ('days', 'comment'), 'Сохранить' if context.get('pool_request') else 'Отправить заявку'),
+        'group': context['group'].title,
+    }
+
+
+def _organization_form(context) -> dict:
+    return _named_form(context, ('name', 'description', 'organizers', 'internal_rating', 'comment'))
+
+
+def _organizer_form(context) -> dict:
+    return _named_form(context, ('first_name', 'last_name', 'organizations', 'phone', 'email',
+                                 'telegram_username', 'VK_username', 'whatsapp', 'comments'))
+
+
+def _function_pool_form(context) -> dict:
+    form = context['form']
+    return {
+        **_named_form(context, ('name', 'emoji', 'default_categories')),
+        'emojiHelp': _text(form['emoji'].help_text) if 'emoji' in form.fields else '',
+    }
+
+
+def _constant_form(context) -> dict:
+    return {
+        **_named_form(context, ('value',)),
+        'description': context['const'].description or '',
+        'challenge': context['captcha_question'] if context.get('show_captcha') else '',
+    }
+
+
+def _event_group_editor(context) -> dict:
+    form = context['form']
+    return {
+        **_named_form(context, ('title', 'dobro_ru_link', 'letter', 'managers', 'workbook', 'google_url')),
+        'dobroHelp': _text(form['dobro_ru_link'].help_text),
+        'letterHelp': _text(form['letter'].help_text),
+    }
+
+
+def _event_shift_editor(context) -> dict:
+    return {
+        **_named_form(context, ('day', 'start_time', 'end_time', 'location', 'volunteer_needed',
+                                 'role_plan', 'recruit_status'), 'Добавить'),
+        'rolePool': list(context['form'].role_pool),
+        'staffing': list(context['volunteer_needed_options']),
+    }
+
+
+def _position_editor(context) -> dict:
+    form = context['form']
+    names = ('event_group', 'function_name', 'title', 'description', 'categories', 'requirements',
+             'perks', 'team_leads', 'manager', 'location', 'chat_link')
+    if form.show_closing_fields:
+        names += ('people_helped', 'internal_comment', 'letter')
+    payload = _named_form(context, names)
+    if form.require_shift:
+        payload['fields']['title']['widgetHtml'] = str(form['title'].as_hidden())
+    function = form['function']
+    return {
+        **payload, 'function': {'id': function.id_for_label, 'name': function.html_name,
+                                'label': function.label, 'value': _text(function.value()),
+                                'errors': [_text(error) for error in function.errors]},
+        'ownFunctions': list(form.function_own), 'otherFunctions': list(form.function_rest),
+        'rolePool': list(form.default_role_pool),
+        'positionPools': [{'id': key, 'names': list(items)} for key, items in form.function_pools.items()],
+        'closing': form.show_closing_fields, 'needsShift': form.require_shift,
+        'staffing': list(context.get('volunteer_needed_options') or ()),
+        'shiftErrors': [
+            {'number': number, 'text': shift.errors.as_text()}
+            for number, shift in enumerate(getattr(form, 'shift_forms', ()), start=1) if shift.errors
+        ],
+    }
+
+
+def _wish_form(context) -> dict:
+    form = context['form']
+    group = context.get('group')
+    editing = bool(context.get('edit_mode'))
+    taking = bool(context.get('take_mode'))
+    names = ('telegram_username', 'phone', 'full_name', 'event_group', 'event_hint', 'wish_date', 'position_hint')
+    if taking:
+        names = ('shift', 'role')
+    payload = _named_form(context, names, 'Забрать в смену' if taking else 'Сохранить')
+    return {
+        **payload, 'editing': editing, 'rawText': context.get('raw_text') or '', 'hasShifts': bool(context.get('has_shifts')),
+        'group': {'id': group.pk, 'title': group.title} if group else None, 'next': context.get('next_url') or '',
+        'missingAccount': taking and not context['wish'].user_id,
+        'help': {name: _text(form[name].help_text) for name in names},
+        'user': {'label': form['user'].label, 'errors': [_text(error) for error in form['user'].errors],
+                 'preselect': context.get('user_preselect') or ''} if editing else None,
+    }
+
+
+def _event_sheet_import(context) -> dict:
+    return {**_standalone_form(context), 'enctype': 'multipart/form-data', 'button': 'Связать таблицу'}
+
+
+def _letter_editor(context) -> dict:
+    template = context['template']
+    payload = {
+        'title': template.title, 'backUrl': reverse('settings') + '?tab=letters',
+        'uploadUrl': reverse('letter_template_upload_bg', args=[template.pk]),
+        'csrfToken': get_token(context['request']),
+        'file': _form_field(context['upload_form']['background_pdf_file']), 'editor': None,
+    }
+    if template.has_background:
+        keys = ('key', 'x', 'y', 'w', 'h', 'font_id', 'size', 'color', 'align', 'text')
+        payload['editor'] = {
+            'background': reverse('letter_template_background', args=[template.pk]),
+            'save': reverse('letter_template_save_fields', args=[template.pk]),
+            'preview': reverse('letter_template_preview', args=[template.pk]),
+            'fontUpload': reverse('letter_font_upload'), 'fontFile': reverse('letter_font_file', args=[0]),
+            'height': template.page_height_pt or 595, 'fieldKeys': dict(context['field_keys']),
+            'fonts': [{'id': font.pk, 'name': font.name} for font in context['fonts']],
+            'fields': [{key: field[key] for key in keys if key in field}
+                       for field in template.fields_json or () if isinstance(field, dict)],
+        }
+    return payload
+
+
+def _migration_upload(context, key, label) -> dict:
+    return {
+        **_standalone_fields(context[key]), 'enctype': 'multipart/form-data',
+        'csrfToken': get_token(context['request']), 'button': label,
+    }
+
+
+def _migration_hub(context) -> dict:
+    return {
+        **react_migration.hub(context),
+        'baseForm': _migration_upload(context, 'form', 'Загрузить базу'),
+        'fapForm': _migration_upload(context, 'fap_form', 'Загрузить файлы ФиП'),
+    }
+
+
+def _migration_base(context) -> dict:
+    return {
+        **react_migration.base(context), 'csrfToken': get_token(context['request']),
+        'fapForm': _migration_upload(context, 'fap_form', 'Загрузить файлы'),
+    }
+
+
+def _migration_group(context) -> dict:
+    return {
+        **react_migration.group(context), 'csrfToken': get_token(context['request']),
+        'fapForm': _migration_upload(context, 'fap_form', 'Загрузить версию ФиП'),
+    }
+
+
 _BUILDERS = {
+    'qr-result': react_qr.result,
+    'captcha-modal': react_flow_pages.captcha,
+    'invitation-created-modal': react_flow_pages.invitation_created,
+    'migration-hub': _migration_hub,
+    'migration-base': _migration_base,
+    'migration-group': _migration_group,
+    'migration-job': react_migration.job,
+    'settings-categories': react_settings.categories,
+    'settings-hard-ban': react_settings.hard_bans,
+    'settings-requirements': react_settings.requirements,
+    'settings-managers': react_settings.managers,
+    'settings-team-leaders': react_settings.team_leaders,
     'public-events': _public_events,
     'public-event': _public_event,
     'dashboard': _dashboard,
@@ -291,24 +559,84 @@ _BUILDERS = {
     'complete-profile': _auth_form,
     'account-link': react_profile.account_link,
     'own-profile': react_volunteer.own_profile,
+    'staff-profile': react_volunteer.staff_profile,
+    'profile-editor': _profile_editor,
+    'profile-conflicts': react_volunteer.profile_conflicts,
     'public-experience': react_volunteer.public_experience,
     'profile-stats': react_profile.profile_stats,
     'achievements': react_profile.achievements,
     'event-list': _event_list,
     'event-archive': react_directory.event_archive,
     'group-positions': react_positions.group_positions,
+    'group-toolbar': react_groups.group_toolbar,
+    'group-hq': react_groups.hq,
+    'group-wishes': react_wishes.group_wishes,
+    'wishes': react_wishes.wishes,
+    'captcha': react_flow_pages.captcha,
+    'invitation-created': react_flow_pages.invitation_created,
+    'invitation-detail': react_flow_pages.invitation_detail,
+    'invitation-status': react_flow_pages.invitation_status,
+    'hard-banned': react_flow_pages.hard_banned,
+    'approve-all': react_flow_pages.approve_all,
+    'appearance-settings': react_flow_pages.appearance,
+    'close-position': react_flow_pages.close_position,
+    'close-event-group': react_flow_pages.close_event_group,
+    'application-cancel': _application_cancel,
+    'application-form': _application_form,
+    'manual-application': _manual_application,
+    'pool-request-form': _pool_request_form,
+    'organization-form': _organization_form,
+    'organizer-form': _organizer_form,
+    'function-pool-form': _function_pool_form,
+    'constant-form': _constant_form,
+    'event-group-editor': _event_group_editor,
+    'event-shift-editor': _event_shift_editor,
+    'position-editor': _position_editor,
+    'account-archive': react_admin.account_archive,
+    'account-merge': react_admin.account_merge,
+    'port-health': react_admin.ports,
+    'notification-queue': react_admin.notifications,
+    'analytics-dashboard': react_admin.analytics,
+    'analytics-journeys': react_admin.journeys,
+    'event-sheet': react_flow_pages.event_sheet,
+    'event-sheet-import': _event_sheet_import,
+    'letter-editor': _letter_editor,
+    'wish-form': _wish_form,
+    'profile-comment-form': _profile_comment_form,
+    'external-experience-form': _external_experience_form,
+    'google-sheets-settings': _google_sheets_settings,
     'position-header': react_positions.position_header,
     'position-shifts': react_positions.position_shifts,
+    'position-recruitment': react_recruitment.recruitment,
+    'position-overview': react_positions.position_overview,
+    'position-feedback': _position_feedback,
+    'position-comments': react_positions.position_comments,
     'pending-applications': react_applications.pending,
     'pool-table': react_applications.pool_table,
+    'pool-filters': react_groups.pool_filters,
     'excel-import': _excel_import,
+    'import-preview': react_applications.import_preview,
+    'import-mismatch': react_applications.import_mismatch,
     'standalone-form': _standalone_form,
+    'modal-form': _standalone_form,
     'event-roster': react_event_day.roster,
     'event-day': react_event_day.dashboard,
     'personal-qr': _personal_qr,
+    'qr-scanner': react_qr.scanner,
     'report-views': react_hubs.report_views,
+    'report-scope': react_hubs.report_scope,
+    'report-dashboard': react_reports.dashboard,
+    'report-dobro': react_reports.dobro,
+    'report-tables': react_reports.tables,
     'personal-settings': react_hubs.personal_settings,
     'management-settings': react_hubs.management_settings,
+    'settings-locations': react_settings.locations,
+    'settings-organizations': react_settings.organizations,
+    'settings-organizers': react_settings.organizers,
+    'settings-perks': react_settings.perks,
+    'settings-letters': react_settings.letters,
+    'settings-constants': react_settings.constants,
+    'settings-seasons': _settings_seasons,
     'organization-detail': react_directory.organization,
     'organizer-detail': react_directory.organizer,
     'role-invitations': react_directory.invitations,

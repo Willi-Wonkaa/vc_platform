@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}{{ title }}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="profile-comment-form" style="display:contents">
+    {% react_page_data 'profile-comment-form' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header"><h1>{{ title }}</h1></div>
 <div class="card" style="max-width:600px;">
     <form method="post" action="{% url 'profile_comment_add' target.id %}">
@@ -8,5 +13,7 @@
         {{ form.as_p }}
         <button type="submit" class="btn">{{ submit_label|default:'Добавить комментарий' }}</button>
     </form>
+</div>
+    </div>
 </div>
 {% endblock %}

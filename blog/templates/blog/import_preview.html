@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
 {% block title %}Загрузка заявок из Excel{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="import-preview" style="display:contents">
+    {% react_page_data 'import-preview' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header">
     <h1>Загрузка заявок из Excel</h1>
     {% if fixed_event %}
@@ -71,5 +76,7 @@
     </form>
     </div>
     {% endif %}
+</div>
+    </div>
 </div>
 {% endblock %}

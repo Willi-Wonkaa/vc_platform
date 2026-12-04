@@ -540,5 +540,4 @@
     }
 
     window.initJourneyGraph = init;
-    init(document);
 })();

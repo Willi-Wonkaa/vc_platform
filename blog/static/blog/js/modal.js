@@ -78,10 +78,19 @@
         ['initSortableTables', 'initHideableColumns', 'initTableFilter', 'initCharCounters',
          'bindConfirmForms', 'initCategoryChips', 'initShiftChips', 'initDatepickers',
          'initDateRangePair', 'initTimepickers', 'initInfiniteScroll',
-         'bindRoleForms', 'initAttendanceHoursInputs', 'initPositionHandouts', 'initLetterEditor',
+         'bindRoleForms', 'initAttendanceButtons', 'initReserveToggles', 'initSubmitLocks',
+         'initAttendanceHoursInputs', 'initPositionHandouts',
          'initPasswordToggle', 'initPasswordGenerator', 'initToasts', 'initExperienceCopy',
-         'initAchievementPopup', 'initQrScanner', 'initProfileCompletion', 'initMigrationJobs', 'initMappingRows', 'initFapColumns', 'initRolePlans', 'initFunctionPoolSelect', 'initShiftRoles', 'initPhoneMasks', 'initRowToggles', 'initDayBars'].forEach(function (fn) {
+         'initAchievementPopup', 'initProfileCompletion', 'initMappingRows', 'initFapColumns', 'initRolePlans', 'initFunctionPoolSelect', 'initShiftRoles', 'initPhoneMasks', 'initRowToggles', 'initDayBars'].forEach(function (fn) {
             if (typeof window[fn] === 'function') window[fn](root);
+        });
+        // Контроллеры запускаются после подключения React. Сканер может
+        // восстановить сессию, редактор писем — загрузить фон и шрифты.
+        queueMicrotask(function () {
+            if (!root.isConnected) return;
+            if (typeof window.initQrScanner === 'function') window.initQrScanner(root);
+            if (typeof window.initLetterEditor === 'function') window.initLetterEditor(root);
+            if (typeof window.initMigrationJobs === 'function') window.initMigrationJobs(root);
         });
     }
 
@@ -115,15 +124,31 @@
                 }
                 document.querySelectorAll('.timepicker-list').forEach(function (el) { el.remove(); });
                 modalBody.innerHTML = result.html;
-                initCharCounters(modalBody);
-                initEventForm(modalBody);
-                bindModalForm(formUrl);
+                initModalFormContent(formUrl);
                 if (submitBtn) submitBtn.disabled = false;
             })
             .catch(function () {
                 if (submitBtn) submitBtn.disabled = false;
             });
         });
+    }
+
+    function initModalFormContent(formUrl, initializeRolePlans) {
+        var content = modalBody.firstChild;
+        function initialize() {
+            if (modalBody.firstChild !== content) return;
+            initCharCounters(modalBody);
+            initEventForm(modalBody);
+            if (initializeRolePlans && typeof window.initRolePlans === 'function') window.initRolePlans(modalBody);
+            if (initializeRolePlans && typeof window.initFunctionPoolSelect === 'function') window.initFunctionPoolSelect(modalBody);
+            bindModalForm(formUrl);
+        }
+        if (modalBody.querySelector('[data-react-page]')) {
+            // Дождаться замены временной разметки наблюдателем React.
+            queueMicrotask(initialize);
+        } else {
+            initialize();
+        }
     }
 
     // Запомненные URL профиля для «повторного клика»: если сервер ответил
@@ -158,12 +183,7 @@
                 }
                 document.querySelectorAll('.timepicker-list').forEach(function (el) { el.remove(); });
                 modalBody.innerHTML = result.html;
-                initCharCounters(modalBody);
-                initEventForm(modalBody);
-                // Форма позиции: подсказки названия по выбранной функции (legacy-migration.js).
-                if (typeof window.initRolePlans === 'function') window.initRolePlans(modalBody);
-                if (typeof window.initFunctionPoolSelect === 'function') window.initFunctionPoolSelect(modalBody);
-                bindModalForm(url);
+                initModalFormContent(url, true);
             });
     }
 

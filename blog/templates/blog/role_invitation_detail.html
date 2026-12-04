@@ -1,3 +1,12 @@
 {% extends 'blog/base.html' %}
 {% block title %}Использования приглашения{% endblock %}
-{% block content %}{% include 'blog/partials/_role_invitation_detail.html' %}{% endblock %}
+{% load react_pages %}
+{% block content %}
+<div data-react-page="invitation-detail" style="display:contents">
+    {% react_page_data 'invitation-detail' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
+{% include 'blog/partials/_role_invitation_detail.html' %}
+    </div>
+</div>
+{% endblock %}

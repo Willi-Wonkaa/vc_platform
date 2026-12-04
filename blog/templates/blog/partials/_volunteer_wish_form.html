@@ -1,6 +1,12 @@
+{% load react_pages %}
 {% comment %}Форма таблички желающих: добавление — общий _modal_form; правка — поля по
 одному, «Аккаунт на платформе» — общий выбор людей (data-select-remote="users"),
 день — общий календарь (data-datepicker). Инлайнового JS нет.{% endcomment %}
+{% if edit_mode or take_mode %}
+<div data-react-page="wish-form" style="display:contents">
+    {% react_page_data 'wish-form' as react_payload %}
+    {{ react_payload|json_script:'runc-react-wish-form' }}
+    <div data-react-fallback style="display:contents">
 {% if raw_text %}<details class="muted" style="margin-bottom:.75rem;"><summary>Исходное сообщение</summary><div style="white-space:pre-wrap;">{{ raw_text }}</div></details>{% endif %}
 {% if edit_mode %}
 <form method="post" data-modal-form>
@@ -49,6 +55,9 @@
 {% else %}
 <p>Нет предстоящих смен, где вы можете одобрять заявки{% if group %} в «{{ group.title }}»{% endif %}. Если вы уже договорились с человеком сами — отметьте строку «✓ Забрали».</p>
 {% endif %}
+{% endif %}
+    </div>
+</div>
 {% else %}
 {% include 'blog/partials/_modal_form.html' %}
 {% endif %}

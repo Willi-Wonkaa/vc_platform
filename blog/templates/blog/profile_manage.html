@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
 {% block title %}Профиль волонтёра{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="staff-profile" style="display:contents">
+    {% react_page_data 'staff-profile' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}Страница профиля ГЛАЗАМИ МЕНЕДЖЕРА/ТИМ-ЛИДЕРА (смотрит ЧУЖОЙ профиль).
 Владелец видит отдельный файл profile_self.html.{% endcomment %}
 <div class="page-header">
@@ -239,4 +244,6 @@
     </table>
 </div>
 {% endif %}
+    </div>
+</div>
 {% endblock %}

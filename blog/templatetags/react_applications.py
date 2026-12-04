@@ -1,5 +1,7 @@
 """Данные таблиц заявок и пула из уже проверенного серверного контекста."""
 
+from urllib.parse import urlencode
+
 from django.middleware.csrf import get_token
 from django.template.defaultfilters import date, truncatechars
 from django.templatetags.static import static
@@ -39,6 +41,41 @@ def pending(context) -> dict:
             'light': static('blog/appearances/minecraft/scene/table-vines-day.png'),
             'dark': static('blog/appearances/minecraft/scene/table-vines-night.png'),
         } if minecraft else None,
+    }
+
+
+def import_preview(context) -> dict:
+    """Строки предпросмотра, которые выводит менеджерский шаблон импорта."""
+    position = context.get('fixed_event')
+    return {
+        'fixedTitle': position.title if position else '',
+        'backUrl': reverse('event_detail', args=[position.pk]) if position else reverse('pending_applications'),
+        'errors': [str(error) for error in context['errors']],
+        'blocked': bool(context['has_missing_events']),
+        'commitUrl': reverse('import_commit'), 'csrfToken': get_token(context['request']),
+        'missingEvents': [
+            {'title': title, 'url': reverse('event_create') + '?' + urlencode({'title': title, 'from_import': 1})}
+            for title in context['missing_event_titles']
+        ],
+        'rows': [{
+            'id': index, 'title': row['event_title'], 'missing': row['event_missing'],
+            'name': ' '.join(row[key] for key in ('first_name', 'last_name', 'middle_name') if row.get(key)),
+            'telegram': tg_username(row.get('telegram_username')), 'phone': row.get('phone') or '—',
+            'profile': row['matched_user_label'],
+        } for index, row in enumerate(context['rows'])],
+    }
+
+
+def import_mismatch(context) -> dict:
+    """Подтверждение расхождения с сохранением серверной привязки к позиции."""
+    position = context['fixed_event']
+    return {
+        'positionId': position.pk, 'title': position.title,
+        'errors': [str(error) for error in context['errors']],
+        'titles': list(context['mismatched_titles']), 'count': context['rows_count'],
+        'backUrl': reverse('event_detail', args=[position.pk]),
+        'action': reverse('import_preview') + '?' + urlencode({'event': position.pk}),
+        'csrfToken': get_token(context['request']),
     }
 
 

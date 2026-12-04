@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="event-group-editor" style="display:contents">
+    {% react_page_data 'event-group-editor' as react_payload %}
+    {{ react_payload|json_script:'runc-react-event-group-editor' }}
+    <div data-react-fallback style="display:contents">
 <form method="post" enctype="multipart/form-data" data-modal-form>
     {% csrf_token %}
     {{ form.non_field_errors }}
@@ -34,3 +39,5 @@
     </div>
     <button type="submit" class="btn">Сохранить</button>
 </form>
+    </div>
+</div>

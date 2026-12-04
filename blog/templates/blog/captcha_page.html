@@ -5,9 +5,20 @@
 confirm_text/submit_label/extra_hidden). Обычный full-page POST: вьюха действия при
 не-AJAX проверяет капчу и делает redirect на нужную страницу.{% endcomment %}
 {% block title %}{{ title|default:'Подтверждение' }}{% endblock %}
+{% load react_pages %}
 {% block content %}
+{% if not extra_hidden %}
+<div data-react-page="captcha" style="display:contents">
+    {% react_page_data 'captcha' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
+{% endif %}
 <h1>{{ title|default:'Подтверждение' }}</h1>
 <div class="card" style="max-width:520px;">
     {% include 'blog/partials/_captcha_confirm.html' %}
 </div>
+{% if not extra_hidden %}
+    </div>
+</div>
+{% endif %}
 {% endblock %}

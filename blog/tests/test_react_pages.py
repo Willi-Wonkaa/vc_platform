@@ -67,7 +67,8 @@ class ReactPageTests(TestCase):
         self.assertTrue(data['csrfToken'])
         ajax = self.client.get(url, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
         self.assertContains(ajax, 'data-modal-form')
-        self.assertNotContains(ajax, 'data-react-page')
+        self.assertContains(ajax, 'data-react-page="modal-form"')
+        self.assertNotContains(ajax, '<body')
 
     def test_import_form_preserves_fixed_position_and_multipart_post(self):
         event = f.make_event()
@@ -78,6 +79,33 @@ class ReactPageTests(TestCase):
         self.assertEqual(data['fixedEvent']['id'], event.pk)
         self.assertEqual(data['enctype'], 'multipart/form-data')
         self.assertIn('type="file"', data['fields'][0]['widgetHtml'])
+
+    def test_qr_scanner_only_exposes_grant_controls_to_manager(self):
+        url = reverse('qr_scanner')
+        self.client.force_login(f.make_user())
+        self.assertEqual(self.client.get(url).status_code, 403)
+        leader = f.make_team_leader()
+        self.client.force_login(leader)
+        data = self.payload(self.client.get(url))
+        self.assertEqual(data['operatorId'], leader.pk)
+        self.assertIsNone(data['grants'])
+        self.assertNotIn('token', data)
+        self.client.force_login(f.make_manager())
+        manager_data = self.payload(self.client.get(url))
+        self.assertEqual(manager_data['grants']['addUrl'], reverse('qr_scanner_grant'))
+        self.assertTrue(manager_data['csrfToken'])
+
+    def test_location_reference_panel_preserves_manager_ajax_contract(self):
+        location = f.make_location('Новая площадка')
+        url = reverse('location_list')
+        self.client.force_login(f.make_user())
+        self.assertEqual(self.client.get(url, HTTP_X_REQUESTED_WITH='XMLHttpRequest').status_code, 403)
+        self.client.force_login(f.make_manager())
+        self.assertRedirects(self.client.get(url), reverse('settings') + '?tab=locations')
+        data = self.payload(self.client.get(url, HTTP_X_REQUESTED_WITH='XMLHttpRequest'))
+        row = next(item for item in data['rows'] if item['id'] == location.pk)
+        self.assertEqual(row['name'], location.name)
+        self.assertEqual(row['editUrl'], reverse('location_edit', args=[location.pk]))
 
     def test_position_shift_payload_omits_staff_contacts_and_actions_for_volunteer(self):
         event = f.make_event()
@@ -94,6 +122,38 @@ class ReactPageTests(TestCase):
         self.assertEqual(row['staff']['chatUrl'], shift.chat_link)
         self.assertEqual(row['editUrl'], reverse('event_shift_edit', args=[event.pk, shift.pk]))
         self.assertFalse(row['deleteUrl'])
+
+    def test_recruitment_keeps_actions_per_shift_and_hides_rows_from_volunteer(self):
+        position = f.make_event()
+        shift = f.make_shift(position)
+        volunteer = f.make_user()
+        application = f.make_application(position, user=volunteer, shifts=[shift], status='approved')
+        attendance = f.make_participation(volunteer, shift, status='pending')
+        path = reverse('event_detail', args=[position.pk])
+        self.client.force_login(volunteer)
+        self.assertNotContains(self.client.get(path), 'runc-react-position-recruitment')
+        self.client.force_login(f.make_manager())
+        data = self.payload(self.client.get(path), 'runc-react-position-recruitment')
+        entry = data['shifts'][0]
+        row = entry['rows'][0]
+        self.assertEqual(entry['id'], shift.pk)
+        self.assertEqual(row['decisionUrl'], reverse('application_shift_process', args=[application.pk, shift.pk]))
+        self.assertEqual(row['attendance']['id'], attendance.pk)
+
+    def test_other_profiles_do_not_expose_private_profile_fields_to_volunteers(self):
+        target = f.make_user(email='private-address@example.com', motivation='private-motivation')
+        url = reverse('profile_detail', args=[target.pk])
+        self.client.force_login(f.make_user())
+        payload = self.payload(self.client.get(url))
+        self.assertEqual(payload['name'], target.full_name)
+        self.assertIsNone(payload['info'])
+        self.assertIsNone(payload['questionnaire'])
+        self.assertNotIn('private-address@example.com', str(payload))
+        self.client.force_login(f.make_manager())
+        payload = self.payload(self.client.get(url))
+        self.assertIn('private-address@example.com', str(payload['info']))
+        self.assertIn('private-motivation', str(payload['questionnaire']))
+        self.assertIsNone(payload['technicalActions'])
 
     def test_guest_payload_only_contains_published_events(self):
         visible = f.make_event(title='Публичное </script><script>')

@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
 {% block title %}{% if target %}Редактирование профиля волонтёра{% else %}Мой профиль — редактирование{% endif %}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="profile-editor" style="display:contents">
+    {% react_page_data 'profile-editor' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}target передаётся только тех.админом, редактирующим чужой профиль
 (profile_admin_edit); при самостоятельном редактировании (profile_edit) target нет —
 используем request.user, как и раньше.{% endcomment %}
@@ -72,4 +77,6 @@
     </form>
 </div>
 {% endwith %}
+    </div>
+</div>
 {% endblock %}

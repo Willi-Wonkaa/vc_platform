@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="pool-request-form" style="display:contents">
+    {% react_page_data 'pool-request-form' as react_payload %}
+    {{ react_payload|json_script:'runc-react-pool-request-form' }}
+    <div data-react-fallback style="display:contents">
 <form method="post" data-modal-form class="event-form" id="pool-request-form">
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
@@ -23,3 +28,5 @@
         <button type="submit" class="btn">{% if pool_request %}Сохранить{% else %}Отправить заявку{% endif %}</button>
     </div>
 </form>
+    </div>
+</div>

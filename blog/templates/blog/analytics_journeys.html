@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}{% load custom_tags %}
 {% block title %}Граф путей{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% versioned_static 'blog/css/journey-graph.css' %}">{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="analytics-journeys" style="display:contents">
+    {% react_page_data 'analytics-journeys' as react_payload %}
+    {{ react_payload|json_script:'runc-react-analytics-journeys' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}REQ-STAT-002/003: граф пользовательских путей. Логика — blog/services/journey_graph.py,
 рисование — blog/static/blog/js/journey-graph.js (SVG, без библиотек).{% endcomment %}
 <div class="page-header">
@@ -76,6 +81,8 @@
             <div class="field"><button type="submit" class="btn secondary">Показать путь</button></div>
         </form>
         <div data-jg-person></div>
+    </div>
+</div>
     </div>
 </div>
 {% endblock %}

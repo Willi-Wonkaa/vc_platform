@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}Завершить: {{ event.title }}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="close-position" style="display:contents">
+    {% react_page_data 'close-position' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <h1>Завершить позицию</h1>
 <p style="color:var(--text-secondary);">«{{ event.title }}»</p>
 
@@ -46,5 +51,7 @@
             </div>
         </form>
     {% endif %}
+</div>
+    </div>
 </div>
 {% endblock %}

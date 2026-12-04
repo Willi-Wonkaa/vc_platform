@@ -1,8 +1,11 @@
 """Разметка переключателей настроек, отчётов и технических инструментов."""
 
 from django.middleware.csrf import get_token
+from django.template.defaultfilters import date
 from django.templatetags.static import static
 from django.urls import reverse
+
+from blog.templatetags.custom_tags import chip_color
 
 
 def personal_settings(context) -> dict:
@@ -33,6 +36,20 @@ def report_views(context) -> dict:
     return {
         'views': [{key: view[key] for key in ('key', 'icon', 'title', 'desc')} for view in context['views']],
         'active': context['active_view'],
+    }
+
+
+def report_scope(context) -> dict:
+    """Выбранный период и список мероприятий из серверного охвата отчёта."""
+    start, end = context['date_from'], context['date_to']
+    return {
+        'period': context['period'], 'status': context['event_status'],
+        'start': date(start, 'Y-m-d'), 'end': date(end, 'Y-m-d'),
+        'label': date(start, 'd.m.Y') + ' — ' + date(end, 'd.m.Y'),
+        'chips': [{
+            'id': row['id'], 'title': row['title'], 'date': row['date'], 'excluded': row['excluded'],
+            'tone': chip_color(row['id']), 'url': reverse('event_detail', args=[row['id']]),
+        } for row in context['event_chips']],
     }
 
 

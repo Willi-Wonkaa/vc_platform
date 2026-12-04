@@ -123,6 +123,7 @@ function initQrScanner(root) {
                     var html = await post(url, values);
                     if (card.isConnected && token === cardToken) {
                         modalBody.innerHTML = html;
+                        await Promise.resolve();
                         bindMarks();
                     }
                 } catch (error) {
@@ -210,6 +211,7 @@ function initQrScanner(root) {
                 var html = await post(VC_URLS.qrScan, {token: token, scan_ticket: ticket || ''});
                 openModal('Регистрация участника');
                 modalBody.innerHTML = html;
+                await Promise.resolve();
                 bindMarks();
                 status.textContent = 'QR прочитан. Можно сканировать следующего участника.';
             } catch (error) {
@@ -324,4 +326,3 @@ function initQrScanner(root) {
         restoreWindow();
     });
 }
-initQrScanner(document);

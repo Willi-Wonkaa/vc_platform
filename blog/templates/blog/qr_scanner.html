@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}Сканер QR{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="qr-scanner" style="display:contents">
+    {% react_page_data 'qr-scanner' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header"><h1>Сканер QR</h1>
 {% if is_manager %}<a class="btn secondary" href="{% url 'qr_scanner_grant' %}" data-modal data-modal-title="Доступ к сканеру">Выдать доступ</a>{% endif %}</div>
 <div class="card qr-scanner" data-qr-scanner data-operator-id="{{ user.pk }}">
@@ -21,4 +26,6 @@
 {% empty %}<p>Отдельных назначений пока нет.</p>{% endfor %}
 </div>
 {% endif %}
+    </div>
+</div>
 {% endblock %}

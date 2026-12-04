@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="settings-hard-ban" style="display:contents">
+    {% react_page_data 'settings-hard-ban' as react_payload %}
+    {{ react_payload|json_script:'runc-react-settings-hard-ban' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}
 Панель «Стоп-лист» хаба настроек (REQ-ROLE-005): люди, с которыми не работаем ни при каких
 обстоятельствах. НЕ чёрный список (тот — статус пользователя в профиле). Только менеджер/техадмин;
@@ -49,4 +54,6 @@
         {% endfor %}
         </tbody>
     </table>
+</div>
+    </div>
 </div>

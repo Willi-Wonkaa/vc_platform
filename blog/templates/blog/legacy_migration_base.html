@@ -1,6 +1,11 @@
 {% extends 'blog/base.html' %}
 {% block title %}База {{ base.year }}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="migration-base" style="display:contents">
+    {% react_page_data 'migration-base' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header"><h1>База {{ base.year }}</h1><a class="btn secondary" href="{% url 'legacy_migration' %}">Миграция</a></div>
 
 <div class="card">
@@ -110,6 +115,8 @@
         <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="skip"><input type="hidden" name="column" value="{{ item.column.pk }}"><input type="hidden" name="value" value="{% if item.column.skipped %}0{% else %}1{% endif %}">
             <button type="submit" class="btn secondary btn-sm">{% if item.column.skipped %}Вернуть{% else %}Пропустить{% endif %}: {{ item.column.header|truncatechars:40 }}</button></form>
     {% endif %}{% endfor %}
+    </div>
+</div>
     </div>
 </div>
 {% endblock %}

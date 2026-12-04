@@ -1,5 +1,10 @@
+{% load react_pages %}
 {% comment %}Функция или категория пула (настройки → «Функции и позиции»). У функции —
 категории по умолчанию (chip-select): их сама получает позиция при выборе функции.{% endcomment %}
+<div data-react-page="function-pool-form" style="display:contents">
+    {% react_page_data 'function-pool-form' as react_payload %}
+    {{ react_payload|json_script:'runc-react-function-pool-form' }}
+    <div data-react-fallback style="display:contents">
 <form method="post" data-modal-form>
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
@@ -31,3 +36,5 @@
         <button type="submit" class="btn">{{ submit_label|default:'Сохранить' }}</button>
     </div>
 </form>
+    </div>
+</div>

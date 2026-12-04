@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="settings-letters" style="display:contents">
+    {% react_page_data 'settings-letters' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}
 Панель «Шаблоны писем» в хабе настроек (agent-workflow.md §4) — конструктор
 благодарственных писем (letter-templates.md). Список шаблонов: у каждого фон (есть/нет)
@@ -37,4 +42,6 @@
         {% endfor %}
         </tbody>
     </table>
+</div>
+    </div>
 </div>

@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="constant-form" style="display:contents">
+    {% react_page_data 'constant-form' as react_payload %}
+    {{ react_payload|json_script:'runc-react-constant-form' }}
+    <div data-react-fallback style="display:contents">
 <form method="post" data-modal-form>
     {% csrf_token %}
     <p style="color:var(--text-secondary); font-size:0.85rem;">{{ const.description|default:"" }}</p>
@@ -20,3 +25,5 @@
         <button type="submit" class="btn">{% if show_captcha %}Подтвердить и сохранить{% else %}Сохранить{% endif %}</button>
     </div>
 </form>
+    </div>
+</div>

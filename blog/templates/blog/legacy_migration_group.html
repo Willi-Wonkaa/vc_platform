@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags %}
 {% block title %}Миграция: {{ group.title }}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="migration-group" style="display:contents">
+    {% react_page_data 'migration-group' as react_payload %}
+    {{ react_payload|json_script:'runc-react-data' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header"><h1>{{ group.title }}</h1>
     <div class="event-toolbar"><a class="btn secondary" href="{% url 'event_group_detail' group.pk %}">Открыть мероприятие</a><a class="btn secondary" href="{% url 'legacy_migration' %}">Миграция</a></div>
 </div>
@@ -126,5 +131,7 @@
     {% else %}
         <p>У колонок мероприятия нет заполненных значений.</p>
     {% endif %}
+</div>
+    </div>
 </div>
 {% endblock %}

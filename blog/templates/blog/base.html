@@ -485,6 +485,12 @@
         }
 
         document.addEventListener('DOMContentLoaded', function () {
+            // Defer-сборка React к этому моменту уже подключила корень сканера.
+            initQrScanner(document);
+            initLetterEditor(document);
+            initMigrationJobs(document);
+            if (window.initJourneyGraph) window.initJourneyGraph(document);
+            if (window.initAnalyticsDashboard) window.initAnalyticsDashboard();
             document.querySelectorAll('.companion-guide-btn').forEach(function (btn) {
                 btn.addEventListener('click', function () {
                     try { localStorage.removeItem(SEEN_KEY); } catch (e) {}

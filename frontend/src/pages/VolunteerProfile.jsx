@@ -53,7 +53,7 @@ function Experience({ rows, copy, addUrl, csrfToken }) {
     </div>} toolbar={copy && <ExperienceCopy copy={copy} />} />;
 }
 
-function Completion({ progress }) {
+export function Completion({ progress }) {
   return <aside className="profile-completion profile-completion--compact" id="profile-completion" data-profile-progress="">
     <div className="profile-completion-heading">
       <h3>Заполненность профиля</h3><strong data-profile-percent="">{progress.percent}%</strong>
@@ -81,7 +81,7 @@ function ActiveApplications({ rows, eventsUrl, minecraft }) {
   return <DataTable heading={heading} rows={rows} columns={columns} hideable={false} />;
 }
 
-function Letters({ rows, downloadUrl }) {
+export function Letters({ rows, downloadUrl }) {
   return <div className="card">
     <CardHeading title="Благодарственные письма">
       {downloadUrl && <a href={downloadUrl} className="btn secondary btn-sm">⬇ Скачать все письма</a>}

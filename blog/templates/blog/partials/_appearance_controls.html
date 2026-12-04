@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="appearance-settings" style="display:contents">
+    {% react_page_data 'appearance-settings' as react_payload %}
+    {{ react_payload|json_script:'runc-react-appearance-settings' }}
+    <div data-react-fallback style="display:contents">
 <form action="{% url 'appearance_update' %}" method="post" class="appearance-form" data-appearance-form>
     {% csrf_token %}
     {% if appearance_error %}<p class="appearance-error" role="alert">{{ appearance_error }}</p>{% endif %}
@@ -29,3 +34,5 @@
     </div>
     <p class="appearance-save-status" data-appearance-status role="status" aria-live="polite"></p>
 </form>
+    </div>
+</div>

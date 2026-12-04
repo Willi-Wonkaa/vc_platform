@@ -1,4 +1,9 @@
-{% load custom_tags %}<form method="post" data-modal-form class="event-form">
+{% load react_pages %}
+{% load custom_tags %}<div data-react-page="position-editor" style="display:contents">
+    {% react_page_data 'position-editor' as react_payload %}
+    {{ react_payload|json_script:'runc-react-position-editor' }}
+    <div data-react-fallback style="display:contents">
+<form method="post" data-modal-form class="event-form">
     {% csrf_token %}
 
     {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
@@ -185,3 +190,5 @@
         <button type="submit" class="btn">{{ submit_label|default:'Сохранить' }}</button>
     </div>
 </form>
+    </div>
+</div>

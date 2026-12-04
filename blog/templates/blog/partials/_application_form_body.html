@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="application-form" style="display:contents">
+    {% react_page_data 'application-form' as react_payload %}
+    {{ react_payload|json_script:'runc-react-application-form' }}
+    <div data-react-fallback style="display:contents">
 <form method="post" data-modal-form class="event-form" id="application-form">
     {% csrf_token %}
 
@@ -44,3 +49,5 @@
         <button type="submit" class="btn">{{ submit_label|default:'Отправить заявку' }}</button>
     </div>
 </form>
+    </div>
+</div>

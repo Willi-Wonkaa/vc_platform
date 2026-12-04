@@ -1,7 +1,12 @@
 {% extends 'blog/base.html' %}
 {% load custom_tags l10n %}
 {% block title %}Пул заявок — {{ event_group.title }}{% endblock %}
+{% load react_pages %}
 {% block content %}
+<div data-react-page="pool-filters" style="display:contents">
+    {% react_page_data 'pool-filters' as react_payload %}
+    {{ react_payload|json_script:'runc-react-pool-filters' }}
+    <div data-react-fallback style="display:contents">
 <div class="page-header">
     <div><a href="{% url 'event_group_detail' event_group.pk %}">{{ event_group.title }}</a><h1>Пул заявок</h1></div>
 </div>
@@ -23,6 +28,9 @@
     <label style="display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" name="hide_taken" value="1" {% if hide_taken %}checked{% endif %} style="width:auto; margin:0;"> Скрыть забранных</label>
     <button type="submit" class="btn">Применить</button>
 </form>
+
+    </div>
+</div>
 
 <div class="card" style="padding:0; overflow:hidden;">
 {% include 'blog/partials/_pool_table.html' with table_id='pool-table' %}

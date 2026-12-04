@@ -1,3 +1,8 @@
+{% load react_pages %}
+<div data-react-page="settings-team-leaders" style="display:contents">
+    {% react_page_data 'settings-team-leaders' as react_payload %}
+    {{ react_payload|json_script:'runc-react-settings-team-leaders' }}
+    <div data-react-fallback style="display:contents">
 {% comment %}Панель «Тим-лидеры» настроек: назначение и снятие роли ТЛ. Переиспользует
 общую секцию _role_section.html (капча + пикер волонтёров).{% endcomment %}
 <div class="settings-panel-head">
@@ -29,4 +34,6 @@
         </div>
         <button type="submit" class="btn">Назначить временным тим-лидером</button>
     </form>
+</div>
+    </div>
 </div>
